@@ -119,7 +119,7 @@ function drivePose(c, t, sh) {
 }
 // hide passers-by standing in front of the action
 function clearNear(x, z, r) { for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - x, k.g.position.z - z) < r) k.g.visible = false; }
-const HOOK_CAM = [[2.4, 2.0, 42.0], [2.0, 2.1, 41.0], [5.4, 1.9, 40.2], [5.4, 2.1, 40.2]];
+const HOOK_CAM = [[2.0, 2.5, 43.2], [1.7, 2.6, 42.4], [5.4, 2.6, 40.2], [5.4, 2.8, 40.2]];
 function hookGuy(lt) {
   const c = shovelGuy; c.at(5.6, 0.16, 40, SIDE + 0.55); c.setExpr('strain'); shovelPose(c, lt, shovelA);
   storm(5.6, 40, lt, 1, 4.0, 160);
@@ -128,10 +128,10 @@ function hookGuy(lt) {
 function frameReset() {
   snowI = 0; pcI = 0; moI = 0;
   for (const g of pclouds) g.visible = false; for (const m of mounds) m.visible = false;
-  snowball.visible = false; cookiePlate.visible = false; bigCloud.visible = false; bigCloud.scale.setScalar(1); roomLight.intensity = 0; porch.intensity = 0; plow.visible = false;
+  snowball.visible = false; cookiePlate.visible = false; bigCloud.visible = false; bigCloud.scale.setScalar(1); roomLight.intensity = 0; porch.intensity = 0; plow.visible = false; mug.scale.setScalar(1); headPile.visible = true;
   for (const o of [cookieHand, mug]) o.visible = true;
 }
-function afterShot() { if (hemi.intensity < 1.1 && camera.position.z > 60 && camera.position.x < 100) porch.intensity = 14; snowMesh.count = snowI; snowMesh.instanceMatrix.needsUpdate = true; }
+function afterShot() { moon.position.copy(camera.position).add(V(-380, 460, -1050)); sunDisk.position.copy(camera.position).add(V(-700, 90, -900)); if (hemi.intensity < 1.1 && camera.position.z > 60 && camera.position.x < 100) porch.intensity = 14; snowMesh.count = snowI; snowMesh.instanceMatrix.needsUpdate = true; }
 const specials = [pellShell, booth, bakery];
 function darken(k) { hemi.intensity *= 1 - 0.6 * k; sun.intensity *= 1 - 0.85 * k; skyMat.uniforms.top.value.lerp(new THREE.Color(0x2b2f3a), k); skyMat.uniforms.bot.value.lerp(new THREE.Color(0x6b7280), k); scene.fog.color.lerp(new THREE.Color(0x6b7280), k); }
 let FLASH = 0;
@@ -140,7 +140,7 @@ function postDraw() { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH
 const BANKS = [[5.6, 60, 1.8], [-5.6, 63, 2.0], [5.6, 84, 2.1], [-5.6, 80, 1.9], [-5.8, 70, 2.2], [5.8, 96, 2.0], [-5.6, 92, 1.7], [9.0, 66, 2.4], [-9.0, 76, 2.6], [-2.2, 68, 1.6], [2.4, 88, 1.8], [-8.6, 58, 2.3], [8.8, 88, 2.4], [-5.6, 101, 2.0], [5.6, 106, 2.0], [-2.0, 96, 1.5]];
 const DRIVE = [62, 64.5, 67, 69.5];   // driveway piles Max shovels, z positions
 
-const PUNCH = [6.78, 9.8, 16.98, 24.44, 34.2, 38.08, 41.16, 45.2, 50.2, 55.02, 57.28, 60.62, 63.52, 65.7];
+const PUNCH = [6.78, 16.98, 24.44, 34.2, 38.08, 41.16, 45.2, 50.2, 55.02, 57.28, 60.62, 63.52, 65.7];
 const SHOTS = [
   // 1a. HOOK: a man shovelling snow off his own head under his own private blizzard
   { s: 0, e: 1.5, f(lt, u, t) { setTOD('day', V([5, 0, 40])); hookGuy(lt); cam(HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[2], HOOK_CAM[3], u, 48); } },
@@ -154,13 +154,15 @@ const SHOTS = [
   { s: 7.61, e: 11.44, f(lt, u, t) { setTOD('day', V([-5, 0, 52]));
     place(pell, -5.7, 0.25, 52, Math.PI / 2); pell.setExpr('yell'); pellShell.visible = true; pellShell.position.set(-5.7, 0.16, 52); pellShell.rotation.y = Math.PI / 2; bakery.visible = true;
     pell.armL.visible = pell.armR.visible = false; storm(-5.7, 52, t, 1, 3.6);
-    cam([-1.0, 2.5, 53.2], [-1.9, 2.5, 52.6], [-6.4, 2.2, 50.8], [-6.7, 2.4, 50.4], u, 50); } },
+    cam([-0.6, 2.6, 53.4], [-0.9, 2.6, 53.1], [-6.2, 2.3, 51.2], [-6.2, 2.4, 51.2], u, 56); } },
   // 4. the elf in the square; lie to it and the whole sky comes down
   { s: 11.44, e: 16.36, f(lt, u, t) { setTOD('day', V([4, 0, -4])); booth.visible = true; crowdIdle(t, 0, 24, 2, 9); clearNear(5, -3, 4.5);
-    place(elf, 5, 0.03, -4.4, 0); elf.setExpr('grin'); elf.armR.rotation.z = 0.4 + Math.sin(t * 5) * 0.3;
-    const k = ease((lt - 2.9) / 1.4); bigCloud.visible = true; bigCloud.position.set(0, lerp(70, 34, k), -10); darken(k * 0.6);
-    if (lt < 2.9) cam([-2, 4, 14], [0, 3.4, 9], [4, 2.4, -3.5], [5, 2.6, -4], lt / 2.9, 46);
-    else cam([0, 3.4, 9], [-1, 4.5, 15], [5, 2.6, -4], [3, 9, -8], k, 52); } },
+    place(elf, 5, 0.03, -4.4, 0); elf.setExpr(lt > 2.4 ? 'deadpan' : 'grin'); elf.armR.rotation.z = 0.4 + Math.sin(t * 5) * 0.3;
+    if (lt > 2.2) { headPile.visible = false; place(shovelGuy, 5, 0.03, -2.6, Math.PI); shovelGuy.setExpr(lt > 2.6 ? 'shock' : 'smug'); const b = ease((lt - 2.4) / 0.4); storm(5, -2.6, t, 1.0 * b * clamp(1 - (lt - 3.5) / 0.4), 2.7, 220); }
+    const k = ease((lt - 2.9) / 1.4); if (lt > 3.2) snow(3, -4, 14, 12, t, Math.round(1800 * k), 3.0); bigCloud.visible = true; bigCloud.position.set(0, lerp(70, 34, k), -10); darken(k * 0.6);
+    if (lt < 2.2) cam([-2, 4, 14], [0, 3.4, 9], [4, 2.4, -3.5], [5, 2.6, -4], lt / 2.2, 46);
+    else if (lt < 3.6) cam([6.0, 1.8, -4.85], [5.95, 1.8, -4.75], [5, 1.75, -2.6], [5, 1.85, -2.6], (lt - 2.2) / 1.4, 46);
+    else cam([5.2, 2.4, 3.0], [-1, 6.5, 16], [5, 1.8, -3], [3, 7, -8], ease((lt - 3.6) / 1.3), 54); } },
   // 5. Max: never seen a snowflake
   { s: 16.36, e: 19.33, f(lt, u, t) { setTOD('day', V([5, 0, 72]));
     if (walkLine(maxK, 5.4, 80, MAXH[0], MAXH[2], lt * 1.5, 0.16)) { maxK.g.rotation.y = SIDE; } maxK.g.scale.setScalar(KID); maxK.setExpr('smug');
@@ -188,7 +190,7 @@ const SHOTS = [
   // 11. "Mostly." (tiny pause, one snowflake appears)
   { s: 32.48, e: 33.28, f(lt, u, t) { setTOD('day', V([4, 0, -2])); booth.visible = true; place(elf, 5, 0.03, -4.4, 0);
     place(maxK, 5, 0.03, -2.4, Math.PI, KID); maxK.setExpr('nervous'); flake(5.05, lerp(3.6, 3.0, u), -2.25, 1.6);
-    cam([5.5, 2.3, -6.0], [5.45, 2.25, -5.8], [5, 1.4, -2.4], [5, 1.4, -2.4], u, 44); } },
+    cam([6.6, 2.5, -5.2], [6.5, 2.5, -5.0], [5, 2.1, -2.4], [5, 2.1, -2.4], u, 46); } },
   // 12. flake on the nose, flake on the hat, then the whole sky
   { s: 33.28, e: 37.15, f(lt, u, t) { setTOD('day', V([4, 0, -2])); booth.visible = true; place(elf, 5, 0.03, -4.4, 0); elf.setExpr('shock');
     place(maxK, 5, 0.03, -2.4, Math.PI, KID); maxK.setExpr(lt < 0.92 ? 'nervous' : 'shock');
@@ -197,7 +199,7 @@ const SHOTS = [
     if (lt > 1.9) { snow(5, -2.4, lerp(0.4, 1.3, k), 9, t, Math.round(1100 * k), 4.5); snow(5, -2.4, 2.4, 9, t, Math.round(120 * k), 3.5); puff(5, 0.4, -2.4, (lt - 2.4) % 0.9, 1.0, WHITE, 6, 0.9); }
     if (lt < 0.95) cam([4.6, 1.55, -4.15], [4.65, 1.6, -4.2], [5, 1.5, -2.4], [5, 1.5, -2.4], lt / 0.95, 40);
     else if (lt < 1.9) cam([5.25, 5.4, -2.75], [5.2, 5.0, -2.7], [5, 1.6, -2.4], [5, 1.6, -2.4], (lt - 0.95) / 0.95, 40);
-    else cam([8.0, 1.8, -1.6], [10.2, 3.2, 0.6], [4.6, 1.4, -2.8], [4.6, 1.9, -2.8], k, 50, 0.03, t); } },
+    else cam([7.6, 1.2, -2.9], [8.8, 2.0, -2.2], [5, 1.3, -2.4], [5, 1.6, -2.4], k, 50, 0.03, t); } },
   // 13. by dinner a hill; by bedtime the street is buried and the plows honk at me
   { s: 37.15, e: 42.4, f(lt, u, t) {
     if (lt < 2.45) { setTOD('sunset', V([5, 0, 72])); hemi.color.set(0xd6e0ff); hemi.intensity = 1.5; const k = ease(lt / 1.4);
@@ -213,9 +215,9 @@ const SHOTS = [
   { s: 42.4, e: 46.15, f(lt, u, t) { setTOD('night', V([5, 0, 72])); for (const [x, z, r] of BANKS) mound(x, 0.16, z, r, r * 0.75);
     mound(6.6, 0.16, 72.2, 2.6, 2.1); place(maxK, 4.6, 0.36, 72.2, SIDE, KID); maxK.setExpr(lt < 1.9 ? 'deadpan' : 'happy'); storm(5.6, 72.2, t, 1.4, 5.0, 200);
     const dig = ease(lt / 1.9); mound(4.25, 0.16, 72.2, lerp(1.05, 0.0, dig), lerp(1.45, 0, dig));
-    place(ruby, 3.2, 0.06, 71.3, Math.PI / 2 - 0.5, SIS); ruby.setExpr(lt < 1.9 ? 'strain' : 'smile');
+    place(ruby, lerp(3.0, 3.75, dig), 0.06, lerp(71.2, 71.6, dig), Math.PI / 2 - 0.5, SIS); ruby.setExpr(lt < 1.9 ? 'strain' : 'smile');
     if (lt < 1.9) { ruby.armR.rotation.x = -1.6 + Math.sin(t * 16) * 0.6; ruby.armL.rotation.x = -1.6 - Math.sin(t * 16) * 0.6; puff(4.0, 0.9, 72.0, (lt % 0.45), 0.3, WHITE, 3, 0.45); }
-    else { ruby.armR.rotation.x = -2.0; ruby.hold(mug, 'R'); mug.position.set(0, -0.05, 0.12); }
+    else { const m = ease((lt - 2.0) / 0.6); ruby.armR.rotation.x = lerp(-1.4, -2.3, m); ruby.hold(mug, 'R'); mug.scale.setScalar(1.9); mug.position.set(0, -0.05, 0.12); const wp = new THREE.Vector3(); mug.getWorldPosition(wp); puff(wp.x, wp.y + 0.3, wp.z, (lt % 0.7), 0.25, WHITE, 3, 0.7); }
     cam([1.5, 1.8, 78.6], [1.7, 1.7, 78.2], [3.9, 1.0, 71.8], [3.9, 1.05, 71.8], u, 46); } },
   // 15. only one way out: actually be good
   { s: 46.15, e: 48.48, f(lt, u, t) { setTOD('morning', V([5, 0, 72])); mound(6.6, 0.16, 72.2, 2.2, 1.6); for (const z of DRIVE) mound(7.4, 0.16, z, 1.0, 0.7);
@@ -234,7 +236,7 @@ const SHOTS = [
     if (lt < 2.5) { maxK.armR.rotation.x = -1.2; maxK.hold(cookieHand, 'R'); cookieHand.position.set(0, -0.05, 0.12); cookieHand.rotation.set(0, 0, 0); }
     else { cookiePlate.visible = true; room.add(cookiePlate); cookiePlate.position.set(0.6, 0.95, -1.6); maxK.g.rotation.y = Math.atan2(0.6 - 1.2, -1.6 + 0.9); }
     if (lt < 2.95) cam([397.6, 2.3, 3.8], [398.4, 2.0, 2.8], [400.9, 1.0, -1.0], [400.8, 1.0, -1.3], lt / 2.95, 46);
-    else cam([399.6, 1.85, 0.9], [399.7, 1.75, 0.7], [400.6, 1.0, -1.75], [400.6, 1.0, -1.75], (lt - 2.95) / 0.9, 42); } },
+    else cam([399.4, 1.95, 1.2], [399.45, 1.9, 1.1], [400.6, 1.0, -1.75], [400.6, 1.0, -1.75], (lt - 2.95) / 0.9, 48); } },
   // 18. Christmas Eve: the snow finally stopped
   { s: 55.86, e: 58.09, f(lt, u, t) { setTOD('night', V([5, 0, 72])); place(maxK, ...MAXH, SIDE, KID); maxK.setExpr(lt > 1.1 ? 'happy' : 'nervous'); lookUp(maxK, 0.28);
     const k = clamp(1 - (lt - 0.4) / 1.0); storm(MAXH[0], MAXH[2], t, k, 3.4, 170); place(ruby, 5.6, 0.16, 75.6, SIDE - 0.4, SIS); ruby.setExpr('deadpan'); storm(5.6, 75.6, t, 0.8, 2.6, 120);
@@ -246,9 +248,9 @@ const SHOTS = [
   // 20. then she stuffed a snowball down my back
   { s: 61.6, e: 64.29, f(lt, u, t) { setTOD('night', V([5, 0, 73])); place(maxK, ...MAXH, SIDE, KID);
     const jump = lt > 1.85 ? Math.abs(Math.sin((lt - 1.85) * 7)) * 0.6 * Math.exp(-(lt - 1.85) * 1.2) : 0; maxK.g.position.y += jump; maxK.setExpr(lt > 1.85 ? 'shock' : 'happy'); if (lt > 1.85) armsUp(maxK, t, 1);
-    const wz = lerp(74.6, 72.55, ease(lt / 1.8)); place(ruby, lerp(5.9, 5.75, ease(lt / 1.8)), 0.16, wz, Math.PI, SIS); ruby.setExpr(lt < 1.85 ? 'grin' : 'happy');
+    const wz = lerp(73.9, 72.55, ease(lt / 1.8)); place(ruby, lerp(5.9, 5.75, ease(lt / 1.8)), 0.16, wz, Math.PI, SIS); ruby.setExpr(lt < 1.85 ? 'grin' : 'happy');
     if (lt < 1.85) { ruby.armR.rotation.x = -2.2 * ease(lt / 1.6); ruby.hold(snowball, 'R'); snowball.visible = true; snowball.position.set(0, -0.12, 0.05); } else puff(5.4, 1.2 + jump, 72.35, lt - 1.85, 0.5, WHITE, 5, 0.8);
-    cam([2.0, 1.6, 75.9], [2.3, 1.6, 75.5], [5.5, 1.1, 72.4], [5.5, 1.15, 72.3], u, 46); } },
+    cam([1.6, 1.7, 77.0], [1.8, 1.7, 76.7], [5.5, 1.1, 73.2], [5.5, 1.15, 73.1], u, 46); } },
   // 21. and the snow came right back, on her
   { s: 64.29, e: 67.4, f(lt, u, t) { setTOD('night', V([5, 0, 73])); place(maxK, ...MAXH, SIDE, KID); maxK.setExpr('happy'); maxK.headG.rotation.z = Math.sin(t * 9) * 0.12; maxK.armL.rotation.z = -0.5;
     place(ruby, 5.75, 0.16, 73.9, SIDE + 0.3, SIS); const k = ease((lt - 0.7) / 0.35); ruby.setExpr(lt > 0.8 ? 'shock' : 'happy'); if (lt > 0.8) lookUp(ruby, 0.28);
