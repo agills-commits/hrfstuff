@@ -58,3 +58,16 @@ Status: built and self-checked (3 rounds of stills, plus a final contact sheet s
 - For the loop, ramp HANDHELD to 0 at t = 0 and at t = END. The drift depends on absolute t, so otherwise frame END does not match frame 0.
 - A held prop whose origin is the bottom of a stem (a flower) points back up the arm unless you rotate it by about PI around x: the hand's local -y runs out past the fist.
 - Kill the scene's default garden decor if it contradicts the episode's rule (here: no flowers in town).
+
+## Review round 1 fixes
+- 13.95-15.72 CAT TOWN: static camera centred on the sign and pulled back about 0.9 m, tilted down so the cats' faces sit at about 40%; `FOCUS` set on the sign so depth of field keeps it sharp.
+- 59.95-63.05 tissue pull-back: the camera ends further back and the look point is lower, so Omar's face sits at about 45% with the tower top still in frame.
+- 53.7-55.0 sniff: Omar turned 0.45 rad toward the camera; both arms moved off his face; the flower (0.7 scale) rises to his nose by about 54.3 and holds there through "flower."; `FOCUS` set on his head.
+- 58.1-59.95 the guy who misses: higher camera looking down, so his landing sits at about 45%, above the captions.
+- afterShot zeroes any flower or petal instance within 1.2 m of the camera, so nothing flies through the lens.
+
+## New lessons (round 1)
+- Look v2 depth of field focuses on the look point: any sign that is not the look point needs `FOCUS = V(...)` on it, or it renders soft.
+- Under-face framing numbers from fov maths come out low in practice: check head height in a still and adjust; don't trust the calculation.
+- Close-ups of a character with hugging or raised arms: check that a hand is not crossing the face from the camera's side; re-pose the arms for that shot.
+- Filter instanced particles by distance to the final camera in afterShot (after handheld and punch), not in the shot, so nothing passes through the lens.
