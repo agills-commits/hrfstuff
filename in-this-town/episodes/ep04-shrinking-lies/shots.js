@@ -417,7 +417,7 @@ const SHOTS = [
     place(mayor, ...MAYP, faceTo(MAYP[0], MAYP[2], SG[0], SG[2]), 0.3); mayor.setExpr('shock'); lookUp(mayor, clamp(s * 0.9, 0, 0.7)); mayor.hold(handMic, 'R'); handMic.rotation.set(Math.PI, 0, 0); mayor.armR.rotation.x = -0.4;
     gauge(gaugeA, SG[0] + 0.62, 0.03, SG[2] + 0.05, 0.15, s * 72, 21 + 6 * W.filter(x => lt >= x + 0.12).length, 0.9);
     blameCrowd(t, 0, SG); clearNear(SG[0], SG[2] + 3, 2.5);
-    const k = ease(clamp(lt / 4.2)), d = lerp(3.2, 5.5, k), cy = s * HT * 0.85 + 0.05, ly = cy - 0.3; cam([SG[0] + 0.46, cy, SG[2] + d], [SG[0] + 0.46, cy, SG[2] + d], [SG[0] + 0.46, ly, SG[2]], [SG[0] + 0.46, ly, SG[2]], 0, 48); } },
+    const k = ease(clamp(lt / 4.2)), d = lerp(3.2, 5.5, k), cy = s * HT * 0.85 + 0.05, ly = cy - 0.42; cam([SG[0] + 0.46, cy, SG[2] + d], [SG[0] + 0.46, cy, SG[2] + d], [SG[0] + 0.46, ly, SG[2]], [SG[0] + 0.46, ly, SG[2]], 0, 48); } },
   // 18a. "Every truth, I grew. Taller than Dev."
   { s: 55.2, e: 57.1, f(lt, u, t) { setTOD('day', V(PUMP)); const SG = [-0.3, 0.03, 13.5]; place(sam, ...SG, 0.1, sOf(51));
     const s = sizeAt(sam, lt, [[0.28, sOf(58), 0.4], [0.82, sOf(66), 0.4], [1.42, sOf(80), 0.45]], sOf(51)); goo.visible = true; sam.setExpr('happy'); sam.armL.rotation.z = -0.4;

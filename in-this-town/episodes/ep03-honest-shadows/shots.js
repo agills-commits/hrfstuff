@@ -43,7 +43,14 @@ function slowClap(c, t, period = 1.1, off = 0) { const a = 0.66 * Math.pow(0.5 +
 // arms joined over the head
 function heartArms(c, k = 1, t = 0) { const a = 0.55 + Math.sin(t * 6) * 0.04; c.armR.rotation.z = lerp(0, Math.PI + a, k); c.armL.rotation.z = -lerp(0, Math.PI + a, k); }
 // side-on gag: bent over, hand at the mouth, heaving (call after setting profile)
-function gag(c, t, k = 1) { const h = Math.sin(t * 13) * 0.12; c.hips.rotation.x = (0.95 + h) * k; c.legL.rotation.x = c.legR.rotation.x = -(0.95 + h) * k; c.armR.rotation.x = -2.0 * k; c.armL.rotation.x = 0.6 * k + Math.sin(t * 13) * 0.2 * k; c.headG.rotation.x = -0.35 * k; }
+function gag(c, t, k = 1) { const h = Math.sin(t * 13) * 0.1; c.hips.rotation.x = (1.3 + h) * k; c.legL.rotation.x = c.legR.rotation.x = -(1.3 + h) * k; c.armR.rotation.x = -2.55 * k; c.armR.rotation.z = 0; c.armL.rotation.x = -0.7 * k; c.armL.rotation.z = 0; c.headG.rotation.x = -0.25 * k; }
+// flat vomit-splash shapes for wall shadows (spray forward from the mouth)
+const SPL = [0, 1, 2, 3].map(() => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0x5a4a3c, side: THREE.DoubleSide });
+  [[0.0, 0.0, 0.11], [0.2, -0.04, 0.1], [0.38, -0.12, 0.085], [0.24, 0.1, 0.07], [0.5, 0.0, 0.065], [0.42, -0.3, 0.07], [0.62, -0.18, 0.055]].forEach(([x, y, r]) => { const d = new THREE.Mesh(new THREE.CircleGeometry(1, 16), m); d.userData.p = [x, y, r]; g.add(d); });
+  scene.add(g); g.visible = false; return g; });
+const _splv = new THREE.Vector3();
+function splash(i, sh, wallZ, dir, s, t, k) { const g = SPL[i]; sh.sh.outer.updateMatrixWorld(true); sh.handR.getWorldPosition(_splv); g.visible = k > 0.05; g.position.set(_splv.x + dir * 0.12 * s, _splv.y - 0.05 * s, wallZ + 0.012);
+  const p = (t * 2.4 + i * 0.3) % 1; g.children.forEach((d, j) => { const [x, y, r] = d.userData.p, q = (p + j * 0.13) % 1; d.position.set(dir * x * s * 1.9 * (0.55 + 0.8 * q) * k, y * s * 1.9 * (0.55 + 0.8 * q) - q * q * 0.5 * s, 0); d.scale.setScalar(r * s * 2.1 * k * (1.15 - 0.5 * q)); }); }
 // robot: stiff arm positions that snap with overshoot every beat
 const ROBOT = [{ armL: [0, 0, -1.57], armR: [0, 0, 0.15], headG: [0, 0, 0.22], legL: [0, 0, -0.15], legR: [0, 0, 0] },
   { armL: [0, 0, -0.15], armR: [0, 0, 1.57], headG: [0, 0, -0.22], legL: [0, 0, 0], legR: [0, 0, 0.15] },
@@ -293,6 +300,7 @@ function heartRing(m, list, k, fromX, fromZ, len, y = 0.05) { m.updateMatrixWorl
 function frameReset() {
   genI = 0; spotI = 0; lsI = 0;
   for (const s of SHADOWS) shade(s, 0x2a2238, 1);
+  SPL.forEach(g => { g.visible = false; });
   heartA.visible = heartB.visible = false; bball.visible = false; bigCloud.visible = false; partyDecor.visible = false;
   sun.castShadow = true; gymFill.intensity = 0; gymKeyA.intensity = gymKeyB.intensity = 0; roomLight.intensity = 0;
   disco.visible = false; discoCord.visible = false; ground.visible = true; cake.scale.setScalar(1);
@@ -325,18 +333,18 @@ const SHOTS = [
     if (t < 6.1) { const c = onWall(djSh, GX + DJSX, STAGE + 0.02, BW, 0, DJS); bob(c, t * 0.5, 0.4); c.headG.rotation.x = 0.35; c.armL.rotation.z = -0.08; c.armR.rotation.z = 0.08; shade(c, 0x3a3046);
       if (t > 5.3) c.headG.rotation.z = 0.5 * ease(ph(t, 5.3, 5.8)); }
     else djClimb(ph(t, 6.1, 7.95) * 0.98, t);
-    if (t < 6.0) cam(G(-4.3, 2.3, -5.4), G(-4.5, 2.35, -6.0), G(-4.8, 2.3, -9.45), G(-4.9, 2.35, -9.45), ph(t, 3.06, 6.0), 46);
+    if (t < 6.0) { cam(G(-4.3, 2.3, -5.4), G(-4.45, 2.3, -5.75), G(-4.75, 2.2, -9.45), G(-4.8, 2.1, -9.45), ph(t, 3.06, 6.0), 46); FOCUS = V([GX - 4.65, 1.9, -8.6]); }
     else cam(G(-4.5, 2.35, -6.0), HOOK_CAM[1], G(-4.9, 2.35, -9.45), HOOK_CAM[3], ease(ph(t, 6.0, 6.8)), lerp(46, 50, ph(t, 6.0, 6.8))); } },
   // 4. Grandma's fruitcake: everyone smiles... and every shadow gags
   { s: 8.02, e: 12.36, f(lt, u, t) { roomTOD(-3.4);
     place(grandma, RX - 5.6, 0.02, -1.5, Math.PI / 2 - 0.3); grandma.setExpr('happy'); grandma.armR.rotation.x = -1.45 + settle(lt, 7, 3) * 0.1; grandma.hold(cake, 'R'); cake.position.set(0, -0.05, 0.05); cake.rotation.set(1.45, 0, 0);
     const fam = [[dad, -4.5, 1], [mom, -3.2, 1], [cousin, -1.95, KID]];
     fam.forEach(([c, x, s], i) => { place(c, RX + x, 0.02, -2.6, -0.15, s); c.setExpr(t > 9.36 ? 'grin' : 'smile'); thumbsUp(c, i % 2 ? 'L' : 'R', ease(ph(t, 9.3 + i * 0.1, 9.7 + i * 0.1))); c.headG.rotation.z = Math.sin(t * 2 + i) * 0.06;
-      const sh = onWall(gen(), RX + x * 1.45 + 1.3, 0.02, RWALL, 0, 1.9 * s); shade(sh, 0x5a4a3c); const k = ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08);
-      if (k <= 0) copyPose(c, sh); else { sh.g.rotation.y = -Math.PI / 2 * easeOutBack(k); gag(sh, t + i, easeInOutBack(k)); } });
-    const gs = onWall(gen(), RX - 7.0, 0.02, RWALL, 0, 1.9); copyPose(grandma, gs); gs.g.rotation.y = Math.PI / 2; shade(gs, 0x5a4a3c);
+      const sh = onWall(gen(), RX - 6.1 + i * 2.25, 1.5, RWALL, 0, 0.98 * s); shade(sh, 0x5a4a3c); const k = ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08);
+      if (k <= 0) copyPose(c, sh); else { sh.g.rotation.y = Math.PI / 2 * easeOutBack(k); gag(sh, t + i, easeInOutBack(k)); splash(i, sh, RWALL, 1, 0.98 * s, t, ease(ph(t, 10.95 + i * 0.08, 11.2 + i * 0.08))); } });
+    const gs = onWall(gen(), RX - 7.0, 1.15, RWALL, 0, 1.6); copyPose(grandma, gs); gs.g.rotation.y = Math.PI / 2; shade(gs, 0x5a4a3c);
     if (t < 10.6) cam([RX - 4.0, 1.7, 7.5], [RX - 4.0, 1.75, 7.0], [RX - 4.0, 1.9, -2.4], [RX - 4.0, 1.95, -2.4], ph(t, 8.02, 10.6), 52);
-    else cam([RX - 4.0, 1.75, 7.0], [RX - 3.6, 2.9, 5.0], [RX - 4.0, 1.95, -2.4], [RX - 3.6, 3.35, -4], ease(ph(t, 10.6, 11.3)), 54); } },
+    else cam([RX - 4.0, 1.75, 7.0], [RX - 3.4, 2.0, 6.4], [RX - 4.0, 1.95, -2.4], [RX - 3.4, 1.55, -4], ease(ph(t, 10.6, 11.3)), 54); } },
   // 5. Surprise parties never work: the shadows jump out before the guests do
   { s: 12.36, e: 16.08, f(lt, u, t) { roomTOD(3); partyDecor.visible = true;
     door.rotation.y = -1.6 * easeOutBack(ph(t, 12.9, 13.5));

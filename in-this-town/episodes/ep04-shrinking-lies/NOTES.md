@@ -54,3 +54,12 @@ A world-space ruler (`makeGauge(ft)`: yellow and white foot bands, inch ticks, n
 - A magnifying glass that really magnifies: put a scaled copy of the character behind the lens with cloned materials whose clippingPlanes form a cone from the camera through the lens rim. Set `renderer.localClippingEnabled = true` and update the planes in afterShot.
 - Hide crowd members within about 1.3 units of the final camera position in afterShot. This stops random crowd heads blocking the foreground.
 - Use a stepped growth helper (overshoot plus squash on each step) for size gags: `sizeAt(c, lt, [[t0, s1, dur], ...], s0)`.
+
+## Review round 1 fixes
+- 19b (61.3-63.9): Dev look point raised to y 1.7, so his head sits 39-45% down. The high angle is kept and FOCUS is on his face.
+- 19a (59.9-61.3): Dev now stands in the foreground as an over-the-shoulder shot, with his head about 45% down. The camera is pulled back, so giant Sam's hair has headroom.
+- 15/16 (48.6-50.9): cameras lowered. Sam's head is now 31-46% down and the 9 IN / 1 FT 9 IN plates are in frame.
+- 18c clock tower: Sam starts at scale 7.5 and the look tilts up to y 18.5 during the growth, so the overshoot no longer cuts his hair.
+- 13 halo close-up: gauge hidden. Splat: look lowered, so Sam sits higher in frame.
+- These shots were fixed for FACE UNDER CAPTION: car lot opening (customer), shot 6 opening (mondayGuy, camera pulled back to his eye level) and shot 7 opening (mayor, look moved toward him). In shot 17 the camera height now follows Sam's face (s*HT*0.85), clearing the mayor and Sam.
+- check 65.9: PROPS OK, FACES OK.
