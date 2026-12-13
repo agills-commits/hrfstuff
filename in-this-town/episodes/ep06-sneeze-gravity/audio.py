@@ -86,7 +86,7 @@ T.place(wind(3.4), 34.7, 0.8)
 for k, t in enumerate([35.75, 36.5, 37.25]): T.place(sniff(0.25), t + 0.2, 0.5)  # twitching
 # the chaos
 for t in (38.14, 39.70, 65.30): T.place(sneeze(0.3, 1.3), t - 0.25, 0.95)   # the spoken Achoos are sound effects now
-T.place(whoosh(1.6, 200, 3500), 38.3, 0.9)                           # into the sky
+T.place(whoosh(1.6, 200, 3500), 38.3, 0.5)                           # into the sky
 T.place(whoosh(0.8, 3500, 200), 39.95, 0.8); T.place(thud(0.6, 60), 40.7, 0.9); T.place(rumble(0.8), 40.7, 0.5)
 for n in range(6):
     T.place(boing(0.3, 200, 520), 41.58 + n * 0.46, 0.45)             # yo-yo

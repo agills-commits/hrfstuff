@@ -60,5 +60,5 @@ function renderAt(t) {
 window.renderAt = renderAt; window.CHARS = chars; window.CAM = camera;
 // a word shown for under 0.12 s (or zero length) flashes or vanishes: merge it with the next word ("THE WHOLE", "KAI LET")
 function mergeShortWords(w) { const out = []; for (let i = 0; i < w.length; i++) { const x = { ...w[i] }; const nx = w[i + 1];
-    if (nx && nx.s - x.s < 0.12 && (x.w + ' ' + nx.w).length <= 16 && !/[.!?]$/.test(x.w)) { w[i + 1] = { w: x.w + ' ' + nx.w, s: x.s, e: nx.e }; continue; } out.push(x); } return out; }
+    const j = x.w + ' ' + nx?.w; if (nx && nx.s - x.s < 0.18 && j.length <= (/[.!?]$/.test(x.w) ? 12 : 16)) { w[i + 1] = { w: x.w + ' ' + nx.w, s: x.s, e: nx.e }; continue; } out.push(x); } return out; }
 fetch(`/episodes/${EP}/words.json`).then(r => r.json()).then(w => { WORDS = mergeShortWords(w); return document.fonts.load('900 100px Inter'); }).then(() => { window.READY = true; });
