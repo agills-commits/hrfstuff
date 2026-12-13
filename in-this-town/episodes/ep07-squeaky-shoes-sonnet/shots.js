@@ -263,7 +263,7 @@ const SHOTS = [
     place(mailman, 4.6, SWK, 68.5, 0.42); mailman.setExpr(lt > 1.0 ? 'nervous' : 'smile'); mailman.armR.rotation.x = -0.5; mailman.hold(letter, 'R'); letter.position.set(0, -0.05, 0.1); letter.rotation.set(0, 0, 0); mailman.headG.rotation.y = Math.sin(t * 3) * 0.1;
     place(neighbor, 7.0, SWK, 71.0, -Math.PI / 2 - 0.3); neighbor.setExpr('happy'); neighbor.armR.rotation.x = -0.9; neighbor.armL.rotation.z = -0.15;
     dogAt(rex, 6.0, SWK, 70.0, -Math.PI / 2 - 0.5, 1.1); dogIdle(rex, t, 1.4); rex.userData.tongue.visible = true;
-    puff(6.5, 1.6 + (lt % 0.9) * 0.4, 70.0, lt % 0.9, 0.3, 0xff7aa8, 2, 0.9); puff(6.0, 1.8 + ((lt + 0.45) % 0.9) * 0.4, 70.6, (lt + 0.45) % 0.9, 0.3, 0xff7aa8, 2, 0.9); } },
+    fx.pop(t - lt + 0.25, 'AWW!', V([6.3, 2.9, 70.3]), { size: 0.6, color: '#ffd6e6', color2: '#ff5c93', text: '#7a1040', life: 1.1 }); /* a word, not pink cloud blobs */ } },
   // 6. mailman squeak, squeak
   { s: 7.7, e: 9.22, f(lt, u, t) { setTOD('day', V([5, 0, 69])); cam([-2.3, 1.5, 62.2], [-2.0, 1.5, 62.6], [4.6, 0.55, 68.5], [4.6, 0.55, 68.5], u, 54, 0, t);
     place(mailman, 4.6, SWK, 68.5, -Math.PI / 2 - 0.5); mailman.setExpr(lt > 0.4 ? 'yell' : 'nervous'); mailman.armR.rotation.x = -0.5; mailman.hold(letter, 'R'); letter.position.set(0, -0.05, 0.1); letter.rotation.set(0, 0, 0); sqt(mailman, 'mailman', t);
@@ -310,7 +310,7 @@ const SHOTS = [
     place(leo, -4.6, SWK, 99.2, Math.PI / 2 + 0.25, KID); leo.setExpr('smile'); leo.headG.rotation.y = Math.sin(t) * 0.1; dogAt(biscuit, -5.5, SWK, 98.2, Math.PI / 2 + 0.5, 1.0); dogIdle(biscuit, t, 1.4); } },
   // 16. THE GOLDEN SCOOTER pops in, lights flashing, and Biscuit is already pawing the horn
   { s: 26.0, e: 27.64, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([3.6, 1.5, 96.2], [3.2, 1.55, 96.6], [-0.2, 0.9, 102.6], [-0.2, 1.0, 102.6], u, 54);
-    const g = easeOutBack(clamp(lt / 0.4), 2.2); scAt(-1.6, RDY, 102.6, Math.PI - 0.5, Math.max(0.05, g) * 1.15); scLights(scooter, t, lt > 0.9); honkFx(scooter, t); if (lt < 0.6) puff(-1.6, 0.9, 102.6, lt, 1.2, 0xffd23f, 6, 0.6);
+    const g = easeOutBack(clamp(lt / 0.4), 2.2); scAt(-1.6, RDY, 102.6, Math.PI - 0.5, Math.max(0.05, g) * 1.15); scLights(scooter, t, lt > 0.9); honkFx(scooter, t); fx.sparkles(t - lt, V([-1.6, 1.0, 102.6]), { size: 1.1, color: '#ffd23f', n: 16, life: 0.6 }); fx.rings(t - lt, V([-1.6, 0.9, 102.6]), { size: 0.9, color: '#ffffff' }); /* no cloud over the scooter */
     dogAtHorn(biscuit, scooter, -2.27, 1.0 * Math.min(1, g)); dogIdle(biscuit, t, 1.8); paws(biscuit, t);
     place(kai, 0.0, RDY, 104.2, -1.94, KID); kai.setExpr('grin'); kai.armR.rotation.z = 1.0; kai.armR.rotation.x = -0.3;
     place(leo, -4.3, SWK, 100.2, Math.PI / 2 + 0.7, KID); leo.setExpr('nervous'); } },
@@ -394,7 +394,7 @@ const SHOTS = [
   // 37. my shoes went quiet (calm ring, sparkles, relief)
   { s: 58.83, e: 60.08, f(lt, u, t) { setTOD('day', V([-2, 0, 100])); cam([-0.9, 1.0, 97.3], [-1.3, 1.3, 98.0], [-2.0, 0.9, 100.6], [-2.0, 1.05, 100.6], ease(u), 48);
     place(leo, -2.0, RDY, 100.6, Math.atan2(-0.9 + 2.0, 97.3 - 100.6) + 0.15, KID); leo.setExpr(lt > 0.7 ? 'happy' : 'smile'); leo.armL.rotation.z = -0.1 - 0.2 * ease(lt); leo.armR.rotation.z = 0.1 + 0.2 * ease(lt); leo.headG.rotation.x = lerp(0.2, -0.1, ease(lt / 1.0));
-    ring(-2.0, 0.3, 100.6, lt, 1.4, 1.1); ring(-2.0, 0.3, 100.6, lt - 0.3, 1.2, 1.0); puff(-2.0, 0.35, 100.6, lt, 0.8, 0xfff2a8, 5, 1.2); place(kai, -0.2, RDY, 102.0, Math.PI + 0.9, KID); kai.setExpr('happy'); } },
+    ring(-2.0, 0.3, 100.6, lt, 1.4, 1.1); ring(-2.0, 0.3, 100.6, lt - 0.3, 1.2, 1.0); fx.sparkles(t - lt, V([-2.0, 0.35, 100.6]), { size: 0.7, color: '#ffffff', n: 10, life: 0.7 }); /* quiet shoes: no cloud on the feet */ place(kai, -0.2, RDY, 102.0, Math.PI + 0.9, KID); kai.setExpr('happy'); } },
   // 38. Biscuit hops on the scooter
   { s: 60.08, e: 61.5, f(lt, u, t) { setTOD('day', V([-1, 0, 101])); cam([1.4, 1.5, 95.6], [1.0, 1.5, 96.0], [-1.2, 1.0, 101.4], [-1.2, 1.0, 101.6], u, 54);
     scAt(-0.5, RDY, 101.9, 0, 1.15); scLights(scooter, t, lt > 0.6); const j = clamp((lt - 0.1) / 0.55); const jy = Math.sin(j * Math.PI) * 0.9;
