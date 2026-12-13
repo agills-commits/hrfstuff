@@ -53,3 +53,11 @@ Reused from the original: gym / living room / cafe / sign sets, the flattened-co
 - Impact stars and big flashes aimed at a sign cover its text: aim rings and sparkles at the icon above it.
 - Kid-height characters sit 3 to 6% lower in frame than adults in the same shot: check faces with `render.js check`, lower the look point.
 - fx effects anchored on a moving character need the position computed at t0 (easing at t0), not the end position.
+
+## Review round 1 fixes
+- Shot 11: TWEET! pop now sits beside the coach's head (right of and below the banner) so WINTER DANCE stays readable; ripples stay on the mouth; the whistle moves to his mouth for 31.4 to 32.1.
+- Shot 2: neighbour turned to camera, waves her right arm.
+- Shot 14: BEEP! pops size 0.9, moved off June (they land beside Theo's shadows). Robot shadows still read as blobs from above.
+- Shot 17: extra fill light on Theo (gymFill 40 near him); face is lighter but still a bit warm-dark.
+- Audio: fruitcake burp gain 0.4.
+- Hair: no per-episode workaround existed; June at 58.0 and 66.25, neighbour at 2.0, Theo at 64.0 look clean in stills.
