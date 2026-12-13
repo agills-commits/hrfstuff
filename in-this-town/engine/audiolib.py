@@ -175,6 +175,34 @@ def chime(f=1568, dur=1.2):
     return norm(x, 0.6)
 
 
+# ---------- channel theme pieces (original) ----------
+def mallet(m, d=0.35):
+    """Marimba/glock-like note: bright attack, quick decay."""
+    f = note(m); n = int(d * SR); t = np.arange(n) / SR
+    x = (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 4.0 * t) * np.exp(-t * 18) + 0.15 * np.sin(2 * np.pi * f * 10.0 * t) * np.exp(-t * 40))
+    return x * np.exp(-t * 7) * np.minimum(1, t / 0.002)
+
+def kick():
+    n = int(0.22 * SR); t = np.arange(n) / SR
+    f = 50 + 70 * np.exp(-t * 30); ph = 2 * np.pi * np.cumsum(f) / SR
+    return np.sin(ph) * np.exp(-t * 14)
+
+def clap():
+    n = int(0.16 * SR); t = np.arange(n) / SR; rng = np.random.default_rng(7)
+    x = bp(rng.standard_normal(n), 900, 2600) * (np.exp(-t * 30) + 0.6 * np.exp(-np.maximum(t - 0.012, 0) * 30) * (t > 0.012))
+    return x * 0.8
+
+def shaker():
+    n = int(0.06 * SR); t = np.arange(n) / SR; rng = np.random.default_rng(3)
+    return hp(rng.standard_normal(n), 6000) * np.exp(-t * 60) * np.minimum(1, t / 0.008)
+
+# "Town Theme": the channel's signature tune. C - Am - F - G, 8 bars, eighth-note melody (None = rest).
+THEME_PROG = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+THEME_MEL = [[76, 79, None, 76, 72, None, 74, 76], [72, None, 69, None, 72, 76, None, None],
+             [77, 81, None, 77, 72, None, 74, 77], [76, 74, None, 71, 67, None, None, None],
+             [79, None, 79, 81, 79, 76, None, 72], [69, 72, 76, None, 74, 72, None, None],
+             [77, None, 81, None, 79, 77, 76, 74], [74, None, 71, None, 72, None, None, None]]
+
 class Track:
     """Two timelines (sfx and music) of a fixed length; place() clips at the end."""
     def __init__(self, dur):
@@ -197,6 +225,28 @@ class Track:
                 for m in ch: self.mplace(cpluck(m, beat), t, 0.22 * gain)
             if b % 2 == 0: self.mplace(cpluck(mel[(b // 2) % len(mel)], beat * 1.2), t, 0.3 * gain)
             if bell and b % 2 == 1: self.mplace(bells(0.12), t, 0.12 * gain)
+            b += 1; t += beat
+
+    def theme(self, t0, t1, gain=1.0, bpm=116, drums=True, melody=True, transpose=0):
+        """The channel's signature theme: uke-style offbeat strums, pizzicato bass, mallet melody, light drums.
+        Use it as the main music bed in every episode (tense() for scary or suspense beats)."""
+        beat = 60 / bpm; e = beat / 2; b = 0; t = t0
+        while t < t1 - 0.05:
+            bar = b // 4; ch = [m + transpose for m in THEME_PROG[bar % 4]]; beat_in_bar = b % 4
+            # bass: root on 1 and 3, fifth on the "and" of 2
+            if beat_in_bar in (0, 2): self.mplace(cpluck(ch[0] - 12, beat * 0.9), t, 0.55 * gain)
+            if beat_in_bar == 1: self.mplace(cpluck(ch[0] - 5, e), t + e, 0.35 * gain)
+            # uke strum on every offbeat, notes staggered like a real strum
+            for i, m in enumerate(ch + [ch[0] + 12]): self.mplace(cpluck(m, e * 0.9), t + e + i * 0.012, 0.13 * gain)
+            if melody:
+                row = THEME_MEL[bar % 8]
+                for k in range(2):
+                    m = row[beat_in_bar * 2 + k]
+                    if m is not None: self.mplace(mallet(m + transpose, 0.4), t + k * e, 0.22 * gain)
+            if drums:
+                if beat_in_bar in (0, 2): self.mplace(kick(), t, 0.5 * gain)
+                if beat_in_bar in (1, 3): self.mplace(clap(), t, 0.22 * gain)
+                self.mplace(shaker(), t, 0.06 * gain); self.mplace(shaker(), t + e, 0.09 * gain)
             b += 1; t += beat
 
     def tense(self, t0, t1, root=45, bpm=118):

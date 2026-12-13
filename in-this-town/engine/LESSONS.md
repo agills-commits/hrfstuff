@@ -29,3 +29,6 @@ Every review finding that could happen again becomes a rule here. Builders read 
 ## Motion
 - No linear snaps: use easeInOutBack (wind-up + overshoot) for big actions, easeOutBack for pops and landings, settle() for wobble after impacts, squash() on landings, act(c, poseA, poseB, k) to blend poses.
 - Characters that stand still for more than ~1.5 s need some motion (head tilt, arm shift, expression change).
+
+## Music
+- Every episode uses the channel theme: `t.theme(t0, t1)` from audiolib as the main bed. `tense()` only for scary or suspense beats. Never copy other creators' audio.
