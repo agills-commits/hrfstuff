@@ -45,8 +45,18 @@ Music is the channel theme (`Track.theme`), with `tense()` for the ball drop (33
 - Shots 22-23: Theo's shadow slides to GX+4.0, turns to face front and covers its eyes with both palms (new coverFront()). Both wall shadows are raised 0.6 so they clear the real kids' heads. The camera re-centres, and June's shadow also appears in the loop's first half.
 - `render.js check 68.1`: PROPS OK, FACES OK.
 
+## Review round 2 fixes
+- 6.00 s camera pop: the second camera move in shot 3 now starts exactly where the first one ends (G(-4.45, 2.3, -5.75), aimed at G(-4.8, 2.1, -9.45), fov 46). No jump, and the DJ label stays in frame.
+- Principal shot (shot 20):
+  - Dropped the 62.78 punch.
+  - New camera: G(-5.3, 0.95, 3.05) to G(-5.6, 0.95, 2.95), aimed at y 2.35, fov 54 (was 50). The principal is fully in frame with his face about 53% down, and the worm shadow sits below the caption.
+  - A basketball hoop on the left wall fills the empty upper half. It shows only in this shot, so it never overlaps the slow-clap shadows.
+- Optional fixes:
+  - Robot/cartwheel section (40.0-43.9 s): 3 longer shadows 120 degrees apart instead of 5, so the figures no longer merge into a blob. The heart still uses 5.
+  - Slow clap: shadows shifted to z -3.1/-0.7/1.7 and the aim moved toward the nearest one. All three are now in frame (the nearest's arms just touch the left edge at the very end).
+- `render.js check 68.1`: PROPS OK, FACES OK.
+
 ## Unresolved / weaker spots
-- In the slow-clap shot, the nearest of the three shadows is cut off at the left edge by the oblique camera.
 - Silhouette arms are single straight segments, so cover-eyes and clap poses read through arm placement, not hands.
 - Shot 10 shows real sun shadows going a different direction than in shot 9.
 

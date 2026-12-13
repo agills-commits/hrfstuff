@@ -485,7 +485,8 @@ const SHOTS = [
   // 4. "Now the chair just goes with you." chair and customer land on the roof of a van on the ring road
   { s: HIC.barber.pop + 0.06, e: 5.95, f(lt, u, t) { setTOD('day', V([van.position.x, 0, van.position.z])); crowdIdle(t, 0, 12); clearNear(van.position.x, van.position.z, 7);
     van.updateMatrixWorld(true); const p = VANROOF.clone(); van.localToWorld(p); bchair.position.copy(p); bchair.rotation.y = van.rotation.y + Math.PI / 2;
-    custInChair(t); cust.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(cust, lt - 0.02); 
+    custInChair(t); cust.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(cust, lt - 0.02); cust.g.scale.x = Math.min(cust.g.scale.x, 1); cust.g.scale.z = Math.min(cust.g.scale.z, 1); // seated: no sideways overshoot into the backrest
+    
     if (lt > 0.6) cust.headG.rotation.y = Math.sin((lt - 0.6) * 2.5) * 0.4;
     const sd = new THREE.Vector3(1, 0, 0).applyAxisAngle(V([0, 1, 0]), van.rotation.y), f = new THREE.Vector3(0, 0, 1).applyAxisAngle(V([0, 1, 0]), van.rotation.y);
     const cx = p.x + sd.x * 7.2 + f.x * 1.2, cz = p.z + sd.z * 7.2 + f.z * 1.2; cam([cx + sd.x * 1.3, 3.3, cz + sd.z * 1.3], [cx + sd.x * 0.9, 3.35, cz + sd.z * 0.9], [p.x, 4.25, p.z], [p.x, 4.3, p.z], u, 48); } },

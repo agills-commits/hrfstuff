@@ -160,6 +160,13 @@ const SNK = { x: 10.9, z: -1.2 };
 // disco ball + cord
 const disco = makeDisco(0.75); gym.add(disco); const discoCord = box(0.03, 1, 0.03, '#cccccc', 0, 0, 0, gym);
 const BALL = { x: 0.6, y: 7.0, z: -3 };
+// basketball hoop on the left wall (only shown in the principal shot, so it never collides with the slow-clap shadows)
+const hoop = new THREE.Group(); hoop.position.set(-GW / 2, 0, 2.3); gym.add(hoop); hoop.visible = false;
+{ box(0.5, 0.12, 0.12, '#55555f', 0.25, 5.0, 0, hoop); box(0.1, 1.25, 1.9, '#ffffff', 0.55, 4.75, 0, hoop); box(0.12, 0.5, 0.7, '#ffffff', 0.56, 4.55, 0, hoop);
+  for (const [w, h, y, z] of [[0.08, 1.33, 4.75, 0.95], [0.08, 1.33, 4.75, -0.95], [0.08, 0.08, 5.4, 0], [0.08, 0.08, 4.1, 0]]) box(0.13, h, z ? 0.08 : 1.98, '#e63946', 0.56, y, z, hoop);
+  for (const [h, y, z] of [[0.52, 4.55, 0.35], [0.52, 4.55, -0.35]]) box(0.14, h, 0.06, '#e63946', 0.57, y, z, hoop); box(0.14, 0.06, 0.76, '#e63946', 0.57, 4.81, 0, hoop); box(0.14, 0.06, 0.76, '#e63946', 0.57, 4.29, 0, hoop);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.035, 8, 24), mat('#ff7b00')); rim.rotation.x = Math.PI / 2; rim.position.set(0.98, 4.2, 0); hoop.add(rim);
+  const net = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.2, 0.45, 12, 1, true), mat('#ffffff', { wireframe: true })); net.position.set(0.98, 3.97, 0); hoop.add(net); }
 // dance decor: a lighting truss with coloured can lights behind the ball, and string lights fanning out from the ball's ceiling hook
 { const tr = new THREE.Group(); tr.position.set(0, 9.15, -5.6); gym.add(tr); const cols = ['#ff4fd8', '#4fc3ff', '#ffd166', '#7dff6a', '#ff6b6b', '#b98cff'];
   for (const [y, z] of [[0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]]) box(19, 0.09, 0.09, '#4a4a58', 0, y, z, tr);
@@ -315,7 +322,7 @@ function heartRing(m, list, k, fromX, fromZ, len, y = 0.05) { m.updateMatrixWorl
 function frameReset() {
   genI = 0; spotI = 0; lsI = 0;
   for (const s of SHADOWS) shade(s, 0x2a2238, 1);
-  SPL.forEach(g => { g.visible = false; });
+  SPL.forEach(g => { g.visible = false; }); hoop.visible = false;
   heartA.visible = heartB.visible = false; bball.visible = false; bigCloud.visible = false; partyDecor.visible = false;
   sun.castShadow = true; gymFill.intensity = 0; gymKeyA.intensity = gymKeyB.intensity = 0; roomLight.intensity = 0;
   disco.visible = false; discoCord.visible = false; ground.visible = true; cake.scale.setScalar(1);
@@ -332,7 +339,7 @@ function juneStand(expr) { place(june, GX + J[0], 0.02, J[1], -Math.PI / 2 - 0.3
 // Theo and June at the back-wall dance spot
 function couple(t, sway = 0) { place(june, GX + 2.0 + sway, 0.02, -8.4, Math.PI / 2, KID); place(theo, GX + 3.0 + sway, 0.02, -8.4, -Math.PI / 2 + 0.35, KID); }
 
-const PUNCH = [6.74, 10.9, 14.96, 24.8, 27.3, 30.36, 34.0, 39.6, 41.96, 44.52, 46.04, 48.24, 53.36, 56.94, 59.28, 62.78, 66.36];
+const PUNCH = [6.74, 10.9, 14.96, 24.8, 27.3, 30.36, 34.0, 39.6, 41.96, 44.52, 46.04, 48.24, 53.36, 56.94, 59.28, 66.36];
 const SHOTS = [
   // 1. HOOK: the school DJ grins and gives a thumbs-up while his shadow climbs out the gym window
   { s: 0, e: 1.5, f(lt, u, t) { hookDJ(lt); } },
@@ -349,7 +356,7 @@ const SHOTS = [
       if (t > 5.3) c.headG.rotation.z = 0.5 * ease(ph(t, 5.3, 5.8)); }
     else djClimb(ph(t, 6.1, 7.95) * 0.98, t);
     if (t < 6.0) { cam(G(-4.3, 2.3, -5.4), G(-4.45, 2.3, -5.75), G(-4.75, 2.2, -9.45), G(-4.8, 2.1, -9.45), ph(t, 3.06, 6.0), 46); FOCUS = V([GX - 4.65, 1.9, -8.6]); }
-    else cam(G(-4.5, 2.35, -6.0), HOOK_CAM[1], G(-4.9, 2.35, -9.45), HOOK_CAM[3], ease(ph(t, 6.0, 6.8)), lerp(46, 50, ph(t, 6.0, 6.8))); } },
+    else cam(G(-4.45, 2.3, -5.75), HOOK_CAM[1], G(-4.8, 2.1, -9.45), HOOK_CAM[3], ease(ph(t, 6.0, 6.8)), lerp(46, 50, ph(t, 6.0, 6.8))); } },
   // 4. Grandma's fruitcake: everyone smiles... and every shadow gags
   { s: 8.02, e: 12.36, f(lt, u, t) { roomTOD(-3.4);
     place(grandma, RX - 5.6, 0.02, -1.5, Math.PI / 2 - 0.3); grandma.setExpr('happy'); grandma.armR.rotation.x = -1.45 + settle(lt, 7, 3) * 0.1; grandma.hold(cake, 'R'); cake.position.set(0, -0.05, 0.05); cake.rotation.set(1.45, 0, 0);
@@ -441,21 +448,21 @@ const SHOTS = [
     place(theo, GX + 4.5, 0.02, 0.4, Math.PI / 2 + 0.5, KID); theo.setExpr(t > 44.4 ? 'happy' : 'shock'); for (let j = 0; j < 4; j++) { const s = onGround(theoSh[j], GX + 4.5, 0.045, 0.4, 0.4 + j * Math.PI / 2, 0.6, KID); copyPose(theo, s); shade(s, 0x231820); }
     const C = [GX + 7.5, 9.0, 4.9], hk = easeOutBack(ph(t, 43.9, 44.45), 1.6), H = heartAway(C[0], C[2], GX + J[0], J[1], 1.9);
     if (t > 43.88) { heartFloor(heartA, H.x, 0.04, H.z, H.h, 2.3 * Math.max(0.05, hk)); heartA.material.color.set(0x231820); heartRing(heartA, juneSh.slice(0, 5), ease(ph(t, 43.88, 44.3)), GX + J[0], J[1], 0.75); juneSh.slice(0, 5).forEach(s => shade(s, 0x231820)); }
-    else for (let j = 0; j < 5; j++) { const base = 0.3 + j * Math.PI * 2 / 5; let s;
-      if (t < 42.72) { s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base, 1.35, KID); if (t < 40.3) copyPose(june, s); else robot(s, t - 40.3); }
-      else { const k = ph(t, 42.72, 43.88); s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base + k * 1.6, 1.3, KID); cartwheel(s, -k * Math.PI * 4); }
+    else for (let j = 0; j < 3; j++) { const base = 0.75 + j * Math.PI * 2 / 3; let s;
+      if (t < 42.72) { s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base, 1.55, KID); if (t < 40.3) copyPose(june, s); else robot(s, t - 40.3); }
+      else { const k = ph(t, 42.72, 43.88); s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base + k * 1.6, 1.45, KID); cartwheel(s, -k * Math.PI * 4); }
       shade(s, 0x231820); }
     cam(C, [C[0] - 0.2, C[1] + 0.2, C[2] + 0.2], G(J[0] - 0.3, 0, J[1] + 0.3), G(J[0] - 0.8, 0, J[1] - 0.5), ease(ph(t, 42.9, 44.2)), 52); } },
   // 15. The whole gym turned around. Every shadow in the room started slow-clapping.
   { s: 45.13, e: 49.22, f(lt, u, t) { gymDance(-2, 4, -1, 16); hangBall(t); discoSpots(t * 0.35);
     const turn = i => lerp(-Math.PI / 2, Math.PI / 2, easeInOutBack(ph(t, 45.6 + (i % 5) * 0.08, 46.15 + (i % 5) * 0.08), 1.6));
     dancers(t < 45.6 ? t : 45.6, 14, t * 0.35, turn); for (let i = 0; i < 14; i++) { const k = crowd[i]; if (t > 45.7) { k.setExpr('shock'); k.armL.rotation.set(0, 0, 0); k.armR.rotation.set(0, 0, 0); k.hips.position.y = 0.8; k.headG.rotation.z = 0; k.hips.rotation.z = 0; } }
-    for (let i = 0; i < 3; i++) { const s = onWall(gen(), GX - GW / 2 + 0.035, 0.02, -2.3 + i * 2.5, Math.PI / 2, 1.85); shade(s, 0x1c1524);
+    for (let i = 0; i < 3; i++) { const s = onWall(gen(), GX - GW / 2 + 0.035, 0.02, -3.1 + i * 2.4, Math.PI / 2, 1.85); shade(s, 0x1c1524);
       s.g.rotation.y = -Math.PI / 2 * ease(ph(t, 46.0 + i * 0.1, 46.5 + i * 0.1));
       if (t < 46.9) { s.armR.rotation.z = 0.2; s.armL.rotation.z = -0.2; } else profileClap(s, t - 46.9, 1.0, i * 0.04); }
     place(june, GX + 7.4, 0.02, 0.6, -Math.PI / 2, KID); june.setExpr('nervous');
     if (t < 46.8) cam(G(10.8, 2.3, 0.4), G(10.4, 2.35, 0.3), G(-2, 1.5, -0.3), G(-2, 1.55, -0.3), ph(t, 45.13, 46.8), 48);
-    else cam(G(-4.6, 1.7, 6.0), G(-5.1, 1.8, 5.7), G(-13, 2.6, 0.2), G(-13, 2.7, 0.2), ph(t, 46.8, 49.22), 52); } },
+    else cam(G(-4.6, 1.7, 6.0), G(-5.1, 1.8, 5.7), G(-13, 2.6, 0.3), G(-13, 2.7, 0.3), ph(t, 46.8, 49.22), 52); } },
   // 16. I wanted to melt into the floor. I hid behind the snack table. My shadows did not.
   { s: 49.22, e: 54.01, f(lt, u, t) { gymDance(SNK.x - 2.5, 3, SNK.z - 1, 20); hangBall(t); discoSpots(t * 0.35);
     const mk = ease(ph(t, 49.6, 50.3)) * (1 - ease(ph(t, 50.8, 51.1)));
@@ -497,12 +504,12 @@ const SHOTS = [
     else cam(G(2.5, 1.5, -5.1), G(2.6, 1.6, 0.6), G(2.5, 1.55, -8.4), G(2.6, 1.75, -11), ease(ph(t, 58.45, 59.0)), 50); } },
   // 20. Even the principal was smiling. His shadow was doing the worm.
   { s: 59.99, e: 63.39, f(lt, u, t) { gymDance(-10, 3, 2.6, 22); hangBall(t); discoSpots(t * 0.35);
-    place(principal, GX - 11.4, 0.02, 3.5, Math.PI / 2 + 0.25); crossArms(principal); principal.setExpr(t > 60.9 ? 'happy' : 'smile'); principal.headG.rotation.z = Math.sin(t * 2.2) * 0.07;
+    place(principal, GX - 11.4, 0.02, 3.5, Math.PI / 2 + 0.25); hoop.visible = true; crossArms(principal); principal.setExpr(t > 60.9 ? 'happy' : 'smile'); principal.headG.rotation.z = Math.sin(t * 2.2) * 0.07;
     littleShadows(GX - 11.4, 3.5, 5, t * 0.35, 1, 0.6);
     const wx = GX - GW / 2 + 0.035;
     if (t < 61.7) { const s = onWall(prinSh, wx, 0.02, 2.6, Math.PI / 2, 1.0); copyPose(principal, s); s.g.rotation.y = 0.25; shade(s, 0x1c1524); }
     else { const k = ph(t, 61.7, 63.39), lay = easeOutBack(ph(t, 61.7, 62.05)); const s = onWall(prinSh, wx, 0.02 + 0.24 * lay + Math.abs(Math.sin(t * 7)) * 0.06 * lay, lerp(0.9, 1.5, k), Math.PI / 2, 1.0, Math.PI / 2 * lay); s.g.rotation.y = -Math.PI / 2; worm(s, t); shade(s, 0x1c1524); }
-    cam(G(-5.6, 0.55, 2.7), G(-5.9, 0.55, 2.6), G(-13, 2.35, 2.5), G(-13, 2.35, 2.4), u, 50); } },
+    cam(G(-5.3, 0.95, 3.05), G(-5.6, 0.95, 2.95), G(-13, 2.35, 2.75), G(-13, 2.35, 2.65), u, 54); } },
   // 21. Then Theo said, "You're a really good dancer."
   { s: 63.39, e: 65.83, f(lt, u, t) { gymDance(2.5, 3, -6, 20); hangBall(t); discoSpots(t * 0.35);
     couple(t); theo.setExpr('grin'); thumbsUp(theo, 'R', ease(ph(t, 64.5, 64.9))); theo.headG.rotation.z = Math.sin(t * 2.4) * 0.06; june.setExpr(t > 64.9 ? 'happy' : 'smile');

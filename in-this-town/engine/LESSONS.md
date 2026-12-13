@@ -24,6 +24,9 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Measure Kenney assets (Box3 or raycast) before placing people near them. Plaza fountain: solid 2.7 m centre jet, water ring r 1.25 to 1.85, surface y about 1.0. (Ep 5)
 - A stem prop (flower) held in a hand needs about PI rotation on x, or it points back up the arm. (Ep 6)
 - Turn off default decor that contradicts the episode rule (no flowers in a no-flower town). Index seed arrays with ((i % N) + N) % N. (Ep 6)
+- Plaza lamp posts sit at r = 15.6 (keep cameras away from r 14 to 17); street gardens reach x = +-7.75; distant building signs clip at frame edges, so show them only when needed. (Ep 4)
+- A sign that slides off-frame in one fast shot can simply be hidden for that shot. (Ep 4)
+- Real magnifying glass: a scaled copy behind the lens with clippingPlanes in a cone from the camera through the rim (renderer.localClippingEnabled, update in afterShot). Stepped growth helper sizeAt() for size gags. (Ep 4)
 
 ## Camera
 - 9:16 is narrow: at fov 50 the horizontal view is only about 29 degrees. Two subjects fit only if they are within about 12 degrees of each other from the camera: pull the camera back rather than widening fov.
@@ -39,6 +42,10 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - No PUNCH zoom in shots whose subject is a sign. Signs off the look point need FOCUS on them. (Ep 6)
 - Before a close-up from a 'who + forward * d' formula, check nobody stands in front of the subject; pick front-row subjects. (Ep 6)
 - Filter instanced particles by distance to the final camera in afterShot so nothing passes through the lens. (Ep 6)
+- Horizontal half-width at a distance: tan(vfov/2) * 0.5625 * d (about 0.24 * d at fov 46). Check every subject and sign against it. (Ep 4)
+- A sign or readout beside a character: frame from the far arm to the far edge of the plate. (Ep 4)
+- Tiny or low-angle subjects: aim the look point at them so they sit above the caption band. (Ep 4)
+- Hide crowd members within about 1.3 units of the final camera in afterShot. (Ep 4)
 
 ## Story on screen
 - At every line, whoever or whatever the narration names must be on screen and readable at that moment (Ruby when "Ruby", the cocoa when "cocoa", the plow when "plows honk").
