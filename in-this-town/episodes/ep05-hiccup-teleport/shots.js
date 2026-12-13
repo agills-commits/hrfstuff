@@ -68,14 +68,14 @@ function hicJolt(c, a) { // a: 0..0.32 s into the hiccup
 function vanish(c, age, base = 1) {
   const p = c.g.position, cy = p.y + BODY * base;
   if (age > -0.32 && age < 0) hicJolt(c, age + 0.32);
-  if (age >= 0) { const k = clamp(age / 0.14); const sx = base * Math.pow(1 - k, 1.3) * (1 + 0.35 * Math.sin(k * Math.PI)), sy = base * (1 + 0.5 * k); c.g.scale.set(sx, sy, sx); if (k >= 1) c.g.visible = false; c.setExpr('shock'); }
+  if (age >= 0) { const k = clamp(age / 0.14); const sx = base * Math.pow(1 - k, 1.3) * (1 + 0.35 * Math.sin(k * Math.PI)), sy = base * (1 + 0.5 * k); c.g.scale.set(sx, sy, sx); for (const q of c.held) if (sx < 0.35 * base) q.visible = false; if (k >= 1) c.g.visible = false; c.setExpr('shock'); }
   tele(p.x, cy, p.z, age, base);
 }
 function appear(c, age, base = 1) {
   const p = c.g.position;
   if (age < 0) { c.g.visible = false; return; }
   const k = clamp(age / 0.3), s = easeOutBack(k, 2.2);
-  c.g.scale.set(base * s, base * (0.45 + 0.55 * s + 0.4 * (1 - k)), base * s);
+  c.g.scale.set(base * s, base * (0.45 + 0.55 * s + 0.4 * (1 - k)), base * s); for (const q of c.held) if (s < 0.35) q.visible = false;
   p.y += 0.35 * Math.pow(1 - k, 2) * base;
   if (k >= 1) squash(c, age - 0.3, 0.18);
   tele(p.x, p.y + BODY * base, p.z, age, base);
@@ -333,13 +333,14 @@ const fountainLight = new THREE.PointLight(0xffd9b0, 0, 14, 1.2); fountainLight.
 const MOMF = [0, 0.62, 1.55];   // Mom standing in the fountain basin, water to her shins
 
 // the family gathered round Grandpa after the hug (everyone faces him)
-const GP = [HX - 0.7, 42.9];
+const GP = [HX - 0.7, 44.6];
 function faceTo(c, x, z) { c.g.rotation.y = Math.atan2(x - c.g.position.x, z - c.g.position.z); }
-function famCircle(t) {
-  place(grandpa, GP[0], 0.05, GP[1], 0.75); idle(grandpa, t);
-  for (const [c, x, z, s] of [[mom, HX + 0.8, 44.2, 1], [dad, HX + 1.85, 43.8, 1], [ray, HX + 1.5, 45.2, RAY], [nia, HX + 0.45, 45.3, KID]]) { place(c, x, 0.05, z, 0, s); faceTo(c, GP[0], GP[1]); idle(c, t); }
+function famCircle(t, gp = GP) {
+  place(grandpa, gp[0], 0.05, gp[1], gp === GP ? 0.1 : 0.7); idle(grandpa, t);
+  for (const [c, x, z, s] of [[mom, HX + 0.8, 45.9, 1], [dad, HX + 1.85, 45.5, 1], [ray, HX + 1.5, 46.9, RAY], [nia, HX + 0.45, 47.0, KID]]) { place(c, x, 0.05, z, 0, s); faceTo(c, gp[0], gp[1]); idle(c, t); }
 }
-function niaCam(u) { cam([HX - 0.2, 1.55, 43.75], [HX - 0.15, 1.55, 43.9], [HX + 0.45, 1.36, 45.3], [HX + 0.45, 1.36, 45.3], u, 44); }
+const GP2 = [HX - 1.3, 44.9];
+function niaCam(u) { cam([HX - 0.4, 1.62, 44.6], [HX - 0.38, 1.6, 44.8], [HX + 0.45, 1.36, 47.0], [HX + 0.45, 1.36, 47.0], u, 40); }
 // ---------- HOOK: the barber hiccup, the pop, the bathtub ----------
 const CHAIR = [BX, 0.42, BZ - 1.2];
 const TUB = [AX + 1.0, -0.03, AZ - 2.4];
@@ -362,6 +363,7 @@ let FLASH = 0;
 function postDraw() { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
 function frameReset() {
   spI = flI = drI = 0; for (const s of sparkPool) s.visible = false; for (const s of flashPool) s.visible = false; for (const s of dropPool) s.visible = false;
+  for (const q of [clippers, towel, book, bouquet, letter, milk, drumstick]) q.visible = true;
   ONMOON = false; town.visible = true; fountainLight.intensity = 0; for (const c of clouds) c.visible = true; FLASH = 0;
 }
 function afterShot() {
@@ -376,7 +378,7 @@ function popper(c, from, to, tp, t, base = 1) { // from/to: [x, y, z, ry, pose]
   if (age < 0.16) vanish(c, age, base); else { appear(c, age - 0.16, base); }
 }
 
-const PUNCH = [4.46, 5.46, 7.36, 12.12, 14.7, 16.54, 21.2, 24.6, 28.84, 35.46, 36.98, 39.88, 42.46, 44.38, 50.94, 53.14, 56.76, 57.86, 59.98, 63.44, 65.52, 67.1];
+const PUNCH = [5.46, 7.36, 12.12, 14.7, 16.54, 21.2, 24.6, 28.84, 35.46, 36.98, 39.88, 42.46, 44.38, 50.94, 53.14, 56.76, 57.86, 59.98, 63.44, 65.52, 67.1];
 const SHOTS = [
   // 1a. HOOK: half a haircut at the barber, hic, POP, he lands in a stranger's bathtub
   { s: 0, e: 1.5, f(lt, u, t) { hook(lt); } },
@@ -406,7 +408,7 @@ const SHOTS = [
   { s: 8.15, e: 9.96, f(lt, u, t) { setTOD('day', V([0, 0, -9])); wedding.visible = true; clearNear(0, W0 + 3, 7);
     place(groom, 0.6, 0.03, W0 + 0.5, -Math.PI / 2 + 0.5); place(bride, -0.6, 0.03, W0 + 0.5, Math.PI / 2 - 0.5); place(officiant, 0, 0.03, W0 - 0.7, 0); officiant.armL.rotation.x = -1.0; officiant.hold(book, 'L');
     bride.armR.rotation.x = -0.7; bride.hold(bouquet, 'R'); for (const c of [groom, bride, officiant]) idle(c, t);
-    cam([2.5, 2.05, W0 + 8.0], [2.3, 2.0, W0 + 7.3], [0.6, 1.55, W0 + 0.6], [0.6, 1.55, W0 + 0.6], u, 48); } },
+    cam([2.55, 2.1, W0 + 9.3], [2.5, 2.05, W0 + 8.9], [1.15, 1.55, W0 + 0.6], [1.15, 1.55, W0 + 0.6], u, 52); } },
   // 3b. the groom sneaks a sip, hic, pop
   { s: 9.96, e: 10.95, f(lt, u, t) { setTOD('day', V([0, 0, -9])); wedding.visible = true; clearNear(0, W0 + 3, 7);
     place(groom, 0.6, 0.03, W0 + 0.5, -Math.PI / 2 + 0.5); place(bride, -0.6, 0.03, W0 + 0.5, Math.PI / 2 - 0.5); place(officiant, 0, 0.03, W0 - 0.7, 0); officiant.armL.rotation.x = -1.0; officiant.hold(book, 'L');
@@ -434,13 +436,13 @@ const SHOTS = [
     place(lampMan, hx, 0.03, hz, a + Math.PI); lampMan.setExpr(lt > 0.3 ? 'happy' : 'shock'); appear(lampMan, lt - 0.02); clearNear(hx, hz, 4);
     cam([Math.sin(a) * 15.2, 1.9, Math.cos(a) * 15.2 + 0.6], [Math.sin(a) * 15.6, 1.9, Math.cos(a) * 15.6 + 0.6], [hx, 1.4, hz], [hx, 1.4, hz], u, 46); } },
   // 4c. "That's why the mailman wears a gorilla mask"
-  { s: 15.22, e: 17.55, f(lt, u, t) { setTOD('day', V([5, 0, 50])); mailbox.visible = true; crowdStreet(t, 70, 120);
-    place(mailboxGuy, 4.1, 1.91, 50, Math.PI - 0.6); sit(mailboxGuy); mailboxGuy.legL.rotation.x = -1.2; mailboxGuy.legR.rotation.x = -1.3; idle(mailboxGuy, t);
-    if (lt < 1.3) { const done = walkLine(mailman, 5.4, 57.5, 5.4, 52.0, lt * 1.6 + 1.0, 0.16); mailman.armL.rotation.x = -0.6; mailman.hold(letter, 'L'); mailboxGuy.setExpr('smile');
-      cam([7.6, 2.5, 60.2], [7.3, 2.45, 59.4], [4.5, 2.25, 50.5], [4.5, 2.25, 50.5], lt / 1.3, 46); }
-    else { const l2 = lt - 1.3; place(mailman, 5.4, 0.16, 51.6, Math.PI + 0.75); booPose(mailman, l2 / 0.3, t); mailman.setExpr('smile'); mailman.hold(letter, 'L');
+  { s: 15.22, e: 17.55, f(lt, u, t) { setTOD('day', V([5, 0, 50])); mailbox.visible = true; crowdStreet(t, 70, 120); clearNear(5.5, 47, 8);
+    place(mailboxGuy, 4.1, 1.91, 50, Math.PI - 0.6); sit(mailboxGuy); if (lt > 1.3) mailboxGuy.g.rotation.y = 3.06; mailboxGuy.legL.rotation.x = -1.2; mailboxGuy.legR.rotation.x = -1.3; idle(mailboxGuy, t);
+    if (lt < 1.3) { walkLine(mailman, 2.9, 58.5, 2.9, 51.0, lt * 1.6 + 0.5, 0.06); mailman.armL.rotation.x = -0.6; mailman.hold(letter, 'L'); mailboxGuy.setExpr('smile');
+      cam([1.6, 2.5, 62.4], [1.8, 2.45, 61.6], [3.6, 2.2, 50.5], [3.6, 2.2, 50.5], lt / 1.3, 46); }
+    else { const l2 = lt - 1.3; place(mailman, 2.9, 0.06, 51.0, 2.91); booPose(mailman, l2 / 0.3, t); mailman.setExpr('smile'); mailman.hold(letter, 'L');
       mailboxGuy.setExpr(l2 > 0.2 ? 'shock' : 'smile'); if (l2 > 0.2) armsUp(mailboxGuy, t, 1.5); if (l2 > 0.5) vanish(mailboxGuy, l2 - 0.62);
-      cam([6.9, 2.5, 42.4], [6.85, 2.5, 42.8], [4.75, 2.4, 50.6], [4.75, 2.4, 50.6], l2 / 1.0, 46); } } },
+      cam([4.7, 2.0, 41.4], [4.7, 2.0, 41.9], [3.35, 1.85, 50.6], [3.35, 1.85, 50.6], l2 / 1.0, 40); } } },
   // 5a. "But there's one rule."
   { s: 17.55, e: 18.68, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); standGrandpa(1); grandpa.setExpr('grin'); grandpa.armR.rotation.set(0, 0, 2.5 + Math.sin(t * 6) * 0.15); grandpa.armL.rotation.set(-0.4, 0, -0.2); idle(grandpa, t);
     cam([HX + 0.5, 2.0, 37.6], [HX + 0.3, 2.0, 37.1], [HX, 1.85, 34.4], [HX, 1.85, 34.4], u, 46); } },
@@ -515,7 +517,7 @@ const SHOTS = [
   { s: 43.5, e: 46.32, f(lt, u, t) { moonLight(V([MX, 0, MZ])); moonSet.visible = true;
     const y = mY(MX, MZ) + Math.abs(Math.sin(lt * 1.6)) * 0.12; place(ray, MX, y, MZ, 0.15, RAY); milkInHand(ray, 0.1); ray.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(ray, lt - 0.05, RAY); idle(ray, t);
     if (lt < 1.4) cam([MX + 1.5, 2.6, MZ + 7.5], [MX + 1.3, 2.4, MZ + 6.6], [MX, 2.4, MZ], [MX, 2.4, MZ], lt / 1.4, 48);
-    else cam([MX + 1.0, 2.2, MZ + 3.6], [MX + 0.9, 2.15, MZ + 3.2], [MX + 0.25, 1.85, MZ + 0.2], [MX + 0.25, 1.85, MZ + 0.2], (lt - 1.4) / 1.4, 44); } },
+    else cam([MX + 1.1, 2.3, MZ + 4.2], [MX + 1.0, 2.25, MZ + 3.8], [MX + 0.25, 1.95, MZ + 0.2], [MX + 0.25, 1.95, MZ + 0.2], (lt - 1.4) / 1.4, 44); } },
   // 13a. "Only Grandpa and I were left."
   { s: 46.32, e: 48.0, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); seatGrandpa(); grandpa.setExpr('grin'); idle(grandpa, t); seat(nia, 1, 0, KID, 0.18); nia.setExpr('deadpan'); idle(nia, t);
     cam([HX, 3.8, 46.5], [HX, 3.4, 45.2], [HX, 1.3, 36.5], [HX, 1.3, 36.0], u, 48); } },
@@ -535,7 +537,7 @@ const SHOTS = [
   { s: 51.86, e: 53.42, f(lt, u, t) { setTOD('sunset', V([0, 0, 0])); crowdIdle(t, 0, 10, 2, 99); clearNear(0, 2, 5);
     fountainLight.intensity = 30; place(mom, ...MOMF, -0.3); mom.setExpr('deadpan'); mom.armL.rotation.z = -0.5; mom.armR.rotation.z = 0.5; idle(mom, t); vanish(mom, lt - 1.28);
     place(nia, -1.45, 0.3, 2.95, 2.4, KID); appear(nia, lt - 0.06, KID); if (lt > 0.85) { booPose(nia, (lt - 0.88) / 0.2, t); mom.setExpr('shock'); } else nia.setExpr('smug');
-    cam([-0.4, 2.5, 8.2], [-0.5, 2.45, 7.6], [-0.6, 1.75, 2.0], [-0.6, 1.75, 2.0], u, 46); } },
+    cam([-0.75, 2.5, 8.4], [-0.85, 2.45, 7.8], [-0.85, 1.75, 2.0], [-0.85, 1.75, 2.0], u, 46); } },
   // 15b. "...popped home." Mom lands back at the dinner table
   { s: 53.42, e: 54.08, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); seatGrandpa(); grandpa.setExpr('happy');
     place(mom, HX - 0.6, 0.05, 44.4, 0.1); mom.setExpr(lt > 0.3 ? 'happy' : 'shock'); appear(mom, lt - 0.03); mom.armL.rotation.z = -2.4 * ease((lt - 0.3) / 0.2); mom.armR.rotation.z = 2.4 * ease((lt - 0.3) / 0.2);
@@ -556,7 +558,7 @@ const SHOTS = [
   // 16b. "I yelled boo."
   { s: 56.44, e: 57.0, f(lt, u, t) { moonLight(V([MX, 0, MZ])); moonSet.visible = true; place(ray, MX, mY(MX, MZ), MZ, 0.15, RAY); milkInHand(ray, 0.1); ray.setExpr('deadpan');
     place(nia, MX - 1.5, mY(MX - 1.5, MZ + 0.8), MZ + 0.8, 1.35, KID); booPose(nia, lt / 0.18, t);
-    cam([MX - 0.75, 1.6, MZ + 4.6], [MX - 0.75, 1.6, MZ + 4.3], [MX - 0.75, 1.4, MZ + 0.5], [MX - 0.75, 1.4, MZ + 0.5], u, 46); } },
+    cam([MX - 0.75, 1.7, MZ + 6.0], [MX - 0.75, 1.7, MZ + 5.6], [MX - 0.75, 1.45, MZ + 0.4], [MX - 0.75, 1.45, MZ + 0.4], u, 46); } },
   // 16c. "Uncle Ray screamed." slow moon jump, milk floating out of the glass
   { s: 57.0, e: 58.42, f(lt, u, t) { moonLight(V([MX, 0, MZ])); moonSet.visible = true; const j = Math.sin(clamp(lt / 1.4) * Math.PI) * 1.1;
     place(ray, MX, mY(MX, MZ) + j, MZ, 0.15, RAY); milkInHand(ray, 0.1); ray.setExpr('shock'); armsUp(ray, t, 1); ray.armR.rotation.set(-1.4, 0, 0.9); ray.legL.rotation.x = 0.4; ray.legR.rotation.x = -0.3;
@@ -591,16 +593,16 @@ const SHOTS = [
     for (const c of [mom, dad, ray, nia]) { c.setExpr(lt > 1.6 ? 'shock' : 'smile'); if (lt > 1.6) { const k = easeOutBack(clamp((lt - 1.6) / 0.3)); c.hips.rotation.x = -0.15 * k; c.armL.rotation.set(-1.1 * k, 0, -0.4 * k); c.armR.rotation.set(-1.1 * k, 0, 0.4 * k); } }
     ray.hold(milk, 'R'); milk.position.set(0, -0.02, 0.08); milk.rotation.set(0, 0, 0); if (lt > 1.6) milk.rotation.x = 1.1; nia.setExpr('deadpan');
     grandpa.setExpr('smug'); grandpa.armR.rotation.set(0, 0, 2.6 + Math.sin(t * 5) * 0.1);
-    if (lt < 1.6) cam([HX - 1.35, 2.1, 46.8], [HX - 1.3, 2.05, 46.3], [HX - 0.7, 1.85, 42.9], [HX - 0.7, 1.85, 42.9], lt / 1.6, 44);
-    else cam([HX - 2.3, 2.25, 43.4], [HX - 2.25, 2.2, 43.6], [HX + 1.2, 1.5, 44.7], [HX + 1.2, 1.5, 44.7], (lt - 1.6) / 1.0, 50); } },
+    if (lt < 1.6) cam([HX - 1.5, 2.1, 49.0], [HX - 1.45, 2.05, 48.5], [HX - 0.7, 1.85, 44.6], [HX - 0.7, 1.85, 44.6], lt / 1.6, 44);
+    else cam([HX - 2.3, 2.25, 45.1], [HX - 2.25, 2.2, 45.3], [HX + 1.2, 1.5, 46.4], [HX + 1.2, 1.5, 46.4], (lt - 1.6) / 1.0, 50); } },
   // 19. "And for the first time ever, I laughed."
-  { s: 64.23, e: 66.25, f(lt, u, t) { setTOD('interior', V([HX, 0, 42])); famCircle(t); for (const c of [mom, dad, ray]) c.setExpr('shock'); ray.hold(milk, 'R'); milk.position.set(0, -0.02, 0.08);
+  { s: 64.23, e: 66.25, f(lt, u, t) { setTOD('interior', V([HX, 0, 42])); famCircle(t, GP2); for (const c of [mom, dad, ray]) c.setExpr('shock'); ray.hold(milk, 'R'); milk.position.set(0, -0.02, 0.08);
     grandpa.setExpr(lt > 1.3 ? 'happy' : 'smug');
     if (lt < 1.2) { nia.setExpr('deadpan'); nia.hips.scale.y *= 1 + Math.sin(t * 30) * 0.015 * clamp(lt - 0.6); }
     else { laugh(nia, t, easeOutBack(clamp((lt - 1.2) / 0.3))); for (const c of [mom, dad, ray]) c.setExpr('happy'); }
     niaCam(u); } },
   // 20a. Hic
-  { s: 66.25, e: 66.55, f(lt, u, t) { setTOD('interior', V([HX, 0, 42])); famCircle(t); laugh(nia, t, 1); grandpa.setExpr('happy'); ray.hold(milk, 'R'); milk.position.set(0, -0.02, 0.08);
+  { s: 66.25, e: 66.55, f(lt, u, t) { setTOD('interior', V([HX, 0, 42])); famCircle(t, GP2); laugh(nia, t, 1); grandpa.setExpr('happy'); ray.hold(milk, 'R'); milk.position.set(0, -0.02, 0.08);
     vanish(nia, lt - 0.2, KID); niaCam(1); } },
   // 20b. "Hi again, bathtub guy."
   { s: 66.55, e: 67.85, f(lt, u, t) { setTOD('interior', V([AX, 0, AZ])); tubGuySit(t); if (lt > 0.55) { tubGuy.armR.rotation.set(0, 0, 2.3 + Math.sin(t * 10) * 0.25); }
