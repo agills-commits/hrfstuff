@@ -328,14 +328,14 @@ const SHOTS = [
   // 1b. crane up: a jealous street, squeaks popping everywhere
   { s: 1.5, e: 2.46, f(lt, u, t) { setTOD('day', V([1, 0, 76])); hookKai(t, 1.5, 1.5); crowdStreet(t, 70, 96);
     [[2, 1.62], [4, 1.86], [7, 2.1]].forEach(([i, T]) => { const k = crowd[i]; jealous(k, i % 2 ? 1 : -1); sq(k, t, [T], 1, { s: 0.6, dy: -60, above: true }); });
-    cam(HOOK_CAM[0], [-0.4, 4.6, 66.5], HOOK_CAM[2], [0.6, 1.0, 80], ease(u), 50); } },
+    cam(HOOK_CAM[0], [-0.4, 4.6, 66.5], HOOK_CAM[2], [0.6, -0.6, 80], ease(u), 50); } },
   // 2a. "See the baker?"
   { s: 2.46, e: 3.36, f(lt, u, t) { setTOD('day', V([5, 0, 52])); bakeSet.visible = true; bakerScene(t, 0);
     cam([0.2, 2.6, 51.0], [0.6, 2.6, 51.15], [6.2, 1.9, 52], [6.2, 1.9, 52], u, 50); } },
   // 2b. "A new bakery opened across the street": whip from the baker to the new shop and its queue
   { s: 3.36, e: 4.95, f(lt, u, t) { setTOD('day', V([0, 0, 52])); bakeSet.visible = true; bakerScene(t, 1);
     const k = easeInOutBack(seg(lt, 0.08, 0.6), 1.3); WHIP = Math.max(0, Math.sin(seg(lt, 0.08, 0.6) * PI)) * 70 * (seg(lt, 0.08, 0.6) < 1 ? 1 : 0);
-    camera.position.set(lerp(3.6, 3.2, ease(u)), 1.9, lerp(46.6, 46.9, ease(u))); look.set(lerp(6.0, -6.8, k), lerp(1.8, 3.1, k), lerp(52, 52.4, k)); camera.fov = 50; camera.updateProjectionMatrix(); camera.lookAt(look); } },
+    camera.position.set(lerp(3.6, 3.2, ease(u)), 1.9, lerp(46.6, 46.9, ease(u))); look.set(lerp(6.0, -6.8, k), lerp(1.8, 1.5, k), lerp(52, 52.4, k)); camera.fov = 50; camera.updateProjectionMatrix(); camera.lookAt(look); } },
   // 2c. "Squeak."
   { s: 4.95, e: 5.95, f(lt, u, t) { setTOD('day', V([5, 0, 52])); bakeSet.visible = true; bakerScene(t, 2);
     cam([1.4, 2.0, 51.4], [1.6, 2.0, 51.5], [6.0, 2.1, 52], [6.0, 2.1, 52], u, 52); } },
