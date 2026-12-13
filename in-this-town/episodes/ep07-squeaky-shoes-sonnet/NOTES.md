@@ -39,3 +39,6 @@ New lessons:
 - Mayor turns to face the camera on his 17.6 squeak (his back was to us).
 - Not done: blurry Kai on the left at 62.0 to 62.5 (follow-cam shot).
 Lesson: sizing overlay layout from the animated (growing) size lets new pops pick slots that later collide; always lay out at final size, and derive slots from spawn data, not from drawn history.
+
+## FX pass (Dec 13)
+- Replaced the hand-rolled green puff/ring/POPS overlay (sqk, drawPop, SLOT code) with engine/fx.js: fx.sound(t0, 'SQUEAK!', char, { size }) for squeaks (size from k via fxSize), fx.ripples for wordless squeaks (crowds: ripples on everyone, word on member 0; grandma's run: word on every third; Leo x3: no word on the middle one), fx.sound 'HONK!' / fx.ripples on the horn for honks (words on 6 of 11), hook pair sized 0.7 and keyed by absolute time (hookScene(hk, off), off = 0 or END) so the loop frame still matches. SQT/HONK/HK blocks unchanged, audio.py not re-run. Bench close-ups (47.8, 49.72) use size x0.65 to stay off the face.

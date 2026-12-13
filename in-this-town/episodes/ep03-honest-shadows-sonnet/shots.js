@@ -246,7 +246,7 @@ const door = new THREE.Group(); room.add(door); door.position.set(DOOR.x - DOOR.
   for (const [x, c] of [[-6.4, '#7fb3d5'], [-0.2, '#f5b7b1']]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), mat('#8a5a34')); f.position.set(x, 3.6, -3.985); room.add(f); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.52), mat(c)); p.position.set(x, 3.6, -3.982); room.add(p); }
 }
 const partyDecor = new THREE.Group(); room.add(partyDecor);
-{ const s = sign(['SURPRISE!'], 3.6, 0.8, { w: 900, h: 200, bg: '#ffd166', fg: '#d62839', size: 150 }); s.position.set(3.5, 4.55, -3.975); partyDecor.add(s);
+{ const s = sign(['SURPRISE!'], 2.6, 0.58, { w: 900, h: 200, bg: '#ffd166', fg: '#d62839', size: 150 }); s.position.set(3.2, 4.1, -3.975); partyDecor.add(s);
   const r = rng(41); for (let i = 0; i < 9; i++) { const x = i < 5 ? -0.4 + i * 0.25 : 4.6 + (i - 5) * 0.28, y = 2.4 + r() * 1.2, z = -3.3 + r() * 0.4; const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), mat(['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5'][i % 5], { roughness: 0.35 })); b.scale.y = 1.2; b.position.set(x, y, z); partyDecor.add(b); box(0.012, y - 0.3, 0.012, '#eeeeee', x, (y - 0.3) / 2, z, partyDecor); } }
 const roomLight = new THREE.PointLight(0xffe2b8, 0, 22, 1.2); scene.add(roomLight);
 function roomTOD(fx) { setTOD('interior', V([RX + fx, 0, -1])); sun.castShadow = false; roomLight.position.set(RX + fx + 0.8, 3.2, 4.5); roomLight.intensity = 26; }

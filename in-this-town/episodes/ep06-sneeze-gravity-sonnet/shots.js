@@ -425,7 +425,7 @@ const SHOTS = [
     fx.speedLines(38.45, null, { dur: 0.9, n: 40 }); fx.sound(39.72, 'ACHOO!', band[2], { size: 0.9 });
     fx.impact(40.7, [0, 0.1, 24], { kind: 'crash', size: 1.5 }); fx.pop(40.78, 'BOOM!', V([0, 3.5, 24]), { size: 1.1 }); fx.screenFlash(40.7, { alpha: 0.28 });
     const land = landAge(t), sh = land >= 0 && land < 0.5 ? 0.06 * Math.exp(-land * 6) : 0;
-    cam([0.2, 2.2, 12.5], [0.2, 2.3, 12.5], [0, 1.8 + h * 0.65, 33], [0, 1.8 + h * 0.65, 33], 0, 52, sh, t); } },
+    cam([0.2, 2.2, 12.5], [0.2, 2.3, 12.5], [0, 1.8 + h * 0.5, 33], [0, 1.8 + h * 0.5, 33], 0, 52, sh, t); } },
   /* 14. Up. Down. Up. Down. The whole town is a yo-yo (low side view, one pop per word) */
   { s: 41.5, e: 44.3, f(lt, u, t) { paradeSet(t, { fl: 400, march: false });
     fx.pop(41.62, 'UP!', V([-4, 6.5, 26]), { size: 0.85, life: 0.42, color: '#4cc9f0', side: -1 }); fx.pop(41.84, 'DOWN!', V([5, 6.5, 26]), { size: 0.85, life: 0.42, color: '#ff9f1c', side: 1 }); fx.pop(42.08, 'UP!', V([-4, 6.5, 26]), { size: 0.85, life: 0.42, color: '#4cc9f0', side: -1 }); fx.pop(42.3, 'DOWN!', V([5, 6.5, 26]), { size: 0.85, life: 0.42, color: '#ff9f1c', side: 1 });
@@ -434,7 +434,7 @@ const SHOTS = [
   /* 15. "on an odd number": the camera rolls over, the town now hangs upside down */
   { s: 44.3, e: 46.55, f(lt, u, t) { paradeSet(t, { fl: 400, march: false });
     ROLL = Math.PI * easeInOutBack(clamp((t - 45.3) / 0.9), 1.2); fx.pop(45.7, 'ODD!', V([0, 8, 24]), { size: 1.2, color: '#c77dff' }); fx.speedLines(45.4, null, { dur: 0.6 });
-    cam([0.2, 2.4, 13.0], [0.2, 2.6, 13.6], [0, 5.0, 33], [0, 6.0, 33], u, 54); } },
+    cam([0.2, 2.4, 13.0], [0.2, 2.6, 13.6], [0, 6.6, 33], [0, 8.4, 33], u, 54); } },
   /* 16a. the whole town falling toward the clouds (upside down; petals fall with it) */
   { s: 46.55, e: 48.6, f(lt, u, t) { paradeSet(t, { fl: 500, march: false }); ROLL = Math.PI; fx.weather('petals', { density: 1.2, wind: [0, 0] });
     cam([0.2, 2.6, 8.0], [0.2, 2.8, 8.6], [0, 11, 36], [0, 15, 36], u, 58); } },

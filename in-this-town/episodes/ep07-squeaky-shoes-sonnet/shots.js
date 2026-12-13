@@ -41,68 +41,39 @@ const gy = x => Math.abs(x) > 3.5 ? SWK : RDY;
 function camK(p0, p1, l0, l1, k, fov = 50) { camera.position.lerpVectors(V(p0), V(p1), k); look.lerpVectors(V(l0), V(l1), k); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(look); }
 const faceTo = (c, x, z) => Math.atan2(x - c.g.position.x, z - c.g.position.z);
 
-// ===== text pop-ups, drawn as a 2D overlay projected from the world and clamped fully inside the frame =====
-const POPS = [];
-const _pv = new THREE.Vector3();
-function scr(x, y, z) { _pv.set(x, y, z).project(camera); return _pv.z > 1 ? null : [(_pv.x * 0.5 + 0.5) * W, (-_pv.y * 0.5 + 0.5) * H]; }
-const DRAWN = [];
-// every pop's slot is fixed at load from the SQT / HK lists alone (first slot not used by any pop live at its spawn), so a frame's layout depends only on t
-const SLOTIDX = {}, SLOTRANK = {};
-(function () {
-  const L = [], life = k => 0.62 + 0.18 * Math.min(k, 2.5);
-  SQT.forEach((e, ei) => { if (e.w === 'crowd') for (let i = 0; i < e.n; i++) L.push({ id: 'S' + ei + '_' + i, ts: e.t + i * e.d, life: life(e.k) }); else L.push({ id: 'S' + ei, ts: e.t, life: life(e.k) }); });
-  HK.forEach((e, hi) => L.push({ id: 'H' + hi, ts: e.h, life: life(e.k) }));
-  L.sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1));
-  L.forEach((q, i) => { const used = new Set(); for (let j = 0; j < i; j++) if (L[j].ts + L[j].life > q.ts) used.add(SLOTIDX[L[j].id]); let n = 0; while (used.has(n)) n++; SLOTIDX[q.id] = n; SLOTRANK[q.id] = i; });
-})();
-const SLOTCAND = [[0, 0], [-1.45, 0], [1.45, 0], [-2.9, 0], [2.9, 0], [0, -0.6], [0, 0.6], [-1.45, -0.6], [-1.45, 0.6], [1.45, 0.6], [1.45, -0.6]];
-function drawPop(p) {
-  const head = scr(p.x, p.y + p.h, p.z), foot = scr(p.x, p.y + 0.2, p.z);
-  let sx, sy;
-  if (head && head[1] > H * 0.16 && head[1] < H * 0.5 && head[0] > W * 0.08 && head[0] < W * 0.92) { sx = head[0] + p.side * 26; sy = head[1] - H * 0.05; }
-  else if (foot) { sx = foot[0] + p.side * W * 0.16; sy = foot[1] - H * 0.12; } else return;
-  const a = p.age, sizePx = clamp(74 * Math.pow(p.k, 0.5), 40, 128);
-  const sc = Math.max(0.01, easeOutBack(a / 0.17, 2.4)); const fade = a > p.life - 0.14 ? clamp((p.life - a) / 0.14) : 1;
-  const fs = sizePx * sc; ctx.save(); ctx.font = `900 ${fs}px Inter`; const mw = ctx.measureText(p.text).width;
-  // layout uses the pop's FULL size (scale 1), so a pop that is still growing already reserves its final box
-  ctx.font = `900 ${sizePx}px Inter`; const mwF = ctx.measureText(p.text).width; ctx.font = `900 ${fs}px Inter`;
-  const rot = POPS.length > 1 ? 0 : Math.sin(a * 38) * 0.09 * (1 - a) + p.side * 0.07; // stacked pops never rotate
-  const padV = 0.3 * sizePx + mwF * Math.abs(Math.sin(rot)), padH = 8 + sizePx * Math.abs(Math.sin(rot));
-  const sl = SLOTCAND[p.slot]; if (!sl) { ctx.restore(); return; }
-  const x = clamp(sx + sl[1] * mwF, mwF / 2 + 24, W - mwF / 2 - 24), y = clamp(sy - a * 28 + sl[0] * sizePx, H * 0.075 + sizePx / 2, H * 0.545 - sizePx / 2);
-  if (DRAWN.some(r => Math.abs(r[0] - x) < (r[2] + mwF) / 2 + padH && Math.abs(r[1] - y) < (r[3] + sizePx) / 2 + padV)) { ctx.restore(); return; }
-  DRAWN.push([x, y, mwF, sizePx]);
-  ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = fade;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  ctx.lineWidth = fs * 0.2; ctx.strokeStyle = '#102000'; ctx.strokeText(p.text, 0, 0);
-  ctx.fillStyle = p.col; ctx.fillText(p.text, 0, 0);
-  ctx.restore();
-}
+/* squeak and honk visuals come from engine/fx.js (ripples + comic pop-up words); no hand-rolled pop system here */
 let FLASH = 0, REDV = 0;
 function postDraw(t) {
   camera.updateMatrixWorld();
-  DRAWN.length = 0; POPS.sort((a, b) => SLOTRANK[a.id] - SLOTRANK[b.id]); for (const p of POPS.slice(0, 6)) { p.slot = SLOTIDX[p.id]; drawPop(p); }
   if (REDV > 0) { const g = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.15, W / 2, H * 0.45, H * 0.7); g.addColorStop(0, `rgba(255,30,30,${0.05 * REDV})`); g.addColorStop(1, `rgba(200,0,0,${0.5 * REDV})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); }
 }
-const SQCOL = '#aaff3d';
-// one squeak on character c, `age` seconds after it began; k = size (0.35 tiny ... 2.8 huge)
-function sqk(c, age, k = 1, o = {}) {
+// the squeak body motion (hop + squash) on character c, `age` seconds after it began; k = size (0.35 tiny ... 2.8 huge)
+function sqk(c, age, k = 1) {
   if (age < 0 || age > 0.9) return;
   const sc = c.g.scale.x, p = c.g.position, amp = (0.1 + 0.09 * k) * sc;
   const hop = age < 0.26 ? Math.sin(age / 0.26 * Math.PI) : 0;
-  const by = p.y;
   p.y += hop * amp;
   const lift = hop * (0.35 + 0.22 * Math.min(k, 2));
   c.legL.rotation.x -= lift; c.legR.rotation.x -= lift * 0.7;
   squash(c, age - 0.26, 0.22 * Math.min(k, 2));
-  puff(p.x, by + 0.12 * sc, p.z, age, 0.3 * sc * (0.7 + 0.5 * k), 0x9be35a, 3, 0.45);
-  ring(p.x, by + 0.08 * sc, p.z, age, 0.4 * sc * (0.6 + 0.5 * k), 0.4);
-  POPS.push({ id: o.id, cid: c.g.id, x: p.x, y: by, z: p.z, h: 2.55 * sc, age, k, life: 0.5 + 0.18 * Math.min(k, 2.5), side: o.side || (c.g.id % 2 ? 1 : -1), text: o.text || 'SQUEAK', col: SQCOL });
 }
-function sqt(c, who, t, kk = 1) { SQT.forEach((e, ei) => { if (e.w === who) sqk(c, t - e.t, e.k * kk, { id: 'S' + ei }); }); }
-function sqCrowd(list, t) { SQT.forEach((e, ei) => { if (e.w === 'crowd') for (let i = 0; i < Math.min(e.n, list.length); i++) { const a = t - (e.t + i * e.d); if (a >= 0 && a < 0.9 && list[i].g.visible) sqk(list[i], a, e.k, { side: i % 2 ? 1 : -1, id: 'S' + ei + '_' + i }); } }); }
-function hkq(c, who, hk) { HK.forEach((e, hi) => { if (e.w === who) sqk(c, hk - e.h, e.k, { side: who === 'kai' ? -1 : 1, id: 'H' + hi }); }); }
+/* fx size from the squeak's k: tiny squeaks small, the big ones punchy */
+const fxSize = k => clamp(0.4 + 0.4 * k, 0.5, 1.35);
+/* close-ups (bench socks / bare feet) get smaller words so they stay off the face */
+const CLOSE = { 47.8: 0.65, 49.72: 0.65 };
+/* every squeak gets ripples from the feet; withWord adds the comic pop-up word (fx.sound), so crowds and fast runs don't pile up words */
+function sqFx(c, t0, k, t, withWord = true, mul = 1) {
+  if (t < t0 - 0.1 || t > t0 + 1.3) return;
+  if (withWord) fx.sound(t0, 'SQUEAK!', c, { size: fxSize(k) * (CLOSE[t0] || 1) * mul }); else fx.ripples(t0, c, { source: 'feet', size: fxSize(k) * (CLOSE[t0] || 1) * mul });
+}
+/* grandma's nine-squeak run: words only on the first and every other squeak after it */
+const NOWORD = new Set([12.18, 12.56, 13.32, 13.70, 14.46, 45.40]);
+function sqt(c, who, t, kk = 1) { SQT.forEach(e => { if (e.w === who) { sqk(c, t - e.t, e.k * kk); sqFx(c, e.t, e.k * kk, t, !NOWORD.has(e.t)); } }); }
+/* crowd: ripples on everyone, words only on member 0 (and 4 in the first, small-pop group) */
+function sqCrowd(list, t) { SQT.forEach(e => { if (e.w === 'crowd') for (let i = 0; i < Math.min(e.n, list.length); i++) { const t0 = e.t + i * e.d, a = t - t0; if (a >= 0 && a < 0.9 && list[i].g.visible) sqk(list[i], a, e.k); if (list[i].g.visible) sqFx(list[i], t0, e.k, t, i === 0 || (i === 4 && e.t < 5)); } }); }
+/* hook pair: hk is hook time, off = absolute time minus hk (0 in shot 1, END in the loop tail), so fx t0 = off + h */
+function hkq(c, who, hk, off) { HK.forEach(e => { if (e.w === who) { sqk(c, hk - e.h, e.k); sqFx(c, off + e.h, e.k, off + hk, true, 0.7); } }); }
 
 // ===== footwear: shoes / socks / bare feet =====
 function addFeet(c) {
@@ -175,10 +146,13 @@ function makeScooter() {
 const scooter = makeScooter();
 function scLights(sc, t, on) { const u = sc.userData; u.lightMat.emissiveIntensity = on ? 1.2 + 2.6 * (Math.sin(t * 22) > 0 ? 1 : 0.1) : 0.25; u.stripMat.emissive.setHSL((t * 0.9) % 1, 1, 0.5); u.stripMat.emissiveIntensity = on ? 2.4 : 0.3; }
 const _hw = new THREE.Vector3();
-function honkFx(sc, t) { // squeezes the bulb and sends sound rings out of the bell on every honk time
+const HONKWORD = new Set([26.45, 27.78, 28.95, 29.7, 62.12, 62.68]);
+function honkFx(sc, t) { /* squeezes the bulb, then the fx ripples and words below */
   const u = sc.userData; u.bulb.scale.set(1, 1, 1);
   for (const h of HONKS) { const a = t - h; if (a < 0 || a > 0.55) continue; u.bulb.scale.set(1 + 0.25 * Math.sin(clamp(a / 0.12) * Math.PI), 1 - 0.45 * Math.sin(clamp(a / 0.12) * Math.PI), 1);
-    sc.updateMatrixWorld(true); u.horn.getWorldPosition(_hw); ring(_hw.x, _hw.y, _hw.z, a, 0.5 * sc.scale.x, 0.45); ring(_hw.x, _hw.y, _hw.z, a - 0.12, 0.5 * sc.scale.x, 0.45); }
+  }
+  /* sound ripples out of the bell on every honk, plus a HONK! word on some (a honk run would otherwise pile up words) */
+  for (const h of HONKS) { if (t < h - 0.1 || t > h + 1.3) continue; const w = HONKWORD.has(h); if (w) fx.sound(h, 'HONK!', u.horn, { size: 0.7 }); else fx.ripples(h, u.horn, { source: 'center', size: 0.7 }); }
 }
 function paws(d, t) { // Biscuit rears up and bats the horn on every honk time (a gentle shuffle in between)
   const u = d.userData; let hit = 0; for (const h of HONKS) { const a = t - h + 0.1; if (a >= 0 && a < 0.28) hit = Math.max(hit, Math.sin(a / 0.28 * Math.PI)); }
@@ -247,7 +221,7 @@ function crowdFace(i0, n, cx, cz, w, d, fx, fz, expr, t = 0, bob = 0) {
   return list;
 }
 function frameReset() {
-  POPS.length = 0; FLASH = 0; REDV = 0;
+  FLASH = 0; REDV = 0;
   for (const d of [biscuit, rex]) dogReset(d);
   scooter.userData.horn.visible = true; scLights(scooter, 0, false);
   footwear(leo, 'shoe'); 
@@ -260,20 +234,20 @@ function tiptoe(c, ph, up = 0.14) { c.legL.rotation.x = Math.sin(ph) * 0.35; c.l
 // ---- the hook pair (also the loop tail): Kai and the mayor squeaking in the middle of Main Street ----
 const HZ = 58;
 const HOOK_CAM = [[0.15, 1.05, HZ - 8.2], [0.05, 1.2, HZ - 7.2], [0, 0.95, HZ], [0, 1.1, HZ]];
-function hookScene(hk) {
+function hookScene(hk, off) {
   setTOD('day', V([0, 0, HZ]));
   place(kai, -0.95, RDY, HZ, Math.PI + 0.12, KID); kai.setExpr('strain'); kai.armL.rotation.z = -0.25 + Math.sin(hk * 7) * 0.05; kai.armR.rotation.z = 0.25; kai.headG.rotation.z = Math.sin(hk * 5) * 0.05;
   place(mayor, 1.0, RDY, HZ + 0.4, Math.PI - 0.1, 1); mayor.setExpr('smug'); crossArms(mayor); mayor.headG.rotation.z = Math.sin(hk * 4 + 1) * 0.04;
-  hkq(kai, 'kai', hk); hkq(mayor, 'mayor', hk);
+  hkq(kai, 'kai', hk, off); hkq(mayor, 'mayor', hk, off);
 }
 
 // ================= SHOTS =================
 const PUNCH = [5.3, 8.2, 15.1, 19.0, 26.3, 27.8, 39.9, 41.5, 54.4, 60.7, 64.0];
 const SHOTS = [
   // 1. HOOK: Kai and the mayor, shoes squeaking out loud on Main Street
-  { s: 0, e: 1.5, f(lt, u, t) { cam(...HOOK_CAM, u, 48); hookScene(t); crowdStreet(t, 70, 110); clearNear(0, HZ, 5); } },
+  { s: 0, e: 1.5, f(lt, u, t) { cam(...HOOK_CAM, u, 48); hookScene(t, 0); crowdStreet(t, 70, 110); clearNear(0, HZ, 5); } },
   // 2. "...when you're jealous." pull back: the whole street squeaks
-  { s: 1.5, e: 2.42, f(lt, u, t) { cam(HOOK_CAM[1], [0.6, 3.0, HZ - 14], HOOK_CAM[3], [0, 1.4, HZ + 4], u, 50); hookScene(t); const cr = crowdFace(0, 9, 0, HZ + 6, 8, 10, 0, HZ - 10, 'nervous'); sqCrowd(cr, t); clearNear(0, HZ, 3.2); } },
+  { s: 1.5, e: 2.42, f(lt, u, t) { cam(HOOK_CAM[1], [0.6, 3.0, HZ - 14], HOOK_CAM[3], [0, 1.4, HZ + 4], u, 50); hookScene(t, 0); const cr = crowdFace(0, 9, 0, HZ + 6, 8, 10, 0, HZ - 10, 'nervous'); sqCrowd(cr, t); clearNear(0, HZ, 3.2); } },
   // 3. The baker beside his old bakery, then the pan across the street to the shiny new one
   { s: 2.42, e: 5.1, f(lt, u, t) { setTOD('day', V([0, 0, 51])); bakeryOld.visible = bakeryNew.visible = true;
     const k = easeInOutBack(clamp((lt - 1.0) / 1.45), 1.2); camK([0.2, 2.0, 49.0], [-0.6, 2.4, 49.4], [-5.2, 2.2, 50.0], [7.6, 2.7, 52.0], k, 52);
@@ -433,9 +407,9 @@ const SHOTS = [
     place(leo, -2.9, RDY, 100.4, Math.PI / 2 - 0.1, KID); leo.setExpr('happy'); armsUp(leo, t, 0.8); place(kai, -1.5, RDY, 100.2, Math.PI / 2 - 0.2, KID); kai.setExpr('happy'); armsUp(kai, t, 0.8);
     for (let i = 0; i < 10; i++) { const k = crowd[i], [a, b, c] = crowdSeed[i]; const x = (a < 0.5 ? -1 : 1) * (4.6 + c); place(k, x, SWK, 96 + b * 14, a < 0.5 ? Math.PI / 2 : -Math.PI / 2); k.setExpr('happy'); k.armR.rotation.z = 2.4 + Math.sin(t * 8 + i) * 0.3; k.g.position.y += Math.abs(Math.sin(t * 7 + i * 2)) * 0.15; } } },
   // 40. Kai's shoes squeaked louder than the mayor's. Because...
-  { s: 63.17, e: 65.55, f(lt, u, t) { const hk = t - END; cam([0.25, 1.15, HZ - 10.0], HOOK_CAM[0], [0, 1.0, HZ], HOOK_CAM[2], u, 48); hookScene(hk); crowdStreet(hk, 70, 110); clearNear(0, HZ, 5); } },
+  { s: 63.17, e: 65.55, f(lt, u, t) { const hk = t - END; cam([0.25, 1.15, HZ - 10.0], HOOK_CAM[0], [0, 1.0, HZ], HOOK_CAM[2], u, 48); hookScene(hk, END); crowdStreet(hk, 70, 110); clearNear(0, HZ, 5); } },
   // 41. loop: rise, white-out, land exactly on the hook
-  { s: 65.55, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk); crowdStreet(hk, 70, 110); clearNear(0, HZ, 5);
+  { s: 65.55, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk, END); crowdStreet(hk, 70, 110); clearNear(0, HZ, 5);
     const k = 1 - ease((lt - 0.45) / 0.45); if (lt < 0.45) { FLASH = ease((lt - 0.2) / 0.25); const r = ease(lt / 0.45); cam([HOOK_CAM[0][0], HOOK_CAM[0][1] + 0.0, HOOK_CAM[0][2]], [HOOK_CAM[0][0] - 0.4, HOOK_CAM[0][1] + 2.2, HOOK_CAM[0][2] + 1.5], HOOK_CAM[2], [0, 3.2, HZ], r, 48); }
     else { FLASH = 1 - ease((lt - 0.45) / 0.3); cam([HOOK_CAM[0][0] - 0.4 * k, HOOK_CAM[0][1] + 2.2 * k, HOOK_CAM[0][2] + 1.5 * k], HOOK_CAM[0], [0, 3.2 * k + HOOK_CAM[2][1] * (1 - k), HZ], HOOK_CAM[2], 0, 48); } } },
 ];
