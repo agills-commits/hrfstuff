@@ -1,4 +1,4 @@
-// usage: EP=<episode> node engine/render.js video <out.mp4> [start] [dur]  |  ... stills <dir> t1 t2 ...
+// usage: EP=<episode> node engine/render.js video <out.mp4> [start] [dur]  |  ... stills <dir> t1 t2 ...  |  ... check <dur>
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
 const FPS = 24; const ROOT = path.join(__dirname, '..'); const EP = process.env.EP;
@@ -18,7 +18,14 @@ if (!EP) { console.error('set EP=<episode dir name>'); process.exit(1); }
   });
   await p.goto('http://local/engine/index.html');
   await p.waitForFunction(() => window.READY === true, null, { timeout: 180000 });
-  if (mode === 'stills') {
+  if (mode === 'check') {
+    // pre-render check: sample every 0.25 s, report held props that are not at a hand
+    const dur = parseFloat(outp || '60');
+    for (let t = 0; t < dur; t += 0.25) await p.evaluate(t => { window.renderAt(t); }, t);
+    const log = await p.evaluate(() => window.PROPLOG);
+    if (!log.length) console.log('PROPS OK: every held prop is in a hand');
+    else { const by = {}; for (const e of log) (by[e.char] = by[e.char] || []).push(e); for (const k in by) console.log(`FLOATING PROP: ${k} at`, by[k].map(e => `${e.t}s (${e.dist})`).join(', ')); process.exitCode = 2; }
+  } else if (mode === 'stills') {
     fs.mkdirSync(outp, { recursive: true });
     for (const ts of rest) {
       const t0 = Date.now();

@@ -95,7 +95,7 @@ const porch = new THREE.PointLight(0xffd59a, 0, 16, 1.2); porch.position.set(3.2
 const roomLight = new THREE.PointLight(0xffb070, 0, 14); roomLight.position.set(398, 2.5, -2); scene.add(roomLight);
 
 // ---- cast ----
-const shovelGuy = makeChar({ shirt: '#e76f51', pants: '#264653', hair: '#3b2b20', expr: 'strain', skin: '#e0ac69' });
+const shovelGuy = makeChar({ name: 'shovelGuy', shirt: '#e76f51', pants: '#264653', hair: '#3b2b20', expr: 'strain', skin: '#e0ac69' });
 shovelGuy.headG.add(headPile);
 const pell = makeChar({ shirt: '#f4f1e8', pants: '#f4f1e8', hair: '#9b9b9b', hairStyle: 'bun', expr: 'yell', skin: '#f1c7a0' });
 const elf = makeChar({ shirt: '#1f9d55', sleeve: '#1f9d55', pants: '#c0392b', stripe: '#ffd23f', expr: 'grin', skin: '#f3c79f', shoes: '#c0392b' });

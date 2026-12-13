@@ -22,7 +22,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffe
 renderer.setSize(W, H);
 renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap; // PCF honours shadow.radius = soft edges
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
 document.body.appendChild(renderer.domElement);
@@ -104,8 +104,8 @@ scene.add(sunDisk);
 
 const hemi = new THREE.HemisphereLight(0xffffff, 0x7aa860, 1.6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 2.6);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220 });
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 220 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02;
 scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog(0xcfeaff, 80, 420);
@@ -244,9 +244,9 @@ function makeChar(o = {}) {
   g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
   scene.add(g);
   const c = {
-    g, hips, legL, legR, armL, armR, headG, handL, handR, held: [], faceMat, skin, faceExtra: o.faceExtra, extras, expr: o.expr || 'smile',
+    name: o.name || '', g, hips, legL, legR, armL, armR, headG, handL, handR, held: [], faceMat, skin, faceExtra: o.faceExtra, extras, expr: o.expr || 'smile',
     setExpr(e) { if (e !== this.expr) { this.expr = e; this.faceMat.map = faceTex(e, this.skin, this.faceExtra); this.faceMat.needsUpdate = true; } },
-    reset() { for (const p of this.held) { if (p.parent) p.parent.remove(p); } this.held.length = 0; this.g.visible = false; this.g.rotation.set(0, 0, 0); this.g.scale.setScalar(1); this.hips.position.y = 0.8; this.hips.rotation.set(0, 0, 0); for (const p of [this.legL, this.legR, this.armL, this.armR, this.headG]) p.rotation.set(0, 0, 0); },
+    reset() { for (const p of this.held) { if (p.parent) p.parent.remove(p); } this.held.length = 0; this.g.visible = false; this.g.rotation.set(0, 0, 0); this.g.scale.setScalar(1); this.hips.position.y = 0.8; this.hips.rotation.set(0, 0, 0); this.hips.scale.set(1, 1, 1); for (const p of [this.legL, this.legR, this.armL, this.armR, this.headG]) p.rotation.set(0, 0, 0); },
     hold(obj, side = 'R') { (side === 'R' ? this.handR : this.handL).add(obj); this.held.push(obj); return obj; },
     at(x, y, z, ry = 0) { this.g.visible = true; this.g.position.set(x, y, z); this.g.rotation.y = ry; return this; },
   };
@@ -410,6 +410,25 @@ const crowdSeed = []; { const r = rng(77); for (let i = 0; i < 40; i++) crowdSee
 
 // ---------- camera ----------
 const look = new THREE.Vector3();
+// ---------- motion helpers: easing with wind-up and overshoot ----------
+// easeOutBack: overshoots then settles (pops, arms landing). easeInOutBack: small wind-up, then overshoot.
+function easeOutBack(x, s = 1.7) { x = clamp(x); const c = s + 1; return 1 + c * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); }
+function easeInOutBack(x, s = 1.5) { x = clamp(x); const c = s * 1.525; return x < 0.5 ? (Math.pow(2 * x, 2) * ((c + 1) * 2 * x - c)) / 2 : (Math.pow(2 * x - 2, 2) * ((c + 1) * (2 * x - 2) + c) + 2) / 2; }
+// settle: damped wobble after an impact, 0 at t=0 and fading out (use as an added offset)
+function settle(t, freq = 9, damp = 5) { return t <= 0 ? 0 : Math.sin(t * freq) * Math.exp(-t * damp); }
+// act: blend from pose a to pose b with wind-up + overshoot; a/b = {part: [x, y, z]} on a character
+function act(c, a, b, k, s = 1.4) { const e = easeInOutBack(k, s); for (const part of Object.keys(b)) { const A = a[part] || [0, 0, 0], B = b[part]; c[part].rotation.set(lerp(A[0], B[0], e), lerp(A[1], B[1], e), lerp(A[2], B[2], e)); } }
+// squash: quick squash-and-stretch on landing (scale y down, x/z out, then settle)
+function squash(c, t, amt = 0.12) { const w = settle(t, 16, 7) * amt; c.hips.scale.set(1 + w * 0.5, 1 - w, 1 + w * 0.5); }
+
+// ---------- interiors: a room in the town scene hides the town grass while the camera is inside it ----------
+const INTERIORS = [];
+function makeInterior(x, z, w, d) { const r = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 }; INTERIORS.push(r); return r; }
+function inInterior(p) { return INTERIORS.some(r => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1); }
+
+// handheld camera drift, on by default; an episode can set HANDHELD = 0 (or more for a shakier feel)
+let HANDHELD = 1;
+
 function cam(p0, p1, l0, l1, u, fov = 50, shake = 0, t = 0) {
   const e = ease(u);
   camera.position.lerpVectors(V(p0), V(p1), e);
