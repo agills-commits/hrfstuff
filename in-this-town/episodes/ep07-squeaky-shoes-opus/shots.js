@@ -467,7 +467,7 @@ const SHOTS = [
     cam([0.9, 1.95, 71.9], [0.85, 1.9, 72.25], [0.75, 0.6, 75.8], [0.7, 0.6, 75.8], u, 50); } },
   // 17. "Kai grinned. 'Want to share it?'"
   { s: 57.17, e: 58.83, f(lt, u, t) { streetB(t); confess(t, lt, 4);
-    DOF = 0.5; cam([-1.35, 1.5, 78.3], [-1.3, 1.48, 78.15], [1.05, 0.8, 75.55], [1.05, 0.8, 75.55], u, 50); } },
+    DOF = 0.5; cam([-1.35, 1.5, 78.3], [-1.3, 1.48, 78.15], [0.9, 0.78, 75.75], [0.95, 0.78, 75.7], u, 52); } },
   // 18a. "My shoes went quiet."
   { s: 58.83, e: 60.0, f(lt, u, t) { streetB(t); ending(t, lt, 0);
     cam([1.65, 0.45, 73.0], [1.6, 0.43, 73.2], [LX, 0.0, 75.0], [LX, 0.0, 75.0], u, 50); } },
@@ -618,7 +618,7 @@ function bedroom(t, mode) {
   if (mode === 'socks') sq(leo, t, [47.74], 1.0, { s: 0.85 });
   else { sq(leo, t, [49.62, 49.95], 0.6, { s: 0.75 }); if (t > 49.4) leoToes.forEach((tg, i) => tg.rotation.x = Math.sin(t * 18 + i * 1.5) * 0.35); }
   // Biscuit on the bed, head tilting
-  room.userData.bed.updateMatrixWorld(true); dogAt(biscuit, 401.5, 0.62, 38.4, -0.5, 1.0); dogSit(biscuit); biscuit.head.rotation.z = Math.sin(t * 2.2) * 0.3;
+  room.userData.bed.updateMatrixWorld(true); dogAt(biscuit, 401.0, 0.62, 38.3, -0.35, 1.0); dogSit(biscuit); biscuit.head.rotation.z = Math.sin(t * 2.2) * 0.3;
 }
 // street B: Kai's spot; Leo walks up to tell the truth
 function streetB(t) { setTOD('day', V([0, 0, 75])); crowdStreet(t, 84, 110); }
