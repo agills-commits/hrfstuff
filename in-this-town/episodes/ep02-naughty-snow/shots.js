@@ -49,7 +49,9 @@ const bigCloud = new THREE.Group(); scene.add(bigCloud);
 
 // ---- props ----
 function makeShovel() { const g = new THREE.Group(); box(0.07, 1.5, 0.07, '#8a5a34', 0, -0.2, 0, g); const b = box(0.5, 0.06, 0.45, '#3f6fb5', 0, -0.95, 0.12, g, { metalness: 0.3 }); b.rotation.x = 0.4; return g; }
-const shovelA = makeShovel(), shovelMax = makeShovel();
+// short T-handle shovel for the head-scraping guy: origin at the grip, handle runs down local -y to the blade
+function makeHeadShovel() { const g = new THREE.Group(); box(0.26, 0.07, 0.07, '#8a5a34', 0, 0.02, 0, g); box(0.06, 1.05, 0.06, '#8a5a34', 0, -0.5, 0, g); box(0.05, 0.42, 0.46, '#3f6fb5', 0, -1.18, 0, g, { metalness: 0.3 }); return g; }
+const shovelA = makeHeadShovel(), shovelMax = makeShovel();
 const cookieTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#9aa77a'; g.fillRect(0, 0, 128, 128); const r = rng(8); for (let i = 0; i < 18; i++) { g.fillStyle = i % 3 ? '#4a3420' : '#6f8f4a'; g.beginPath(); g.arc(r() * 128, r() * 128, 6 + r() * 6, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 function makeCookie() { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 18), [mat('#7d8a5c'), new THREE.MeshStandardMaterial({ map: cookieTex, roughness: 0.9 }), new THREE.MeshStandardMaterial({ map: cookieTex, roughness: 0.9 })]); m.castShadow = true; return m; }
 const cookieHand = makeCookie(), cookiePlate = makeCookie();
@@ -107,10 +109,14 @@ const MAXH = [5.4, 0.16, 72];          // Max's spot in front of his house
 const SIDE = -Math.PI / 2;            // facing the road from the right-hand sidewalk
 
 // shovel guy: scoops the snow off his own head, forever
+const _sv1 = new THREE.Vector3(), _sv2 = new THREE.Vector3(), _sdn = new THREE.Vector3(0, -1, 0);
 function shovelPose(c, t, sh) {
-  const ph = t * 5.2, zs = Math.sin(ph) * 0.28;
-  c.armR.rotation.set(-2.15 + Math.sin(ph) * 0.2, 0, 0.12); c.armL.rotation.set(-2.15 + Math.sin(ph) * 0.2, 0, -0.12);
-  c.headG.add(sh); c.held.push(sh); sh.position.set(0.05, 1.01, zs + 0.78); sh.rotation.set(1.07, 0, 0);
+  const s = Math.sin(t * 5.2);
+  c.armR.rotation.set(s * 0.32, 0, 2.15); c.armL.rotation.set(-0.35, 0, -0.45 - s * 0.1);
+  c.g.updateMatrixWorld(true);
+  c.handR.getWorldPosition(_sv1); c.hips.worldToLocal(_sv1);
+  c.hips.add(sh); c.held.push(sh); sh.position.copy(_sv1);
+  _sv2.set(0.0, 1.66, -_sv1.z * 0.5).sub(_sv1).normalize(); sh.quaternion.setFromUnitVectors(_sdn, _sv2);
 }
 function drivePose(c, t, sh) {
   const ph = t * 6;
@@ -128,7 +134,7 @@ function hookGuy(lt) {
 function frameReset() {
   snowI = 0; pcI = 0; moI = 0;
   for (const g of pclouds) g.visible = false; for (const m of mounds) m.visible = false;
-  snowball.visible = false; cookiePlate.visible = false; bigCloud.visible = false; bigCloud.scale.setScalar(1); roomLight.intensity = 0; porch.intensity = 0; plow.visible = false; mug.scale.setScalar(1); headPile.visible = true;
+  snowball.visible = false; cookiePlate.visible = false; bigCloud.visible = false; bigCloud.scale.setScalar(1); roomLight.intensity = 0; porch.intensity = 0; plow.visible = false; mug.scale.setScalar(1); headPile.visible = true; ground.visible = true;
   for (const o of [cookieHand, mug]) o.visible = true;
 }
 function afterShot() { moon.position.copy(camera.position).add(V(-380, 460, -1050)); sunDisk.position.copy(camera.position).add(V(-700, 90, -900)); if (hemi.intensity < 1.1 && camera.position.z > 60 && camera.position.x < 100) porch.intensity = 14; snowMesh.count = snowI; snowMesh.instanceMatrix.needsUpdate = true; }
@@ -230,7 +236,7 @@ const SHOTS = [
     storm(6.4, z, t, 1.0, 3.2, 160); crowdStreet(t, 30, 100);
     cam([1.6, 2.2, z - 6], [1.8, 2.0, z - 5.2], [6.4, 1.0, z], [6.4, 1.0, z], 0, 46); } },
   // 17. gave back last year's cookie
-  { s: 52.01, e: 55.86, f(lt, u, t) { setTOD('interior', V([400, 0, 0])); roomLight.intensity = 30;
+  { s: 52.01, e: 55.86, f(lt, u, t) { setTOD('interior', V([400, 0, 0])); roomLight.intensity = 30; ground.visible = false;
     const done = walkLine(maxK, 403, 2.5, 401.2, -0.9, lt * 1.4, 0); maxK.g.scale.setScalar(KID); maxK.setExpr(lt > 2.6 ? 'nervous' : 'strain');
     storm(maxK.g.position.x, maxK.g.position.z, t, 0.85, 2.9, 110);
     if (lt < 2.5) { maxK.armR.rotation.x = -1.2; maxK.hold(cookieHand, 'R'); cookieHand.position.set(0, -0.05, 0.12); cookieHand.rotation.set(0, 0, 0); }
