@@ -77,7 +77,8 @@ T.place(rumble(1.2), 50.8, 0.5)                                        # scaries
 T.place(chime(1318, 1.4), 58.95, 0.35); T.place(chime(1760, 1.4), 59.15, 0.3)  # shoes went quiet
 T.place(pop(), 60.4, 0.4); T.place(pop(), 60.92, 0.5)                  # Biscuit hops on
 T.place(whoosh(1.2, 300, 2400), 61.6, 0.6)                             # zoom
-for t in [61.98, 62.35, 62.72]: T.place(horn(0.2, 500), t, 0.6)       # honking off
+T.place(horn(0.2, 500), 61.98, 0.22)                                   # soft first honk under "off, honking"
+for t in [62.55, 62.9]: T.place(horn(0.2, 500), t, 0.6)               # honking off, after the word
 T.place(whoosh(0.6, 400, 3500), 65.75, 0.6)                            # loop rise
 
 # ---- music: channel theme as the bed, tense for the silent stretch and the confession ----

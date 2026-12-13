@@ -52,3 +52,12 @@ Status: built and self-checked (stills passes, `render.js check 66.5` gives PROP
 - Leo's Street B mark is now `LX = 0.2`. In the confession both kids are cheated 0.5 rad toward the camera, and the scooter is parked facing +z between them so it reads in the two-shot.
 - There is a new 25.4 hero tracking shot on "Kai". Biscuit is on the bed in frame in 14a/14c and hidden in 14b.
 - `render.js check`: PROPS OK, FACES OK.
+
+## Review round 2 fixes
+- 13b tiptoe wide: Biscuit now walks 0.75 m behind Leo (not 0.3 in front), and the look point drops to y 0.1. His head is at about 50%, clear of the caption.
+- Bedroom: the bed moved to room x 0.9 (world x 400.9 to 403.0). Biscuit sits on the mattress top at y 0.57 (found by raycast) at (401.45, 37.3), so he is no longer floating. He is still hidden in 14b.
+- 9a tumbleweed: it now rolls slowly across the whole 1.1 s shot (a ±0.5 m path, DOF 0.45). The camera is pulled back so the shoes sit at about 50%.
+- 9c thought bubble: it now sits over Leo's head instead of to the right. In this shot only, Kai and the mayor step 0.6 m out so their hair and hat stay off the bubble.
+- HONKs are now at 61.98 (soft, gain 0.22), 62.55 and 62.9, so the loud ones come after the word "honking" (62.1 to 62.52). The visuals match, and audio.py was re-run.
+- Gotcha: a `//` comment added mid-line swallows the rest of that line. Use `/* */` for inline notes.
+- `render.js check`: PROPS OK, FACES OK.

@@ -305,7 +305,7 @@ function frameReset() {
 }
 function afterShot() {
   if (BUBBLE > 0.01) { // bubble faces the camera, up and to the side of Leo's head
-    bubble.visible = true; leo.g.updateMatrixWorld(true); leo.headG.getWorldPosition(_v); _v.y += 0.86; _v2.set(0.3, 0, 0).applyQuaternion(camera.quaternion); _v.add(_v2);
+    bubble.visible = true; leo.g.updateMatrixWorld(true); leo.headG.getWorldPosition(_v); _v.y += 0.86; _v2.set(0.02, 0, 0).applyQuaternion(camera.quaternion); _v.add(_v2);
     bubble.position.copy(_v); bubble.quaternion.copy(camera.quaternion); bubble.scale.setScalar(BUBBLE * 0.72);
     _v2.set(0, -0.32, 0.22).multiplyScalar(BUBBLE * 0.72).applyQuaternion(camera.quaternion); place(leoIn, _v.x + _v2.x, _v.y + _v2.y, _v.z + _v2.z, Math.atan2(camera.position.x - _v.x, camera.position.z - _v.z), 0.2 * BUBBLE);
     leoIn.setExpr('yell'); armsUp(leoIn, FRAME_T, 1.4); leoIn.g.position.x += Math.sin(FRAME_T * 47) * 0.01; leoIn.headG.rotation.z = Math.sin(FRAME_T * 31) * 0.15;
@@ -407,14 +407,14 @@ const SHOTS = [
     cam([LA[0], 4.0, LA[1] - 2.6], [LA[0], 3.4, LA[1] - 2.0], [LA[0], 0.4, LA[1] + 0.2], [LA[0], 0.15, LA[1]], u, 50); } },
   // 9a. "Nothing. Total silence." (tumbleweed)
   { s: 33.25, e: 34.36, f(lt, u, t) { ringOfFaces(t, 99); leo.headG.rotation.x = 0;
-    tumble.visible = true; const x = lerp(2.6, -4.8, seg(lt, 0.0, 1.1)); tumble.position.set(x, 0.3 + Math.abs(Math.sin(lt * 6)) * 0.12, LA[1] - 0.8); tumble.rotation.set(0, 0, -x / 0.28); tumble.scale.setScalar(0.8);
-    cam([LA[0] + 0.1, 0.32, LA[1] - 2.1], [LA[0] + 0.1, 0.3, LA[1] - 1.95], [LA[0], 0.0, LA[1]], [LA[0], 0.0, LA[1]], u, 50); } },
+    tumble.visible = true; DOF = 0.45; const x = lerp(LA[0] + 0.5, LA[0] - 0.5, lt / 1.11); tumble.position.set(x, 0.24 + Math.abs(Math.sin(lt * 5)) * 0.07, LA[1] - 1.0); tumble.rotation.set(0, 0, -x / 0.24); tumble.scale.setScalar(0.8); // a slow roll across the whole shot
+    cam([LA[0] + 0.1, 0.34, LA[1] - 2.7], [LA[0] + 0.1, 0.33, LA[1] - 2.55], [LA[0], 0.17, LA[1]], [LA[0], 0.17, LA[1]], u, 50); } },
   // 9b. "I smiled."
   { s: 34.36, e: 35.16, f(lt, u, t) { ringOfFaces(t, 99); leo.headG.rotation.x = 0; leo.setExpr('grin');
     cam([LA[0], 1.6, LA[1] - 2.5], [LA[0], 1.6, LA[1] - 2.3], [LA[0], 1.45, LA[1]], [LA[0], 1.45, LA[1]], u, 44); } },
   // 9c. "Inside, I was screaming." thought bubble
   { s: 35.16, e: 36.8, f(lt, u, t) { ringOfFaces(t, 99); leo.headG.rotation.x = 0; leo.setExpr('grin'); leo.headG.rotation.z = Math.sin(t * 40) * 0.02 * seg(lt, 0.2, 0.5);
-    BUBBLE = easeOutBack(seg(lt, 0.02, 0.3), 1.8);
+    BUBBLE = easeOutBack(seg(lt, 0.02, 0.3), 1.8); kai.g.position.x -= 0.6; mayor.g.position.x -= 0.6; // keep their hair and hat off the bubble's edge
     cam([LA[0] + 0.15, 1.85, LA[1] - 3.8], [LA[0] + 0.15, 1.85, LA[1] - 4.1], [LA[0] + 0.15, 1.45, LA[1]], [LA[0] + 0.15, 1.45, LA[1]], u, 50, 0.012 * seg(lt, 0.1, 0.4), t); } },
   // 10. "Kai let me ride it. I said, 'It's okay, I guess.'"
   { s: 36.8, e: 39.65, f(lt, u, t) { const z = rideZ(t); streetA(t, { turn: 1, noLeo: true }); leoRide(t, lt);
@@ -437,7 +437,7 @@ const SHOTS = [
     cam([0.0, 1.5, z + 3.6], [0.0, 1.5, z + 3.6], [0.3, 1.0, z], [0.3, 1.0, z], 0, 50); } },
   // 13b. "The whole street followed me."
   { s: 43.66, e: 44.96, f(lt, u, t) { const z = tipZ(t); tiptoeHome(t);
-    cam([-1.4, 3.9, z + 7.4], [-1.2, 3.7, z + 7.2], [0.0, 0.9, z - 2.8], [0.0, 0.9, z - 2.8], u, 50); } },
+    cam([-1.4, 3.9, z + 7.4], [-1.2, 3.7, z + 7.2], [0.0, 0.1, z - 2.8], [0.0, 0.1, z - 2.8], u, 50); } },
   // 13c. "Squeak, squeak, squeak." low on Leo's feet, the crowd freezing behind
   { s: 44.96, e: 46.63, f(lt, u, t) { const z = tipZ(t); tiptoeHome(t);
     cam([1.3, 0.65, z + 3.0], [1.3, 0.65, z + 3.0], [0.3, 0.75, z], [0.3, 0.75, z], 0, 52); } },
@@ -601,7 +601,7 @@ function tipZ(t) { return 61.8 + 1.05 * Math.max(0, t - 42.78); }
 function tiptoeHome(t) {
   setTOD('day', V([0, 0, 64])); const z = tipZ(t), ph = (t - 42.78) * 3.4;
   place(leo, 0.3, YR, z, 0, KID); tiptoe(leo, ph); leo.setExpr('nervous');
-  dogAt(biscuit, -0.7, YR, z - 0.3, 0); dogTrot(biscuit, ph * 1.3); biscuit.legs.forEach(l => l.rotation.x *= 0.6);
+  dogAt(biscuit, -0.6, YR, z - 0.75, 0); dogTrot(biscuit, ph * 1.3); biscuit.legs.forEach(l => l.rotation.x *= 0.6);
   const freeze = [45.12, 45.4, 45.76].some(T => t > T - 0.05 && t < T + 0.22);
   const fol = [[kai, 0.9, 1.8], [baker, -0.6, 2.4], [grandma, 1.8, 2.9], [sister, 2.6, 3.4], [mayor, -1.8, 3.2], [mailman, 0.2, 3.9], [neighbor, -2.6, 4.4]];
   for (let i = 0; i < 14; i++) { const [a, b] = crowdSeed[20 + i]; fol.push([crowd[20 + i], -3.0 + (i % 6) * 1.2 + (b - 0.5) * 0.4, 4.9 + Math.floor(i / 6) * 1.1 + a * 0.4]); }
@@ -648,7 +648,7 @@ function ending(t, lt, part) {
     const e = easeInOutBack(k, 1.0); dogAt(biscuit, lerp(c0[0], _v.x, e), lerp(c0[1], _v.y, k) + Math.sin(k * PI) * 0.75 - (k < 0.2 ? 0.08 * Math.sin(k / 0.2 * PI) : 0), lerp(c0[2], _v.z, e), lerpA(PI / 2, 0, ease(k * 1.6)), lerp(1.15, 1.0, k));
     biscuit.legs.forEach((l, i) => l.rotation.x = i < 2 ? -0.9 * Math.sin(k * PI) : 0.8 * Math.sin(k * PI)); biscuit.tongue.visible = true; }
   else if (t < 63.3) { dogOnDeck(biscuit, scooter, t); if (t < 61.3) biscuit.body.scale.set(1 + 0.2 * settle(t - 60.92, 16, 7), 1 - 0.25 * settle(t - 60.92, 16, 7), 1); }
-  if (t > 61.56) { honk(scooter, t, [61.98, 62.35, 62.72], { s: 0.6, dx: 60, until: 63.17 }); for (let i = 0; i < 3; i++) puff(0.7, 0.2, sz - 0.6, (t - 61.6 - i * 0.18) % 0.55, 0.35, 0xe8e0d0, 3, 0.55); }
+  if (t > 61.56) { honk(scooter, t, [61.98, 62.55, 62.9], { s: 0.6, dx: 60, until: 63.17 }); /* the last two land after the word "honking" */ for (let i = 0; i < 3; i++) puff(0.7, 0.2, sz - 0.6, (t - 61.6 - i * 0.18) % 0.55, 0.35, 0xe8e0d0, 3, 0.55); }
   // Leo and Kai
   if (part <= 2) {
     place(leo, LX, YR, 75.0, PI / 2, KID); place(kai, KB[0], YR, KB[1], -PI / 2, KID);

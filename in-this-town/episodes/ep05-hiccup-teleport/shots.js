@@ -188,9 +188,9 @@ const mapTex = canvasTex(512, 320, (q) => { const gr = q.createLinearGradient(0,
   const sunI = (x, y) => { q.fillStyle = '#ffd23f'; q.beginPath(); q.arc(x, y, 26, 0, 7); q.fill(); q.strokeStyle = '#ffd23f'; q.lineWidth = 6; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; q.beginPath(); q.moveTo(x + Math.cos(a) * 34, y + Math.sin(a) * 34); q.lineTo(x + Math.cos(a) * 46, y + Math.sin(a) * 46); q.stroke(); } };
   sunI(170, 130); sunI(350, 200); q.fillStyle = '#ffffff'; for (const [x, y] of [[280, 110], [300, 100], [320, 112]]) { q.beginPath(); q.arc(x, y, 22, 0, 7); q.fill(); } });
 { const g = studio;
-  box(4.4, 2.8, 0.08, '#1b1b22', 0.4, 2.5, -3.92, g); const mp = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.6), new THREE.MeshStandardMaterial({ map: mapTex, emissive: 0xffffff, emissiveMap: mapTex, emissiveIntensity: 0.35, roughness: 0.6 })); mp.position.set(0.4, 2.5, -3.87); g.add(mp);
-  const ws = sign(['WEATHER'], 2.6, 0.55, { w: 760, h: 160, bg: '#ffd23f', fg: '#1d1d1d', size: 120 }); ws.position.set(0.4, 4.3, -3.88); g.add(ws);
-  const lv = sign(['LIVE'], 0.9, 0.42, { w: 300, h: 140, bg: '#e63946', fg: '#ffffff', size: 100 }); lv.position.set(-3.3, 4.3, -3.88); g.add(lv); g.userData.live = lv;
+  box(2.8, 2.0, 0.08, '#1b1b22', 0.2, 2.3, -3.92, g); const mp = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8), new THREE.MeshStandardMaterial({ map: mapTex, emissive: 0xffffff, emissiveMap: mapTex, emissiveIntensity: 0.35, roughness: 0.6 })); mp.position.set(0.2, 2.3, -3.87); g.add(mp);
+  const ws = sign(['WEATHER'], 1.9, 0.44, { w: 760, h: 176, bg: '#ffd23f', fg: '#1d1d1d', size: 120 }); ws.position.set(-0.25, 3.62, -3.88); g.add(ws);
+  const lv = sign(['LIVE'], 0.62, 0.3, { w: 300, h: 144, bg: '#e63946', fg: '#ffffff', size: 100 }); lv.position.set(1.2, 3.62, -3.88); g.add(lv); g.userData.live = lv;
   const cm = new THREE.Group(); cm.position.set(3.4, 0.05, 1.6); cm.rotation.y = -0.6; g.add(cm); for (const a of [0, 2.1, 4.2]) { const l = box(0.05, 1.4, 0.05, '#2b2b2b', Math.sin(a) * 0.3, 0.65, Math.cos(a) * 0.3, cm); l.rotation.set(Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25); } box(0.4, 0.4, 0.7, '#2b2b2b', 0, 1.5, 0, cm); cyl(0.12, 0.12, 0.15, '#111111', 0, 1.5, 0.42, cm).rotation.x = Math.PI / 2;
 }
 const studioLight = new THREE.PointLight(0xfff0e0, 26, 16, 1.4); studioLight.position.set(NX, 4, NZ + 1.5); scene.add(studioLight);
@@ -219,15 +219,15 @@ const spotCone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 7.5, 28, 1, true), n
 const spotDisc = new THREE.Mesh(new THREE.CircleGeometry(1.45, 32), new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.35, depthWrite: false })); spotDisc.rotation.x = -Math.PI / 2; scene.add(spotDisc);
 const spotLight = new THREE.PointLight(0xfff1d0, 0, 9, 1.3); scene.add(spotLight);
 let clockHandM, clockHandH;
-const PIANO = [SX + 3.6, SZ - 10.6], PIANO_TOP = STAGE + 1.5;
+const PIANO = [SX + 5.2, SZ - 10.6], PIANO_TOP = STAGE + 1.5;
 { const g = hall; const ox = SX, oz = SZ;
   // stage platform and its front skirt
   solid('stage', box(16, STAGE, 6.5, '#6b4226', 0, STAGE / 2, -8.75, g, { sharp: true })); box(16, 0.06, 0.08, '#d4a373', 0, STAGE + 0.01, -5.52, g, { sharp: true });
   box(17.4, 7.2, 0.15, curtainMat, 0, STAGE + 3.6, -11.85, g, { sharp: true });
-  for (const s of [-1, 1]) { box(1.6, 7.3, 0.2, curtainMat, s * 5.7, STAGE + 3.65, -6.3, g, { sharp: true }); box(1.6, 7.3, 0.2, curtainMat, s * 5.7, STAGE + 3.65, -9.0, g, { sharp: true }); }
+  for (const s of [-1, 1]) solid('curtain leg', box(1.6, 7.3, 0.2, curtainMat, s * 5.7, STAGE + 3.65, -6.3, g, { sharp: true }));
   box(18, 1.3, 0.25, curtainMat, 0, 7.6, -5.55, g, { sharp: true }); box(18, 0.12, 0.27, '#d4af37', 0, 6.95, -5.55, g, { sharp: true });
-  const bn = sign(['SCHOOL TALENT SHOW'], 7.6, 1.2, { w: 1520, h: 240, bg: '#ffd23f', fg: '#5a1a8c', size: 150, border: '#5a1a8c' }); bn.position.set(0, 5.6, -11.7); g.add(bn); g.userData.banner = bn;
-  for (const s of [-1, 1]) box(0.05, 1.4, 0.05, '#555555', s * 3.6, 6.75, -11.68, g);
+  const bn = sign(['SCHOOL TALENT SHOW'], 6.4, 1.0, { w: 1536, h: 240, bg: '#ffd23f', fg: '#5a1a8c', size: 150, border: '#5a1a8c' }); bn.position.set(0, 6.3, -11.7); g.add(bn); g.userData.banner = bn;
+  for (const s of [-1, 1]) box(0.05, 0.7, 0.05, '#555555', s * 3.0, 7.1, -11.68, g);
   // stars on the back curtain
   const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.18 : 0.42; if (i) starShape.lineTo(Math.cos(a) * r, -Math.sin(a) * r); else starShape.moveTo(Math.cos(a) * r, -Math.sin(a) * r); }
   for (const [x, y] of [[-5.2, 4.2], [5.0, 4.4], [-3.0, 3.0], [2.2, 3.1]]) { const st = new THREE.Mesh(new THREE.ShapeGeometry(starShape), glow(0xffd23f, 0.6)); st.position.set(x, STAGE + y, -11.75); g.add(st); }
@@ -284,7 +284,7 @@ function makeLion(seed) { const g = new THREE.Group(); scene.add(g); const fur =
 }
 const lions = [makeLion(1), makeLion(2), makeLion(3)];
 // lions in a half circle facing the landing spot (LX, LZ); measured: each lion + plate spans about 1.0 x 3.0
-const LIONPOS = [[-3.1, -1.4], [0.0, -3.6], [3.1, -1.4]];
+const LIONPOS = [[-2.3, -2.2], [0.0, -3.5], [2.3, -2.2]];
 function lionsAt(t, opts = {}) { for (let i = 0; i < 3; i++) { const L = lions[i], [x, z] = LIONPOS[i]; L.g.visible = true; L.g.position.set(LX + x, 0, LZ + z); L.g.rotation.y = Math.atan2(-x, -z);
     L.head.rotation.set(0, 0, Math.sin(t * 1.3 + i * 2) * 0.06); L.tail.rotation.z = Math.sin(t * 2.5 + i) * 0.4; L.tongue.visible = false;
     if (opts.tilt) L.head.rotation.z = (i - 1 || 0.7) * 0.45 * opts.tilt;
@@ -311,9 +311,9 @@ const rocket = new THREE.Group(); pad.add(rocket);
 }
 // countdown board in front of the pad (its texture swaps each second)
 const CD = {}; for (let n = 0; n <= 10; n++) CD[n] = textTex(['T-MINUS ' + n], { w: 640, h: 200, bg: '#111111', fg: '#ff3b30', size: 120 });
-const cdBoard = new THREE.Group(); scene.add(cdBoard); cdBoard.position.set(RX - 9.5, 0, RZ + 8.5); cdBoard.rotation.y = 0.55;
+const cdBoard = new THREE.Group(); scene.add(cdBoard); cdBoard.position.set(RX - 4.4, 0, RZ + 7.5); cdBoard.rotation.y = 0.1;
 const cdFace = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.12), new THREE.MeshStandardMaterial({ map: CD[10], emissive: 0xffffff, emissiveMap: CD[10], emissiveIntensity: 0.5 }));
-{ cdFace.position.set(0, 3.4, 0.09); cdBoard.add(cdFace); box(3.9, 1.4, 0.14, '#2b2b2b', 0, 3.4, 0, cdBoard); for (const s of [-1, 1]) box(0.16, 2.8, 0.16, '#2b2b2b', s * 1.5, 1.4, 0, cdBoard); }
+{ cdFace.position.set(0, 6.6, 0.09); cdBoard.add(cdFace); box(3.9, 1.4, 0.14, '#2b2b2b', 0, 6.6, 0, cdBoard); for (const s of [-1, 1]) box(0.16, 6.0, 0.16, '#2b2b2b', s * 1.5, 3.0, 0, cdBoard); }
 function countdown(t) { const n = clamp(Math.ceil(EV.tminus10 + 10 - t), 0, 10); cdFace.material.map = CD[n]; cdFace.material.emissiveMap = CD[n]; return n; }
 const flames = []; for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.9 - i * 0.22, 3 - i * 0.6, 18, 1, true), new THREE.MeshBasicMaterial({ color: [0xff7a1a, 0xffb02e, 0xfff2a8][i], transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide })); f.rotation.x = Math.PI; f.visible = false; scene.add(f); flames.push(f); }
 makeInterior(RX, RZ, 200, 200);
@@ -325,8 +325,8 @@ const screenTex = canvasTex(512, 300, (q) => { q.fillStyle = '#0b1e3a'; q.fillRe
   q.fillStyle = '#f4f4f4'; q.fillRect(236, 90, 40, 170); q.fillStyle = '#d62839'; q.beginPath(); q.moveTo(236, 90); q.lineTo(256, 48); q.lineTo(276, 90); q.fill(); q.fillRect(220, 220, 16, 40); q.fillRect(276, 220, 16, 40);
   q.fillStyle = '#ffd23f'; q.fillRect(249, 30, 14, 16); q.fillStyle = '#a86b3c'; q.fillRect(250, 20, 12, 11);
   q.strokeStyle = '#ff3b30'; q.lineWidth = 6; q.beginPath(); q.arc(256, 36, 30, 0, 7); q.stroke(); q.beginPath(); q.moveTo(290, 40); q.lineTo(360, 70); q.stroke(); q.fillStyle = '#ff3b30'; q.font = '900 34px Inter, sans-serif'; q.fillText('???', 364, 84); });
-{ const g = control; box(4.6, 2.7, 0.1, '#111111', 0, 2.55, -3.42, g); const sc = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.5), new THREE.MeshStandardMaterial({ map: screenTex, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.9 })); sc.position.set(0, 2.55, -3.36); g.add(sc);
-  const ms = sign(['MISSION CONTROL'], 3.6, 0.6, { w: 1080, h: 180, bg: '#1d3557', fg: '#ffffff', size: 110 }); ms.position.set(0, 4.45, -3.4); g.add(ms); g.userData.sign = ms;
+{ const g = control; box(3.2, 2.0, 0.1, '#111111', 0, 2.3, -3.42, g); const sc = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.8), new THREE.MeshStandardMaterial({ map: screenTex, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.9 })); sc.position.set(0, 2.3, -3.36); g.add(sc);
+  const ms = sign(['MISSION CONTROL'], 2.8, 0.48, { w: 1120, h: 192, bg: '#1d3557', fg: '#ffffff', size: 110 }); ms.position.set(0, 3.62, -3.4); g.add(ms); g.userData.sign = ms;
   const desk = new THREE.Group(); desk.position.set(-2.6, 0.05, -0.6); desk.rotation.y = 0.5; g.add(desk); box(2.0, 0.1, 0.9, '#9aa0a6', 0, 0.95, 0, desk); box(2.0, 0.9, 0.1, '#7f858c', 0, 0.48, 0.4, desk);
   for (const x of [-0.5, 0.5]) { box(0.7, 0.45, 0.05, '#111111', x, 1.35, -0.25, desk); const s = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.38), glow(0x2a9df4, 0.8)); s.position.set(x, 1.35, -0.22); desk.add(s); }
 }
@@ -422,7 +422,7 @@ const MOONSPOT = [MX + 0.6, MZ + 0.4];
 function moonMax(t, age) { moonLight(V([MX, 0, MZ])); moonSet.visible = true;
   place(max, MOONSPOT[0], mY(MOONSPOT[0], MOONSPOT[1]), MOONSPOT[1], 0.25, KID); bowPose(max, 1 - ease((age - 0.5) / 0.4), t); max.hold(trophy, 'R'); max.armR.rotation.set(-1.4, 0, 0.15); trophy.rotation.x = 1.4 - max.hips.rotation.x;
   max.setExpr(age < 0.55 ? 'shock' : 'deadpan'); if (age > 0.9) { max.headG.rotation.y = Math.sin((age - 0.9) * 3) * 0.35; } sparkle(t, 0.6); appear(max, age, KID);
-  cam([MOONSPOT[0] - 0.55, 1.05, MOONSPOT[1] + 3.6], [MOONSPOT[0] - 0.7, 1.0, MOONSPOT[1] + 3.2], [MOONSPOT[0] - 0.15, 1.45, MOONSPOT[1]], [MOONSPOT[0] - 0.15, 1.5, MOONSPOT[1]], clamp(age / 1.6), 42); }
+  cam([MOONSPOT[0] - 0.6, 0.75, MOONSPOT[1] + 3.7], [MOONSPOT[0] - 0.7, 0.75, MOONSPOT[1] + 3.3], [MOONSPOT[0] - 0.1, 1.12, MOONSPOT[1]], [MOONSPOT[0] - 0.1, 1.15, MOONSPOT[1]], clamp(age / 1.6), 42); }
 function hook(t) { moonMax(t, t + 0.1); HANDHELD = clamp(t / 0.6) * clamp((END - t) / 0.6); if (t < 0) HANDHELD = 0; }
 
 // ---------- staging helpers ----------
@@ -433,7 +433,7 @@ function studioSet(t) { setTOD('interior', V([NX, 0, NZ])); place(weather, NX - 
 function hallSet(t, opts = {}) { setTOD('interior', V([SX, 0, SZ - 4])); hemi.intensity = opts.dim ? 0.9 : 1.25;
   const cr = opts.crowd === undefined ? 1 : opts.crowd;
   for (let i = 0; i < 34; i++) { const s = SEATS[i + (i >= PSEAT ? 1 : 0)]; if (!s) continue; const c = crowd[i]; c.at(s[0], 0.28, s[1], Math.PI); sit(c);
-    if (cr === 2) { const k = ease(opts.stand || 1); c.at(s[0], lerp(0.28, 0.05, k), s[1] - lerp(0, 0.7, k), Math.PI); c.legL.rotation.x = c.legR.rotation.x = lerp(-Math.PI / 2, 0, k); c.hips.position.y = lerp(0.45, 0.8, k); armsUp(c, t + i * 0.37, 1.2); c.setExpr(i % 3 ? 'happy' : 'grin'); c.hips.position.y += Math.abs(Math.sin(t * 9 + i)) * 0.06 * k; }
+    if (cr === 2) { const k = ease(opts.stand === undefined ? 1 : opts.stand); c.at(s[0], lerp(0.28, 0.05, k), s[1] - lerp(0, 0.7, k), Math.PI); c.legL.rotation.x = c.legR.rotation.x = lerp(-Math.PI / 2, 0, k); c.hips.position.y = lerp(0.45, 0.8, k); armsUp(c, t + i * 0.37, 1.2); c.setExpr(i % 3 ? 'happy' : 'grin'); c.hips.position.y += Math.abs(Math.sin(t * 9 + i)) * 0.06 * k; }
     else { c.armL.rotation.x = c.armR.rotation.x = -0.35; idle(c, t, 0.6); if (opts.restless && i % 4 === 1) { c.headG.rotation.z += Math.sin(t * 2 + i) * 0.25; c.setExpr('nervous'); } } }
   setClock(opts.clock === undefined ? 5 : opts.clock); }
 function spot(x, z, on = 1) { spotCone.visible = on > 0; spotDisc.visible = on > 0; spotCone.position.set(x, STAGE + 3.75, z); spotDisc.position.set(x, STAGE + 0.02, z); spotCone.material.opacity = 0.16 * on; spotDisc.material.opacity = 0.35 * on; spotLight.intensity = 14 * on; spotLight.position.set(x, STAGE + 4.5, z + 1.2); }
@@ -463,176 +463,176 @@ function afterShot(t) {
 const LAMP = i => { const a = i / 8 * Math.PI * 2 + 0.2; return [Math.sin(a) * 15.6, Math.cos(a) * 15.6]; };
 function popper(c, from, to, tag, t) { const age = hicAge(tag, t); const p = age < 0.16 ? from : to; place(c, p[0], p[1], p[2], p[3]); if (p[4] === 'sit') sit(c); if (age < 0.16) vanish(c, age); else appear(c, age - 0.16); }
 
-const PUNCH = [5.06, 9.1, 25.56, 32.2, 43.62, 51.16, 51.91, 52.66, 56.1];
+// dance camera: whip-pans to wherever Max popped (eased with a small overshoot), level with his face so the banner stays out of frame
+const DSEQ = [['left', ST_L], ['right', ST_R], ['piano', [PIANO[0], PIANO_TOP, PIANO[1] + 0.05]], ['dance1', ST_F], ['dance2', ST_L], ['dance3', ST_C]];
+function danceTarget(t) { let prev = ST_C, cur = ST_C, tp = -99; for (const [tag, P] of DSEQ) if (t >= HIC[tag].pop) { prev = cur; cur = P; tp = HIC[tag].pop; } const k = easeOutBack(clamp((t - tp - 0.02) / 0.3), 1.2); return [lerp(prev[0], cur[0], k), lerp(prev[1], cur[1], k), lerp(prev[2], cur[2], k)]; }
+function danceCam(t) { const [x, y, z] = danceTarget(t); const ly = y + 1.15; cam([SX + 0.55 * (x - SX), ly + 0.15, SZ - 3.6], [SX + 0.55 * (x - SX), ly + 0.15, SZ - 3.6], [x, ly, z], [x, ly, z], 0, 46); }
+
+const PUNCH = [5.06, 9.4, 25.56, 32.2, 43.62, 52.66, 56.1];
 const SHOTS = [
   // 1. HOOK: Max pops onto the moon mid-bow, trophy in hand
   { s: 0, e: 1.5, f(lt, u, t) { hook(t); } },
-  // 2. "...teleports you somewhere random": plaza, two people hiccup and pop away
-  { s: 1.5, e: 3.12, f(lt, u, t) { setTOD('day', V([0, 0, 0])); crowdIdle(t, 0, 18); clearNear(-3, 6, 7);
-    const L1 = LAMP(0); popper(crowd[30], [-1.6, 0.03, 5.6, 0.5], [L1[0], 4.66 - 0.27, L1[1], Math.PI, 'sit'], 'town1', t);
-    const va = 2.2, vx = Math.sin(va) * 18, vz = Math.cos(va) * 18; popper(crowd[31], [-4.6, 0.03, 4.6, 0.8], [vx, 2.08 + 0.03, vz, 1.4], 'town2', t);
-    for (const c of [crowd[30], crowd[31]]) if (c.g.visible) c.setExpr('shock');
-    cam([3.0, 6.5, 25], [2.4, 6.0, 23.5], [2.0, 2.4, 6], [2.0, 2.6, 6], u, 50); } },
+  // 2. "...teleports you somewhere random": a man on the plaza hiccups onto a lamp post, then hiccups away again
+  { s: 1.5, e: 3.12, f(lt, u, t) { setTOD('day', V([0, 0, 10])); crowdIdle(t, 0, 18); const L1 = LAMP(0); clearNear(L1[0], L1[1] - 2, 5);
+    const c = crowd[30], a1 = hicAge('town1', t), a2 = hicAge('town2', t);
+    if (a1 < 0.16) { place(c, L1[0] - 1.0, 0.03, L1[1] - 1.6, 0.3); c.setExpr('smile'); c.armR.rotation.set(-0.4, 0, 0); vanish(c, a1); }
+    else { place(c, L1[0], 4.66 - 0.27, L1[1], 0); sit(c); c.setExpr('shock'); c.armL.rotation.set(0, 0, -0.9); c.armR.rotation.set(0, 0, 0.9); c.legL.rotation.x = -1.5 + Math.sin(t * 9) * 0.15; c.legR.rotation.x = -1.5 - Math.sin(t * 9) * 0.15; if (a2 < 0) appear(c, a1 - 0.16); else vanish(c, a2); }
+    cam([L1[0] - 1.6, 2.2, L1[1] + 6.4], [L1[0] - 1.4, 2.3, L1[1] + 6.0], [L1[0] - 0.4, 2.55, L1[1] - 0.6], [L1[0] - 0.4, 2.6, L1[1] - 0.6], u, 46); } },
   // 3. "The barber chairs have seatbelts." customer buckled in, clippers buzzing; hiccup, pop: chair and all
   { s: 3.12, e: HIC.barber.pop + 0.06, f(lt, u, t) { barberShop(t); custInChair(t); barberAt(t); barber.setExpr(t > HIC.barber.pop - 0.05 ? 'shock' : 'grin'); cust.setExpr(t > HIC.barber.h - 0.1 ? 'shock' : 'deadpan');
-    cust.armR.rotation.set(-0.5 * ease((lt - 0.4) / 0.3), 0, 0.05); // taps the buckle
-    const age = hicAge('barber', t); vanish(cust, age); if (age >= 0) { const k = clamp(age / 0.14); bchair.scale.set(1 - k, 1 + 0.5 * k, 1 - k); if (k >= 1) bchair.visible = false; } else bchair.scale.set(1, 1, 1);
-    cam([BX + 1.5, 1.55, BZ + 2.4], [BX + 1.3, 1.5, BZ + 2.1], [BX - 0.35, 1.65, BZ - 1.1], [BX - 0.35, 1.65, BZ - 1.1], u, 42); } },
-  // 4. "Now the chair just goes with you." chair and customer land on top of a van on the ring road
-  { s: HIC.barber.pop + 0.06, e: 5.95, f(lt, u, t) { setTOD('day', V([van.position.x, 0, van.position.z])); crowdIdle(t, 0, 12); clearNear(van.position.x, van.position.z, 6);
-    van.updateMatrixWorld(true); const p = VANROOF.clone(); van.localToWorld(p); bchair.position.copy(p); bchair.rotation.y = van.rotation.y; bchair.scale.set(1, 1, 1);
-    custInChair(t); cust.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(cust, lt - 0.02); { const k = clamp(lt / 0.3), s = easeOutBack(k, 2.2); bchair.scale.set(s, 0.45 + 0.55 * s + 0.4 * (1 - k), s); }
+    const age = hicAge('barber', t); vanish(cust, age); if (age >= 0) { const k = clamp(age / 0.14); bchair.scale.set(1 - k, 1 + 0.5 * k, 1 - k); if (k >= 1) bchair.visible = false; }
+    cam([BX + 1.2, 1.75, BZ + 4.6], [BX + 1.0, 1.72, BZ + 4.2], [BX - 0.45, 1.55, BZ - 1.1], [BX - 0.45, 1.55, BZ - 1.1], u, 44); } },
+  // 4. "Now the chair just goes with you." chair and customer land on the roof of a van on the ring road
+  { s: HIC.barber.pop + 0.06, e: 5.95, f(lt, u, t) { setTOD('day', V([van.position.x, 0, van.position.z])); crowdIdle(t, 0, 12); clearNear(van.position.x, van.position.z, 7);
+    van.updateMatrixWorld(true); const p = VANROOF.clone(); van.localToWorld(p); bchair.position.copy(p); bchair.rotation.y = van.rotation.y + Math.PI / 2;
+    custInChair(t); cust.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(cust, lt - 0.02); { const k = clamp((lt - 0.02) / 0.3), s = easeOutBack(k, 2.2); bchair.scale.set(s, 0.45 + 0.55 * s + 0.4 * (1 - k), s); }
     if (lt > 0.6) cust.headG.rotation.y = Math.sin((lt - 0.6) * 2.5) * 0.4;
-    const f = new THREE.Vector3(0, 0, 1).applyAxisAngle(V([0, 1, 0]), van.rotation.y), sd = new THREE.Vector3(1, 0, 0).applyAxisAngle(V([0, 1, 0]), van.rotation.y);
-    const cx = p.x + f.x * 6.0 + sd.x * 1.6, cz = p.z + f.z * 6.0 + sd.z * 1.6; cam([cx, 3.0, cz], [cx - f.x * 0.5, 3.05, cz - f.z * 0.5], [p.x, 3.35, p.z], [p.x, 3.4, p.z], u, 46); } },
+    const sd = new THREE.Vector3(1, 0, 0).applyAxisAngle(V([0, 1, 0]), van.rotation.y), f = new THREE.Vector3(0, 0, 1).applyAxisAngle(V([0, 1, 0]), van.rotation.y);
+    const cx = p.x + sd.x * 7.2 + f.x * 1.2, cz = p.z + sd.z * 7.2 + f.z * 1.2; cam([cx, 2.9, cz], [cx - sd.x * 0.5, 2.95, cz - sd.z * 0.5], [p.x, 3.45, p.z], [p.x, 3.5, p.z], u, 46); } },
   // 5. ...and the barber clips thin air
   { s: 5.95, e: 6.68, f(lt, u, t) { barberShop(t); bchair.visible = false; barberAt(t); barber.setExpr('nervous'); barber.headG.rotation.y = Math.sin(t * 4) * 0.35; barber.armL.rotation.set(-1.75 + Math.sin(t * 11) * 0.12, 0, 0.2);
-    cam([BX + 1.2, 1.6, BZ + 2.2], [BX + 1.1, 1.6, BZ + 2.0], [BX - 0.8, 1.55, BZ - 1.2], [BX - 0.8, 1.55, BZ - 1.2], u, 42); } },
+    cam([BX + 0.4, 1.75, BZ + 3.6], [BX + 0.3, 1.75, BZ + 3.4], [BX - 0.9, 1.6, BZ - 1.2], [BX - 0.9, 1.6, BZ - 1.2], u, 44); } },
   // 6. "Our weather lady hiccupped on live TV." pointing at the sunny map; hiccup, pop
-  { s: 6.68, e: HIC.weather.pop + 0.06, f(lt, u, t) { studioSet(t); weather.setExpr('smile'); weather.armR.rotation.set(-1.5 + Math.sin(t * 3) * 0.08, 0, 0.55); pointer.rotation.set(-0.1, 0, 0); weather.armL.rotation.set(-0.3, 0, -0.1); idle(weather, t);
-    studio.userData.live.material.emissive = new THREE.Color(0xff0000); studio.userData.live.material.emissiveIntensity = Math.sin(t * 6) > 0 ? 0.6 : 0.1;
-    vanish(weather, hicAge('weather', t));
-    cam([NX - 0.2, 2.2, NZ + 4.6], [NX - 0.4, 2.15, NZ + 4.1], [NX - 0.85, 2.35, NZ - 2.6], [NX - 0.9, 2.35, NZ - 2.6], u, 46); } },
-  // 7. "She finished the forecast from a volcano." she lands on the crater rim and keeps pointing
+  { s: 6.68, e: HIC.weather.pop + 0.06, f(lt, u, t) { studioSet(t); weather.setExpr('smile'); weather.armR.rotation.set(-1.45 + Math.sin(t * 3) * 0.08, 0, 0.5); weather.armL.rotation.set(-0.3, 0, -0.1); idle(weather, t);
+    studio.userData.live.material.emissive.set(0xff0000); studio.userData.live.material.emissiveIntensity = Math.sin(t * 6) > 0 ? 0.6 : 0.1;
+    vanish(weather, hicAge('weather', t)); FOCUS = V([NX - 0.6, 2.4, NZ - 3.2]);
+    cam([NX - 0.55, 2.25, NZ + 5.3], [NX - 0.6, 2.25, NZ + 4.9], [NX - 0.6, 2.35, NZ - 3.0], [NX - 0.6, 2.35, NZ - 3.0], u, 46); } },
+  // 7. "She finished the forecast from a volcano." she lands on the crater rim; wide push-in, then she keeps pointing
   { s: HIC.weather.pop + 0.06, e: 10.9, f(lt, u, t) { offTown('sunset', V([VX, VTOP, VZ])); lavaLight.intensity = 40;
     const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.35); weather.hold(pointer, 'R'); appear(weather, lt - 0.02);
-    if (lt < 0.7) { weather.setExpr('shock'); weather.armL.rotation.set(0, 0, -1.2); weather.armR.rotation.set(0, 0, 1.2); }
-    else { const k = (lt - 0.7) / 0.4; weather.setExpr('smile'); act(weather, { armR: [0, 0, 1.2], armL: [0, 0, -1.2] }, { armR: [-1.2, 0, 0.9], armL: [-0.3, 0, -0.1] }, k); pointer.rotation.set(0.6, 0, 0); idle(weather, t, 0.6); }
+    if (lt < 0.8) { weather.setExpr('shock'); weather.armL.rotation.set(0, 0, -1.2); weather.armR.rotation.set(0, 0, 1.2); }
+    else { const k = (lt - 0.8) / 0.4; weather.setExpr('smile'); act(weather, { armR: [0, 0, 1.2], armL: [0, 0, -1.2] }, { armR: [-1.2, 0, 0.9], armL: [-0.3, 0, -0.1] }, k); pointer.rotation.set(0.6, 0, 0); idle(weather, t, 0.6); }
     bubblesAt(t); smoke(t);
-    cam([wx + 1.6, VTOP + 1.75, wz + 3.8], [wx + 1.3, VTOP + 1.8, wz + 3.4], [wx - 0.4, VTOP + 1.35, wz - 0.6], [wx - 0.4, VTOP + 1.4, wz - 0.6], u, 46); } },
-  // 8. "Hot, with a chance of lava." low close-up, a lava bubble pops behind her
+    const k = ease((lt - 0.15) / 1.6); cam([wx + 3.0, VTOP + 4.6, wz + 8.8], [wx + 1.5, VTOP + 2.6, wz + 4.6], [wx - 0.9, VTOP + 0.4, wz - 3.0], [wx - 0.45, VTOP + 1.3, wz - 0.6], k, 46); } },
+  // 8. "Hot, with a chance of lava." close-up from above her eye line, lava bubbling behind her
   { s: 10.9, e: 13.0, f(lt, u, t) { offTown('sunset', V([VX, VTOP, VZ])); lavaLight.intensity = 40;
-    const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.1); weather.hold(pointer, 'R'); weather.setExpr(lt > 0.4 ? 'grin' : 'smile'); weather.armR.rotation.set(-0.5, 0, 0.3); pointer.rotation.set(1.2, 0, 0);
+    const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.15); weather.hold(pointer, 'R'); weather.setExpr(lt > 0.4 ? 'grin' : 'smile'); weather.armR.rotation.set(-0.5, 0, 0.3); pointer.rotation.set(1.2, 0, 0);
     weather.armL.rotation.set(0, 0, -0.5 - 1.2 * ease((lt - 0.35) / 0.3)); idle(weather, t, 0.6); bubblesAt(t); smoke(t);
-    cam([wx + 0.5, VTOP + 1.1, wz + 2.9], [wx + 0.45, VTOP + 1.05, wz + 2.7], [wx - 0.05, VTOP + 1.65, wz], [wx - 0.05, VTOP + 1.65, wz], u, 42); } },
-  // 9. "I'm Max." backstage in the wings, sequins and all
-  { s: 13.0, e: 13.6, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.35, KID); max.setExpr('happy'); max.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 12) * 0.3); sparkle(t);
-    cam([ST_W[0] - 0.9, 2.2, ST_W[2] + 2.6], [ST_W[0] - 0.85, 2.15, ST_W[2] + 2.4], [ST_W[0], 2.2, ST_W[2]], [ST_W[0], 2.2, ST_W[2]], u, 40); } },
-  // 10. "In five minutes, I have my first big solo at the school talent show." the hall fills up; Max peeks from the wings
+    cam([wx + 0.75, VTOP + 2.25, wz + 2.9], [wx + 0.7, VTOP + 2.2, wz + 2.6], [wx - 0.05, VTOP + 1.55, wz - 0.3], [wx - 0.05, VTOP + 1.55, wz - 0.3], u, 42); } },
+  // 9. "I'm Max." in the wings, sequins and all
+  { s: 13.0, e: 13.6, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.25, KID); max.setExpr('happy'); max.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 12) * 0.3); sparkle(t);
+    cam([ST_W[0] - 0.8, 2.2, ST_W[2] + 3.0], [ST_W[0] - 0.75, 2.15, ST_W[2] + 2.8], [ST_W[0], 2.1, ST_W[2]], [ST_W[0], 2.1, ST_W[2]], u, 42); } },
+  // 10. "In five minutes, I have my first big solo at the school talent show." the hall fills up; Max peeks out from behind the curtain
   { s: 13.6, e: 17.2, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, SX + 4.65, STAGE, SZ - 7.0, -0.5, KID); max.hips.rotation.z = 0.15; max.setExpr('smile'); idle(max, t); sparkle(t, 0.5);
     principalSeated(t); principal.setExpr('deadpan');
-    cam([SX + 0.6, 3.4, SZ + 9.5], [SX + 0.3, 3.1, SZ + 7.0], [SX + 0.4, 3.0, SZ - 9.5], [SX + 0.4, 3.1, SZ - 9.5], u, 48); } },
+    cam([SX + 0.6, 3.4, SZ + 9.5], [SX + 0.3, 3.1, SZ + 7.0], [SX + 0.4, 3.3, SZ - 9.5], [SX + 0.4, 3.4, SZ - 9.5], u, 48); } },
   // 11. "A dance solo." a pose
-  { s: 17.2, e: 18.3, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.4, KID); sparkle(t);
+  { s: 17.2, e: 18.3, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.3, KID); sparkle(t);
     const k = easeOutBack(clamp((lt - 0.15) / 0.3)); max.setExpr('grin'); max.armR.rotation.set(0, 0, 2.7 * k); max.armL.rotation.set(0, 0, -0.9 * k); max.legL.rotation.z = -0.35 * k; max.hips.rotation.z = 0.12 * k;
-    cam([ST_W[0] - 0.9, 1.7, ST_W[2] + 3.0], [ST_W[0] - 0.85, 1.7, ST_W[2] + 2.7], [ST_W[0], 2.05, ST_W[2]], [ST_W[0], 2.05, ST_W[2]], u, 42); } },
+    cam([ST_W[0] - 0.8, 1.75, ST_W[2] + 3.3], [ST_W[0] - 0.75, 1.75, ST_W[2] + 3.0], [ST_W[0], 1.95, ST_W[2]], [ST_W[0], 1.95, ST_W[2]], u, 44); } },
   // 12. "Six weeks of practice." a spin
-  { s: 18.3, e: 19.3, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.4 + easeInOutBack(clamp((lt - 0.1) / 0.6), 1.2) * Math.PI * 2, KID); sparkle(t);
-    max.setExpr('happy'); armsUp(max, t, 0.4); max.armL.rotation.z = -1.4; max.armR.rotation.z = 1.4;
-    cam([ST_W[0] - 0.9, 1.75, ST_W[2] + 2.9], [ST_W[0] - 0.85, 1.75, ST_W[2] + 2.7], [ST_W[0], 2.05, ST_W[2]], [ST_W[0], 2.05, ST_W[2]], u, 42); } },
+  { s: 18.3, e: 19.3, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.3 + easeInOutBack(clamp((lt - 0.1) / 0.6), 1.2) * Math.PI * 2, KID); sparkle(t);
+    max.setExpr('happy'); max.armL.rotation.z = -1.4; max.armR.rotation.z = 1.4;
+    cam([ST_W[0] - 0.8, 1.75, ST_W[2] + 3.2], [ST_W[0] - 0.75, 1.75, ST_W[2] + 3.0], [ST_W[0], 1.95, ST_W[2]], [ST_W[0], 1.95, ST_W[2]], u, 44); } },
   // 13. "Four hundred sequins." close on the jacket, every sequin glinting
-  { s: 19.3, e: 20.65, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.4, KID); sparkle(t, 1.4); BLOOM = 1.2; max.setExpr('smug'); max.armL.rotation.set(0, 0, -0.2); max.armR.rotation.set(-0.5, 0, -0.5); idle(max, t);
-    const h = headW(max); FOCUS = V([h.x, h.y - 0.4, h.z]); cam([h.x - 0.6, h.y - 0.35, h.z + 1.55], [h.x - 0.5, h.y - 0.3, h.z + 1.35], [h.x, h.y - 0.3, h.z], [h.x, h.y - 0.2, h.z], u, 40); } },
+  { s: 19.3, e: 20.65, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.3, KID); sparkle(t, 1.4); BLOOM = 1.2; max.setExpr('smug'); max.armL.rotation.set(0, 0, -0.2); max.armR.rotation.set(-0.5, 0, -0.5); idle(max, t);
+    const h = headW(max); FOCUS = V([h.x, h.y - 0.4, h.z]); cam([h.x - 0.5, h.y - 0.3, h.z + 1.9], [h.x - 0.45, h.y - 0.28, h.z + 1.7], [h.x, h.y - 0.22, h.z], [h.x, h.y - 0.18, h.z], u, 40); } },
   // 14. "Then, backstage, I felt it. A hiccup was coming." Max freezes; a tiny twitch
-  { s: 20.65, e: 23.7, f(lt, u, t) { hallSet(t, { clock: 4 }); place(max, ST_W[0], STAGE, ST_W[2], -0.4, KID); sparkle(t, 0.4);
+  { s: 20.65, e: 23.7, f(lt, u, t) { hallSet(t, { clock: 4 }); place(max, ST_W[0], STAGE, ST_W[2], -0.3, KID); sparkle(t, 0.4);
     if (lt < 1.6) { max.setExpr('smile'); idle(max, t); } else { max.setExpr('shock'); max.armL.rotation.set(-0.6, 0, -0.1); max.armR.rotation.set(-0.6, 0, 0.1); const tw = Math.exp(-Math.pow((lt - 2.5) / 0.05, 2)); max.hips.position.y += 0.04 * tw; max.headG.rotation.x -= 0.12 * tw; }
-    const h = headW(max); cam([h.x - 0.8, h.y - 0.2, h.z + 2.3], [h.x - 0.6, h.y - 0.15, h.z + 1.6], [h.x, h.y - 0.1, h.z], [h.x, h.y - 0.08, h.z], u, 40); } },
+    const h = headW(max); cam([h.x - 0.7, h.y - 0.25, h.z + 2.6], [h.x - 0.55, h.y - 0.2, h.z + 1.9], [h.x, h.y - 0.15, h.z], [h.x, h.y - 0.12, h.z], u, 40); } },
   // 15. "I held my breath." cheeks puffed, going red; HIC, pop
-  { s: 23.7, e: HIC.breath.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 4 }); place(max, ST_W[0], STAGE, ST_W[2], -0.4, KID); sparkle(t, 0.4);
+  { s: 23.7, e: HIC.breath.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 4 }); place(max, ST_W[0], STAGE, ST_W[2], -0.3, KID); sparkle(t, 0.4);
     const k = ease((lt - 0.4) / 0.4); max.setExpr(k > 0.5 ? 'strain' : 'shock'); max.headG.scale.set(1 + 0.1 * k, 1, 1 + 0.06 * k); max.faceMat.color.setRGB(1, 1 - 0.25 * k, 1 - 0.3 * k); max.armL.rotation.set(-0.3, 0, -0.35 * k); max.armR.rotation.set(-0.3, 0, 0.35 * k);
     vanish(max, hicAge('breath', t), KID);
-    const h = headW(max); cam([h.x - 0.6, h.y - 0.15, h.z + 1.55], [h.x - 0.55, h.y - 0.13, h.z + 1.45], [h.x, h.y - 0.08, h.z], [h.x, h.y - 0.08, h.z], u, 42); } },
-  // 16. "A lion's den." Max pops onto the sand
-  { s: HIC.breath.pop + 0.06, e: 25.95, f(lt, u, t) { denSet(); lionsAt(t); place(max, LX, 0.02, LZ, 0.2, KID); max.setExpr('shock'); max.armL.rotation.z = -1.2; max.armR.rotation.z = 1.2; appear(max, lt - 0.02, KID); if (lt > 0.35) max.headG.rotation.y = 1.2 * ease((lt - 0.35) / 0.25);
-    cam([LX + 0.9, 1.05, LZ + 4.8], [LX + 0.8, 1.1, LZ + 4.4], [LX, 1.25, LZ - 1.2], [LX, 1.3, LZ - 1.2], u, 44); } },
-  // 17. "At lunchtime." the lions, in bibs, lick their lips
-  { s: 25.95, e: 27.1, f(lt, u, t) { denSet(); lionsAt(t, { lick: lt - 0.2 }); place(max, LX, 0.02, LZ, Math.PI, KID); max.setExpr('nervous'); max.armL.rotation.z = -0.3; max.armR.rotation.z = 0.3;
-    FOCUS = V([LX, 1.4, LZ - 3.2]); cam([LX + 0.6, 1.1, LZ + 1.9], [LX + 0.55, 1.15, LZ + 1.6], [LX, 1.45, LZ - 3.0], [LX, 1.5, LZ - 3.0], u, 46); } },
+    const h = headW(max); cam([h.x - 0.5, h.y - 0.2, h.z + 1.95], [h.x - 0.45, h.y - 0.18, h.z + 1.85], [h.x, h.y - 0.14, h.z], [h.x, h.y - 0.14, h.z], u, 42); } },
+  // 16. "A lion's den." Max pops onto the sand, lions all around
+  { s: HIC.breath.pop + 0.06, e: 25.95, f(lt, u, t) { denSet(); lionsAt(t); place(max, LX, 0.02, LZ, 0.15, KID); max.setExpr('shock'); max.armL.rotation.z = -1.2; max.armR.rotation.z = 1.2; appear(max, lt - 0.02, KID); if (lt > 0.35) max.headG.rotation.y = 1.0 * ease((lt - 0.35) / 0.25);
+    cam([LX + 0.9, 2.6, LZ + 7.6], [LX + 0.8, 2.5, LZ + 7.1], [LX, 1.05, LZ - 1.6], [LX, 1.1, LZ - 1.6], u, 46); } },
+  // 17. "At lunchtime." Max's view: the lions, in bibs, lick their lips
+  { s: 25.95, e: 27.1, f(lt, u, t) { denSet(); lionsAt(t, { lick: lt - 0.15 });
+    FOCUS = V([LX, 1.4, LZ - 2.5]); cam([LX + 0.3, 1.25, LZ + 0.5], [LX + 0.3, 1.25, LZ + 0.2], [LX, 1.3, LZ - 3.0], [LX, 1.32, LZ - 3.0], u, 48); } },
   // 18. "The host called, 'Max? You're on in two minutes!'"
   { s: 27.1, e: 29.45, f(lt, u, t) { hallSet(t, { clock: 2 }); hostAt(t); host.setExpr(lt > 0.6 ? 'grin' : 'smile'); host.headG.rotation.y = lt > 0.6 ? -0.6 : 0; host.armL.rotation.set(0, 0, lt > 0.6 ? -1.8 : -0.2); idle(host, t, 0.5); principalSeated(t);
-    const k = ease((lt - 0.3) / 1.4); cam([SX - 2.25, 2.15, SZ - 1.75], [SX - 2.25, 2.15, SZ - 2.75], [SX - 2.75, 2.65, SZ - 6.4], [SX - 2.8, 2.65, SZ - 6.4], k, 44); } },
+    cam([SX - 2.3, 2.75, SZ - 2.75], [SX - 2.35, 2.78, SZ - 3.2], [SX - 2.65, 2.55, SZ - 6.4], [SX - 2.65, 2.55, SZ - 6.4], u, 44); } },
   // 19. "Cure number two: drink water upside down." headstand in the den; lions tilt their heads; HIC, pop
   { s: 29.45, e: HIC.water.pop + 0.06, f(lt, u, t) { denSet(); lionsAt(t, { tilt: ease((lt - 0.8) / 0.4) });
-    // headstand: rotate about the body centre so the head rests on the sand
+    // headstand: flip about z so the head rests on the sand (the body hangs below the feet)
     const s = KID, top = (0.8 + 1.08 + 0.28) * s; place(max, LX, top + 0.02, LZ, 0.3, s); max.g.rotation.z = Math.PI; max.setExpr('eat');
     max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-2.25, 0, 0.0); max.hold(bottle, 'R'); bottle.rotation.set(-0.6, 0, 0); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08;
     vanish(max, hicAge('water', t), KID);
-    cam([LX + 1.4, 0.95, LZ + 3.6], [LX + 1.3, 0.95, LZ + 3.3], [LX - 0.2, 1.0, LZ - 1.0], [LX - 0.2, 1.0, LZ - 1.0], u, 44); } },
+    cam([LX + 1.5, 0.75, LZ + 4.9], [LX + 1.4, 0.75, LZ + 4.6], [LX - 0.1, 0.25, LZ - 1.0], [LX - 0.1, 0.25, LZ - 1.0], u, 46); } },
   // 20. "A rocket." Max pops onto the nose of a rocket
   { s: HIC.water.pop + 0.06, e: 32.75, f(lt, u, t) { padSet(t); maxOnNose(t); max.setExpr('shock'); max.armL.rotation.set(0, 0, -1.1); max.armR.rotation.set(0, 0, 1.1); appear(max, lt - 0.02, KID);
-    cam([RX + 2.4, NOSE + 0.65, RZ + 3.2], [RX + 2.2, NOSE + 0.7, RZ + 2.9], [RX, NOSE + 0.7, RZ], [RX, NOSE + 0.72, RZ], u, 42); } },
+    cam([RX + 2.0, NOSE + 0.75, RZ + 4.0], [RX + 1.85, NOSE + 0.8, RZ + 3.7], [RX, NOSE + 0.6, RZ], [RX, NOSE + 0.62, RZ], u, 44); } },
   // 21. "Mid-countdown." wide: the rocket, the gantry, the countdown board
   { s: 32.75, e: 33.65, f(lt, u, t) { padSet(t); maxOnNose(t); max.setExpr('shock'); armsUp(max, t, 1);
-    FOCUS = V([RX - 9.5, 3.4, RZ + 8.5]); DOF = 0.35; cam([RX - 8.0, 3.6, RZ + 24], [RX - 8.2, 3.7, RZ + 23.4], [RX - 3.2, 8.4, RZ], [RX - 3.2, 8.5, RZ], u, 50); } },
+    DOF = 0.3; cam([RX - 1.8, 4.0, RZ + 27.5], [RX - 1.9, 4.05, RZ + 27.0], [RX - 1.8, 8.6, RZ], [RX - 1.8, 8.65, RZ], u, 50); } },
   // 22. "Mission control was not expecting a passenger." spit-take in front of the big screen
-  { s: 33.65, e: 36.3, f(lt, u, t) { setTOD('interior', V([MX2, 0, MZ2])); place(techie, MX2 + 2.85, 0.05, MZ2 - 2.2, -0.35); techie.hold(mug, 'L'); idle(techie, t, 0.5);
+  { s: 33.65, e: 36.3, f(lt, u, t) { setTOD('interior', V([MX2, 0, MZ2])); place(techie, MX2 + 1.25, 0.05, MZ2 - 2.3, -0.3); techie.hold(mug, 'L'); idle(techie, t, 0.5);
     const sip = EV.spit - 33.65; if (lt < sip - 0.4) { techie.setExpr('smile'); techie.armL.rotation.set(-0.6, 0, 0); }
     else if (lt < sip) { techie.setExpr('eat'); techie.armL.rotation.set(-1.9, 0, 0.35); mug.rotation.set(0.9, 0, 0); }
-    else { techie.setExpr('shock'); techie.armL.rotation.set(-0.7, 0, 0); const h = headW(techie); drops(h.x - 0.1, h.y - 0.1, h.z + 0.25, -0.6, 0.8, 2.4, lt - sip, 0xa0522d, 18, 0.7, 7, 0.6); techie.armR.rotation.set(-1.4 * ease((lt - sip - 0.2) / 0.3), 0, -0.9 * ease((lt - sip - 0.2) / 0.3)); techie.headG.rotation.y = 0.5 * ease((lt - sip - 0.3) / 0.3); }
-    cam([MX2 + 1.0, 2.2, MZ2 + 3.3], [MX2 + 0.9, 2.2, MZ2 + 3.0], [MX2 + 1.4, 2.55, MZ2 - 2.6], [MX2 + 1.35, 2.55, MZ2 - 2.6], u, 48); } },
+    else { techie.setExpr('shock'); techie.armL.rotation.set(-0.7, 0, 0); const h = headW(techie); drops(h.x - 0.1, h.y - 0.1, h.z + 0.25, -0.6, 0.8, 2.4, lt - sip, 0xa0522d, 18, 0.7, 7, 0.6); const k = ease((lt - sip - 0.2) / 0.3); techie.armR.rotation.set(-0.3 * k, 0, 2.3 * k); techie.headG.rotation.y = 0.6 * ease((lt - sip - 0.3) / 0.3); }
+    FOCUS = V([MX2 + 0.6, 2.4, MZ2 - 2.8]); cam([MX2 + 0.25, 2.1, MZ2 + 4.6], [MX2 + 0.25, 2.1, MZ2 + 4.3], [MX2 + 0.25, 2.4, MZ2 - 3.0], [MX2 + 0.25, 2.4, MZ2 - 3.0], u, 50); } },
   // 23. "The host was sweating. 'Max? Has anybody seen Max?'" (tense) push in, crowd restless
   { s: 36.3, e: 39.42, f(lt, u, t) { hallSet(t, { clock: 0.5, restless: true }); hostAt(t); host.setExpr('nervous'); sweatDrops(t, true); principalSeated(t);
     if (lt < 1.2) { host.armL.rotation.set(-2.6, 0, -0.4 + Math.sin(t * 9) * 0.15); } else { host.armL.rotation.set(0, 0, -0.3); host.headG.rotation.y = Math.sin((lt - 1.2) * 3) * 0.7; }
-    cam([SX - 2.0, 2.45, SZ - 3.3], [SX - 2.35, 2.55, SZ - 4.4], [SX - 2.75, 2.6, SZ - 6.4], [SX - 2.75, 2.62, SZ - 6.4], u, 42); } },
-  // 24. "Last chance." wide: T-MINUS 3, 2... the engines start to rumble
+    cam([SX - 2.45, 2.85, SZ - 3.4], [SX - 2.55, 2.88, SZ - 4.4], [SX - 2.65, 2.75, SZ - 6.4], [SX - 2.65, 2.77, SZ - 6.4], u, 42); } },
+  // 24. "Last chance." wide: T-MINUS 3, 2... the rocket starts to shake
   { s: 39.42, e: 40.95, f(lt, u, t) { padSet(t, 0.02); maxOnNose(t); max.setExpr('nervous'); max.armL.rotation.set(-0.6, 0, -0.4); max.armR.rotation.set(-0.6, 0, 0.4);
-    FOCUS = V([RX - 9.5, 3.4, RZ + 8.5]); DOF = 0.35; cam([RX - 7.2, 3.3, RZ + 22.5], [RX - 7.0, 3.3, RZ + 22.0], [RX - 3.2, 8.2, RZ], [RX - 3.2, 8.2, RZ], u, 50); } },
-  // 25. "Everybody knows a big scare cures hiccups." IGNITION: flames, smoke, Max screaming on the nose; HIC, pop
-  { s: 40.95, e: HIC.scare.pop + 0.06, f(lt, u, t) { const ig = t - EV.ignite; padSet(t, 0.06 * ease(ig / 0.5)); maxOnNose(t); scream(max, t); max.legL.rotation.x = -1.5 + Math.sin(t * 20) * 0.1; max.legR.rotation.x = -1.5 - Math.sin(t * 20) * 0.1;
-    if (ig > 0) { rocket.updateMatrixWorld(true); const b = new THREE.Vector3(0, 0.6, 0); rocket.localToWorld(b); for (let i = 0; i < 3; i++) { const f = flames[i], L = (3 - i * 0.6) * (0.8 + 0.2 * Math.sin(t * 40 + i)) * ease(ig / 0.3); f.visible = true; f.scale.set(1, L / (3 - i * 0.6) + 0.001, 1); f.position.set(b.x, b.y - L / 2, b.z); }
-      for (let k = 0; k < 4; k++) puff(RX + Math.sin(k * 1.7) * 3, 1.2, RZ + Math.cos(k * 1.7) * 3, (ig + k * 0.25) % 1.0, 2.6, 0xd0d0d0, 4, 1.0); }
+    DOF = 0.3; cam([RX - 1.6, 3.8, RZ + 26.5], [RX - 1.5, 3.8, RZ + 26.0], [RX - 1.8, 8.6, RZ], [RX - 1.8, 8.6, RZ], u, 50); } },
+  // 25a. "Everybody knows..." IGNITION, wide: flames and smoke
+  { s: 40.95, e: 41.6, f(lt, u, t) { const ig = t - EV.ignite; padSet(t, 0.06 * ease(ig / 0.5)); maxOnNose(t); scream(max, t); ignition(t, ig);
+    DOF = 0.3; cam([RX - 1.5, 3.6, RZ + 25.5], [RX - 1.5, 3.4, RZ + 25.3], [RX - 1.8, 8.4, RZ], [RX - 1.8, 8.4, RZ], u, 50, 0.04 * ease(ig / 0.3), t); } },
+  // 25b. "...a big scare cures hiccups." Max screaming on the nose; HIC, pop
+  { s: 41.6, e: HIC.scare.pop + 0.06, f(lt, u, t) { const ig = t - EV.ignite; padSet(t, 0.06); maxOnNose(t); scream(max, t); max.legL.rotation.x = -1.5 + Math.sin(t * 20) * 0.1; max.legR.rotation.x = -1.5 - Math.sin(t * 20) * 0.1; ignition(t, ig);
     vanish(max, hicAge('scare', t), KID);
-    const lk = clamp((lt - 0.3) / 0.6); cam([RX + 2.5, NOSE + 0.2, RZ + 3.6], [RX + 2.3, NOSE + 0.35, RZ + 3.3], [RX, NOSE + 0.55, RZ], [RX, NOSE + 0.6, RZ], ease(lk), 44, 0.03 * ease(ig / 0.4), t); } },
+    cam([RX + 2.0, NOSE + 0.55, RZ + 4.0], [RX + 1.9, NOSE + 0.6, RZ + 3.8], [RX, NOSE + 0.6, RZ], [RX, NOSE + 0.62, RZ], u, 44, 0.03, t); } },
   // 26. "My principal's shower." Max lands on the bath mat... "With my principal in it." the curtain whips open
   { s: HIC.scare.pop + 0.06, e: 44.84, f(lt, u, t) { bathSet(t); principalInTub(t); place(max, PX - 0.9, 0.09, PZ - 0.45, 0.35, KID); appear(max, lt - 0.02, KID); sparkle(t, 0.4);
     const op = easeOutBack(clamp((t - EV.curtain) / 0.25), 1.2); curtainAt(op);
     if (t < EV.curtain) { max.setExpr(lt > 0.6 ? 'smile' : 'shock'); if (lt > 0.6) { max.headG.rotation.y = Math.sin((lt - 0.6) * 2) * 0.5; } principal.setExpr('happy'); principal.armR.rotation.set(-2.2 + Math.sin(t * 8) * 0.3, 0, 0.3); }
     else { max.setExpr('shock'); max.g.rotation.y = lerp(0.35, 0.9, ease((t - EV.curtain) / 0.2)); principal.setExpr('shock'); principal.armL.rotation.set(-1.5, 0, -0.3); }
     if (t < EV.curtain + 0.2) drops(TUB[0] - 0.6, 2.4, TUB[1] - 0.1, 0.4, -1, 0.2, (t * 2) % 0.5, 0xbfe8ff, 10, 0.5, 6, 0.4);
-    cam([PX - 0.15, 1.6, PZ + 3.3], [PX - 0.1, 1.62, PZ + 3.1], [PX - 0.1, 1.8, PZ - 1.4], [PX - 0.05, 1.8, PZ - 1.4], u, 46); } },
+    cam([PX - 0.25, 1.55, PZ + 4.6], [PX - 0.25, 1.56, PZ + 4.4], [PX - 0.25, 1.5, PZ - 1.0], [PX - 0.25, 1.5, PZ - 1.0], u, 46); } },
   // 27. "We both screamed."
   { s: 44.84, e: 45.6, f(lt, u, t) { bathSet(t); curtainAt(1); principalInTub(t); scream(principal, t); principal.armR.rotation.z = 2.6; place(max, PX - 0.9, 0.09, PZ - 0.45, 0.9, KID); scream(max, t + 1); sparkle(t, 0.4);
-    cam([PX - 0.2, 1.55, PZ + 3.0], [PX - 0.2, 1.55, PZ + 3.1], [PX - 0.1, 1.85, PZ - 1.4], [PX - 0.1, 1.85, PZ - 1.4], u, 46, 0.02, t); } },
+    cam([PX - 0.25, 1.5, PZ + 4.0], [PX - 0.25, 1.5, PZ + 4.1], [PX - 0.25, 1.55, PZ - 1.0], [PX - 0.25, 1.55, PZ - 1.0], u, 46, 0.02, t); } },
   // 28. "And the hiccups stopped." ... "For one whole second." HIC, pop
-  { s: 45.6, e: HIC.second.pop + 0.06, f(lt, u, t) { bathSet(t); curtainAt(1); principalInTub(t); principal.setExpr('deadpan'); principal.armL.rotation.set(-1.35, 0, 0.75); principal.armR.rotation.set(-1.35, 0, -0.75); principal.hold(brush, 'R'); idle(principal, t, 0.3);
+  { s: 45.6, e: HIC.second.pop + 0.06, f(lt, u, t) { bathSet(t); curtainAt(1); principalInTub(t); principal.setExpr('deadpan'); principal.armL.rotation.set(-1.35, 0, 0.75); principal.armR.rotation.set(-1.35, 0, -0.75); idle(principal, t, 0.3);
     place(max, PX - 0.9, 0.09, PZ - 0.45, 0.6, KID); sparkle(t, 0.4); const still = t < HIC.second.h - 0.6; max.setExpr(lt < 0.5 ? 'shock' : still ? 'happy' : 'nervous'); if (lt > 0.5 && still) { max.armL.rotation.set(0, 0, -0.3); max.armR.rotation.set(0, 0, 0.3); }
     vanish(max, hicAge('second', t), KID);
-    cam([PX - 0.5, 1.4, PZ + 2.6], [PX - 0.55, 1.42, PZ + 2.2], [PX - 0.55, 1.45, PZ - 0.6], [PX - 0.55, 1.45, PZ - 0.6], u, 42); } },
-  // 29. "Center stage. Spotlight. The music started." Max lands under the spotlight; the whole school stares
+    cam([PX - 0.4, 1.45, PZ + 3.7], [PX - 0.45, 1.45, PZ + 3.3], [PX - 0.3, 1.5, PZ - 1.0], [PX - 0.35, 1.5, PZ - 1.0], u, 44); } },
+  // 29. "Center stage. Spotlight. The music started." Max lands under the spotlight
   { s: HIC.second.pop + 0.06, e: HIC.left.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); spot(ST_C[0], ST_C[2]); place(max, ST_C[0], STAGE, ST_C[2], 0, KID); appear(max, lt - 0.02, KID); sparkle(t);
     max.setExpr(t > HIC.left.h - 0.1 ? 'shock' : lt > 1.0 ? 'nervous' : 'shock'); max.armL.rotation.set(0, 0, -0.25); max.armR.rotation.set(0, 0, 0.25); principalSeated(t); principal.setExpr('shock');
-    hostAt(t, SX - 5.0, SZ - 6.4, 0.6); host.setExpr('shock');
+    hostAt(t, SX - 4.0, SZ - 5.95, 0.6); host.setExpr('shock');
     vanish(max, hicAge('left', t), KID);
-    cam([SX + 0.4, 2.2, SZ - 1.2], [SX + 0.3, 2.15, SZ - 2.0], [SX, 2.15, ST_C[2]], [SX, 2.15, ST_C[2]], u, 44); } },
-  // 30. "Left." / "Right." / "On top of the piano." pops in time with the music
-  { s: HIC.left.pop + 0.06, e: HIC.piano.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); principalSeated(t); principal.setExpr('shock'); hostAt(t, SX - 5.0, SZ - 6.4, 0.6); host.setExpr('shock');
-    const r = t < HIC.right.pop ? 0 : 1; const P = r ? ST_R : ST_L; spot(P[0], P[2]); place(max, P[0], P[1], P[2], r ? -0.4 : 0.4, KID); sparkle(t);
-    const la = t - (r ? HIC.right.pop : HIC.left.pop); if (!r || la >= 0) appear(max, la, KID);
-    if (la > 0.15) { const k = easeOutBack(clamp((la - 0.15) / 0.2)); max.setExpr('grin'); max.armL.rotation.set(0, 0, -2.4 * k); max.armR.rotation.set(0, 0, 2.4 * k); max.armL.rotation.y = max.armR.rotation.y = Math.sin(t * 30) * 0.2; } else max.setExpr('shock');
-    if (!r) vanish(max, hicAge('right', t), KID); else vanish(max, hicAge('piano', t), KID);
-    cam([SX - 0.6, 2.4, SZ + 3.5], [SX - 0.6, 2.4, SZ + 3.3], [SX - 0.8, 2.3, SZ - 8.0], [SX - 0.8, 2.3, SZ - 8.0], u, 44); } },
-  // 31. "...on top of the piano. Every hiccup landed right on the beat." more pops on the beat
-  { s: HIC.piano.pop + 0.06, e: 56.0, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); principalSeated(t); principal.setExpr(t > 54.5 ? 'happy' : 'shock'); hostAt(t, SX - 5.0, SZ - 6.4, 0.6); host.setExpr(t > 54.5 ? 'grin' : 'shock');
-    const seq = [['piano', [PIANO[0], PIANO_TOP, PIANO[1] + 0.05], 0], ['dance1', ST_F, 0.2], ['dance2', ST_L, 0.5], ['dance3', ST_C, 0]]; let cur = 0; for (let i = 1; i < seq.length; i++) if (t >= HIC[seq[i][0]].pop) cur = i;
-    const [tag, P, ry] = seq[cur]; place(max, P[0], P[1], P[2], ry, KID); spot(P[0], P[2]); sparkle(t, 1.2); const la = t - HIC[tag].pop; appear(max, la, KID);
+    cam([SX + 0.3, 2.4, SZ - 3.6], [SX + 0.25, 2.35, SZ - 4.0], [SX, 2.2, ST_C[2]], [SX, 2.2, ST_C[2]], u, 46); } },
+  // 30. "Left." "Right." "On top of the piano. Every hiccup landed right on the beat." pops on the beat; the camera whips after him
+  { s: HIC.left.pop + 0.06, e: 56.0, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); principalSeated(t); principal.setExpr(t > 54.5 ? 'happy' : 'shock'); hostAt(t, SX - 4.0, SZ - 5.95, 0.6); host.setExpr(t > 54.5 ? 'grin' : 'shock');
+    let cur = 0; for (let i = 1; i < DSEQ.length; i++) if (t >= HIC[DSEQ[i][0]].pop) cur = i;
+    const [tag, P] = DSEQ[cur]; place(max, P[0], P[1], P[2], [0.35, -0.35, -0.2, 0.15, 0.4, 0][cur], KID); spot(P[0], P[2]); sparkle(t, 1.2); const la = t - HIC[tag].pop; appear(max, la, KID);
     // dance on the beat between pops (160 bpm)
-    const beat = 60 / SFX.bpm, ph = ((t - SFX.music_start) / beat) % 2; const bk = Math.sin(ph * Math.PI);
-    if (la > 0.15) { max.setExpr(cur === 3 ? 'happy' : 'grin'); const sd = Math.floor((t - SFX.music_start) / beat) % 2 ? 1 : -1; max.armL.rotation.set(0, 0, -1.2 - 1.2 * bk); max.armR.rotation.set(0, 0, 1.2 + 1.2 * (1 - bk)); max.hips.rotation.z = 0.12 * sd * bk; max.hips.position.y += 0.05 * Math.abs(bk); }
-    if (cur < 3) vanish(max, hicAge(seq[cur + 1][0], t), KID);
-    if (cur === 0) cam([SX + 2.2, 2.6, SZ - 4.4], [SX + 2.1, 2.6, SZ - 4.6], [PIANO[0], PIANO_TOP + 1.0, PIANO[1]], [PIANO[0], PIANO_TOP + 1.0, PIANO[1]], u, 44);
-    else cam([SX - 0.3, 3.1, SZ + 5.0], [SX - 0.3, 3.1, SZ + 4.6], [SX - 0.6, 2.4, SZ - 8.0], [SX - 0.6, 2.4, SZ - 8.0], u, 46); } },
-  // 32. "The crowd went wild. They thought it was the act." reverse: the hall on its feet
+    const beat = 60 / SFX.bpm, nb = (t - SFX.music_start) / beat, bk = Math.abs(Math.sin(nb * Math.PI / 2)); const sd = Math.floor(nb / 2) % 2 ? 1 : -1;
+    if (la > 0.15) { max.setExpr(cur === 5 ? 'happy' : 'grin'); max.armL.rotation.set(0, 0, -1.2 - 1.2 * bk); max.armR.rotation.set(0, 0, 1.2 + 1.2 * (1 - bk)); max.hips.rotation.z = 0.12 * sd * bk; max.hips.position.y += 0.05 * bk; } else max.setExpr('shock');
+    if (cur < DSEQ.length - 1) vanish(max, hicAge(DSEQ[cur + 1][0], t), KID);
+    danceCam(t); } },
+  // 31. "The crowd went wild. They thought it was the act." reverse: the hall on its feet
   { s: 56.0, e: 58.2, f(lt, u, t) { hallSet(t, { crowd: 2, stand: lt / 0.4, clock: 0 }); principalSeated(t, 2, lt / 0.4); drawConfetti(t, SX, SZ - 1, 16, 9);
     place(max, ST_C[0], STAGE, ST_C[2], 0, KID); spot(ST_C[0], ST_C[2]); max.setExpr('happy'); armsUp(max, t, 1); sparkle(t);
-    cam([SX + 0.4, 2.9, SZ - 6.2], [SX + 0.4, 2.95, SZ - 6.0], [SX, 1.7, SZ + 2.0], [SX, 1.75, SZ + 2.0], u, 50); } },
-  // 33. "Best act in school history." the host hands Max the trophy
-  { s: 58.2, e: 59.85, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); drawConfetti(t, SX, SZ - 7, 10, 9); spot(ST_C[0], ST_C[2]);
-    place(max, ST_C[0], STAGE, ST_C[2], -0.15, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, ST_C[0] - 1.25, ST_C[2] + 0.2, 0.9); host.setExpr('grin');
+    cam([SX + 0.4, 3.9, SZ - 5.9], [SX + 0.4, 3.95, SZ - 5.7], [SX, 1.6, SZ + 1.5], [SX, 1.65, SZ + 1.5], u, 50); } },
+  // 32. "Best act in school history." the host hands Max the trophy
+  { s: 58.2, e: 59.85, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); drawConfetti(t, SX, SZ - 7, 10, 9); spot(ST_C[0] + 0.15, ST_C[2]);
+    place(max, ST_C[0] + 0.15, STAGE, ST_C[2], -0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX - 1.0, ST_C[2] + 0.25, 0.8); host.setExpr('grin');
     const k = easeOutBack(clamp((lt - 0.15) / 0.35)); max.hold(trophy, 'R'); max.armR.rotation.set(0, 0, 2.7 * k); trophy.rotation.z = -2.7 * k; max.armL.rotation.set(0, 0, -0.5); host.armL.rotation.set(0, 0, -2.0 - Math.sin(t * 8) * 0.2);
-    cam([SX + 0.7, 1.75, SZ - 4.6], [SX + 0.6, 1.75, SZ - 4.85], [SX - 0.35, 2.45, ST_C[2]], [SX - 0.35, 2.45, ST_C[2]], u, 44); } },
-  // 34. "Even the principal clapped." front row, robe and all
+    cam([SX - 0.2, 2.45, SZ - 3.7], [SX - 0.25, 2.45, SZ - 4.0], [SX - 0.4, 2.45, ST_C[2]], [SX - 0.4, 2.45, ST_C[2]], u, 46); } },
+  // 33. "Even the principal clapped." front row, robe and all
   { s: 59.85, e: 61.3, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr('happy'); clapPose(principal, t); drawConfetti(t, SX, SZ - 2, 12, 8);
-    const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.4, 1.75, s[1] - 3.2], [s[0] - 0.4, 1.75, s[1] - 2.9], [s[0] + 0.05, 2.1, s[1]], [s[0] + 0.05, 2.1, s[1]], u, 44); } },
-  // 35. "She was still wearing her shower cap." close on the cap
+    const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.4, 1.85, s[1] - 3.3], [s[0] - 0.4, 1.85, s[1] - 3.0], [s[0] + 0.05, 1.6, s[1]], [s[0] + 0.05, 1.62, s[1]], u, 44); } },
+  // 34. "She was still wearing her shower cap." close on the cap
   { s: 61.3, e: 63.4, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr(lt > 1.0 ? 'grin' : 'happy'); clapPose(principal, t); drawConfetti(t, SX, SZ - 2, 12, 8);
-    const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.25, 2.1, s[1] - 2.0], [s[0] - 0.2, 2.15, s[1] - 1.75], [s[0], 2.35, s[1]], [s[0], 2.4, s[1]], u, 40); } },
-  // 36. "I took my first-place bow." HIC... pop, flash, and we are back on the moon
+    const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.25, 2.0, s[1] - 2.1], [s[0] - 0.2, 2.02, s[1] - 1.85], [s[0], 1.85, s[1]], [s[0], 1.88, s[1]], u, 40); } },
+  // 35. "I took my first-place bow." HIC... pop, flash, and we are back on the moon
   { s: 63.4, e: END, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); spot(ST_C[0], ST_C[2]); drawConfetti(t, SX, SZ - 7, 10, 9);
     place(max, ST_C[0], STAGE, ST_C[2], -0.15, KID); max.setExpr('happy'); sparkle(t, 1.2); max.hold(trophy, 'R'); bowPose(max, (lt - 0.3) / 0.6, t); max.armR.rotation.set(-1.4, 0, 0.15); trophy.rotation.x = 1.4 - max.hips.rotation.x;
     vanish(max, hicAge('bow', t), KID); FLASH = clamp((t - (END - 0.12)) / 0.12);
     HANDHELD = clamp((END - t) / 0.6);
-    cam([SX + 0.15, 1.65, SZ - 4.9], [SX + 0.1, 1.6, SZ - 5.1], [SX - 0.05, 2.15, ST_C[2]], [SX - 0.05, 2.15, ST_C[2]], u, 44); } },
+    cam([SX + 0.2, 2.05, SZ - 3.9], [SX + 0.15, 2.0, SZ - 4.2], [SX, 2.0, ST_C[2]], [SX, 2.0, ST_C[2]], u, 44); } },
 ];
+function ignition(t, ig) { if (ig <= 0) return; rocket.updateMatrixWorld(true); const b = new THREE.Vector3(0, 0.6, 0); rocket.localToWorld(b);
+  for (let i = 0; i < 3; i++) { const f = flames[i], L = (3 - i * 0.6) * (0.8 + 0.2 * Math.sin(t * 40 + i)) * ease(ig / 0.3); f.visible = true; f.scale.set(1, L / (3 - i * 0.6) + 0.001, 1); f.position.set(b.x, b.y - L / 2, b.z); }
+  for (let k = 0; k < 6; k++) puff(RX + Math.sin(k * 1.7) * 3.5, 1.2, RZ + Math.cos(k * 1.7) * 3.5, (ig + k * 0.17) % 1.0, 3.0, 0xd0d0d0, 4, 1.0); }
 // the principal in her front-row seat: robe, shower cap; stand = 2 makes her stand with the crowd
 function principalSeated(t, mode = 1, k = 1) { const s = SEATS[PSEAT]; principal.at(s[0], 0.28, s[1], Math.PI); sit(principal); principal.armL.rotation.x = principal.armR.rotation.x = -0.35; idle(principal, t, 0.5);
   if (mode === 2) { const e = ease(k); principal.at(s[0], lerp(0.28, 0.05, e), s[1] - lerp(0, 0.7, e), Math.PI); principal.legL.rotation.x = principal.legR.rotation.x = lerp(-Math.PI / 2, 0, e); principal.hips.position.y = lerp(0.45, 0.8, e); clapPose(principal, t); principal.setExpr('happy'); } }
