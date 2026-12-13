@@ -158,7 +158,7 @@ function makeMug() { const g = new THREE.Group(); cyl(0.09, 0.08, 0.2, '#e76f51'
 const mug = makeMug();
 function makeBrush() { const g = new THREE.Group(); const s = cyl(0.025, 0.025, 0.7, '#c69c6d', 0, 0.2, 0.05, g, 8); s.rotation.x = -0.3; const hd = box(0.16, 0.08, 0.22, '#f4a261', 0, 0.54, 0.16, g); hd.rotation.x = -0.3; return g; }
 const brush = makeBrush();
-function makeBottle() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 14), new THREE.MeshStandardMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0.75, roughness: 0.1 })); b.position.set(0, 0.0, 0.08); g.add(b); cyl(0.03, 0.05, 0.06, '#5dade2', 0, 0.18, 0.08, g, 10); cyl(0.035, 0.035, 0.04, '#1f6fb2', 0, 0.23, 0.08, g, 10); return g; }
+function makeBottle() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.3, 14), new THREE.MeshStandardMaterial({ color: 0x5fc8ff, roughness: 0.15, emissive: 0x0a3050, emissiveIntensity: 0.4 })); b.position.set(0, 0.0, 0.08); g.add(b); cyl(0.074, 0.074, 0.11, '#ff4d6d', 0, -0.01, 0.08, g, 14); cyl(0.03, 0.05, 0.06, '#5dade2', 0, 0.18, 0.08, g, 10); cyl(0.035, 0.035, 0.04, '#1f6fb2', 0, 0.23, 0.08, g, 10); return g; }
 const bottle = makeBottle();
 function makeTrophy() { const g = new THREE.Group(); const gold = new THREE.MeshStandardMaterial({ color: 0xf2c14e, metalness: 0.85, roughness: 0.25, emissive: 0x4a3200, emissiveIntensity: 0.3 });
   box(0.22, 0.08, 0.22, '#4a2c1a', 0, -0.12, 0.06, g); cyl(0.03, 0.05, 0.16, gold, 0, -0.01, 0.06, g, 10);
@@ -239,7 +239,7 @@ const PIANO = [SX + 5.2, SZ - 10.6], PIANO_TOP = STAGE + 1.5;
   box(17.4, 7.2, 0.15, curtainMat, 0, STAGE + 3.6, -11.85, g, { sharp: true });
   for (const s of [-1, 1]) solid('curtain leg', box(1.6, 7.3, 0.2, curtainMat, s * 5.7, STAGE + 3.65, -6.3, g, { sharp: true }));
   box(18, 1.3, 0.25, curtainMat, 0, 7.6, -5.55, g, { sharp: true }); box(18, 0.12, 0.27, '#d4af37', 0, 6.95, -5.55, g, { sharp: true });
-  const bn = sign(['SCHOOL TALENT SHOW'], 6.4, 1.0, { w: 1536, h: 240, bg: '#ffd23f', fg: '#5a1a8c', size: 150, border: '#5a1a8c' }); bn.position.set(0, 6.3, -11.7); g.add(bn); g.userData.banner = bn;
+  const bn = sign(['SCHOOL TALENT SHOW'], 6.4, 1.0, { w: 1536, h: 240, bg: '#ffd23f', fg: '#5a1a8c', size: 150, border: '#5a1a8c' }); bn.position.set(0, 7.5, -11.7); g.add(bn); g.userData.banner = bn;
   for (const s of [-1, 1]) box(0.05, 0.7, 0.05, '#555555', s * 3.0, 7.1, -11.68, g);
   // stars on the back curtain
   const starShape = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 0.18 : 0.42; if (i) starShape.lineTo(Math.cos(a) * r, -Math.sin(a) * r); else starShape.moveTo(Math.cos(a) * r, -Math.sin(a) * r); }
@@ -435,7 +435,7 @@ const MOONSPOT = [MX + 0.6, MZ + 0.4];
 function moonMax(t, age) { moonLight(V([MX, 0, MZ])); moonSet.visible = true;
   place(max, MOONSPOT[0], mY(MOONSPOT[0], MOONSPOT[1]), MOONSPOT[1], 0.25, KID); bowPose(max, 1 - ease((age - 0.5) / 0.4), t); max.hold(trophy, 'R'); { const k = easeOutBack(clamp((age - 0.55) / 0.35), 1.4); max.armR.rotation.set(-1.4 * (1 - k), 0, 0.15 + 2.45 * k); trophy.rotation.set((1.4 - max.hips.rotation.x) * (1 - k), 0, -2.6 * k); }
   max.setExpr(age < 0.55 ? 'shock' : 'deadpan'); if (age > 0.9) { max.headG.rotation.y = Math.sin((age - 0.9) * 3) * 0.35; } sparkle(t, 0.6); appear(max, age, KID);
-  cam([MOONSPOT[0] - 0.9, 0.8, MOONSPOT[1] + 4.2], [MOONSPOT[0] - 1.0, 0.8, MOONSPOT[1] + 3.8], [MOONSPOT[0] - 0.25, 1.35, MOONSPOT[1]], [MOONSPOT[0] - 0.25, 1.4, MOONSPOT[1]], clamp(age / 1.6), 42); }
+  cam([MOONSPOT[0] - 0.5, 0.8, MOONSPOT[1] + 4.9], [MOONSPOT[0] - 0.6, 0.8, MOONSPOT[1] + 4.5], [MOONSPOT[0] + 0.15, 1.4, MOONSPOT[1]], [MOONSPOT[0] + 0.15, 1.45, MOONSPOT[1]], clamp(age / 1.6), 42); }
 function hook(t) { moonMax(t, t + 0.1); HANDHELD = clamp(t / 0.6) * clamp((END - t) / 0.6); if (t < 0) HANDHELD = 0; }
 
 // ---------- staging helpers ----------
@@ -449,7 +449,7 @@ function hallSet(t, opts = {}) { setTOD('interior', V([SX, 0, SZ - 4])); hemi.in
     if (cr === 2) { const k = ease(opts.stand === undefined ? 1 : opts.stand); c.at(s[0], lerp(0.28, 0.05, k), s[1] - lerp(0, 0.7, k), Math.PI); c.legL.rotation.x = c.legR.rotation.x = lerp(-Math.PI / 2, 0, k); c.hips.position.y = lerp(0.45, 0.8, k); armsUp(c, t + i * 0.37, 1.2); c.setExpr(i % 3 ? 'happy' : 'grin'); c.hips.position.y += Math.abs(Math.sin(t * 9 + i)) * 0.06 * k; }
     else { c.armL.rotation.x = c.armR.rotation.x = -0.35; idle(c, t, 0.6); if (opts.restless && i % 4 === 1) { c.headG.rotation.z += Math.sin(t * 2 + i) * 0.25; c.setExpr('nervous'); } } }
   setClock(opts.clock === undefined ? 5 : opts.clock); }
-function spot(x, z, on = 1) { spotCone.visible = on > 0; spotDisc.visible = on > 0; spotCone.position.set(x, STAGE + 3.75, z); spotDisc.position.set(x, STAGE + 0.02, z); spotCone.material.opacity = 0.16 * on; spotDisc.material.opacity = 0.35 * on; spotLight.intensity = 14 * on; spotLight.position.set(x, STAGE + 4.5, z + 1.2); }
+function spot(x, z, on = 1) { spotCone.visible = on > 0; spotDisc.visible = on > 0; spotCone.position.set(x, STAGE + 3.75, z); spotDisc.position.set(x, STAGE + 0.02, z); spotCone.material.opacity = 0.08 * on; spotDisc.material.opacity = 0.35 * on; spotLight.intensity = 14 * on; spotLight.position.set(x, STAGE + 4.5, z + 1.2); }
 function hostAt(t, x = SX - 2.6, z = SZ - 6.4, ry = 0.25) { place(host, x, STAGE, z, ry); host.hold(hostMic, 'R'); host.armR.rotation.set(-1.45, 0, -0.35); hostMic.rotation.set(1.45, 0, 0); }
 function denSet() { offTown('day', V([LX, 0, LZ])); den.visible = true; }
 function padSet(t, shake = 0) { offTown('day', V([RX, 0, RZ])); cdBoard.visible = true; countdown(t); rocket.position.set(Math.sin(t * 61) * shake, Math.abs(Math.sin(t * 47)) * shake * 0.5, Math.cos(t * 53) * shake); }
@@ -490,16 +490,16 @@ const DSEQ = [['left', ST_L], ['right', ST_R], ['piano', [PIANO[0], PIANO_TOP, P
 const DCAM = [
   P => [[P[0] + 1.6, 1.55, SZ - 3.6], [P[0], P[1] + 1.15, P[2]], 46],          // left: low angle from front right
   P => [[P[0] - 1.8, 2.7, SZ - 3.4], [P[0], P[1] + 0.95, P[2]], 46],           // right: higher, from front left
-  P => [[P[0] - 2.4, 1.9, SZ - 3.7], [P[0] - 0.2, P[1] + 0.75, P[2]], 50],     // piano: low and wide so the piano is in
-  P => [[P[0] + 3.2, P[1] + 1.25, P[2] + 0.7], [P[0], P[1] + 1.1, P[2]], 46],  // dance1: from the side, on the stage
+  P => [[P[0] - 1.1, 2.45, SZ - 3.7], [P[0] - 0.1, P[1] + 0.6, P[2]], 48],     // piano: wide enough for the piano, level so the banner stays out
+  P => [[P[0] + 4.4, P[1] + 1.25, P[2] + 1.0], [P[0], P[1] + 1.05, P[2]], 46],  // dance1: from the side, on the stage
   P => [[P[0] + 0.5, 2.35, SZ - 3.4], [P[0], P[1] + 1.1, P[2]], 46],           // dance2: front
-  P => [[P[0], 1.45, SZ - 3.9], [P[0], P[1] + 1.3, P[2]], 50],                 // dance3: hero low angle, full body
+  P => [[P[0], 1.6, SZ - 3.9], [P[0], P[1] + 1.2, P[2]], 46],                  // dance3: hero low angle, full body
 ];
 function dcamAt(i) { const P = i < 0 ? ST_C : DSEQ[i][1]; return i < 0 ? [[SX + 0.25, 2.35, SZ - 4.0], [SX, 2.2, ST_C[2]], 46] : DCAM[i](P); }
 function danceCam(t) { let cur = -1; for (let i = 0; i < DSEQ.length; i++) if (t >= HIC[DSEQ[i][0]].pop) cur = i;
-  const A = dcamAt(cur - 1), B = dcamAt(cur), k = cur < 0 ? 1 : easeOutBack(clamp((t - HIC[DSEQ[cur][0]].pop - 0.02) / 0.3), 1.1);
+  const A = dcamAt(cur - 1), B = dcamAt(cur), k = cur < 0 ? 1 : easeOutBack(clamp((t - HIC[DSEQ[cur][0]].pop) / 0.2), 1.1);
   const L = (a, b) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)]; const p = L(A[0], B[0]), l = L(A[1], B[1]);
-  DOF = 0.35; cam(p, p, l, l, 0, lerp(A[2], B[2], k)); }
+  DOF = 0.25; cam(p, p, l, l, 0, lerp(A[2], B[2], k)); }
 
 const PUNCH = [5.7, 20.95, 27.55, 40.42, 49.55, 52.95];
 const SHOTS = [
@@ -564,9 +564,9 @@ const SHOTS = [
   { s: 24.92, e: HIC.water.pop + 0.06, f(lt, u, t) { denSet(); lionsAt(t, { tilt: ease((lt - 0.8) / 0.4) });
     // headstand: flip about z so the head rests on the sand (the body hangs below the feet)
     const s = KID, top = (0.8 + 1.08 + 0.28) * s; place(max, LX, top + 0.02, LZ, 0.3, s); max.g.rotation.z = Math.PI; max.setExpr('eat');
-    max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-2.25, 0, 0.0); max.hold(bottle, 'R'); bottle.rotation.set(-0.6, 0, 0); bottle.scale.setScalar(1.8); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08;
+    max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-1.25, 0, 0.35); max.hold(bottle, 'R'); bottle.rotation.set(-1.9, 0, 0); bottle.scale.setScalar(1.8); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08;
     vanish(max, hicAge('water', t), KID);
-    cam([LX + 1.2, 0.3, LZ + 3.9], [LX + 1.1, 0.3, LZ + 3.6], [LX - 0.05, 0.05, LZ - 1.0], [LX - 0.05, 0.05, LZ - 1.0], u, 46); } },
+    cam([LX + 0.9, 0.45, LZ + 4.8], [LX + 0.85, 0.45, LZ + 4.5], [LX - 0.35, 0.32, LZ - 1.0], [LX - 0.35, 0.32, LZ - 1.0], u, 46); } },
   // 20. "A rocket." Max pops onto the nose of a rocket
   { s: HIC.water.pop + 0.06, e: 27.9, f(lt, u, t) { padSet(t); maxOnNose(t); max.setExpr('shock'); max.armL.rotation.set(0, 0, -1.1); max.armR.rotation.set(0, 0, 1.1); appear(max, lt - 0.02, KID);
     cam([RX + 2.0, NOSE + 0.75, RZ + 4.0], [RX + 1.85, NOSE + 0.8, RZ + 3.7], [RX, NOSE + 0.6, RZ], [RX, NOSE + 0.62, RZ], u, 44); } },
@@ -613,7 +613,7 @@ const SHOTS = [
     vanish(max, hicAge('second', t), KID);
     cam([PX - 0.4, 1.35, PZ + 3.7], [PX - 0.45, 1.35, PZ + 3.3], [PX - 0.3, 1.2, PZ - 1.0], [PX - 0.35, 1.2, PZ - 1.0], u, 44); } },
   // 29. "Center stage. Spotlight. The music started." Max lands under the spotlight
-  { s: HIC.second.pop + 0.06, e: HIC.left.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); spot(ST_C[0], ST_C[2]); place(max, ST_C[0], STAGE, ST_C[2], 0, KID); appear(max, lt - 0.02, KID); sparkle(t); spotCone.material.opacity = 0.09; DOF = 0.4;
+  { s: HIC.second.pop + 0.06, e: HIC.left.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); spot(ST_C[0], ST_C[2]); place(max, ST_C[0], STAGE, ST_C[2], 0, KID); appear(max, lt - 0.02, KID); sparkle(t); DOF = 0.25;
     max.setExpr(t > HIC.left.h - 0.1 ? 'shock' : lt > 1.0 ? 'nervous' : 'shock'); max.armL.rotation.set(0, 0, -0.25); max.armR.rotation.set(0, 0, 0.25); principalSeated(t); principal.setExpr('shock');
     hostAt(t, SX - 5.2, SZ - 9.6, 0.5); host.setExpr('shock');
     vanish(max, hicAge('left', t), KID);
@@ -621,7 +621,7 @@ const SHOTS = [
   // 30. "Left." "Right." "On top of the piano. Every hiccup landed right on the beat." pops on the beat; the camera whips after him
   { s: HIC.left.pop + 0.06, e: 52.9, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); principalSeated(t); principal.setExpr(t > 51.2 ? 'happy' : 'shock'); hostAt(t, SX - 5.2, SZ - 9.6, 0.5); host.setExpr(t > 51.2 ? 'grin' : 'shock');
     let cur = 0; for (let i = 1; i < DSEQ.length; i++) if (t >= HIC[DSEQ[i][0]].pop) cur = i;
-    const [tag, P] = DSEQ[cur]; place(max, P[0], P[1], P[2], [0.35, -0.35, -0.2, 0.15, 0.4, 0][cur], KID); spot(P[0], P[2]); spotCone.material.opacity = 0.07; sparkle(t, 1.2); const la = t - HIC[tag].pop; appear(max, la, KID);
+    const [tag, P] = DSEQ[cur]; place(max, P[0], P[1], P[2], [0.35, -0.35, -0.2, 0.15, 0.4, 0][cur], KID); spot(P[0], P[2]); sparkle(t, 1.2); const la = t - HIC[tag].pop; appear(max, la, KID);
     // dance on the beat between pops (160 bpm)
     const beat = 60 / SFX.bpm, nb = (t - SFX.music_start) / beat, bk = Math.abs(Math.sin(nb * Math.PI / 2)); const sd = Math.floor(nb / 2) % 2 ? 1 : -1;
     if (la > 0.15) { max.setExpr(cur === 5 ? 'happy' : 'grin'); max.armL.rotation.set(0, 0, -1.2 - 1.2 * bk); max.armR.rotation.set(0, 0, 1.2 + 1.2 * (1 - bk)); max.hips.rotation.z = 0.12 * sd * bk; max.hips.position.y += 0.05 * bk; } else max.setExpr('shock');
@@ -633,9 +633,9 @@ const SHOTS = [
     cam([SX - 0.6, 4.4, SZ - 7.6], [SX - 0.6, 4.45, SZ - 7.3], [SX - 0.3, 1.4, SZ + 1.5], [SX - 0.3, 1.45, SZ + 1.5], u, 50); } },
   // 32. "Best act in school history." the host hands Max the trophy
   { s: 55.2, e: 56.65, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); drawConfetti(t, SX, SZ - 7, 10, 9); spot(ST_C[0] + 0.15, ST_C[2]);
-    place(max, ST_C[0] + 0.1, STAGE, ST_C[2], 0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.35, ST_C[2] + 0.3, -0.75); host.setExpr('grin');
+    place(max, ST_C[0] + 0.1, STAGE, ST_C[2], 0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.2, ST_C[2] + 0.3, -0.75); host.setExpr('grin');
     const k = easeOutBack(clamp((lt - 0.15) / 0.35)); max.hold(trophy, 'R'); max.armR.rotation.set(0, 0, 2.7 * k); trophy.rotation.z = -2.7 * k; max.armL.rotation.set(0, 0, -0.5); host.armL.rotation.set(0, 0, -2.0 - Math.sin(t * 8) * 0.2);
-    cam([SX + 0.5, 2.3, SZ - 3.5], [SX + 0.5, 2.3, SZ - 3.7], [SX + 0.6, 2.3, ST_C[2]], [SX + 0.6, 2.3, ST_C[2]], u, 55); } },
+    DOF = 0.3; cam([SX + 0.55, 3.2, SZ - 2.8], [SX + 0.55, 3.2, SZ - 3.0], [SX + 0.6, 2.0, ST_C[2]], [SX + 0.6, 2.0, ST_C[2]], u, 52); } },
   // 33. "Even the principal clapped." front row, robe and all
   { s: 56.65, e: 57.86, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr('happy'); clapPose(principal, t); drawConfetti(t, SX, SZ - 2, 12, 8);
     const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.4, 1.85, s[1] - 3.3], [s[0] - 0.4, 1.85, s[1] - 3.0], [s[0] + 0.05, 1.6, s[1]], [s[0] + 0.05, 1.62, s[1]], u, 44); } },
@@ -644,7 +644,7 @@ const SHOTS = [
     const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.25, 1.95, s[1] - 2.4], [s[0] - 0.2, 1.97, s[1] - 2.15], [s[0], 1.6, s[1]], [s[0], 1.62, s[1]], u, 40); } },
   // 35. "I took my first-place bow." HIC... pop, flash, and we are back on the moon
   { s: 60.3, e: END, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); spot(ST_C[0], ST_C[2]); drawConfetti(t, SX, SZ - 7, 10, 9);
-    place(max, ST_C[0], STAGE, ST_C[2], -0.15, KID); max.setExpr('happy'); sparkle(t, 1.2); max.hold(trophy, 'R'); bowPose(max, (lt - 0.3) / 0.6, t); max.armR.rotation.set(-1.4, 0, 0.15); trophy.rotation.x = 1.4 - max.hips.rotation.x;
+    place(max, ST_C[0], STAGE, ST_C[2], -0.15, KID); max.setExpr('happy'); sparkle(t, 1.2); DOF = 0.3; max.hold(trophy, "R"); bowPose(max, (lt - 0.3) / 0.6, t); max.armR.rotation.set(-1.4, 0, 0.15); trophy.rotation.x = 1.4 - max.hips.rotation.x;
     vanish(max, hicAge('bow', t), KID); FLASH = Math.max(FLASH, clamp((t - (END - 0.12)) / 0.12));
     HANDHELD = clamp((END - t) / 0.6);
     cam([SX + 0.2, 2.05, SZ - 3.9], [SX + 0.15, 2.0, SZ - 4.2], [SX, 2.0, ST_C[2]], [SX, 2.0, ST_C[2]], u, 44); } },

@@ -63,6 +63,8 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Every episode uses the channel theme: `t.theme(t0, t1)` from audiolib as the main bed. `tense()` only for scary or suspense beats. Never copy other creators' audio.
 
 ## Look v2 (cinematic post, Roblox-style characters)
+- Hair must fit the head (fixed in core.js Dec 13): the cap no longer overhangs the face, crown tufts stay off the forehead, and the fringe hugs the forehead and ends above the eyes. Don't add hair pieces that jut out in front of the face plane (z > 0.28 in head space); the owner sees it as hair clipping into the face, especially from high cameras.
+- Never put a // comment in the middle of a long one-line statement: everything after it on that line is lost. Use /* */.
 - Depth of field is on by default and focuses on the camera's look point. Close-ups get a soft blurred background for free; wide shots stay sharp.
 - Shoot more medium close-ups: camera 2.5 to 4 m from the face, fov 35 to 45, face filling about a third of the frame width and above the caption band. Aim for at least 4 in 10 shots like this. Wide shots are for reveals and geography.
 - A sign that must be read has to be in focus: look at it, or set `FOCUS = V([x, y, z])` on it, or lower `DOF` (0 = off) for that shot. All three reset every frame.

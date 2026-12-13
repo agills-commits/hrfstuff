@@ -288,15 +288,15 @@ function makeChar(o = {}) {
   if (o.hair) {
     if (o.hairStyle === 'bald') { const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.2, 24, 1, true, Math.PI / 2 + 0.3, Math.PI - 0.6), mat(o.hair)); ring.material.side = THREE.DoubleSide; headG.add(ring); }
     else {
-      { const hm = hairMat(o.hair); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); cap.scale.y = 0.62; cap.position.y = 0.24; cap.castShadow = true; headG.add(cap);
+      { const hm = hairMat(o.hair); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); cap.scale.set(0.97, 0.62, 0.86); cap.position.set(0, 0.24, -0.02); /* fit the head: no brim over the face */ cap.castShadow = true; headG.add(cap);
         const back = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.46, 24, 1, false, Math.PI / 2 + 0.25, Math.PI - 0.5), hm); back.position.set(0, 0.04, 0); back.material.side = THREE.DoubleSide; back.castShadow = true; headG.add(back);
-        const fringe = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.315, 0.1, 24, 1, true, -Math.PI / 2 - 0.15, Math.PI + 0.3), hm); fringe.position.y = 0.23; headG.add(fringe);
+        const fringe = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.08, 24, 1, true, -Math.PI / 2 - 0.15, Math.PI + 0.3), hm); fringe.position.y = 0.25; fringe.scale.z = 0.94; headG.add(fringe);
         // clumps: tapered tufts around the crown and a ragged fringe, so hair reads as hair, not a helmet
         if (o.hairStyle !== 'bun' && o.hairStyle !== 'neat') { const hr = rng(o.hair.length * 13 + (o.name || '').length * 7 + (o.shirt || '').charCodeAt(2)); const tg = new THREE.ConeGeometry(0.1, 0.19, 4); tg.translate(0, 0.07, 0);
           const up = V([0, 1, 0]), d = new THREE.Vector3();
           for (let i = 0; i < 30; i++) { const az = (i / 22) * Math.PI * 2 + hr() * 0.3, el = 0.25 + hr() * 0.9; d.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
-            if (d.z > 0.55 && d.y < 0.75) continue; const t = new THREE.Mesh(tg, hm); t.position.set(d.x * 0.27, 0.2 + d.y * 0.16, d.z * 0.27 - 0.02); d.y += 0.5; d.z -= 0.15; t.quaternion.setFromUnitVectors(up, d.normalize()); t.scale.set(0.8 + hr() * 0.5, 0.7 + hr() * 0.6, 0.6 + hr() * 0.3); t.rotateY(hr() * 3); headG.add(t); }
-          for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(tg, hm); const x = -0.24 + i * 0.096 + (hr() - 0.5) * 0.03; t.position.set(x, 0.27, 0.24); d.set(x * 0.8, -0.5 - hr() * 0.4, 1).normalize(); t.quaternion.setFromUnitVectors(up, d); t.scale.set(1.1, 0.55 + hr() * 0.3, 0.8); headG.add(t); } } }
+            if (d.z > 0.3 && d.y < 0.85) continue; /* no crown tufts jutting out over the forehead */ const t = new THREE.Mesh(tg, hm); t.position.set(d.x * 0.27, 0.2 + d.y * 0.16, d.z * 0.27 - 0.02); d.y += 0.5; d.z -= 0.15; t.quaternion.setFromUnitVectors(up, d.normalize()); t.scale.set(0.8 + hr() * 0.5, 0.7 + hr() * 0.6, 0.6 + hr() * 0.3); t.rotateY(hr() * 3); headG.add(t); }
+          for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(tg, hm); const x = -0.24 + i * 0.096 + (hr() - 0.5) * 0.03; t.position.set(x, 0.3, 0.255); d.set(x * 0.6, -1, 0.28).normalize(); t.quaternion.setFromUnitVectors(up, d); t.scale.set(1.0, 0.4 + hr() * 0.2, 0.55); /* fringe hugs the forehead, ends above the eyes */ headG.add(t); } } }
       if (o.hairStyle === 'bun') { const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), mat(o.hair)); b.position.set(0, 0.42, -0.18); headG.add(b); }
       if (o.hairStyle === 'spiky') for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 4), mat(o.hair)); c.position.set(-0.22 + i * 0.11, 0.46, 0.05 - (i % 2) * 0.1); headG.add(c); }
     }
