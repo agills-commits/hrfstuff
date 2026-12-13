@@ -4,9 +4,9 @@ Rule: "In this town, every hiccup teleports you somewhere random."
 Story: Max (narrator, sequin jacket) has his first big solo at the school talent show in five minutes and gets hiccups backstage. Each cure sends him somewhere worse: holding his breath puts him in a lion's den at lunchtime, drinking water upside down puts him on a rocket mid-countdown, and the big scare lands him in the principal's shower while she is in it. Between cures the host calls for him more and more urgently. Max lands on stage still hiccupping and pops around in time with the music (left, right, on top of the piano). The crowd thinks it is the act. He wins, takes his bow, hiccups, and pops onto the moon. That is the opening image, so the video loops.
 Town gag before the story starts: the weather lady hiccups on live TV and finishes the forecast from a volcano. (The barber-chair gag was cut in review round 1 to get Max on screen sooner.)
 
-END = 62.4 (VO 61.86 s; the last word ends 61.38; the final hiccup is at 61.55 and the pop at 61.83, then a white flash).
-Render: `engine/make.sh ep05-hiccup-teleport 62.4`.
-Voice: `python3 engine/tts.py episodes/ep05-hiccup-teleport` with defaults (am_puck, pitch 1.19), then words.py. Script: 187 words, 23 lines, 9 [Hic.] tags.
+END = 63.08 (VO 62.54 s; the last word ends 62.04; the final hiccup is at 62.23 and the pop at 62.51, then a white flash).
+Render: `engine/make.sh ep05-hiccup-teleport 63.08`.
+Voice: `python3 engine/tts.py episodes/ep05-hiccup-teleport` with defaults (am_puck, pitch 1.19), then words.py. Script: 189 words, 23 lines, 9 [Hic.] tags. Line 6 was re-voiced on its own in round 2 (see below).
 Audio: `python3 audio.py` writes sfx.wav and music.wav.
 
 ## One timing source
@@ -46,7 +46,7 @@ All hiccup and event times live in the `/*SFX-JSON*/ ... /*END-SFX-JSON*/` block
 | 60.3-62.4 | bow; hiccup at 61.55, pop at 61.83, white flash. Frame 0 is the moon pop |
 
 ## Checks done (after review round 1)
-- `render.js check 62.4`: PROPS OK, FACES OK, no CLIP lines. Hiccup band check (1-4 kHz) at the scare hiccup: the ignition is -40 dB just before it and silent in the 0.08 s before it; the hiccup is -23 dB.
+- (round 1) `render.js check 62.4`: PROPS OK, FACES OK, no CLIP lines. Hiccup band check (1-4 kHz) at the scare hiccup: the ignition is -40 dB just before it and silent in the 0.08 s before it; the hiccup is -23 dB.
 - Stills of every shot reviewed (scratch r6 to r12). Signs fully in frame whenever they show: WEATHER, LIVE, LIONS, T-MINUS n, MISSION CONTROL, SCHOOL TALENT SHOW (the banner is now at y 7.5, so the level stage cameras never crop it).
 
 ## Known weak spots
@@ -85,3 +85,36 @@ All hiccup and event times live in the `/*SFX-JSON*/ ... /*END-SFX-JSON*/` block
   - Vanish is now a squash, then a stretch tall and thin, plus a half-strength white flash frame at the pop.
   - Appear arrives as a thin tall streak, overshoots into a wide squash, then settles.
   - The pop sound gained a quick rising glitter.
+
+## Review round 2 fixes (END 62.4 -> 63.08)
+The shot table above uses round 1 times. Everything from 19.6 s onward is now 0.68 s later; the SFX JSON in shots.js holds the current times.
+- Script line 6 is now "Cure number one: hold my breath." (it was "I held my breath."), so "Cure number two" has a cure one.
+  - revoice.py re-speaks every line and stretches each one to its old length, which would have squeezed the new 1.62 s line into 0.94 s. So I spoke only that line with tts.py on defaults (am_puck, pitch 1.19) and spliced it in place of the old line (19.50 to 20.44).
+  - Every other line's audio is untouched and moved 0.68 s later. I shifted line_timings.txt by hand, re-ran words.py, and shifted every time after 19.6 s in shots.js (shot bounds, SFX JSON, PUNCH, literal times) and in audio.py.
+  - script.txt, voiceover_kid.wav, line_timings.txt and words.json are copied to ep05-hiccup-teleport-sonnet/.
+  - The breath close-up: Max holds up one finger for "Cure number one", and his cheeks puff from "hold" (20.45).
+- Host merged with Max in the dance (MUST-FIX 1): the host is no longer in the center-stage or dance shots. From the landing cameras he stood right behind Max. Every dance landing checked in stills: no other overlaps.
+- Curtain (MUST-FIX 2): while the curtain whips open (41.08 to 41.40) the principal's right arm sweeps out sideways, behind the curtain plane. Her shocked forward arm comes up only after the curtain has bunched at the far end.
+- Headstand (MUST-FIX 3):
+  - Max holds the bottle in front of his chest with his gold sleeve visible, and a red-and-white straw runs from the bottle cap to his mouth.
+  - The left lion moved back and aside (LX - 3.6, LZ - 3.0), so the bottle reads against the rocks.
+  - The camera is low and looks down slightly, so his upside-down face sits at about 45%, out of the captions.
+- Dance hiccups: the three unscripted ones are now gain 0.8 and pitched up to 520 Hz. In the 1-4 kHz band they are 10 to 25 dB over the voice (dance2: -23 dB vs -36 dB).
+- Dance1 landing: a front three-quarter angle with the back curtain behind (the side angle showed the grey wing wall). The teleport puffs are shorter (life 0.85 -> 0.45) and smaller.
+- Ignition:
+  - The rocket now lifts off 2.6 m (eased over 0.9 s) and the flame cones are 1.5x wider and up to 6.5 m long, drawn over the smoke. The pad was hiding the flames.
+  - There is orange fire billowing at the pad and an orange point light.
+  - The wide camera tilts up with 35% of the lift. The AAAAH! word sits smaller (0.62) at the left in the wide shot, and at the top of the frame (y 0.1) in the close-up, so it never covers Max.
+- Rocket nose: Max stands on the nose tip with a small wobble (seated, his legs read as white stubs). The close-up cameras moved up to keep his head at about 40%. The scream close-up follows the lift.
+- Bathroom: all three cameras centre between Max and the tub (x PX - 0.5) at fov 50, so Max is fully in frame.
+- Confetti in the principal shots is centred behind her (SZ + 3, spread 7), so no piece passes near the lens.
+- Checks: `render.js check 63.08` gives PROPS OK, FACES OK, no CLIP lines. Stills of every changed shot: scratch q1 to q5.
+
+## New lessons (round 2)
+- revoice.py stretches each new line to the old line's length. Use it only when the words stay the same. For a changed line, speak that line alone with tts.py and splice it in, then shift every later time by the length difference.
+- When you shift a whole timeline, shift the SFX JSON, the shot bounds, PUNCH and the literal times inside shots together. Grep for literal times afterwards (e.g. `t > 38.83`).
+- A launch pad hides downward flame cones. Lift the rocket a little at ignition so the flame column shows, and draw the flames after the smoke (renderOrder).
+- A pop-up word over a figure at the top of the frame covers the face. Shrink it and put it to the side in wide shots.
+- A character standing behind the performer on the camera line reads as one merged body. Check every camera of a multi-angle sequence for anyone behind the subject, or leave that character out of the shot.
+- To show an action like drinking that a straight blocky arm can't reach, add a prop that bridges the gap (a straw from the bottle to the mouth), placed every frame between the two world points.
+- In a sed replacement inside a one-line function, use `/* */` comments, never `//`: a `//` comments out the rest of the line.
