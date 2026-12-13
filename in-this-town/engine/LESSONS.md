@@ -70,3 +70,12 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Bloom glows lamps and windows at night and sunset only. Force it with `BLOOM = 1` in a shot if a day shot needs a glow.
 - Heads are Roblox-style rounded blocks with a face decal; expressions still switch with `c.setExpr()`. Clothes have a fabric texture and hair has clumps; use `hairStyle: 'neat'` for slick hair with no tufts.
 - Low angles (camera at chest height looking slightly up) make hero and reaction moments land; use them on the punchline beats.
+
+## Shadows and silhouettes (Ep 3)
+- Living shadows: flattened character copies (one axis 0.02) with one flat material; turn off real shadow casting for those characters. Fewer, longer shadows beat many overlapping ones.
+- In 9:16, wall shadows read far better than ground shadows. Raise wall shadows above a group's heads. Point a ground shadow up-frame.
+- Flattening hides motion in the squashed axis: claps in profile, hands over face from the front. Add a flat prop shape (heart) for symbols.
+- Shade patches exactly the shadow colour make a shadow vanish in the shade. Window panes in front of the shadow layer let a shadow climb out.
+- Disco or light spots: additive blending, plus renderOrder on stacked transparent floor layers.
+- Keep interior cameras below the ceiling; put a wall banner only where its own shot faces it.
+- Kokoro pronounces a line-opening "So" close to "Though"; avoid starting a line with "So" when it matters.
