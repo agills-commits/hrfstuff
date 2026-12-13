@@ -538,6 +538,6 @@ function drawCaption(t) {
   ctx.save(); ctx.translate(W / 2, H * 0.64); ctx.scale(pop, pop);
   ctx.font = `900 ${size}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round'; ctx.lineWidth = 20; ctx.strokeStyle = '#111111'; ctx.strokeText(txt, 0, 0);
-  ctx.fillStyle = KEY.has(txt) ? '#ffd23f' : '#ffffff'; ctx.fillText(txt, 0, 0);
+  ctx.fillStyle = txt.split(' ').some(k => KEY.has(k)) ? '#ffd23f' : '#ffffff'; ctx.fillText(txt, 0, 0);
   ctx.restore();
 }
