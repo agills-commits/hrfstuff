@@ -62,3 +62,11 @@ Narrator: Nia (voiceover_kid.wav). Audio: `python3 audio.py` writes sfx.wav and 
 - To frame two people at very different heights (one on a lamp post, one on the ground) without a face in the caption band, keep the camera level at the lower face height and pull back to about 10 m.
 - Check the sightline to every camera position against street houses (x = +-11, about 6.5 wide). A camera at x 8.6 sits inside a house and renders a solid wall.
 - Keep the camera from moving sideways during a shot that holds a sign near the frame edge: the move pans the sign out of frame by the shot's end.
+
+## Review round 1 fixes
+- 41.22-43.12 office: Dad's chair moved 0.25 m toward the desk. The camera is fixed (HANDHELD = 0 for this shot, reset in frameReset) and aimed between Dad and the desk. FOCUS is set between Dad and the nameplate. Dad holds the drumstick in his far hand so it no longer covers PRINCIPAL. Dad's face and the nameplate stay in frame from 41.3 to 42.9 s, including the punch at 42.46 s.
+- 54.08-54.86 office BOO: reframed on Nia and Dad so the nameplate is fully out of frame (it had been clipped at the edge).
+- 9.96-10.95 groom sip: pulled back and looked left, so the shocked bride's head is in frame.
+- 46.32-48.0 "Only Grandpa and I were left": closer two-shot from the empty side of the table, pushing in, raised above the chair backs.
+- 21.96-25.27 Nia intro: look point shifted so Nia is centred.
+- New lesson: HANDHELD is not reset by the engine each frame. If a shot sets HANDHELD = 0, set it back to 1 in frameReset.
