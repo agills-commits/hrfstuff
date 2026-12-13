@@ -1,4 +1,4 @@
-"""Ep 6 Sneeze Gravity: sound effects + music bed -> sfx.wav, music.wav (run from repo: python audio.py)."""
+"""Ep 6 Sneeze Gravity (Sonnet remake): sound effects + music bed -> sfx.wav, music.wav (run from repo: python audio.py)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'engine'))
 from audiolib import *
@@ -65,28 +65,33 @@ def wind(dur=3.0):
     return norm(x * env(n, 0.6, 0.8), 0.6)
 
 
+def ach(t0, dur_ah=0.3, big=1.0, g=0.9):
+    """the 'choo' burst lands on t0 (the fx.sound ACHOO! pop in shots.js)"""
+    T.place(sneeze(dur_ah, big), t0 - dur_ah, g)
+
+
 # opening + street sneeze
 T.place(pour(1.5), 0.0, 0.45)                                        # milk pouring up (hook)
-T.place(sneeze(0.35), 1.65, 0.8); T.place(whoosh(1.1, 300, 2600), 2.3, 0.6)
+ach(2.0, 0.35, 1.0, 0.8); T.place(whoosh(1.1, 300, 2600), 2.3, 0.6)  # lady sneezes, gravity flips
 T.place(pour(1.2), 3.44, 0.35)
-T.place(sneeze(0.3), 4.62, 0.8); T.place(whoosh(0.6, 300, 2600), 5.07, 0.6); T.place(thud(0.4), 5.62, 0.7)
-T.place(pour(1.8), 6.3, 0.5); T.place(splash(), 6.8, 0.6)            # milk on the ceiling
+ach(4.95, 0.3, 1.0, 0.8); T.place(whoosh(0.6, 300, 2600), 5.07, 0.6); T.place(thud(0.4), 5.67, 0.7)
+T.place(pour(1.8), 6.3, 0.5); T.place(splash(), 6.8, 0.6)            # milk splats on the ceiling
 T.place(chime(1568, 0.6), 9.18, 0.3)                                 # handles
 T.place(click(), 11.56, 0.8)                                         # seatbelt
-T.place(horn(0.25, 1200), 13.4, 0.35)                                # officer's whistle
+T.place(horn(0.25, 1200), 13.35, 0.35)                               # officer's whistle
 T.place(meow(), 14.4, 0.6); T.place(meow(), 15.0, 0.45)
-T.place(chime(2093, 0.6), 17.26, 0.25)                               # pollen count 0
+T.place(chime(2093, 0.6), 17.3, 0.25)                                # pollen count
 T.place(horn(0.5, 160), 20.12, 0.5)                                  # no flowers buzzer
 T.place(sniff(), 22.95, 0.6)
 T.place(click(), 25.29, 0.6); T.place(click(), 25.92, 0.6)           # knock on the dome
 T.place(whoosh(0.7, 500, 2500), 26.9, 0.5)                           # people scatter
-T.place(trombone(196, 262, 0.6), 30.2, 0.35)                         # from out of town
+T.place(trombone(196, 262, 0.6), 30.2, 0.35); T.place(chime(1760, 0.8), 30.5, 0.25)   # from out of town
 T.place(bells(0.4), 33.4, 0.5); T.place(whoosh(1.4, 250, 1800), 33.0, 0.3)  # a million flowers (crane up)
-T.place(wind(3.4), 34.7, 0.8)
-for k, t in enumerate([35.75, 36.5, 37.25]): T.place(sniff(0.25), t + 0.2, 0.5)  # twitching
+T.place(wind(3.4), 34.7, 0.8); T.place(whoosh(0.7, 400, 2200), 35.0, 0.4)
+for t in (35.82, 36.57, 37.32): T.place(sniff(0.25), t, 0.5)         # twitching
 # the chaos
-for t in (38.14, 39.70, 65.30): T.place(sneeze(0.3, 1.3), t - 0.25, 0.95)   # the spoken Achoos are sound effects now
-T.place(whoosh(1.6, 200, 3500), 38.3, 0.5)                           # into the sky
+ach(38.14, 0.3, 1.3, 0.95); ach(39.72, 0.3, 1.3, 0.95)               # the spoken Achoos are sound effects
+T.place(whoosh(1.6, 200, 3500), 38.4, 0.5)                           # into the sky
 T.place(whoosh(0.8, 3500, 200), 39.95, 0.8); T.place(thud(0.6, 60), 40.7, 0.9); T.place(rumble(0.8), 40.7, 0.5)
 for n in range(6):
     T.place(boing(0.3, 200, 520), 41.58 + n * 0.46, 0.45)             # yo-yo
@@ -94,16 +99,16 @@ for n in range(6):
 T.place(trombone(233, 175, 0.7), 45.68, 0.35)                        # odd number
 T.place(whoosh(1.0, 400, 1500), 45.3, 0.5)                           # the world rolls over
 T.place(wind(4.4), 46.6, 0.6)
-T.place(pop(), 52.5, 0.6); T.place(whoosh(0.8, 500, 3000), 53.0, 0.4)   # helmet off, falls up
-T.place(sniff(0.5), 54.1, 0.8)                                       # smelled a flower
-T.place(sneeze(0.4, 2.2), 55.0, 1.0); T.place(rumble(1.4), 55.42, 0.9); T.place(whoosh(1.2, 2000, 300), 55.42, 0.6)  # biggest sneeze
+T.place(pop(), 52.6, 0.6); T.place(whoosh(0.8, 500, 3000), 53.0, 0.4)   # helmet off, falls up
+T.place(sniff(0.5), 54.0, 0.8)                                       # smelled a flower
+ach(55.42, 0.4, 2.2, 1.0); T.place(rumble(1.4), 55.42, 0.9); T.place(whoosh(1.2, 2000, 300), 55.42, 0.6)  # biggest sneeze
 T.place(whoosh(0.6, 3000, 200), 56.4, 0.7); T.place(thud(0.8, 55), 56.96, 1.0); T.place(rumble(1.0), 56.96, 0.8)
-for t in (58.3, 58.5, 58.7): T.place(splash(0.3), t, 0.3)             # soft landings
+for t in (58.25, 58.45, 58.65): T.place(splash(0.3), t, 0.3)         # soft landings
 T.place(thud(0.4, 80), 59.17, 0.9); T.place(trombone(220, 165, 0.5), 59.3, 0.3)   # ... mostly
-T.place(chime(1318, 1.0), 60.5, 0.4)                                 # medal
+T.place(chime(1318, 1.0), 60.55, 0.4)                                # medal
 for i in range(14): T.place(pop(), 61.1 + i * 0.09, 0.25)            # tissue tower
 T.place(chime(2349, 0.8), 64.1, 0.3)                                 # flower pinned
-T.place(whoosh(1.2, 300, 3500), 65.45, 0.8)                          # everything falls up again
+ach(65.30, 0.3, 1.3, 0.95); T.place(whoosh(1.2, 300, 3500), 65.45, 0.8)   # last achoo: everything falls up again
 T.place(pour(0.9), 66.3, 0.35)                                       # loop lands on the milk pour
 
 T.theme(0.0, 31.4, bpm=116, melody=False)                            # channel theme under the setup narration

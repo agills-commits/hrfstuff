@@ -230,7 +230,7 @@ function blameCrowd(t, point = 1, target = DEVP) {
 // ---------- fx helpers (every effect comes from engine/fx.js) ----------
 const T_CRASH = 33.3, T_SPLAT = 34.1;
 function shrinkFx(t0, c, size = 0.8) { fx.sound(t0, 'SHRINK!', c, { size, color: '#7fdcff', color2: '#1f6fb8', text: '#ffffff', source: 'center', ripples: { color: '#9be8ff', dir: 'both', n: 3 } }); fx.sparkles(t0, c, { size: size * 0.7, color: '#bdf0ff', n: 10 }); }
-function growFx(t0, c, size = 0.8, word) { fx.sparkles(t0, c, { size, color: '#ffe066', n: 18 }); fx.rings(t0, c, { size: size * 0.9, color: '#ffe066', n: 2, flat: false }); if (word) fx.pop(t0, word, c, { size: size * 0.85, color: '#ffe066', color2: '#e08a00', text: '#ffffff' }); }
+function growFx(t0, c, size = 0.8, word) { fx.sparkles(t0, c, { size, color: '#ffe066', n: 18 }); fx.rings(t0, c, { size: size * 0.45, color: '#ffe066', n: 2, flat: false }); if (word) fx.pop(t0, word, c, { size: Math.max(0.6, size * 0.9), color: '#ffe066', color2: '#e08a00', text: '#ffffff' }); }
 // ---------- pumpkin state over time (geometry only; the burst itself is fx.impact) ----------
 function pumpkinAt(t) {
   const smashed = t >= T_CRASH && t < END - 1.5; pumpkin.visible = !smashed; remains.visible = smashed;
@@ -292,7 +292,7 @@ const SHOTS = [
     place(passA, -2.75, 0.06 + 1.32 - 0.25 * 0.92, 47.3 - 0.1, Math.PI, 0.92); sit(passA); passA.headG.rotation.y = -0.6; passA.setExpr('smile');
     place(passB, -2.75, 0.06 + 1.32 - 0.25 * 0.92, 50.1 - 0.1, Math.PI, 0.92); sit(passB); passB.setExpr('deadpan'); passB.headG.rotation.y = -0.4 + Math.sin(t * 2) * 0.1;
     fx.sound(5.12, 'HONK!', V([-2.0, 1.2, 43.4]), { size: 0.9, ripples: { color: '#fff' } });
-    cam([-8.3, 1.25, 51.5], [-5.2, 1.7, 49.0], [-3.0, 1.5, 47.0], [-2.7, 1.52, 48.62], u, 46); } },
+    cam([-7.0, 1.9, 51.4], [-4.9, 1.95, 48.9], [-3.0, 1.3, 47.5], [-2.7, 1.2, 48.62], u, 36); } },
   /* 5 "Car salesmen the size of mice": ground-level swarm of tiny salesmen around a customer's shoes */
   { s: 7.4, e: 9.61, f(lt, u, t) { setTOD('day', V([0, 0, 100])); lot.visible = true;
     place(customer, 0.4, 0.06, 104.4, Math.PI + 0.1, 0.95); customer.setExpr(lt > 1.3 ? 'shock' : 'smile'); customer.headG.rotation.x = 0.35;
@@ -300,7 +300,7 @@ const SHOTS = [
       if (i === 0) { c.armR.rotation.set(-2.6, 0, 0.3); c.hold(flagProp, 'R'); flagProp.rotation.set(0, 0, 0); } });
     fx.sound(8.84, 'SQUEAK!', sales[1], { size: 0.5 }); fx.pop(8.1, 'HEY MISTER!', sales[2], { size: 0.45, color: '#ffd23f', color2: '#d62839' });
     if (lt < 1.0) cam([3.2, 2.05, 110.5], [2.6, 1.85, 108.5], [0, 2.15, 98], [0, 1.8, 99], lt / 1.0, 46);
-    else cam([1.6, 0.26, 105.0], [1.2, 0.3, 104.6], [0.22, 0.3, 103.4], [0.22, 0.3, 103.4], (lt - 1.0) / 1.2, 40); } },
+    else cam([1.6, 0.26, 105.0], [1.2, 0.3, 104.6], [0.22, 0.12, 103.4], [0.22, 0.1, 103.4], (lt - 1.0) / 1.2, 40); } },
   /* 6 "mayor speeches with a microphone and a magnifying glass" */
   { s: 9.61, e: 13.4, f(lt, u, t) { setTOD('day', V([6, 0, -6])); stage.visible = true;
     place(mayor, 6, 0.98, -5.95, 0, 0.3); mayor.setExpr(Math.floor(t * 7) % 2 ? 'yell' : 'smile'); mayor.armR.rotation.set(-0.4, 0, 0.9 + Math.sin(t * 5) * 0.4); mayor.armL.rotation.z = -0.4;
@@ -319,8 +319,8 @@ const SHOTS = [
     mGuy.setExpr(lt < 1.78 ? 'strain' : lt < 2.3 ? 'shock' : lt < 2.7 ? 'happy' : lt < 3.15 ? 'strain' : 'happy'); lookUp(mGuy, 0.4);
     if (lt < 1.78 || (lt > 2.7 && lt < 3.15)) { mGuy.g.position.x += Math.sin(t * 60) * 0.008; mGuy.armL.rotation.z = -0.3; mGuy.armR.rotation.z = 0.3; } else armsUp(mGuy, t, 0.6);
     growFx(15.18, mGuy, 0.45, 'GROW!'); growFx(16.55, mGuy, 0.6, 'GROW!');
-    if (lt < 1.95) cam([-1.27, 0.37, 60.22], [-1.45, 0.4, 60.0], [-5.3, 0.5, 57.5], [-5.3, 0.5, 57.5], lt / 1.95, 56);
-    else cam([-4.1, 0.85, 59.6], [-4.25, 0.9, 59.35], [-5.3, 0.7, 58.0], [-5.3, 0.78, 58.0], (lt - 1.95) / 1.9, 48); } },
+    if (lt < 1.95) cam([-3.3, 0.45, 55.2], [-4.2, 0.5, 55.9], [-5.3, 0.3, 58.0], [-5.3, 0.35, 58.0], lt / 1.95, 44);
+    else cam([-4.2, 0.6, 55.7], [-4.0, 0.9, 55.5], [-5.3, 0.45, 58.0], [-5.3, 0.9, 58.0], (lt - 1.95) / 1.9, 44); } },
   /* 8 "But there's one rule. Nobody touches the mayor's prize pumpkin." low hero pumpkin, mayor's wagging finger, then the sign */
   { s: 17.25, e: 20.7, f(lt, u, t) { setTOD('day', V(PUMP)); crowdIdle(t, 0, 14, 0, 30); clearNear(0, 9, 4.2); clearNear(0, 14, 5); clearNear(-4.2, 11.6, 2.5);
     place(mayor, 1.0, 0.43, 10.3, lt < 1.05 ? faceTo(1.0, 10.3, 0, 9) : 0.3, 0.3); mayor.setExpr(lt < 1.05 ? 'smile' : 'yell');
@@ -328,7 +328,7 @@ const SHOTS = [
     fx.pop(18.4, 'NO!', mayor, { size: 0.6, color: '#ff4d4d', color2: '#8a0f0f', text: '#ffffff' });
     if (lt < 1.05) cam([2.6, 0.5, 15.2], [1.3, 0.8, 13.4], [0.1, 1.25, 9.3], [0.1, 1.5, 9.3], lt / 1.05, 46);
     else if (lt < 2.35) cam([1.75, 1.0, 12.7], [1.7, 1.0, 12.5], [0.9, 0.85, 10.2], [0.9, 0.85, 10.2], (lt - 1.05) / 1.3, 46);
-    else cam([-3.7, 1.4, 15.4], [-3.75, 1.38, 15.2], [-4.2, 1.2, 11.2], [-4.2, 1.2, 11.2], (lt - 2.35) / 1.1, 44); } },
+    else cam([-3.7, 1.0, 15.4], [-3.75, 1.0, 15.2], [-4.2, 0.85, 11.2], [-4.2, 0.85, 11.2], (lt - 2.35) / 1.1, 44); } },
   /* 9 "My name is Sam, and I'm a professional liar." walk in, finger guns */
   { s: 20.7, e: 23.3, f(lt, u, t) { setTOD('day', V(SAMH)); place(sam, SAMH[0], SAMH[1], SAMH[2], SIDE + 0.15, sOf(54));
     gauge(gaugeA, SAMH[0], SAMH[1], SAMH[2] + 0.45, SIDE, 54, 54);
@@ -344,14 +344,14 @@ const SHOTS = [
     const last = L.filter(x => t >= x).pop(); sam.setExpr(last === undefined || t - last > 0.8 ? (t > 26 ? 'nervous' : 'smug') : t - last < 0.4 ? 'shock' : 'nervous');
     const inches = s * 72, label = 54 - L.filter(x => t >= x + 0.12).length; gauge(gaugeA, CL - 0.15, 0.02, 0.25, Math.PI, inches, label);
     L.forEach((x, i) => shrinkFx(x, sam, 0.85));
-    if (k === 0) { sam.armR.rotation.set(0.4, 0, 0.15); sam.armL.rotation.set(0.4, 0, -0.15); cam([CL + 1.4, 1.3, -1.5], [CL + 1.0, 1.35, -1.1], [CL + 0.1, 1.5, 0.2], [CL + 0.1, 1.5, 0.2], u, 42); }
-    else if (k === 1) { sam.armR.rotation.set(-0.5, 0, -0.4); cam([CL - 1.0, 1.85, -4.3], [CL - 0.8, 1.8, -4.0], [CL - 0.1, 1.4, 0.2], [CL - 0.1, 1.4, 0.2], u, 44); }
+    if (k === 0) { sam.armR.rotation.set(0.4, 0, 0.15); sam.armL.rotation.set(0.4, 0, -0.15); cam([CL + 1.0, 1.4, -3.4], [CL + 0.8, 1.4, -3.1], [CL - 0.1, 1.2, 0.2], [CL - 0.1, 1.2, 0.2], u, 44); }
+    else if (k === 1) { sam.armR.rotation.set(-0.5, 0, -0.4); cam([CL - 2.3, 1.5, -2.2], [CL - 2.0, 1.5, -2.0], [CL - 0.1, 1.2, 0.2], [CL - 0.1, 1.2, 0.2], u, 44); }
     else { sam.armL.rotation.z = -0.4; sam.armR.rotation.z = 0.4; cam([CL + 2.6, 2.9, -3.4], [CL + 2.3, 2.75, -3.2], [CL - 0.1, 1.2, -0.4], [CL - 0.1, 1.2, -0.4], u, 50); } } })),
   /* 11 "By Friday, I was riding the cat to school." */
   { s: 27.8, e: 30.25, f(lt, u, t) { setTOD('day', V([-5, 0, 38])); aBoard.visible = true;
     fx.sound(28.7, 'MEOW!', cat.g, { size: 0.55, source: 'center', color: '#ffe0b0', color2: '#d9822b', text: '#5b3a1e' });
     if (lt < 1.3) { const z = 41.2 - lt * 1.7; catAt(-5.0, z, Math.PI); catPose(t, 'walk'); rideCat(); sam.setExpr('happy'); sam.headG.rotation.y = -1.0; sam.armL.rotation.set(0, 0, -2.4 + Math.sin(t * 10) * 0.3);
-      cam([-3.0, 0.45, z + 0.7], [-3.0, 0.45, z - 0.1], [-5.0, 0.4, z - 0.15], [-5.0, 0.4, z - 0.35], lt / 1.3, 40); }
+      cam([-3.5, 0.62, z + 0.5], [-3.5, 0.62, z + 0.5], [-5.0, 0.36, z - 0.1], [-5.0, 0.36, z - 0.1], 0, 42); }
     else { const z = 37.4 - (lt - 1.3) * 1.7; catAt(-5.0, z, Math.PI); catPose(t, 'walk'); rideCat(); sam.setExpr('happy'); sam.headG.rotation.y = -0.7; sam.armL.rotation.set(-1.2, 0, -0.6);
       cam([-2.4, 0.85, 36.6], [-2.45, 0.85, 36.55], [-5.6, 0.55, 36.0], [-5.6, 0.55, 36.0], (lt - 1.3) / 1.15, 46); } } },
   /* 12 "Then the cat saw a bird." */
@@ -369,13 +369,13 @@ const SHOTS = [
     if (!post) { catAt(x, z, faceTo(-1.5, 21.8, -0.1, 10.2), 0.06 + jump); if (t < T0) catPose(t, 'crouch', 1); else { catPose(t, 'run'); if (jump) { for (const l of cat.legs.slice(0, 2)) l.rotation.x = -1.2; for (const l of cat.legs.slice(2)) l.rotation.x = 1.0; } } rideCat(); sam.setExpr(t < T0 ? 'nervous' : 'shock'); if (t > T0) armsUp(sam, t, 1.5); }
     else { const TL = T_SPLAT - T_CRASH, kk = clamp(dt / TL); place(sam, lerp(0.0, 2.4, kk), lerp(1.3, 0.03, kk) + Math.sin(kk * Math.PI) * 1.6, lerp(10.2, 9.3, kk), Math.PI / 2, sOf(9)); sam.g.rotation.x = kk * 5.5; armsUp(sam, t, 2); sam.setExpr('shock');
       catAt(lerp(-0.6, -3.5, clamp(dt / 1.2)), lerp(10.5, 4.0, clamp(dt / 1.2)), faceTo(-0.6, 10.5, -3.5, 4.0)); catPose(t, 'run'); }
-    const cz = t < T_CRASH ? Math.max(z - 0.6, 11.0) : 11.0; cam([2.9, 0.75, cz + 0.9], [2.9, 0.75, cz + 0.9], [0.1, 0.9, cz - 1.3], [0.1, 1.0, cz - 1.5], 0, 50); } },
+    const zc = Math.max(z, 12.0), k2 = ease(clamp((t - 32.75) / 0.6)); const P = [lerp(x + 2.9, 3.4, k2), lerp(0.7, 1.2, k2), lerp(zc + 0.5, 13.6, k2)], Lk = [lerp(x - 0.4, 0.3, k2), lerp(0.5, 0.9, k2), lerp(zc - 0.2, 9.8, k2)]; cam(P, P, Lk, Lk, 0, 50); } },
   /* 13b "Splat." Sam lands in goo with a pumpkin hat */
   { s: 34.1, e: 35.1, f(lt, u, t) { setTOD('day', V(PUMP)); const dt = t - T_SPLAT;
     place(sam, 2.4, 0.03, 9.3, Math.PI / 2 + 0.2, sOf(9)); squash(sam, dt, 0.45); goo.visible = dt > 0.06; sam.setExpr(dt < 0.5 ? 'shock' : 'deadpan'); sit(sam); sam.armL.rotation.z = -0.5; sam.armR.rotation.z = 0.5;
     fx.pop(T_SPLAT, 'SPLAT!', sam, { size: 0.75, color: '#ff9a2e', color2: '#b8470a', text: '#ffffff' });
     catAt(lerp(-0.6, -3.5, 1), 4.0, 0); cat.g.visible = false;
-    cam([4.4, 0.55, 10.4], [4.1, 0.45, 10.0], [2.4, 0.4, 9.3], [2.4, 0.35, 9.3], u, 38); } },
+    cam([4.4, 0.5, 10.4], [4.1, 0.42, 10.0], [2.4, 0.15, 9.3], [2.4, 0.12, 9.3], u, 38); } },
   /* 14 "The whole town blamed my neighbor, Dev. Because who else is big enough?" */
   { s: 35.1, e: 38.9, f(lt, u, t) { setTOD('day', V(PUMP)); blameCrowd(t, 1);
     place(dev, ...DEVP, faceTo(DEVP[0], DEVP[2], 0, 11), 1); dev.setExpr('nervous'); act(dev, {}, { armL: [0, 0, -0.7], armR: [0, 0, 0.7] }, clamp((lt - 1.9) / 0.5)); dev.headG.rotation.y = Math.sin(t * 2.2) * 0.25;
@@ -400,7 +400,7 @@ const SHOTS = [
     place(aide, ...AIDEP, faceTo(AIDEP[0], AIDEP[2], DEVP[0] - 1.5, DEVP[2] + 2), 0.9); aide.setExpr('deadpan'); const k = clamp((lt - 0.45) / 0.45); aide.armR.rotation.set(lerp(0, -0.55, easeOutBack(k)), 0, 0.1);
     aide.hold(bannedSign, 'R'); aide.g.updateMatrixWorld(true); orientHeld(bannedSign, uprightFacing(faceTo(AIDEP[0], AIDEP[2], 3.6, 19.5)), lerp(0.2, 1, easeOutBack(k)));
     place(sam, -2.3, 0.03, 11.4, 0.6, sOf(9)); goo.visible = true; sam.setExpr('nervous');
-    fx.pop(44.4, 'BANNED!', aide, { size: 0.9, color: '#ff4d4d', color2: '#8a0f0f', text: '#ffffff' }); fx.shake(44.4, 0.12, 0.3);
+    fx.stars(44.4, aide, { size: 0.9, color: '#ff4d4d', n: 6 }); fx.shake(44.4, 0.12, 0.3);
     clearNear(3.75, 19.3, 2.8); if (lt < 1.75) cam([3.9, 1.5, 19.6], [3.6, 1.45, 19.0], [-1.4, 1.1, 12.8], [-1.4, 1.1, 12.8], lt / 1.75, 44);
     else cam([-0.85, 1.85, 12.65], [-0.75, 1.85, 12.7], [1.6, 1.65, 13.4], [1.6, 1.62, 13.4], (lt - 1.75) / 1.2, 44); } },
   /* 17 "So I climbed onto the mayor's shoe and yelled, 'It was me!'" */
@@ -469,7 +469,7 @@ const SHOTS = [
   { s: 63.9, e: 64.95, f(lt, u, t) { devShrink(t - 63.9 + 0.0, T_DEV - 63.9); cam([2.38, 1.8, 16.5], [2.38, 1.8, 16.55], [2.38, 1.62, 21.5], [2.38, 1.62, 21.5], u, 40); } },
   /* 25 loop: rise, flash white, land on the hook */
   { s: 64.95, e: END, f(lt, u, t) {
-    if (lt < 0.45) { devShrink(t - 63.9, T_DEV - 63.9); const k = ease(lt / 0.45); FLASH = ease((lt - 0.2) / 0.25); cam([2.38, 1.8, 16.55], [2.38, 2.6, 17.0], [2.38, 1.62, 21.5], [2.38, 7.5, 21.5], k, 40); }
+    if (lt < 0.45) { devShrink(t - 63.9, T_DEV - 63.9); const k = ease(lt / 0.45); FLASH = ease((lt - 0.2) / 0.25); cam([2.38, 1.8, 16.55], [2.38, 2.6, 17.0], [2.38, 1.62, 21.5], [2.38, 4.2, 21.5], k, 40); }
     else { setTOD('day', V(SAMH)); hookSam(t - END); FLASH = 1 - ease((lt - 0.45) / 0.25); const k = 1 - ease((lt - 0.45) / 0.3);
       cam([HOOK_CAM[0][0], HOOK_CAM[0][1] + 1.6 * k, HOOK_CAM[0][2]], HOOK_CAM[0], [HOOK_CAM[2][0], HOOK_CAM[2][1] + 1.6 * k, HOOK_CAM[2][2]], HOOK_CAM[2], 0, 42); } } },
 ];

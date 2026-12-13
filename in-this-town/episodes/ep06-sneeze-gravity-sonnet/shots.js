@@ -257,7 +257,7 @@ function plazaFlowers() { for (const [x, z, r] of PLAZA_PILES) pile(x, 0.04, z, 
 
 // ---------- the opening cereal guy (hook + loop target) ----------
 const CG = [KX - 1.5, -1.65];    // where he stands (x, z)
-const HOOK_CAM = [[KX + 1.1, 1.35, 5.9], [KX + 0.8, 1.4, 5.3], [KX - 1.45, 1.45, -1.2], [KX - 1.45, 1.45, -1.2]];
+const HOOK_CAM = [[KX + 1.1, 1.2, 4.6], [KX + 0.8, 1.25, 4.1], [KX - 1.45, 1.35, -1.2], [KX - 1.45, 1.35, -1.2]];
 function kitchenSet() { setTOD('interior', V([KX, 0, 0])); houseLight.intensity = 26; }
 // he is standing on the ceiling, still holding the cereal and the milk, pouring milk "up" into his bowl
 function cerealCeiling(lt, pour = 1) {
@@ -343,7 +343,7 @@ const SHOTS = [
   /* 3c. "and so is his milk": camera low and tilting up the stream; the splat spreads over the ceiling */
   { s: 5.86, e: 8.51, f(lt, u, t) { kitchenSet(); cerealCeiling(t, clamp((lt - 0.4) / 0.3)); const mk = clamp((lt - 0.95) / 1.0); puddle.scale.set(0.55 * mk + 0.01, 0.4 * mk + 0.01, 1);
     fx.impact(6.8, [bowl.position.x, CEIL - 0.03, bowl.position.z], { kind: 'splat', color: '#fffaf0', normal: [0, -1, 0], size: 0.8, stay: 2 }); fx.pop(6.85, 'SPLAT!', V([bowl.position.x, 2.6, bowl.position.z]), { size: 0.9 });
-    cam([KX + 0.6, 0.9, 3.2], [KX - 0.5, 1.2, 3.0], [KX - 1.1, 1.8, -0.6], [KX - 1.0, lerp(1.9, 2.6, ease(lt / 2.6)), -0.5], u, 48); } },
+    cam([KX + 0.6, 0.9, 4.0], [KX - 0.4, 1.0, 3.7], [KX - 1.1, 0.85, -0.6], [KX - 1.0, lerp(0.9, 1.2, ease(lt / 2.6)), -0.5], u, 54); } },
   /* 4a. living room: the family hangs from the ceiling handles like subway riders (dolly along the row) */
   { s: 8.51, e: 10.5, f(lt, u, t) { kitchenSet();
     const fam = [[grandma, -2.4, 0.02, 1], [dad, -0.9, 0.02, 1], [girl, 0.6, 0.36, 0.85]];
@@ -372,18 +372,18 @@ const SHOTS = [
   /* 6. the weather report is just the pollen count: studio, yellow pollen drifting past the board */
   { s: 15.72, e: 18.3, f(lt, u, t) { setTOD('interior', V([-400, 0, 0])); studioLight.intensity = 30;
     place(weatherLady, -401.7, 0.02, -2.0, 0.45); weatherLady.setExpr('grin'); weatherLady.armL.rotation.set(0, 0, -lerp(0.2, 1.7, easeInOutBack(clamp((lt - 0.3) / 0.5)))); weatherLady.headG.rotation.y = lt > 1.5 ? -0.5 : 0;
-    fx.weather('snow', { density: 0.35, color: '#ffd93b' }); fx.sparkles(16.6, [-398.9, 3.2, -2.4], { size: 0.5, color: '#ffe066', n: 8 });
+    fx.weather('snow', { density: 0.35, color: '#ffd93b' }); fx.sparkles(17.3, [-398.9, 3.2, -2.4], { size: 0.5, color: '#ffe066', n: 8 });
     cam([-400.2, 2.0, 7.6], [-400.2, 2.0, 7.1], [-400.2, 1.95, -2.4], [-400.2, 1.95, -2.4], u, 50); } },
   /* 7. one rule: no flowers (slow push-in on the sign, buzzer rings) */
   { s: 18.3, e: 21.5, f(lt, u, t) { setTOD('day', V([4, 0, 141])); noFlowers.visible = true; catSign.visible = true;
     fx.rings(20.12, [4.6, 3.65, 141.3], { size: 0.8, color: '#ff3b30', n: 3 }); fx.pop(20.15, 'NO!', V([4.6, 5.0, 141.4]), { size: 0.9, color: '#ff3b30' });
-    cam([3.2, 2.2, 150.5], [4.0, 2.6, 147.6], [4.6, 2.75, 141.5], [4.6, 2.85, 141.5], u, 50); } },
+    cam([3.2, 2.2, 150.5], [4.0, 2.6, 147.6], [4.6, 2.3, 141.5], [4.6, 2.4, 141.5], u, 50); } },
   /* 8. "My name is Omar, and I'm allergic to everything": medium close-up, waves, then a cat and pepper orbit him */
   { s: 21.5, e: 24.4, f(lt, u, t) { setTOD('day', V([5, 0, 74])); place(omar, 5.0, 0.16, 74, -Math.PI / 2 + 0.35, KID);
     const wv = lt < 1.0 ? Math.sin(lt * 12) : 0; omar.armR.rotation.set(0, 0, lt < 1.1 ? 2.6 + wv * 0.3 : 0.2); omar.setExpr(lt < 1.3 ? 'happy' : 'nervous');
-    if (lt > 1.3) { const k = clamp((lt - 1.3) / 1.4); const pk = easeOutBack(k); const a1 = t * 1.6, a2 = a1 + Math.PI; const ct = cats[1]; ct.visible = true; ct.position.set(5.0 + Math.cos(a1) * 1.0, 0.9 + Math.sin(t * 3) * 0.15, 74 + Math.sin(a1) * 1.0); ct.rotation.set(0, -a1, 0.3); ct.scale.setScalar(0.7 * pk); shaker2.visible = true; shaker2.position.set(5.0 + Math.cos(a2) * 1.0, 1.4 + Math.sin(t * 3 + 1) * 0.15, 74 + Math.sin(a2) * 1.0); shaker2.rotation.set(0.4, 0, Math.sin(t * 4) * 0.5); shaker2.scale.setScalar(1.8 * pk); omar.g.position.x += Math.sin(t * 40) * 0.01 * k; crossArms(omar); }
+    if (lt > 1.3) { const k = clamp((lt - 1.3) / 1.4); const pk = easeOutBack(k); const a1 = t * 1.6, a2 = a1 + Math.PI; const ct = cats[1]; ct.visible = true; ct.position.set(5.0 + Math.cos(a1) * 1.0, 0.7 + Math.sin(t * 3) * 0.1, 74 + Math.sin(a1) * 1.2); ct.rotation.set(0, -a1, 0.3); ct.scale.setScalar(0.7 * pk); shaker2.visible = true; shaker2.position.set(5.0 + Math.cos(a2) * 1.2, 1.75 + Math.sin(t * 3 + 1) * 0.1, 74 + Math.sin(a2) * 1.2); shaker2.rotation.set(0.4, 0, Math.sin(t * 4) * 0.5); shaker2.scale.setScalar(1.8 * pk); omar.g.position.x += Math.sin(t * 40) * 0.01 * k; crossArms(omar); }
     fx.pop(22.95, 'EEK!', omar, { size: 0.7 }); fx.stars(22.9, [5.0, 1.0, 74], { size: 0.5, n: 5, color: '#ffd23f' });
-    cam([1.4, 1.25, 76.4], [2.0, 1.3, 75.9], [5.0, 1.15, 74], [5.0, 1.2, 74], u, 44); } },
+    cam([0.4, 1.3, 77.4], [1.2, 1.35, 77.0], [5.0, 1.0, 74], [5.0, 1.05, 74], u, 50); } },
   /* 9a. bubble suit since birth: knock knock on the dome (close, from his front) */
   { s: 24.4, e: 26.6, f(lt, u, t) { setTOD('day', V([5, 0, 74])); place(omar, 5.0, 0.16, 74, -Math.PI / 2 + 0.25, KID); omar.setExpr('smug');
     const kn = Math.max(0, Math.sin(t * 10)) * (lt > 0.4 && lt < 1.6 ? 1 : 0); omar.armR.rotation.set(-2.4 - kn * 0.12, 0, 0.55); omar.headG.rotation.y = Math.sin(t * 1.2) * 0.15;
@@ -393,21 +393,21 @@ const SHOTS = [
   { s: 26.6, e: 29.0, f(lt, u, t) { setTOD('day', V([5, 0, 66])); walkLine(omar, 5.0, 74, 5.0, 68.5, lt * 1.2, 0.16); omar.g.scale.setScalar(KID); omar.setExpr('happy');
     for (let i = 0; i < 6; i++) { const c = crowd[i]; const z0 = 71.5 - i * 0.9, k = easeInOutBack(clamp((lt - 0.1 - i * 0.15) / 0.6)); place(c, lerp(4.4 + (i % 2) * 0.7, 7.4 + (i % 3) * 0.6, k), 0.16, z0, -Math.PI / 2 - 0.6 * k); c.setExpr(k > 0.1 ? 'shock' : 'smile'); if (k > 0.1) armsUp(c, t + i, 1); }
     fx.speedLines(26.9, null, { dur: 0.5 }); fx.pop(27.0, 'WHOOSH!', V([5.5, 2.4, 70]), { size: 0.9 });
-    cam([1.4, 1.3, 61.6], [1.9, 1.3, 62.4], [4.0, 1.25, 69.5], [4.2, 1.3, 68.5], u, 48); } },
+    cam([1.4, 1.3, 61.6], [1.9, 1.3, 62.4], [4.0, 0.75, 69.5], [4.2, 0.8, 68.5], u, 48); } },
   /* 10. the new mayor strolls in past the NO FLOWERS sign */
   { s: 29.0, e: 31.4, f(lt, u, t) { setTOD('day', V([3, 0, 142])); noFlowers.visible = true; catSign.visible = true;
-    walkLine(mayor, 2.6, 147.5, 2.6, 140.5, lt * 1.3, 0.06); mayor.g.rotation.y = Math.PI; mayor.setExpr('grin'); mayor.armL.rotation.z = -0.25; mayor.armR.rotation.z = lt > 1.4 ? 2.4 + Math.sin(t * 7) * 0.3 : mayor.armR.rotation.z;
-    fx.sparkles(30.3, V([2.6, 1.8, 144]), { size: 0.7, color: '#ffd23f', n: 10 });
-    cam([6.4, 1.3, 156.4], [5.6, 1.4, 154.0], [3.6, 1.7, 144.0], [3.0, 1.7, 142.6], u, 48); } },
+    const tn = easeInOutBack(clamp((lt - 1.0) / 0.5)); walkLine(mayor, 2.6, 148.5, 2.6, 144.0, 2.5 * clamp(lt / 1.1), 0.06); mayor.g.rotation.y = Math.PI * (1 - tn); mayor.setExpr('grin'); mayor.armL.rotation.z = -0.25; if (lt > 1.4) mayor.armR.rotation.z = 2.4 + Math.sin(t * 7) * 0.3;
+    fx.sparkles(30.5, V([2.6, 1.8, 145]), { size: 0.7, color: '#ffd23f', n: 10 });
+    cam([4.4, 1.3, 155.2], [4.2, 1.35, 153.8], [4.1, 1.4, 145.2], [4.0, 1.5, 145.0], u, 50); } },
   /* 11. his first big parade, a million flowers: low start, crane up to reveal the street full of flowers */
   { s: 31.4, e: 34.7, f(lt, u, t) { paradeSet(t, { fl: 300 }); fx.weather('petals', { density: 1.1 });
     fx.pop(33.45, 'WOW!', V([0, 5.2, 33]), { size: 1.2 });
-    if (lt < 1.7) cam([0.4, 3.0, 19.0], [0.3, 3.1, 19.8], [0, 1.55, 36], [0, 1.55, 36], lt / 1.7, 50);
-    else cam([0.3, 3.1, 19.8], [0.0, 15.0, 6.0], [0, 2.6, 34.6], [0, 0.5, 30], easeInOutBack(clamp((lt - 1.7) / 1.5), 1.0), 50); } },
+    if (lt < 1.7) cam([0.4, 3.0, 19.0], [0.3, 3.1, 19.8], [0, -0.2, 36], [0, -0.2, 36], lt / 1.7, 50);
+    else cam([0.3, 3.1, 19.8], [0.0, 15.0, 6.0], [0, 0.4, 34.6], [0, 0.5, 30], easeInOutBack(clamp((lt - 1.7) / 1.5), 1.0), 50); } },
   /* 12a. the wind picked up: petals stream across the street, the crowd sways */
   { s: 34.7, e: 35.7, f(lt, u, t) { paradeSet(t, { fl: 300 }); fx.weather('petals', { density: 2.6, wind: [9, 0] }); fx.pop(35.0, 'WHOOSH!', V([-2, 3.5, 32]), { size: 1.0 });
     for (let i = 0; i < 16; i++) crowd[i].hips.rotation.z = 0.12 * Math.sin(t * 3 + i);
-    cam([1.0, 3.0, 19.5], [0.6, 3.0, 20.1], [0, 2.0, 35], [0, 2.0, 35], u, 50); } },
+    cam([1.0, 3.0, 19.5], [0.6, 3.0, 20.1], [0, 0.0, 35], [0, 0.0, 35], u, 50); } },
   /* 12b. every nose started twitching: three snappy close-ups */
   { s: 35.7, e: 37.95, f(lt, u, t) { paradeSet(t, { fl: 300 }); fx.weather('petals', { density: 1.4, wind: [9, 0] });
     const i = Math.min(2, Math.floor(lt / 0.75)), who = [crowd[1], crowd[2], mayor][i];
@@ -425,12 +425,12 @@ const SHOTS = [
     fx.speedLines(38.45, null, { dur: 0.9, n: 40 }); fx.sound(39.72, 'ACHOO!', band[2], { size: 0.9 });
     fx.impact(40.7, [0, 0.1, 24], { kind: 'crash', size: 1.5 }); fx.pop(40.78, 'BOOM!', V([0, 3.5, 24]), { size: 1.1 }); fx.screenFlash(40.7, { alpha: 0.28 });
     const land = landAge(t), sh = land >= 0 && land < 0.5 ? 0.06 * Math.exp(-land * 6) : 0;
-    cam([0.2, 2.2, 12.5], [0.2, 2.3, 12.5], [0, 1.8 + h * 0.8, 33], [0, 1.8 + h * 0.8, 33], 0, 52, sh, t); } },
+    cam([0.2, 2.2, 12.5], [0.2, 2.3, 12.5], [0, 1.8 + h * 0.65, 33], [0, 1.8 + h * 0.65, 33], 0, 52, sh, t); } },
   /* 14. Up. Down. Up. Down. The whole town is a yo-yo (low side view, one pop per word) */
   { s: 41.5, e: 44.3, f(lt, u, t) { paradeSet(t, { fl: 400, march: false });
-    fx.pop(41.62, 'UP!', V([-3, 6.5, 24]), { size: 1.1, color: '#4cc9f0' }); fx.pop(41.84, 'DOWN!', V([-3, 6.5, 24]), { size: 1.1, color: '#ff9f1c' }); fx.pop(42.08, 'UP!', V([-3, 6.5, 24]), { size: 1.1, color: '#4cc9f0' }); fx.pop(42.3, 'DOWN!', V([-3, 6.5, 24]), { size: 1.1, color: '#ff9f1c' });
+    fx.pop(41.62, 'UP!', V([-4, 6.5, 26]), { size: 0.85, life: 0.42, color: '#4cc9f0', side: -1 }); fx.pop(41.84, 'DOWN!', V([5, 6.5, 26]), { size: 0.85, life: 0.42, color: '#ff9f1c', side: 1 }); fx.pop(42.08, 'UP!', V([-4, 6.5, 26]), { size: 0.85, life: 0.42, color: '#4cc9f0', side: -1 }); fx.pop(42.3, 'DOWN!', V([5, 6.5, 26]), { size: 0.85, life: 0.42, color: '#ff9f1c', side: 1 });
     for (const tl of [42.04, 42.5, 42.96, 43.42]) { fx.impact(tl, [-1.5, 0.1, 21], { kind: 'land', size: 1.3 }); fx.impact(tl, [3.0, 0.1, 27], { kind: 'land', size: 1.1 }); }
-    cam([-5.6, 1.0, 11.6], [-4.6, 1.1, 11.0], [0.5, 3.2, 31], [0.5, 3.6, 31], u, 54); } },
+    cam([-4.8, 1.4, 17.5], [-3.8, 1.6, 17.0], [0.5, 2.6, 31], [0.5, 3.0, 31], u, 54); } },
   /* 15. "on an odd number": the camera rolls over, the town now hangs upside down */
   { s: 44.3, e: 46.55, f(lt, u, t) { paradeSet(t, { fl: 400, march: false });
     ROLL = Math.PI * easeInOutBack(clamp((t - 45.3) / 0.9), 1.2); fx.pop(45.7, 'ODD!', V([0, 8, 24]), { size: 1.2, color: '#c77dff' }); fx.speedLines(45.4, null, { dur: 0.6 });
@@ -468,23 +468,23 @@ const SHOTS = [
     fx.impact(56.96, [0, 0.1, 18], { kind: 'crash', size: 1.6 }); fx.impact(56.98, [-4, 0.1, 30], { kind: 'dust', size: 1.6 }); fx.impact(56.98, [4, 0.1, 36], { kind: 'dust', size: 1.6 }); fx.pop(57.0, 'BOOM!', V([0, 4.5, 24]), { size: 1.3 }); fx.screenFlash(56.96, { alpha: 0.35 });
     const la = t - 56.96;
     cam([0.0, 3.4, 9.0], [0.0, 3.2, 9.4], [0, 2.0 + Math.min(14, townH(t) * 0.6), 32], [0, 1.8 + Math.min(14, townH(t) * 0.6), 32], u, 54, la > 0 ? 0.12 * Math.exp(-la * 5) : 0, t); } },
-  /* 19c. mostly onto soft things: people sink into flower piles ... one misses */
+  /* 19c. mostly onto soft things: people sink into flower piles ... one misses (camera down the line of piles) */
   { s: 58.1, e: 59.95, f(lt, u, t) { setTOD('day', V([5, 0, 34])); streetFlowers(t, 300);
-    const SOFT = [[0, 6.5, 31.5], [1, 6.5, 35.5], [2, 6.5, 39.5]]; SOFT.forEach(([j, x, z], i) => { const c = crowd[i * 2 + 1]; place(c, x, 0.16 + 0.55, z + 0.2, -Math.PI / 2 - 0.3 + i * 0.3); sit(c); c.setExpr('happy'); c.armL.rotation.z = -0.6 + Math.sin(t * 2 + i) * 0.1; c.headG.rotation.z = Math.sin(t * 1.5 + i) * 0.12; });
-    const miss = crowd[7], land = 59.17, f = clamp((t - (land - 0.42)) / 0.42);
-    if (f < 1) { bodyAt(miss, 4.2, 0.16 + HC + (1 - f * f) * 8, 37.5, -Math.PI / 2, 0); floaty(miss, t, 1); miss.setExpr('shock'); }
-    else { place(miss, 4.2, 0.16, 37.5, -Math.PI / 2); miss.setExpr('deadpan'); miss.hips.rotation.x = -Math.PI / 2; miss.hips.position.y = 0.24; miss.legL.rotation.x = miss.legR.rotation.x = 0; squash(miss, t - land, 0.3); }
-    for (let i = 0; i < 3; i++) { fx.impact(58.1 + 0.15 + i * 0.2, [SOFT[i][1], 0.5, SOFT[i][2]], { kind: 'dust', size: 0.7, color: '#ffd1dc' }); }
-    fx.pop(58.5, 'FLUMP!', V([6.5, 2.2, 33.5]), { size: 0.9 });
-    fx.impact(59.17, [4.2, 0.18, 37.5], { kind: 'land', size: 1.0 }); fx.pop(59.22, 'OOF!', miss, { size: 0.9 }); fx.stars(59.2, [4.2, 1.0, 37.5], { size: 0.7, n: 5, color: '#ffd23f' });
-    cam([0.9, 3.7, 31.2], [0.7, 3.7, 31.6], [4.6, -0.25, 37.0], [4.5, -0.3, 37.2], u, 50); } },
+    const SOFT = [[6.5, 31.5], [6.5, 35.5], [6.5, 39.5]]; SOFT.forEach(([x, z], i) => { const c = crowd[i * 2 + 1]; place(c, x, 0.16 + 0.55, z, Math.PI + 0.3 - i * 0.3); sit(c); c.setExpr('happy'); c.armL.rotation.z = -0.6 + Math.sin(t * 2 + i) * 0.1; c.headG.rotation.z = Math.sin(t * 1.5 + i) * 0.12; });
+    const miss = crowd[7], land = 59.17, f = clamp((t - (land - 0.42)) / 0.42), MX = 4.1, MZ = 33.2;
+    if (f < 1) { bodyAt(miss, MX, 0.16 + HC + (1 - f * f) * 8, MZ, Math.PI, 0); floaty(miss, t, 1); miss.setExpr('shock'); }
+    else { place(miss, MX, 0.16, MZ, Math.PI); miss.setExpr('deadpan'); miss.hips.rotation.x = -Math.PI / 2; miss.hips.position.y = 0.24; miss.legL.rotation.x = miss.legR.rotation.x = 0; squash(miss, t - land, 0.3); }
+    for (let i = 0; i < 3; i++) { fx.impact(58.1 + 0.15 + i * 0.2, [SOFT[i][0], 0.5, SOFT[i][1]], { kind: 'dust', size: 0.7, color: '#ffd1dc' }); }
+    fx.pop(58.5, 'FLUMP!', V([6.5, 2.6, 35.5]), { size: 0.9 });
+    fx.impact(59.17, [MX, 0.18, MZ], { kind: 'land', size: 1.0 }); fx.pop(59.22, 'OOF!', miss, { size: 0.9 }); fx.stars(59.2, [MX, 0.9, MZ], { size: 0.7, n: 5, color: '#ffd23f' });
+    cam([5.4, 3.4, 25.0], [5.8, 3.2, 25.8], [5.4, 0.5, 34.5], [5.4, 0.6, 34.0], u, 50); } },
   /* 20. "they gave me a medal ... and a lifetime supply of tissues": stage, medal pops on, tissue tower grows */
   { s: 59.95, e: 63.05, f(lt, u, t) { setTOD('day', V([0, 0, 10])); stage.visible = true; ceremonyPlace(t); omar.setExpr(lt < 0.6 ? 'smile' : 'happy'); ceremonyCrowd(t); plazaFlowers();
     const mk = easeOutBack(clamp((t - 60.4) / 0.35)); medal.scale.setScalar(Math.max(0.001, mk)); mayor.armR.rotation.set(lt < 0.8 ? -lerp(0.2, 1.3, easeInOutBack(clamp(lt / 0.5))) : -0.2, 0, 0); mayor.setExpr('grin');
     tissueTower(t, 14, 0, 61.1); omar.headG.rotation.y = lt > 1.4 ? 0.5 * ease((lt - 1.4) / 0.4) : 0;
     fx.sparkles(60.55, V([0.55, 1.9, 9.6]), { size: 0.8, color: '#ffd23f', n: 16 }); fx.pop(60.62, 'TA-DA!', omar, { size: 0.9 }); fx.weather('confetti', { density: 0.9 });
     if (lt < 1.2) cam([-0.35, 1.9, 14.9], [-0.3, 1.9, 14.5], [-0.3, 1.62, 9.4], [-0.3, 1.62, 9.4], lt / 1.2, 46);
-    else cam([0.5, 2.0, 15.6], [0.8, 2.5, 21.6], [0.9, 1.6, 9.4], [1.0, 1.1, 9.4], easeInOutBack(clamp((lt - 1.2) / 1.2), 1.0), 50); } },
+    else cam([0.5, 2.0, 15.6], [0.8, 2.5, 21.6], [0.9, 1.6, 9.4], [1.0, 0.5, 9.4], easeInOutBack(clamp((lt - 1.2) / 1.2), 1.0), 50); } },
   /* 21. "then the mayor pinned a flower on my medal": Omar's face goes nervous */
   { s: 63.05, e: 65.25, f(lt, u, t) { setTOD('day', V([0, 0, 10])); stage.visible = true; ceremonyPlace(t); ceremonyCrowd(t); tissueTower(t, 14); medal.scale.setScalar(1);
     const pin = 64.1, k = clamp((t - 63.4) / 0.7);
@@ -492,7 +492,7 @@ const SHOTS = [
     else { medalFlower.visible = true; const r = clamp((t - pin) / 0.5); mayor.armR.rotation.set(-lerp(1.1, 0.2, easeInOutBack(r)), 0, lerp(0.35, 0, r)); }
     mayor.setExpr('grin'); omar.setExpr(t < pin + 0.2 ? 'smile' : 'nervous'); if (t > 64.55) { omar.headG.rotation.x = -0.4 * ease((t - 64.55) / 0.6); omar.setExpr('strain'); }
     fx.sparkles(64.1, V([0.62, 1.55, 9.8]), { size: 0.5, color: '#ff8fab', n: 8 }); fx.pop(64.15, 'PIN!', mayor, { size: 0.7 });
-    cam([-0.25, 1.85, 14.4], [-0.1, 1.8, 13.9], [-0.15, 1.65, 9.45], [0.05, 1.62, 9.45], u, 46); } },
+    cam([-0.2, 1.8, 15.2], [-0.05, 1.8, 14.6], [-0.15, 1.55, 9.45], [0.1, 1.55, 9.45], u, 52); } },
   /* 22. Achoo. (the last sneeze flips gravity once more) */
   { s: 65.25, e: 65.8, f(lt, u, t) { setTOD('day', V([0, 0, 10])); stage.visible = true; ceremonyPlace(t); medalFlower.visible = true; medal.scale.setScalar(1); sneeze(omar, t - 65.36, 0.12, 1.6);
     const h = townH(t) * 1.2; ceremonyCrowd(t, 1); tissueTower(t, 14, 1); bodyAt(mayor, -0.85, 0.56 + HC + h, 9.4, 0.25, Math.PI * ease(h / 5)); if (h > 0.2) { floaty(mayor, t, 1); mayor.setExpr('shock'); }
