@@ -427,7 +427,7 @@ function hook(t) { moonMax(t, t + 0.1); HANDHELD = clamp(t / 0.6) * clamp((END -
 
 // ---------- staging helpers ----------
 function barberShop(t) { setTOD('interior', V([BX, 0, BZ])); bchair.position.set(...BCHAIR_HOME); bchair.rotation.set(0, 0, 0); }
-function custInChair(t) { bchair.updateMatrixWorld(true); const p = new THREE.Vector3(0, BSEAT - 0.27, 0.12); bchair.localToWorld(p); place(cust, p.x, p.y, p.z, bchair.rotation.y); sit(cust); cust.armL.rotation.set(-0.15, 0, -0.05); cust.armR.rotation.set(-0.15, 0, 0.05); }
+function custInChair(t) { bchair.updateMatrixWorld(true); const p = new THREE.Vector3(0, BSEAT - 0.27, 0.15); bchair.localToWorld(p); place(cust, p.x, p.y, p.z, bchair.rotation.y); sit(cust); cust.armL.rotation.set(-0.15, 0, -0.05); cust.armR.rotation.set(-0.15, 0, 0.05); }
 function barberAt(t, buzz = true) { place(barber, BX - 1.45, 0.05, BZ - 1.15, Math.PI / 2 - 0.15); barber.armL.rotation.set(-1.75 + (buzz ? Math.sin(t * 9) * 0.08 : 0), 0, 0.2); barber.armR.rotation.set(-0.3, 0, 0.1); barber.hold(clippers, 'L'); clippers.rotation.set(-0.3, 0, 0); }
 function studioSet(t) { setTOD('interior', V([NX, 0, NZ])); place(weather, NX - 1.8, 0.05, NZ - 2.6, 0.55); weather.hold(pointer, 'R'); }
 function hallSet(t, opts = {}) { setTOD('interior', V([SX, 0, SZ - 4])); hemi.intensity = opts.dim ? 0.9 : 1.25;
