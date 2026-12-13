@@ -388,7 +388,7 @@ for (const [x, z] of [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5]]) box(0
 // parked cars on the ring road
 for (const [n, a] of [['sedan', 2.2], ['van', 3.6], ['taxi', -2.0], ['hatchback_sports', -3.3]]) { const c = inst(n, 1.6); c.position.set(Math.sin(a) * 18, 0, Math.cos(a) * 18); c.rotation.y = a + Math.PI / 2; town.add(c); }
 // lamps around plaza
-for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; const lp = new THREE.Group(); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 4, 10), mat('#2f3238', { metalness: 0.4, roughness: 0.5 })); pole.position.y = 2; pole.castShadow = true; lp.add(pole); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), lampMat); bulb.position.y = 4.25; lp.add(bulb); box(0.5, 0.12, 0.5, '#2f3238', 0, 4.6, 0, lp); lp.position.set(Math.sin(a) * 15.6, 0, Math.cos(a) * 15.6); town.add(lp); }
+for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; const lp = new THREE.Group(); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 4, 10), mat('#2f3238', { metalness: 0.4, roughness: 0.5 })); pole.position.y = 2; pole.castShadow = true; lp.add(pole); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), lampMat); bulb.position.y = 4.25; lp.add(bulb); box(0.5, 0.12, 0.5, '#2f3238', 0, 4.6, 0, lp); lp.position.set(Math.sin(a) * 15.6, 0, Math.cos(a) * 15.6); lp.userData.lamp = true; town.add(lp); }
 // fountain (Kenney tile)
 const fountain = inst('pavement-fountain', 7, 5, 7); fountain.position.y = 0.05; town.add(fountain);
 // clouds
@@ -753,7 +753,26 @@ function drawCaption(t) {
 
 // ---------- frame ----------
 const specials = [fest, tables, pot, sodaPile, leoPack, leoBanner, emptyBowls];
+// ---------- channel profile pic: welcome sign in front of the town (renderAt(-1)) ----------
+const pfpSign = new THREE.Group(); town.add(pfpSign); pfpSign.visible = false;
+{ const wood = '#8a5a34';
+  for (const x of [-2.6, 2.6]) box(0.36, 4.6, 0.36, wood, x, 2.3, -0.1, pfpSign);
+  box(6.4, 3.4, 0.3, wood, 0, 3.3, -0.05, pfpSign);
+  const face = sign(['IN THIS', 'WORLD...'], 5.9, 2.9, { w: 1180, h: 580, bg: '#fff4d9', fg: '#d62839', size: [150, 230], border: '#d62839' }); face.position.set(0, 3.3, 0.12); pfpSign.add(face);
+  const tag = sign(['WELCOME!'], 2.6, 0.62, { w: 520, h: 124, bg: '#2a9d8f', fg: '#ffffff', size: 92 }); tag.position.set(0, 5.35, 0.02); pfpSign.add(tag);
+  box(2.8, 0.75, 0.2, wood, 0, 5.35, -0.1, pfpSign);
+}
+function renderPfp() {
+  for (const c of chars) c.reset(); for (const sp of specials) sp.visible = false;
+  for (const p of puffs) p.visible = false; for (const r of rings) r.visible = false; for (const c of cans) c.visible = false; for (const p of pigeons) p.visible = false; for (const l of links) l.visible = false; confetti.visible = false;
+  setTOD('day', V([0, 0, 10])); pfpSign.visible = true; const hid = town.children.filter(o => o.userData.lamp && o.position.z > 5); hid.forEach(o => o.visible = false); pfpSign.position.set(0, 0, 9); pfpSign.rotation.y = 0;
+  fountain.visible = true; camera.position.set(0, 4.2, 33); camera.fov = 40; camera.updateProjectionMatrix(); camera.lookAt(0, 4.6, 9);
+  sky.position.copy(camera.position); stars.position.copy(camera.position);
+  renderer.render(scene, camera); pfpSign.visible = false; hid.forEach(o => o.visible = true);
+  return renderer.domElement.toDataURL('image/png');
+}
 function renderAt(t) {
+  if (t < 0) return renderPfp();
   for (const c of chars) c.reset();
   for (const s of specials) s.visible = false;
   for (const p of puffs) p.visible = false; for (const r of rings) r.visible = false; for (const c of cans) { c.visible = false; c.scale.set(1, 1, 1); } for (const l of links) l.visible = false; linkI = 0; for (const p of pigeons) p.visible = false;
