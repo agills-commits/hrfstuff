@@ -386,13 +386,13 @@ const SHOTS = [
       cam([jx + 1.8, 1.45, jz + 1.2], [bx, 1.75, bz], [jx, 1.35, jz], [tx, 1.15, tz], ease(ph(t, 26.48, 27.15)), 46); } } },
   // 10. Nobody knows. Because I always stand in the shade. (one step into the sun and her shadow makes a heart)
   { s: 28.19, e: 31.0, f(lt, u, t) { setTOD('morning', V([-8, 0, 3])); setSun(V([-8, 0, 3]), [4, 40, 34]); shadeTree.visible = true; shadeDisc.visible = true;
-    const o1 = easeInOutBack(ph(t, 29.3, 29.8), 1.2), o2 = easeInOutBack(ph(t, 30.35, 30.85), 1.2); const x = TREE[0] + 1.6 + o1 * 2.4 - o2 * 1.8, z = TREE[1] + 0.3;
+    const o1 = easeInOutBack(ph(t, 29.3, 29.8), 1.2), o2 = easeInOutBack(ph(t, 30.35, 30.85), 1.2); const x = TREE[0] + 1.6 + o1 * 2.4 - o2 * 2.1, z = TREE[1] + 0.3;
     place(june, x, 0.03, z, 0.35, KID); june.setExpr(t < 29.3 ? 'smile' : t < 30.3 ? 'shock' : 'nervous'); if (t < 29.2) { june.armL.rotation.z = -0.4; june.armR.rotation.z = 0.4; june.headG.rotation.z = 0.15 * Math.sin(t * 3); } else if (t > 30.3) { june.armL.rotation.x = june.armR.rotation.x = -0.6; }
-    const js = onGround(juneSh[0], x, 0.055, z, Math.atan2(-4, -34), 1.5, KID * 1.1); shade(js, SHADE_OUT); const hk = ease(ph(t, 29.55, 29.85)); if (hk > 0) { const A = lerp(0, Math.PI - 0.62 + Math.sin(t * 8) * 0.06, hk); js.armR.rotation.z = A; js.armL.rotation.z = -A; js.hips.rotation.z = Math.sin(t * 8) * 0.1 * hk; js.g.position.y = Math.abs(Math.sin(t * 8)) * 0.12 * hk; } else copyPose(june, js);
-    if (t > 29.6 && t < 30.4) { const sh = Math.atan2(-4, -34), ux = Math.sin(sh), uz = Math.cos(sh), D = 2.6 + Math.abs(Math.sin(t * 8)) * 0.12 * 1.5 * KID * 1.1;
-      heartFloor(heartA, x + ux * D, 0.06, z + uz * D, Math.atan2(-ux, -uz), 0.85 * Math.max(0.05, easeOutBack(ph(t, 29.6, 29.9), 2.0)) * (1 - ease(ph(t, 30.3, 30.4)))); heartA.material.color.set(SHADE_OUT); }
+    const js = onGround(juneSh[0], x, 0.055, z, Math.atan2(-4, -34), 1.5, KID * 1.1); shade(js, SHADE_OUT); const hk = ease(ph(t, 29.55, 29.85)) * (1 - ease(ph(t, 30.3, 30.6))); if (hk > 0) { const A = lerp(0, Math.PI - 0.62 + Math.sin(t * 8) * 0.06, hk); js.armR.rotation.z = A; js.armL.rotation.z = -A; js.hips.rotation.z = Math.sin(t * 8) * 0.1 * hk; js.g.position.y = Math.abs(Math.sin(t * 8)) * 0.12 * hk; } else copyPose(june, js);
+    if (t > 29.6 && t < 30.4) { const sh = Math.atan2(-4, -34), ux = Math.sin(sh), uz = Math.cos(sh), D = 3.5 + Math.abs(Math.sin(t * 8)) * 0.12 * 1.5 * KID * 1.1;
+      heartFloor(heartA, x + ux * D, 0.06, z + uz * D, Math.atan2(-ux, -uz), 1.25 * Math.max(0.05, easeOutBack(ph(t, 29.6, 29.9), 2.0)) * (1 - ease(ph(t, 30.3, 30.4)))); heartA.material.color.set(SHADE_OUT); }
     if (t < 29.2) cam([x + 1.6, 1.6, z + 5.2], [x + 1.4, 1.7, z + 4.8], [x + 0.6, 1.05, z], [x + 0.6, 1.05, z], ph(t, 28.19, 29.2), 48);
-    else cam([TREE[0] + 2.6, 1.7, TREE[1] + 5.1], [TREE[0] + 3.4, 8.0, TREE[1] + 4.0], [TREE[0] + 1.8, 1.05, TREE[1] + 0.3], [TREE[0] + 3.4, 0.3, TREE[1] - 0.5], ease(ph(t, 29.2, 29.8)), 56); } },
+    else cam([TREE[0] + 2.6, 1.7, TREE[1] + 5.1], [TREE[0] + 3.3, 7.0, TREE[1] + 4.1], [TREE[0] + 1.8, 1.05, TREE[1] + 0.3], [TREE[0] + 3.3, 0.3, TREE[1] - 0.1], ease(ph(t, 29.2, 29.8)), 54); } },
   // 11. The new gym teacher planned the winter dance... and hung a disco ball (banner is on the front wall)
   { s: 31.0, e: 34.72, f(lt, u, t) { gymDay(1.0, 6);
     place(coach, GX + 1.3, 0.02, 6.0, Math.PI + 0.1); coach.setExpr('grin'); coach.armL.rotation.x = -1.1; coach.hold(clipboard, 'L'); clipboard.position.set(0, -0.05, 0.08); clipboard.rotation.set(1.1, 0, 0);
