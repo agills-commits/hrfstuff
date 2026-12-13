@@ -289,14 +289,15 @@ function frameReset(t) {
 function afterShot(t) {
   moon.position.copy(camera.position).add(V(-380, 460, -1050)); sunDisk.position.copy(camera.position).add(V(-700, 90, -900));
   if (ROLL) camera.rotateZ(ROLL);
+  { const a = flHeads.instanceMatrix.array, cp = camera.position; for (let i = 0; i < flI; i++) { const o = i * 16; if ((a[o + 12] - cp.x) ** 2 + (a[o + 13] - cp.y) ** 2 + (a[o + 14] - cp.z) ** 2 < 1.44) for (let j = 0; j < 15; j++) a[o + j] = 0; } }
   flHeads.count = flI; flHeads.instanceMatrix.needsUpdate = true; bits.count = bitI; bits.instanceMatrix.needsUpdate = true;
 }
 function postDraw() { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
 const specials = [noFlowers, catSign, pepperSign, banner, stage];
 
 // Omar hugging the plaza lamppost upside down (his feet point at the sky); free = 0..1 how far his right arm has let go
-function omarHug(t, free = 0, s = KID) {
-  const c = omar, ry = Math.PI + Math.sin(t * 1.1) * 0.08, feet = 3.55 + Math.sin(t * 2.3) * 0.03;
+function omarHug(t, free = 0, s = KID, face = null) {
+  const c = omar, ry = face !== null ? face : Math.PI + Math.sin(t * 1.1) * 0.08, feet = 3.55 + Math.sin(t * 2.3) * 0.03;
   c.at(LAMP[0] - 0.5 * s, feet, LAMP[1] + 0.25 * s, ry); c.g.rotation.z = Math.PI + Math.sin(t * 1.7) * 0.04; c.g.scale.setScalar(s);
   c.armL.rotation.set(-2.6, 0, 0.9); c.armR.rotation.set(lerp(-2.7, -1.4, free), 0, lerp(-0.2, -0.7, free));
   c.legL.rotation.x = 0.3 + Math.sin(t * 5.1) * 0.35; c.legR.rotation.x = 0.3 - Math.sin(t * 5.1) * 0.35;
@@ -357,8 +358,8 @@ const SHOTS = [
     cam([-0.6, 2.2, 61.4], [-0.1, 2.2, 61.4], [7.0, 2.1, 61.2], [7.0, 2.1, 61.2], u, 50); } },
   // 5b. cats live in the next town over
   { s: 13.95, e: 15.72, f(lt, u, t) { setTOD('day', V([0, 0, 145])); catSign.visible = true;
-    cats.forEach((c, i) => { c.visible = true; c.position.set(-5.9 + i * 1.0, 0, 140.2 + (i % 2) * 0.5); c.rotation.y = Math.PI + (i - 2) * 0.2; c.userData.tail.rotation.z = Math.sin(t * 3 + i) * 0.4; c.userData.head.rotation.z = Math.sin(t * 2 + i * 1.3) * 0.2; c.scale.setScalar(1.7); });
-    cam([-3.4, 1.7, 134.2], [-3.6, 1.7, 135.0], [-3.9, 1.65, 143], [-3.9, 1.6, 143], u, 50); } },
+    cats.forEach((c, i) => { c.visible = true; c.position.set(-6.2 + i * 1.0, 0, 140.2 + (i % 2) * 0.5); c.rotation.y = Math.PI + (i - 2) * 0.2; c.userData.tail.rotation.z = Math.sin(t * 3 + i) * 0.4; c.userData.head.rotation.z = Math.sin(t * 2 + i * 1.3) * 0.2; c.scale.setScalar(1.7); });
+    FOCUS = V([-4.2, 2.0, 141]); cam([-4.2, 1.6, 132.9], [-4.2, 1.6, 133.3], [-4.2, 1.0, 141], [-4.2, 1.0, 141], u, 50); } },
   // 6. the weather report is just the pollen count
   { s: 15.72, e: 18.3, f(lt, u, t) { setTOD('interior', V([-400, 0, 0])); studioLight.intensity = 30;
     place(weatherLady, -401.7, 0.02, -2.0, 0.45); weatherLady.setExpr('grin'); weatherLady.armL.rotation.set(0, 0, -lerp(0.2, 1.7, easeInOutBack(clamp((lt - 0.3) / 0.5)))); weatherLady.headG.rotation.y = lt > 1.5 ? -0.5 : 0;
@@ -426,12 +427,13 @@ const SHOTS = [
     streetFlowers(t, 300);
     camRel(omarHead(), [-0.65, 0.0, -3.7], [-0.6, 0.0, -3.4], [0, -0.25, 0], [0, -0.25, 0], u, 46); } },
   // 18. and I smelled a flower (one drifts up past his nose)
-  { s: 53.7, e: 55.0, f(lt, u, t) { setTOD('day', V([3, 0, 16])); omarHug(t, 1); dome.visible = false; omar.setExpr(lt < 0.55 ? 'strain' : 'nervous');
-    const p = omarHead();
-    sniffFlower.visible = true; const fy = lerp(p.y - 1.9, p.y + 0.6, ease(lt / 1.25)); sniffFlower.position.set(p.x - 0.3, fy, p.z - 0.38); sniffFlower.rotation.set(0, Math.PI, Math.sin(t * 3) * 0.3);
-    omar.headG.rotation.x = lt > 0.45 && lt < 1.0 ? -0.25 * Math.sin((lt - 0.45) / 0.55 * Math.PI) : 0;
+  { s: 53.7, e: 55.0, f(lt, u, t) { setTOD('day', V([3, 0, 16])); omarHug(t, 1, KID, Math.PI + 0.45); dome.visible = false; omar.setExpr(lt < 0.65 ? 'strain' : 'nervous');
+    omar.armR.rotation.set(-0.2, 0, 1.2 + Math.sin(t * 4) * 0.08); omar.armL.rotation.set(-2.95, 0, 0.12);
+    const n = facePt(omar, 0.3).clone(), p = omarHead();
+    sniffFlower.visible = true; sniffFlower.scale.setScalar(0.7); const k = ease(clamp(lt / 0.6)); sniffFlower.position.set(n.x - 0.13, lerp(n.y - 2.0, n.y - 0.33, k) + (k >= 1 ? Math.sin(t * 2.5) * 0.015 : 0), n.z - 0.05); sniffFlower.rotation.set(0, Math.PI + 0.45, Math.sin(t * 2.2) * 0.12 * (1 - k));
+    omar.headG.rotation.x = lt > 0.6 ? 0.12 * Math.sin(clamp((lt - 0.6) / 0.5) * Math.PI) : 0;
     streetFlowers(t, 200);
-    camRel(p, [-0.6, 0.05, -2.8], [-0.55, 0.05, -2.6], [-0.1, -0.25, 0], [-0.1, -0.25, 0], u, 44); } },
+    FOCUS = p; camRel(p, [-1.15, 0.05, -2.3], [-1.05, 0.05, -2.1], [-0.05, -0.28, 0], [-0.05, -0.28, 0], u, 42); } },
   // 19a. the biggest sneeze in history
   { s: 55.0, e: 56.35, f(lt, u, t) { setTOD('day', V([3, 0, 16])); omarHug(t, 1); dome.visible = false; const snap = 55.42; sneeze(omar, t - snap, 0.35, 3.5);
     const p = omarHead(); if (t > snap) { for (let k = 0; k < 4; k++) ring(p.x, p.y, p.z - 0.8, t - snap - 0.1 - k * 0.15, 0.7 + k * 0.35, 0.9); puff(p.x - 0.4, p.y - 0.4, p.z - 1.0, t - snap - 0.05, 0.9, WHITE, 7, 1.0); }
@@ -447,13 +449,13 @@ const SHOTS = [
     const miss = crowd[7], land = 59.17, f = clamp((t - (land - 0.42)) / 0.42);
     if (f < 1) { bodyAt(miss, 4.2, 0.16 + HC + (1 - f * f) * 8, 37.5, -Math.PI / 2, 0); floaty(miss, t, 1); miss.setExpr('shock'); }
     else { place(miss, 4.2, 0.16, 37.5, -Math.PI / 2); miss.setExpr('deadpan'); miss.hips.rotation.x = -Math.PI / 2; miss.hips.position.y = 0.24; miss.legL.rotation.x = miss.legR.rotation.x = 0; squash(miss, t - land, 0.3); puff(4.2, 0.3, 37.5, t - land, 0.9, 0xe8dcc8, 5, 0.8); }
-    cam([0.8, 2.1, 31.0], [0.6, 2.1, 31.5], [5.0, 0.9, 36.4], [4.8, 0.8, 36.8], u, 50); } },
+    cam([0.9, 3.7, 31.2], [0.7, 3.7, 31.6], [4.6, -0.25, 37.0], [4.5, -0.3, 37.2], u, 50); } },
   // 20. they gave me a medal ... and a lifetime supply of tissues
   { s: 59.95, e: 63.05, f(lt, u, t) { setTOD('day', V([0, 0, 10])); stage.visible = true; ceremonyPlace(t); omar.setExpr(lt < 0.6 ? 'smile' : 'happy'); ceremonyCrowd(t); plazaFlowers();
     const mk = easeOutBack(clamp((t - 60.4) / 0.35)); medal.scale.setScalar(Math.max(0.001, mk)); mayor.armR.rotation.set(lt < 0.8 ? -lerp(0.2, 1.3, easeInOutBack(clamp(lt / 0.5))) : -0.2, 0, 0); mayor.setExpr('grin');
     tissueTower(t, 14, 0, 61.1); omar.headG.rotation.y = lt > 1.4 ? 0.5 * ease((lt - 1.4) / 0.4) : 0;
     if (lt < 1.2) cam([-0.35, 1.9, 14.9], [-0.3, 1.9, 14.5], [-0.3, 1.62, 9.4], [-0.3, 1.62, 9.4], lt / 1.2, 46);
-    else cam([0.6, 2.0, 15.6], [0.6, 2.6, 16.6], [0.9, 1.9, 9.4], [1.0, 3.0, 9.4], easeInOutBack(clamp((lt - 1.2) / 1.2), 1.0), 50); } },
+    else cam([0.5, 2.0, 15.6], [0.8, 2.5, 21.6], [0.9, 1.6, 9.4], [1.0, 1.1, 9.4], easeInOutBack(clamp((lt - 1.2) / 1.2), 1.0), 50); } },
   // 21. then the mayor pinned a flower on my medal
   { s: 63.05, e: 65.25, f(lt, u, t) { setTOD('day', V([0, 0, 10])); stage.visible = true; ceremonyPlace(t); ceremonyCrowd(t); tissueTower(t, 14); medal.scale.setScalar(1);
     const pin = 64.1, k = clamp((t - 63.4) / 0.7);
