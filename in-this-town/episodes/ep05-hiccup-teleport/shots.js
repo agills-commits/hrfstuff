@@ -80,22 +80,34 @@ function clipCheck(t) {
 }
 
 // ---------- teleport FX: pop flash + puff + rings + sparks ----------
-const sparkPool = []; { const g = new THREE.OctahedronGeometry(0.075, 0); const m = new THREE.MeshBasicMaterial({ color: 0xfff27a }); for (let i = 0; i < 90; i++) { const s = new THREE.Mesh(g, m); s.visible = false; scene.add(s); sparkPool.push(s); } }
+// sparkles are additive 4-point twinkles in several colours; the burst is a comic 8-point star that flashes at the pop
+const twinkleTex = canvasTex(64, 64, (g, w, h) => { const c = 32; const gr = g.createRadialGradient(c, c, 0, c, c, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 6 : 31; g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath(); g.fill(); });
+const burstTex = canvasTex(256, 256, (g, w, h) => { const c = 128; g.beginPath(); for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, r = i % 2 ? 62 : 124 - (i % 4) * 14; g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath();
+  const gr = g.createRadialGradient(c, c, 0, c, c, 124); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#fffbd0'); gr.addColorStop(0.7, 'rgba(255,230,120,0.85)'); gr.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = gr; g.fill(); });
+const SPARK_COLS = [0xfff27a, 0x7af7ff, 0xff8ae2, 0xffffff, 0xb8ff7a, 0xffb36b];
+const sparkPool = []; for (let i = 0; i < 160; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: twinkleTex, color: SPARK_COLS[i % 6], transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.visible = false; s.renderOrder = 5; scene.add(s); sparkPool.push(s); }
+const burstPool = []; for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: burstTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); s.visible = false; s.renderOrder = 5; scene.add(s); burstPool.push(s); }
 const flashPool = []; { const g = new THREE.SphereGeometry(1, 18, 12); for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); s.visible = false; s.renderOrder = 4; scene.add(s); flashPool.push(s); } }
 const dropPool = []; { const g = new THREE.SphereGeometry(0.075, 8, 6); for (let i = 0; i < 140; i++) { const s = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 })); s.visible = false; scene.add(s); dropPool.push(s); } }
-let spI = 0, flI = 0, drI = 0;
-function sparks(x, y, z, age, size = 1, n = 10, life = 0.55) {
-  if (age < 0 || age > life) return; const u = age / life, eo = 1 - Math.pow(1 - u, 2.5);
-  for (let k = 0; k < n && spI < sparkPool.length; k++) { const s = sparkPool[spI++]; const a = k * 2.399 + x, el = Math.sin(k * 1.9) * 0.9, r = (0.25 + eo * 1.3) * size;
-    s.visible = true; s.position.set(x + Math.cos(a) * Math.cos(el) * r, y + Math.sin(el) * r - u * u * 0.3, z + Math.sin(a) * Math.cos(el) * r); s.rotation.set(age * 9 + k, age * 7, 0); s.scale.setScalar(size * (1 - u) * 1.2); }
+let spI = 0, flI = 0, drI = 0, buI = 0;
+function sparks(x, y, z, age, size = 1, n = 18, life = 0.7) {
+  if (age < 0 || age > life) return; const u = age / life, eo = 1 - Math.pow(1 - u, 3);
+  for (let k = 0; k < n && spI < sparkPool.length; k++) { const s = sparkPool[spI++]; const a = k * 2.399 + x, el = Math.sin(k * 1.9) * 1.1, sp = 0.7 + ((k * 0.618) % 1) * 0.8, r = (0.2 + eo * 1.5 * sp) * size;
+    s.visible = true; s.position.set(x + Math.cos(a) * Math.cos(el) * r, y + Math.sin(el) * r - u * u * 0.6 * size, z + Math.sin(a) * Math.cos(el) * r);
+    const tw = 0.55 + 0.45 * Math.abs(Math.sin(age * 38 + k * 1.3)); s.scale.setScalar(size * 0.34 * (1 - u * 0.8) * tw); s.material.rotation = age * 6 + k; s.material.opacity = Math.min(1, (1 - u) * 1.6); }
 }
+function burst(x, y, z, age, size = 1, life = 0.16) { if (age < 0 || age > life || buI >= burstPool.length) return; const b = burstPool[buI++], k = age / life; b.visible = true; b.position.set(x, y, z);
+  b.scale.setScalar(size * (0.6 + 2.0 * Math.pow(k, 0.5))); b.material.rotation = k * 0.6 + x; b.material.opacity = 1 - k * k; }
 function flash(x, y, z, age, size = 1) { if (age < 0 || age > 0.18 || flI >= flashPool.length) return; const f = flashPool[flI++], k = age / 0.18; f.visible = true; f.position.set(x, y, z); f.scale.setScalar(size * (0.2 + 0.6 * easeOutBack(k))); f.material.opacity = 0.9 * (1 - k); }
+// rings: a cyan one and a pink one, chasing each other out
+function cring(x, y, z, age, size, life, col) { const i0 = ringI; ring(x, y, z, age, size, life); if (ringI > i0) rings[i0].material.color.set(col); }
 function tele(x, y, z, age, size = 1) {
   if (age < 0 || age > 0.9) return;
-  flash(x, y, z, age, size);
-  puff(x, y - 0.25 * size, z, age, 0.7 * size, 0xe4d8ff, 6, 0.85);
-  ring(x, y, z, age, 0.8 * size, 0.55); ring(x, y, z, age - 0.08, 0.55 * size, 0.5);
-  sparks(x, y, z, age, size, 10, 0.55);
+  burst(x, y, z, age, size); flash(x, y, z, age, size);
+  puff(x, y - 0.25 * size, z, age, 0.75 * size, 0xe4d8ff, 5, 0.85); puff(x, y - 0.1 * size, z, age - 0.03, 0.5 * size, 0xffc6f0, 3, 0.7); puff(x, y + 0.1 * size, z, age - 0.05, 0.45 * size, 0xc4f6ff, 3, 0.65);
+  cring(x, y, z, age, 0.85 * size, 0.55, 0x8ff4ff); cring(x, y, z, age - 0.07, 0.6 * size, 0.5, 0xff9be8);
+  sparks(x, y, z, age, size, 18, 0.7);
 }
 function drops(x, y, z, dx, dy, dz, age, color, n = 12, life = 0.8, g = 9, spread = 0.5) {
   if (age < 0 || age > life) return;
@@ -118,14 +130,14 @@ function hicJolt(c, a) { // a: 0..0.32 s into the hiccup (peak at about 0.1)
 function vanish(c, age, base = 1) {
   const p = c.g.position, cy = p.y + BODY * base;
   if (age > -0.32 && age < 0) hicJolt(c, age + 0.32);
-  if (age >= 0) { const k = clamp(age / 0.14); const sx = base * Math.pow(1 - k, 1.3) * (1 + 0.35 * Math.sin(k * Math.PI)), sy = base * (1 + 0.5 * k); c.g.scale.set(sx, sy, sx); for (const q of c.held) if (sx < 0.35 * base) q.visible = false; if (k >= 1) c.g.visible = false; c.setExpr('shock'); }
+  if (age >= 0) { const k = clamp(age / 0.15); const sq = Math.exp(-Math.pow(age / 0.025, 2)); const sx = base * (k < 0.25 ? 1 + 0.35 * sq : Math.pow(1 - (k - 0.25) / 0.75, 1.4)), sy = base * (k < 0.25 ? 1 - 0.3 * sq : 1 + 0.9 * (k - 0.25) / 0.75); c.g.scale.set(sx, sy, sx); if (age < 0.07) FLASH = Math.max(FLASH, 0.5 * (1 - age / 0.07)); for (const q of c.held) if (sx < 0.35 * base) q.visible = false; if (k >= 1) c.g.visible = false; c.setExpr('shock'); }
   tele(p.x, cy, p.z, age, base);
 }
 function appear(c, age, base = 1) {
   const p = c.g.position;
   if (age < 0) { c.g.visible = false; return; }
-  const k = clamp(age / 0.3), s = easeOutBack(k, 2.2);
-  c.g.scale.set(base * s, base * (0.45 + 0.55 * s + 0.4 * (1 - k)), base * s); for (const q of c.held) if (s < 0.35) q.visible = false;
+  const k = clamp(age / 0.3), s = easeOutBack(k, 2.6);
+  c.g.scale.set(base * s, base * Math.max(0.6, 1.7 - 0.7 * s), base * s); for (const q of c.held) if (s < 0.35) q.visible = false;
   p.y += 0.35 * Math.pow(1 - k, 2) * base;
   if (k >= 1) squash(c, age - 0.3, 0.18);
   tele(p.x, p.y + BODY * base, p.z, age, base);
@@ -450,7 +462,7 @@ function principalInTub(t) { place(principal, TUB[0] - 0.15, 0.23, TUB[1] + 0.05
 let FLASH = 0;
 function postDraw() { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
 function frameReset() {
-  spI = flI = drI = 0; for (const s of sparkPool) s.visible = false; for (const s of flashPool) s.visible = false; for (const s of dropPool) s.visible = false;
+  spI = flI = drI = buI = 0; for (const s of burstPool) s.visible = false; for (const s of sparkPool) s.visible = false; for (const s of flashPool) s.visible = false; for (const s of dropPool) s.visible = false;
   for (const q of PROPS) { q.visible = true; q.rotation.set(0, 0, 0); q.position.set(0, 0, 0); }
   HANDHELD = 1; ONMOON = false; OFFTOWN = false; town.visible = true; for (const c of clouds) c.visible = true; FLASH = 0; lavaLight.intensity = 0; spotLight.intensity = 0;
   bchair.position.set(...BCHAIR_HOME); bchair.rotation.set(0, 0, 0); curtainAt(0); sweatDrops(0, false); sparkle(0, 0); rocket.position.set(0, 0, 0); max.g.rotation.set(0, 0, 0); bchair.visible = true; bchair.scale.set(1, 1, 1); max.headG.scale.set(1, 1, 1); max.faceMat.color.setRGB(1, 1, 1);
@@ -629,7 +641,7 @@ const SHOTS = [
   // 35. "I took my first-place bow." HIC... pop, flash, and we are back on the moon
   { s: 63.4, e: END, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); spot(ST_C[0], ST_C[2]); drawConfetti(t, SX, SZ - 7, 10, 9);
     place(max, ST_C[0], STAGE, ST_C[2], -0.15, KID); max.setExpr('happy'); sparkle(t, 1.2); max.hold(trophy, 'R'); bowPose(max, (lt - 0.3) / 0.6, t); max.armR.rotation.set(-1.4, 0, 0.15); trophy.rotation.x = 1.4 - max.hips.rotation.x;
-    vanish(max, hicAge('bow', t), KID); FLASH = clamp((t - (END - 0.12)) / 0.12);
+    vanish(max, hicAge('bow', t), KID); FLASH = Math.max(FLASH, clamp((t - (END - 0.12)) / 0.12));
     HANDHELD = clamp((END - t) / 0.6);
     cam([SX + 0.2, 2.05, SZ - 3.9], [SX + 0.15, 2.0, SZ - 4.2], [SX, 2.0, ST_C[2]], [SX, 2.0, ST_C[2]], u, 44); } },
 ];
