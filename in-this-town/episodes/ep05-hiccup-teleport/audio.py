@@ -147,8 +147,8 @@ def chord(ms, d=0.8):
 # ---- every hiccup: a real hiccup sound on 'h', the teleport pop on 'pop', a soft landing just after ----
 PITCH = {'town1': 230, 'town2': 230, 'weather': 340}
 for h in SFX['hic']:
-    g = 0.8 if h['said'] else (0.35 if h['tag'].startswith('dance') else 0.5)
-    T.place(hiccup(PITCH.get(h['tag'], 450) * (0.97 + 0.06 * r.rand())), h['h'], g)
+    g = 0.8 if h['said'] else (0.8 if h['tag'].startswith('dance') else 0.5)   # dance hiccups play under narration: keep them up
+    T.place(hiccup(PITCH.get(h['tag'], 520 if h['tag'].startswith('dance') else 450) * (0.97 + 0.06 * r.rand())), h['h'], g)
     T.place(zap(), h['pop'], 0.7 if h['said'] else 0.5)
     if h['tag'] not in ('town2', 'bow'): T.place(land(), h['pop'] + 0.1, 0.35)
 
@@ -161,30 +161,30 @@ for tb, f in [(6.1, 110), (6.9, 140), (EV['lavaPop'], 95), (8.7, 125)]: T.place(
 T.place(murmur(3.5), 10.1, 0.5)                                   # the hall filling up
 T.place(whoosh(0.7, 300, 2500), 13.7, 0.35)                       # spin
 for k in range(4): T.place(chime(2637 + 300 * k, 0.5), EV['glint'] + k * 0.18, 0.18)   # sequins glint
-T.place(trombone(300, 330, 0.8), 19.65, 0.12)                     # cheeks puffing up
+T.place(trombone(300, 330, 0.5), 20.5, 0.12)                     # cheeks puffing up
 
 # ---- cures ----
-T.place(growl(0.8), 20.75, 0.6); T.place(slurp(), EV['lick'], 0.5)   # lions at lunchtime
-for k in range(5): T.place(tick(), 22.55 + k * 0.5, 0.45)         # the clock (two minutes)
-T.place(glug(3), 25.8, 0.55)                                      # water upside down
+T.place(growl(0.8), 21.43, 0.6); T.place(slurp(), EV['lick'], 0.5)   # lions at lunchtime
+for k in range(5): T.place(tick(), 23.23 + k * 0.5, 0.45)         # the clock (two minutes)
+T.place(glug(3), 26.48, 0.55)                                      # water upside down
 for tb in (EV['tminus10'], EV['tminus10'] + 1): T.place(beep(), tb, 0.4)   # countdown (T-MINUS 10, 9)
 T.place(spray(), EV['spit'], 0.55)                                # mission control spit-take
-for k in range(12): T.place(tick(), 31.65 + k * 0.25, 0.5)        # the clock again, faster
+for k in range(12): T.place(tick(), 32.33 + k * 0.25, 0.5)        # the clock again, faster
 for n in (3, 2, 1): T.place(beep(), EV['ignite'] - n, 0.45)       # T-MINUS 3, 2, 1
 # ignition: rumble + whoosh, faded out before the scare hiccup so the hiccup stays on top
 ig_len = HIC['scare']['h'] - 0.1 - EV['ignite']
 def fade_out(x, n_s):
     n = min(len(x), int(n_s * SR)); x = x[:n].copy(); f = int(0.25 * SR); x[-f:] *= np.linspace(1, 0, f) ** 2; return x
 T.place(fade_out(rumble(1.6), ig_len), EV['ignite'], 0.55); T.place(fade_out(whoosh(1.2, 100, 1500), ig_len), EV['ignite'], 0.4)
-T.place(fade_out(trombone(520, 900, 0.8), HIC['scare']['h'] - 0.12 - 38.15), 38.15, 0.25)   # the AAAAH! (a slide whistle, not a voice)
+T.place(fade_out(trombone(520, 900, 0.8), HIC['scare']['h'] - 0.12 - 38.83), 38.83, 0.25)   # the AAAAH! (a slide whistle, not a voice)
 T.place(shower(2.3), HIC['scare']['pop'] + 0.05, 0.4)             # principal's shower
 T.place(curtain(), EV['curtain'], 0.7)
 T.place(trombone(392, 262, 0.7), EV['scream'], 0.45)              # the double scream sting (no voices)
-T.place(tick(), 44.5, 0.5)                                        # one whole second...
+T.place(tick(), 45.18, 0.5)                                        # one whole second...
 
 # ---- the show ----
 T.place(thud(0.4), HIC['second']['pop'] + 0.08, 0.5); T.place(horn(0.25, 180), HIC['second']['pop'] + 0.1, 0.15)   # spotlight clunk
-T.place(murmur(1.4), 45.6, 0.3)
+T.place(murmur(1.4), 46.28, 0.3)
 T.place(chord([60, 64, 67, 72], 0.9), HIC['piano']['pop'] + 0.05, 0.5)    # lands on the piano
 T.place(cheer(5.0), EV['cheer'], 0.75); T.place(applause(7.0, 45), EV['cheer'] + 0.2, 0.55)
 for k in range(5): T.place(pop(), EV['cheer'] + 0.1 + k * 0.33, 0.2)       # confetti poppers
@@ -194,11 +194,11 @@ T.place(whoosh(0.35, 500, 5000), HIC['bow']['pop'] - 0.05, 0.4)   # back to the 
 
 # ---- music: channel theme; tense() under every clock-pressure beat; silence before the show, then the fast dance theme ----
 T.theme(0.0, 17.4, gain=0.85)
-T.tense(17.4, 20.5, root=45, bpm=118)                             # feeling the hiccup coming
-T.theme(20.5, 22.45, gain=0.7, drums=False, transpose=-3)         # lions
-T.tense(22.45, 24.95, root=45, bpm=124)                           # "two minutes!"
-T.theme(24.95, 31.6, gain=0.8)
-T.tense(31.6, 39.3, root=47, bpm=150)                             # "has anybody seen Max?" + countdown + ignition
-T.theme(39.4, 42.5, gain=0.6, drums=False, transpose=-5)
+T.tense(17.4, 21.18, root=45, bpm=118)                             # feeling the hiccup coming
+T.theme(21.18, 23.13, gain=0.7, drums=False, transpose=-3)         # lions
+T.tense(23.13, 25.63, root=45, bpm=124)                           # "two minutes!"
+T.theme(25.63, 32.28, gain=0.8)
+T.tense(32.28, 39.98, root=47, bpm=150)                             # "has anybody seen Max?" + countdown + ignition
+T.theme(40.08, 43.18, gain=0.6, drums=False, transpose=-5)
 T.theme(SFX['music_start'], END, gain=1.1, bpm=SFX['bpm'])        # the act: pops land on the kick
 T.write(D)
