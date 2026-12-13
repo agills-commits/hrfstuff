@@ -63,7 +63,7 @@ function drawPop(p) {
 let FLASH = 0, REDV = 0;
 function postDraw() {
   camera.updateMatrixWorld();
-  for (const p of POPS.slice(0, 7)) drawPop(p);
+  for (const p of POPS.slice(0, 5)) drawPop(p);
   if (REDV > 0) { const g = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.15, W / 2, H * 0.45, H * 0.7); g.addColorStop(0, `rgba(255,30,30,${0.05 * REDV})`); g.addColorStop(1, `rgba(200,0,0,${0.5 * REDV})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -166,6 +166,7 @@ function paws(d, t) { // Biscuit rears up and bats the horn on every honk time (
   const u = d.userData; let hit = 0; for (const h of HONKS) { const a = t - h + 0.1; if (a >= 0 && a < 0.28) hit = Math.max(hit, Math.sin(a / 0.28 * Math.PI)); }
   dogRear(d, 0.95); u.legs[0].rotation.x = -1.2 - hit * 0.7; u.legs[1].rotation.x = -0.9 + Math.sin(t * 5) * 0.1; u.head.rotation.x = -0.35 + hit * 0.25; u.tongue.visible = true;
 }
+function dogAtHorn(d, sc, ap, s = 1) { sc.updateMatrixWorld(true); sc.userData.horn.getWorldPosition(_hw); const f = 0.44 * s; return dogAt(d, _hw.x - Math.sin(ap) * f, sc.position.y, _hw.z - Math.cos(ap) * f, ap, s); }
 function ride(c, sc, s = KID, lean = 0) { // stand on the deck with both hands on the bar
   const k = sc.scale.x, ry = sc.rotation.y, f = -0.14 * k;
   place(c, sc.position.x + Math.sin(ry) * f, sc.position.y + 0.26 * k, sc.position.z + Math.cos(ry) * f, ry, s);
@@ -211,7 +212,7 @@ const ourTree = makeXmas(4.4); ourTree.position.set(MX + 3.6, 0, 11); mayorStage
 const bigTree = makeXmas(27); bigTree.position.set(MX - 0.5, 0, 34); mayorStage.add(bigTree);
 { const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x73c25a, roughness: 1 })); hill.scale.set(32, 8, 13); hill.position.set(MX, -0.2, 28); hill.receiveShadow = true; hill.castShadow = true; mayorStage.add(hill);
   const pad = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.9 })); pad.rotation.x = -Math.PI / 2; pad.position.set(MX, 0.03, 7); pad.receiveShadow = true; mayorStage.add(pad);
-  const ns = sign(['NEXT TOWN'], 3.0, 0.8, { w: 700, h: 190, bg: '#1f7a3a', fg: '#ffffff', size: 110, border: '#ffffff' }); ns.rotation.y = Math.PI; ns.position.set(MX - 0.8, 2.6, 12.6); mayorStage.add(ns); for (const x of [-2.1, 0.5]) box(0.12, 2.6, 0.12, '#5b3a1e', MX + x, 1.3, 12.5, mayorStage);
+  const ns = sign(['NEXT TOWN'], 3.0, 0.8, { w: 700, h: 190, bg: '#1f7a3a', fg: '#ffffff', size: 110, border: '#ffffff' }); ns.rotation.y = Math.PI; ns.position.set(MX - 3.6, 2.6, 12.6); mayorStage.add(ns); for (const x of [-5.0, -2.2]) box(0.12, 2.6, 0.12, '#5b3a1e', MX + x, 1.3, 12.5, mayorStage);
   const hs = [[-13, 3, 0], [13, 3, 1], [-13, 17, 2], [13, 20, 3]]; for (const [x, z, kd] of hs) { const h = makeHouse(1, kd); h.position.set(MX + x, 0, z); h.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; mayorStage.add(h); }
   const r = rng(12); for (let i = 0; i < 12; i++) { const tr = inst(['tree_oak', 'tree_pine', 'tree_fat'][i % 3], 4 + r() * 2); tr.position.set(MX + (r() - 0.5) * 70, 0, 8 + r() * 12 + (i % 2) * 6); if (Math.abs(tr.position.x - MX) < 7 && tr.position.z < 26) tr.position.x += 14; mayorStage.add(tr); } }
 const offShoes = new THREE.Group(); scene.add(offShoes); offShoes.visible = false;
@@ -297,7 +298,7 @@ const SHOTS = [
     camK([MX + 0.9, 1.5, 0.4], [MX + 0.8, 1.9, -8.0], [MX + 1.6, 0.6, 9], [MX + 0.4, 10, 30], k, 54);
     place(mayor, MX + 0.4, 0.03, 8.0, 0.0 + 0.2); mayor.setExpr(lt > 1.3 ? 'yell' : 'smug'); mayor.armR.rotation.z = lt > 1.3 ? 2.2 : 0.3; mayor.armL.rotation.z = lt > 1.3 ? -2.2 : -0.3; sqt(mayor, 'mayor', t); } },
   // 11. everybody squeaks (wide street, crowd bobbing)
-  { s: 18.52, e: 19.46, f(lt, u, t) { setTOD('day', V([0, 0, 100])); cam([-0.4, 2.3, 92.6], [0.6, 2.6, 91.6], [0, 1.2, 104], [0, 1.3, 105], u, 54);
+  { s: 18.52, e: 19.46, f(lt, u, t) { setTOD('day', V([0, 0, 100])); cam([-0.4, 2.8, 89.6], [0.6, 3.0, 88.6], [0, 1.0, 104], [0, 1.1, 105], u, 54);
     const cr = crowdFace(0, 12, 0, 101, 10, 9, 0, 80, 'nervous', t, 0.04); sqCrowd(cr, t); place(leo, -4.9, SWK, 97, Math.PI / 2 + 0.6, KID); leo.setExpr('deadpan'); } },
   // 12. "Except me." Leo alone, still as a statue
   { s: 19.46, e: 20.3, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-1.0, 1.55, 96.2], [-1.6, 1.5, 96.8], [-4.6, 1.2, 99.2], [-4.6, 1.25, 99.2], u, 46);
@@ -306,44 +307,44 @@ const SHOTS = [
   // 13. "I'm Leo, this is my dog Biscuit..."
   { s: 20.3, e: 22.3, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-1.3, 1.4, 95.8], [-1.9, 1.35, 96.5], [-4.2, 1.1, 99.2], [-4.3, 1.1, 99.2], u, 50);
     place(leo, -4.6, SWK, 99.2, Math.PI / 2 + 0.25, KID); leo.setExpr('smile'); const w = clamp((lt - 0.1) / 0.25); leo.armR.rotation.z = lt < 1.0 ? 0.6 + Math.sin(t * 14) * 0.35 : 0.15; leo.armR.rotation.x = 0; if (lt < 1.0) leo.armR.rotation.z = 2.3 + Math.sin(t * 12) * 0.3;
-    dogAt(biscuit, -4.0, SWK, 97.9, Math.PI / 2 + 0.7, 1.0); dogIdle(biscuit, t, 1.6); biscuit.userData.tongue.visible = true; if (lt > 1.4) { biscuit.position.y += Math.abs(Math.sin((lt - 1.4) * 9)) * 0.25 * Math.exp(-(lt - 1.4) * 1.5); } } },
+    dogAt(biscuit, -5.5, SWK, 98.2, Math.PI / 2 + 0.5, 1.0); dogIdle(biscuit, t, 1.6); biscuit.userData.tongue.visible = true; if (lt > 1.4) { biscuit.position.y += Math.abs(Math.sin((lt - 1.4) * 9)) * 0.25 * Math.exp(-(lt - 1.4) * 1.5); } } },
   // 14. "...my shoes have never made a sound." push in on spotless silent shoes
   { s: 22.3, e: 24.62, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-1.6, 1.15, 96.6], [-3.3, 0.55, 98.3], [-4.6, 1.0, 99.2], [-4.6, 0.2, 99.2], u, 50);
     place(leo, -4.6, SWK, 99.2, Math.PI / 2 + 0.25, KID); leo.setExpr(lt > 1.8 ? 'smile' : 'deadpan'); leo.armL.rotation.z = -0.1; leo.armR.rotation.z = 0.1; leo.headG.rotation.x = 0.25; leo.legL.rotation.x = Math.sin(t * 2) * 0.08;
-    dogAt(biscuit, -3.7, SWK, 98.0, Math.PI / 2 + 1.0, 1.0); dogIdle(biscuit, t, 1.0); if (lt > 1.6) puff(-4.6, 0.25, 99.2, lt - 1.6, 0.3, 0xffffff, 3, 0.9); } },
+    dogAt(biscuit, -5.5, SWK, 98.2, Math.PI / 2 + 0.5, 1.0); dogIdle(biscuit, t, 1.0); if (lt > 1.6) puff(-4.6, 0.25, 99.2, lt - 1.6, 0.3, 0xffffff, 3, 0.9); } },
   // 15. Kai strolls up with a grin (the scooter is still hidden)
   { s: 24.62, e: 26.0, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([-1.2, 1.5, 96.2], [-1.7, 1.6, 97.0], [-1.8, 1.2, 104], [-2.3, 1.3, 102], u, 54);
-    const kd = lt * 3.2; place(kai, -1.6, RDY, 109.5 - kd, Math.PI, KID); walk(kai, kd / STRIDE * Math.PI * 2, 0.6); kai.setExpr('grin'); kai.armR.rotation.z = 0.2; kai.armL.rotation.z = -0.2;
-    place(leo, -4.6, SWK, 99.2, Math.PI / 2 + 0.25, KID); leo.setExpr('smile'); leo.headG.rotation.y = Math.sin(t) * 0.1; dogAt(biscuit, -3.7, SWK, 98.0, Math.PI / 2 + 1.0, 1.0); dogIdle(biscuit, t, 1.4); } },
+    const kd = lt * 3.2; place(kai, -1.8, RDY, 106.2 - kd, Math.PI, KID); walk(kai, kd / STRIDE * Math.PI * 2, 0.6); kai.setExpr('grin'); kai.armR.rotation.z = 0.2; kai.armL.rotation.z = -0.2;
+    place(leo, -4.6, SWK, 99.2, Math.PI / 2 + 0.25, KID); leo.setExpr('smile'); leo.headG.rotation.y = Math.sin(t) * 0.1; dogAt(biscuit, -5.5, SWK, 98.2, Math.PI / 2 + 0.5, 1.0); dogIdle(biscuit, t, 1.4); } },
   // 16. THE GOLDEN SCOOTER pops in, lights flashing, and Biscuit is already pawing the horn
-  { s: 26.0, e: 27.64, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([1.9, 1.2, 98.6], [1.2, 1.35, 99.1], [-1.6, 0.9, 102.6], [-1.6, 1.0, 102.6], u, 50);
-    const g = easeOutBack(clamp(lt / 0.4), 2.2); scAt(-1.6, RDY, 102.6, Math.PI - 0.5, Math.max(0.05, g) * 1.15); scLights(scooter, t, lt > 0.9 && t < 27.64); honkFx(scooter, t); if (lt < 0.6) puff(-1.6, 0.9, 102.6, lt, 1.2, 0xffd23f, 6, 0.6);
-    dogAt(biscuit, -2.6, RDY, 102.8, Math.PI - 0.5 - 1.25, 0.85); dogIdle(biscuit, t, 1.8); paws(biscuit, t);
-    place(kai, -0.2, RDY, 103.8, Math.PI + 0.5, KID); kai.setExpr('grin'); kai.armR.rotation.z = 1.0; kai.armR.rotation.x = -0.3;
-    place(leo, -4.0, SWK, 100.4, Math.PI / 2 + 0.7, KID); leo.setExpr('nervous'); } },
+  { s: 26.0, e: 27.64, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([3.0, 1.3, 97.0], [2.4, 1.4, 97.6], [-1.2, 0.9, 102.4], [-1.2, 1.0, 102.4], u, 50);
+    const g = easeOutBack(clamp(lt / 0.4), 2.2); scAt(-1.6, RDY, 102.6, Math.PI - 0.5, Math.max(0.05, g) * 1.15); scLights(scooter, t, lt > 0.9); honkFx(scooter, t); if (lt < 0.6) puff(-1.6, 0.9, 102.6, lt, 1.2, 0xffd23f, 6, 0.6);
+    dogAtHorn(biscuit, scooter, -2.27, 1.0 * Math.min(1, g)); dogIdle(biscuit, t, 1.8); paws(biscuit, t);
+    place(kai, 1.0, RDY, 103.6, Math.PI + 0.8, KID); kai.setExpr('grin'); kai.armR.rotation.z = 1.0; kai.armR.rotation.x = -0.3;
+    place(leo, -4.3, SWK, 100.2, Math.PI / 2 + 0.7, KID); leo.setExpr('nervous'); } },
   // 17. "And a horn." close on the big red horn, honk
-  { s: 27.64, e: 28.44, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([-0.2, 1.65, 100.2], [-0.5, 1.6, 100.6], [-1.9, 1.45, 102.2], [-2.0, 1.45, 102.2], u, 40);
-    scAt(-1.6, RDY, 102.6, Math.PI - 0.5, 1.15); scLights(scooter, t, true); honkFx(scooter, t); dogAt(biscuit, -2.7, RDY, 103.0, Math.PI - 0.5 - 1.25, 0.85); dogIdle(biscuit, t, 1.8); paws(biscuit, t); } },
+  { s: 27.64, e: 28.44, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([1.6, 1.75, 100.2], [1.2, 1.7, 100.6], [-1.0, 1.4, 102.2], [-1.0, 1.4, 102.2], u, 44);
+    scAt(-1.6, RDY, 102.6, Math.PI - 0.5, 1.15); scLights(scooter, t, true); honkFx(scooter, t); dogAtHorn(biscuit, scooter, -2.27, 1.0); dogIdle(biscuit, t, 1.8); paws(biscuit, t); } },
   // 18. "Biscuit loved the horn." honk honk honk
-  { s: 28.44, e: 30.08, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([0.4, 1.5, 99.4], [-0.2, 1.55, 99.8], [-2.0, 1.2, 102.6], [-2.1, 1.3, 102.6], u, 50);
-    scAt(-1.6, RDY, 102.6, Math.PI - 0.5, 1.15); scLights(scooter, t, true); honkFx(scooter, t); dogAt(biscuit, -2.7, RDY, 103.0, Math.PI - 0.5 - 1.25, 0.85); dogIdle(biscuit, t, 2); paws(biscuit, t);
-    place(kai, -0.2, RDY, 104.4, Math.PI + 0.4, KID); kai.setExpr('happy'); kai.headG.rotation.z = Math.sin(t * 8) * 0.1; place(leo, -4.0, SWK, 100.4, Math.PI / 2 + 0.7, KID); leo.setExpr('nervous'); } },
+  { s: 28.44, e: 30.08, f(lt, u, t) { setTOD('day', V([-2, 0, 102])); cam([3.2, 1.5, 98.4], [2.6, 1.6, 98.8], [-1.1, 1.1, 102.4], [-1.1, 1.2, 102.4], u, 52);
+    scAt(-1.6, RDY, 102.6, Math.PI - 0.5, 1.15); scLights(scooter, t, true); honkFx(scooter, t); dogAtHorn(biscuit, scooter, -2.27, 1.0); dogIdle(biscuit, t, 2); paws(biscuit, t);
+    place(kai, 1.1, RDY, 104.2, Math.PI + 0.8, KID); kai.setExpr('happy'); kai.headG.rotation.z = Math.sin(t * 8) * 0.1; place(leo, -4.3, SWK, 100.2, Math.PI / 2 + 0.7, KID); leo.setExpr('nervous'); } },
   // 19. the whole street goes quiet
   { s: 30.08, e: 31.4, f(lt, u, t) { setTOD('day', V([-1, 0, 102])); cam([-0.2, 2.2, 94.4], [-0.3, 2.0, 95.4], [-0.5, 1.2, 104], [-1.5, 1.2, 104], u, 50);
     scAt(-1.6, RDY, 102.6, Math.PI - 0.5, 1.15); const cr = crowdFace(0, 18, 0, 105, 11, 10, -1.6, 102, 'deadpan'); for (const c of cr) c.g.visible = !(Math.hypot(c.g.position.x + 1.6, c.g.position.z - 102.6) < 1.4);
     place(leo, -2.6, RDY, 100.0, Math.PI / 2 + 0.2, KID); leo.setExpr('nervous'); place(kai, -0.2, RDY, 103.8, Math.PI + 0.4, KID); kai.setExpr('deadpan'); dogAt(biscuit, -2.7, RDY, 103.0, Math.PI - 1.7, 0.85); biscuit.userData.tongue.visible = false; scLights(scooter, t, false); } },
   // 20. everybody looks at my feet: low behind Leo's shoes, faces staring down the lens
-  { s: 31.4, e: 33.25, f(lt, u, t) { setTOD('day', V([-1, 0, 104])); cam([-2.4, 0.55, 97.0], [-2.3, 0.7, 97.2], [-2.4, 1.1, 104], [-2.4, 0.5, 100.0], ease(u), 52);
+  { s: 31.4, e: 33.25, f(lt, u, t) { setTOD('day', V([-1, 0, 104])); cam([-2.4, 1.1, 92.6], [-2.3, 1.0, 93.4], [-2.4, 1.3, 104], [-2.4, 0.9, 101.0], ease(u), 54);
     place(leo, -2.4, RDY, 99.0, 0.0, KID); leo.setExpr('nervous'); const look2 = ease((lt - 0.9) / 0.6);
     const cr = crowdFace(0, 16, -2.4, 105.5, 7, 6, -2.4, 98.4, 'deadpan', t); for (const c of cr) { c.headG.rotation.x = 0.3 * look2; if (Math.hypot(c.g.position.x + 2.4, c.g.position.z - 99) < 3.0) c.g.visible = false; } } },
   // 21. "Nothing. Total silence." spotless shoes, not a sound
-  { s: 33.25, e: 34.4, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-1.4, 0.7, 97.4], [-2.2, 0.5, 98.1], [-3.6, 0.3, 99.4], [-3.6, 0.25, 99.4], u, 46);
+  { s: 33.25, e: 34.4, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-0.4, 0.9, 96.0], [-1.0, 0.8, 96.8], [-3.6, 0.5, 99.4], [-3.6, 0.45, 99.4], u, 50);
     place(leo, -3.6, RDY, 99.4, Math.PI / 2 + 0.3, KID); leo.setExpr('smile'); leo.headG.rotation.x = 0.2; leo.armL.rotation.z = -0.1; leo.armR.rotation.z = 0.1; } },
   // 22. "I smiled." the world's most forced grin
-  { s: 34.4, e: 35.15, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-1.3, 2.3, 97.6], [-1.9, 2.35, 98.3], [-3.6, 2.3, 99.4], [-3.6, 2.3, 99.4], u, 38);
+  { s: 34.4, e: 35.15, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); cam([-1.0, 1.6, 97.4], [-1.6, 1.6, 98.1], [-3.6, 1.55, 99.4], [-3.6, 1.55, 99.4], u, 38);
     place(leo, -3.6, RDY, 99.4, Math.PI / 2 + 0.3, KID); leo.setExpr('grin'); leo.headG.rotation.z = Math.sin(t * 30) * 0.015; } },
   // 23. "Inside, I was screaming." red-tinted push in, face flipping to a scream
-  { s: 35.15, e: 36.8, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); REDV = ease(lt / 0.5); cam([-1.6, 2.2, 97.2], [-2.8, 2.3, 98.5], [-3.6, 2.3, 99.4], [-3.6, 2.3, 99.4], u, 40, 0.02, t);
+  { s: 35.15, e: 36.8, f(lt, u, t) { setTOD('day', V([-3, 0, 99])); REDV = ease(lt / 0.5); cam([-1.0, 1.6, 97.0], [-2.2, 1.6, 98.3], [-3.6, 1.55, 99.4], [-3.6, 1.55, 99.4], u, 40, 0.02, t);
     place(leo, -3.6, RDY, 99.4, Math.PI / 2 + 0.3, KID); leo.setExpr(lt < 0.5 ? 'grin' : (Math.floor(t * 6) % 3 === 2 ? 'grin' : 'yell')); leo.headG.rotation.z = Math.sin(t * 40) * 0.03 * ease(lt); } },
   // 24. Kai lets me ride it
   { s: 36.8, e: 37.7, f(lt, u, t) { setTOD('day', V([-2, 0, 101])); cam([1.4, 1.5, 97.0], [0.6, 1.6, 97.6], [-2.0, 1.1, 101.2], [-2.0, 1.2, 101.2], u, 52);
@@ -354,7 +355,7 @@ const SHOTS = [
     scAt(-1.2, RDY, sz, Math.PI + 0.0, 1.15); scLights(scooter, t, false); ride(leo, scooter); leo.setExpr(lt > 0.6 ? 'deadpan' : 'smile'); leo.headG.rotation.z = lt > 0.9 ? Math.sin((lt - 0.9) * 5) * 0.08 : 0;
     place(kai, 0.6, RDY, 103.6, Math.PI + 0.3, KID); kai.setExpr('grin'); dogAt(biscuit, -2.6, RDY, sz + 0.2, Math.PI / 2 + 1.5, 0.9); dogIdle(biscuit, t, 1.4); } },
   // 26. ONE TINY SQUEAK
-  { s: 39.65, e: 40.3, f(lt, u, t) { setTOD('day', V([-1, 0, 100])); cam([0.5, 0.9, 98.4], [0.35, 0.8, 98.6], [-1.2, 0.5, 100.4], [-1.2, 0.4, 100.4], u, 40);
+  { s: 39.65, e: 40.3, f(lt, u, t) { setTOD('day', V([-1, 0, 100])); cam([1.2, 1.1, 95.6], [1.0, 1.05, 95.9], [-1.2, 0.8, 100.4], [-1.2, 0.8, 100.4], u, 50);
     scAt(-1.2, RDY, 100.4, Math.PI, 1.15); ride(leo, scooter); leo.setExpr(lt > 0.1 ? 'shock' : 'deadpan'); sqt(leo, 'leo', t); place(kai, 0.6, RDY, 103.6, Math.PI + 0.3, KID); kai.setExpr('grin'); } },
   // 27. the crowd gasps; WHIP-PAN down to Leo's feet
   { s: 40.3, e: 42.78, f(lt, u, t) { setTOD('day', V([-1, 0, 102])); const wp = easeInOutBack(clamp((lt - 1.5) / 0.3), 1.0);
@@ -363,8 +364,8 @@ const SHOTS = [
     const cr = crowdFace(0, 22, -0.5, 109, 11, 11, -1.2, 100.4, 'deadpan'); for (let i = 0; i < cr.length; i++) { cr[i].g.visible = Math.hypot(cr[i].g.position.x + 1.2, cr[i].g.position.z - 100.4) > 2.5; if (lt > 1.1) gasp(cr[i], lt - 1.1, i); }
     kai.setExpr(lt > 1.1 ? 'shock' : 'grin'); sqt(leo, 'leo', t); if (lt > 1.8) leo.setExpr('nervous'); } },
   // 28. I tiptoed home; the whole street follows
-  { s: 42.78, e: 44.6, f(lt, u, t) { setTOD('day', V([-4, 0, 82])); cam([-1.0, 1.4, 73.5], [-0.6, 1.4, 74.0], [-4.4, 1.0, 88], [-4.4, 1.0, 84], u, 54);
-    const lz = lerp(90, 81, lt / 1.82); place(leo, -4.4, SWK, lz, Math.PI, KID); leo.setExpr('nervous'); tiptoe(leo, lt * 9);
+  { s: 42.78, e: 44.6, f(lt, u, t) { setTOD('day', V([-4, 0, 82])); cam([-1.0, 1.4, 77.0], [-0.8, 1.4, 77.4], [-4.4, 1.0, 88], [-4.4, 1.0, 85], u, 54);
+    const lz = lerp(88, 82, lt / 1.82); place(leo, -4.4, SWK, lz, Math.PI, KID); leo.setExpr('nervous'); tiptoe(leo, lt * 9);
     dogAt(biscuit, -3.5, SWK, lz + 1.2, Math.PI, 0.9); dogWalk(biscuit, lt * 9); dogIdle(biscuit, t, 0.5);
     for (let i = 0; i < 22; i++) { const k = crowd[i], [a, b, c] = crowdSeed[i]; const x = -4.4 + (a - 0.5) * 5 - 0.3, z = lz + 2.4 + i * 0.95 + b * 0.7; place(k, x, gy(x), z, Math.PI + (c - 0.5) * 0.25); k.setExpr('deadpan'); walk(k, lt * 9 + i, 0.4); } } },
   // 29. squeak, squeak, squeak (low shoe-level angle, crowd lurking behind)
@@ -381,10 +382,10 @@ const SHOTS = [
     bench.visible = true; bench.position.set(-4.4, SWK, 70.55); bench.rotation.y = Math.PI; offShoes.visible = true; offShoes.position.set(-2.9, SWK, 69.6); footwear(leo, 'bare'); place(leo, -4.4, SWK, 70.3, Math.PI, KID); sit(leo); leo.setExpr(lt > 1.2 ? 'strain' : 'nervous'); leo.armL.rotation.x = -0.5; leo.armR.rotation.x = -0.5; leo.legL.rotation.x += Math.sin(t * 9) * 0.06; sqt(leo, 'leo', t, 1.0);
     dogAt(biscuit, -3.0, SWK, 68.8, Math.PI + 0.6, 0.9); dogIdle(biscuit, t, 1.2); const cr = crowdFace(0, 6, -3.0, 75.5, 5, 2, -4.4, 70.3, 'nervous', t); } },
   // 32. "So I did the scariest thing ever."
-  { s: 50.73, e: 52.3, f(lt, u, t) { setTOD('day', V([-3, 0, 100])); cam([-1.7, 2.1, 97.4], [-2.4, 2.1, 98.2], [-3.6, 2.15, 100.0], [-3.6, 2.15, 100.0], u, 36);
+  { s: 50.73, e: 52.3, f(lt, u, t) { setTOD('day', V([-3, 0, 100])); cam([-1.0, 1.6, 97.6], [-1.7, 1.6, 98.4], [-3.6, 1.55, 100.0], [-3.6, 1.55, 100.0], u, 36);
     place(leo, -3.6, RDY, 100.0, Math.PI / 2 + 0.5, KID); leo.setExpr(lt > 0.7 ? 'strain' : 'nervous'); leo.headG.rotation.x = 0.1; leo.headG.rotation.z = Math.sin(t * 22) * 0.025; } },
   // 33. "...I told Kai the truth." walks up to Kai
-  { s: 52.3, e: 53.81, f(lt, u, t) { setTOD('day', V([-1, 0, 100])); cam([1.9, 1.5, 98.3], [1.3, 1.5, 99.3], [-1.4, 1.3, 101.2], [-1.2, 1.3, 101.4], u, 52);
+  { s: 52.3, e: 53.81, f(lt, u, t) { setTOD('day', V([-1, 0, 100])); cam([-1.2, 1.5, 93.8], [-1.0, 1.5, 94.4], [-1.5, 1.1, 100.6], [-1.3, 1.1, 100.8], u, 50);
     const lx = lerp(-3.4, -1.9, ease(lt / 1.3)); place(leo, lx, RDY, 99.2, Math.PI / 2 - 0.2 + lt * 0.15, KID); leo.setExpr('nervous'); if (lt < 1.3) walk(leo, lt * 8, 0.5);
     scAt(0.2, RDY, 103.2, Math.PI + 0.4, 1.15); scLights(scooter, t, false); place(kai, -0.6, RDY, 101.7, -Math.PI / 2 - 0.2, KID); kai.setExpr('smile'); } },
   // 34. "I'm jealous." (the big honest squeak)
@@ -395,8 +396,8 @@ const SHOTS = [
     scAt(-0.4, RDY, 102.8, Math.PI - 0.2, 1.15); scLights(scooter, t, lt > 1.0);
     place(leo, -2.5, RDY, 100.6, Math.PI / 2 - 0.4, KID); leo.setExpr('happy'); leo.armR.rotation.z = 0.9 + Math.sin(t * 5) * 0.1; leo.armR.rotation.x = -0.4; place(kai, -0.9, RDY, 100.9, -Math.PI / 2 + 0.2, KID); kai.setExpr('shock'); } },
   // 36. Kai grinned: "Want to share it?"
-  { s: 57.17, e: 58.83, f(lt, u, t) { setTOD('day', V([-1, 0, 101])); cam([1.4, 1.95, 98.8], [0.9, 1.9, 99.4], [-1.2, 1.7, 101.0], [-1.2, 1.7, 101.0], u, 38);
-    place(kai, -0.9, RDY, 101.0, -Math.PI / 2 + 0.7, KID); kai.setExpr('grin'); kai.headG.rotation.z = Math.sin(t * 6) * 0.07; kai.armL.rotation.z = -1.0; kai.armL.rotation.x = -0.9;
+  { s: 57.17, e: 58.83, f(lt, u, t) { setTOD('day', V([-1, 0, 101])); cam([1.4, 1.95, 98.8], [0.9, 1.9, 99.4], [-1.2, 1.15, 101.0], [-1.2, 1.15, 101.0], u, 38);
+    place(kai, -0.9, RDY, 101.0, 2.2, KID); kai.setExpr('grin'); kai.headG.rotation.z = Math.sin(t * 6) * 0.07; kai.armL.rotation.z = -1.0; kai.armL.rotation.x = -0.9;
     place(leo, -2.5, RDY, 99.8, Math.PI / 2 - 0.2, KID); leo.setExpr('shock'); scAt(0.2, RDY, 102.6, Math.PI - 0.3, 1.15); scLights(scooter, t, false); } },
   // 37. my shoes went quiet (calm ring, sparkles, relief)
   { s: 58.83, e: 60.08, f(lt, u, t) { setTOD('day', V([-2, 0, 100])); cam([-0.6, 0.8, 97.6], [-1.0, 1.4, 98.4], [-2.0, 0.35, 100.6], [-2.0, 1.45, 100.6], ease(u), 48);
@@ -409,7 +410,7 @@ const SHOTS = [
     place(leo, -2.9, RDY, 100.8, Math.PI / 2 - 0.1, KID); leo.setExpr('shock'); place(kai, -0.9, RDY, 100.2, Math.PI / 2 + 0.6, KID); kai.setExpr('shock'); armsUp(kai, t, 0.3); } },
   // 39. zooms off, honking, lights flashing (follow cam, accelerating)
   { s: 61.5, e: 63.17, f(lt, u, t) { setTOD('day', V([0, 0, 112])); const z0 = 101.9 + 1.0 * lt + 7.5 * lt * lt;
-    camK([-2.8, 1.7, 94.6 + (z0 - 101.9) * 0.62], [-2.8, 1.7, 94.6 + (z0 - 101.9) * 0.62], [-0.3, 1.0, z0 + 1.6], [-0.3, 1.0, z0 + 1.6], 0, 52);
+    camK([-2.8, 1.7, 94.6 + (z0 - 101.9) * 0.8], [-2.8, 1.7, 94.6 + (z0 - 101.9) * 0.8], [-0.3, 1.0, z0 + 1.6], [-0.3, 1.0, z0 + 1.6], 0, 52);
     scAt(-0.5, RDY, z0, 0, 1.15); scLights(scooter, t, true); honkFx(scooter, t); dogAt(biscuit, -0.5, RDY + 0.3, z0 - 0.2, 0, 0.8); dogIdle(biscuit, t, 2.6); dogRear(biscuit, 0.55); biscuit.userData.legs[0].rotation.x = -1.5; biscuit.userData.legs[1].rotation.x = -1.5; biscuit.userData.tongue.visible = true;
     place(leo, -2.9, RDY, 100.4, Math.PI / 2 - 0.1, KID); leo.setExpr('happy'); armsUp(leo, t, 0.8); place(kai, -1.5, RDY, 100.2, Math.PI / 2 - 0.2, KID); kai.setExpr('happy'); armsUp(kai, t, 0.8);
     for (let i = 0; i < 10; i++) { const k = crowd[i], [a, b, c] = crowdSeed[i]; const x = (a < 0.5 ? -1 : 1) * (4.6 + c); place(k, x, SWK, 96 + b * 14, a < 0.5 ? Math.PI / 2 : -Math.PI / 2); k.setExpr('happy'); k.armR.rotation.z = 2.4 + Math.sin(t * 8 + i) * 0.3; k.g.position.y += Math.abs(Math.sin(t * 7 + i * 2)) * 0.15; } } },
