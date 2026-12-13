@@ -477,7 +477,7 @@ const SHOTS = [
     const c = crowd[30], a1 = hicAge('town1', t), a2 = hicAge('town2', t);
     if (a1 < 0.16) { place(c, L1[0] - 1.0, 0.03, L1[1] - 1.6, 0.3); c.setExpr('smile'); c.armR.rotation.set(-0.4, 0, 0); vanish(c, a1); }
     else { place(c, L1[0], 4.66 - 0.27, L1[1], 0); sit(c); c.setExpr('shock'); c.armL.rotation.set(0, 0, -0.9); c.armR.rotation.set(0, 0, 0.9); c.legL.rotation.x = -1.5 + Math.sin(t * 9) * 0.15; c.legR.rotation.x = -1.5 - Math.sin(t * 9) * 0.15; if (a2 < 0) appear(c, a1 - 0.16); else vanish(c, a2); }
-    cam([L1[0] - 1.6, 2.2, L1[1] + 6.4], [L1[0] - 1.4, 2.3, L1[1] + 6.0], [L1[0] - 0.4, 2.55, L1[1] - 0.6], [L1[0] - 0.4, 2.6, L1[1] - 0.6], u, 46); } },
+    cam([L1[0] - 1.5, 2.6, L1[1] + 7.6], [L1[0] - 1.4, 2.7, L1[1] + 7.2], [L1[0] - 0.4, 3.35, L1[1] - 0.6], [L1[0] - 0.4, 3.4, L1[1] - 0.6], u, 50); } },
   // 3. "The barber chairs have seatbelts." customer buckled in, clippers buzzing; hiccup, pop: chair and all
   { s: 3.12, e: HIC.barber.pop + 0.06, f(lt, u, t) { barberShop(t); custInChair(t); barberAt(t); barber.setExpr(t > HIC.barber.pop - 0.05 ? 'shock' : 'grin'); cust.setExpr(t > HIC.barber.h - 0.1 ? 'shock' : 'deadpan');
     const age = hicAge('barber', t); vanish(cust, age); if (age >= 0) { const k = clamp(age / 0.14); bchair.scale.set(1 - k, 1 + 0.5 * k, 1 - k); if (k >= 1) bchair.visible = false; }
@@ -488,7 +488,7 @@ const SHOTS = [
     custInChair(t); cust.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(cust, lt - 0.02); { const k = clamp((lt - 0.02) / 0.3), s = easeOutBack(k, 2.2); bchair.scale.set(s, 0.45 + 0.55 * s + 0.4 * (1 - k), s); }
     if (lt > 0.6) cust.headG.rotation.y = Math.sin((lt - 0.6) * 2.5) * 0.4;
     const sd = new THREE.Vector3(1, 0, 0).applyAxisAngle(V([0, 1, 0]), van.rotation.y), f = new THREE.Vector3(0, 0, 1).applyAxisAngle(V([0, 1, 0]), van.rotation.y);
-    const cx = p.x + sd.x * 7.2 + f.x * 1.2, cz = p.z + sd.z * 7.2 + f.z * 1.2; cam([cx, 2.9, cz], [cx - sd.x * 0.5, 2.95, cz - sd.z * 0.5], [p.x, 3.45, p.z], [p.x, 3.5, p.z], u, 46); } },
+    const cx = p.x + sd.x * 7.2 + f.x * 1.2, cz = p.z + sd.z * 7.2 + f.z * 1.2; cam([cx + sd.x * 1.3, 3.3, cz + sd.z * 1.3], [cx + sd.x * 0.9, 3.35, cz + sd.z * 0.9], [p.x, 3.75, p.z], [p.x, 3.8, p.z], u, 48); } },
   // 5. ...and the barber clips thin air
   { s: 5.95, e: 6.68, f(lt, u, t) { barberShop(t); bchair.visible = false; barberAt(t); barber.setExpr('nervous'); barber.headG.rotation.y = Math.sin(t * 4) * 0.35; barber.armL.rotation.set(-1.75 + Math.sin(t * 11) * 0.12, 0, 0.2);
     cam([BX + 0.4, 1.75, BZ + 3.6], [BX + 0.3, 1.75, BZ + 3.4], [BX - 0.9, 1.6, BZ - 1.2], [BX - 0.9, 1.6, BZ - 1.2], u, 44); } },
@@ -496,7 +496,7 @@ const SHOTS = [
   { s: 6.68, e: HIC.weather.pop + 0.06, f(lt, u, t) { studioSet(t); weather.setExpr('smile'); weather.armR.rotation.set(-1.45 + Math.sin(t * 3) * 0.08, 0, 0.5); weather.armL.rotation.set(-0.3, 0, -0.1); idle(weather, t);
     studio.userData.live.material.emissive.set(0xff0000); studio.userData.live.material.emissiveIntensity = Math.sin(t * 6) > 0 ? 0.6 : 0.1;
     vanish(weather, hicAge('weather', t)); FOCUS = V([NX - 0.6, 2.4, NZ - 3.2]);
-    cam([NX - 0.55, 2.25, NZ + 5.3], [NX - 0.6, 2.25, NZ + 4.9], [NX - 0.6, 2.35, NZ - 3.0], [NX - 0.6, 2.35, NZ - 3.0], u, 46); } },
+    cam([NX - 0.7, 2.2, NZ + 5.9], [NX - 0.72, 2.2, NZ + 5.7], [NX - 0.72, 2.3, NZ - 3.0], [NX - 0.72, 2.3, NZ - 3.0], u, 46); } },
   // 7. "She finished the forecast from a volcano." she lands on the crater rim; wide push-in, then she keeps pointing
   { s: HIC.weather.pop + 0.06, e: 10.9, f(lt, u, t) { offTown('sunset', V([VX, VTOP, VZ])); lavaLight.intensity = 40;
     const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.35); weather.hold(pointer, 'R'); appear(weather, lt - 0.02);
@@ -508,7 +508,7 @@ const SHOTS = [
   { s: 10.9, e: 13.0, f(lt, u, t) { offTown('sunset', V([VX, VTOP, VZ])); lavaLight.intensity = 40;
     const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.15); weather.hold(pointer, 'R'); weather.setExpr(lt > 0.4 ? 'grin' : 'smile'); weather.armR.rotation.set(-0.5, 0, 0.3); pointer.rotation.set(1.2, 0, 0);
     weather.armL.rotation.set(0, 0, -0.5 - 1.2 * ease((lt - 0.35) / 0.3)); idle(weather, t, 0.6); bubblesAt(t); smoke(t);
-    cam([wx + 0.75, VTOP + 2.25, wz + 2.9], [wx + 0.7, VTOP + 2.2, wz + 2.6], [wx - 0.05, VTOP + 1.55, wz - 0.3], [wx - 0.05, VTOP + 1.55, wz - 0.3], u, 42); } },
+    cam([wx + 0.75, VTOP + 1.95, wz + 3.2], [wx + 0.7, VTOP + 1.9, wz + 2.9], [wx - 0.05, VTOP + 1.15, wz - 0.3], [wx - 0.05, VTOP + 1.15, wz - 0.3], u, 42); } },
   // 9. "I'm Max." in the wings, sequins and all
   { s: 13.0, e: 13.6, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.25, KID); max.setExpr('happy'); max.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 12) * 0.3); sparkle(t);
     cam([ST_W[0] - 0.8, 2.2, ST_W[2] + 3.0], [ST_W[0] - 0.75, 2.15, ST_W[2] + 2.8], [ST_W[0], 2.1, ST_W[2]], [ST_W[0], 2.1, ST_W[2]], u, 42); } },
@@ -544,14 +544,14 @@ const SHOTS = [
     FOCUS = V([LX, 1.4, LZ - 2.5]); cam([LX + 0.3, 1.25, LZ + 0.5], [LX + 0.3, 1.25, LZ + 0.2], [LX, 1.3, LZ - 3.0], [LX, 1.32, LZ - 3.0], u, 48); } },
   // 18. "The host called, 'Max? You're on in two minutes!'"
   { s: 27.1, e: 29.45, f(lt, u, t) { hallSet(t, { clock: 2 }); hostAt(t); host.setExpr(lt > 0.6 ? 'grin' : 'smile'); host.headG.rotation.y = lt > 0.6 ? -0.6 : 0; host.armL.rotation.set(0, 0, lt > 0.6 ? -1.8 : -0.2); idle(host, t, 0.5); principalSeated(t);
-    cam([SX - 2.3, 2.75, SZ - 2.75], [SX - 2.35, 2.78, SZ - 3.2], [SX - 2.65, 2.55, SZ - 6.4], [SX - 2.65, 2.55, SZ - 6.4], u, 44); } },
+    cam([SX - 2.3, 2.7, SZ - 2.75], [SX - 2.35, 2.7, SZ - 3.2], [SX - 2.65, 2.35, SZ - 6.4], [SX - 2.65, 2.35, SZ - 6.4], u, 44); } },
   // 19. "Cure number two: drink water upside down." headstand in the den; lions tilt their heads; HIC, pop
   { s: 29.45, e: HIC.water.pop + 0.06, f(lt, u, t) { denSet(); lionsAt(t, { tilt: ease((lt - 0.8) / 0.4) });
     // headstand: flip about z so the head rests on the sand (the body hangs below the feet)
     const s = KID, top = (0.8 + 1.08 + 0.28) * s; place(max, LX, top + 0.02, LZ, 0.3, s); max.g.rotation.z = Math.PI; max.setExpr('eat');
     max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-2.25, 0, 0.0); max.hold(bottle, 'R'); bottle.rotation.set(-0.6, 0, 0); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08;
     vanish(max, hicAge('water', t), KID);
-    cam([LX + 1.5, 0.75, LZ + 4.9], [LX + 1.4, 0.75, LZ + 4.6], [LX - 0.1, 0.25, LZ - 1.0], [LX - 0.1, 0.25, LZ - 1.0], u, 46); } },
+    cam([LX + 1.5, 0.55, LZ + 4.9], [LX + 1.4, 0.55, LZ + 4.6], [LX - 0.1, -0.3, LZ - 1.0], [LX - 0.1, -0.3, LZ - 1.0], u, 46); } },
   // 20. "A rocket." Max pops onto the nose of a rocket
   { s: HIC.water.pop + 0.06, e: 32.75, f(lt, u, t) { padSet(t); maxOnNose(t); max.setExpr('shock'); max.armL.rotation.set(0, 0, -1.1); max.armR.rotation.set(0, 0, 1.1); appear(max, lt - 0.02, KID);
     cam([RX + 2.0, NOSE + 0.75, RZ + 4.0], [RX + 1.85, NOSE + 0.8, RZ + 3.7], [RX, NOSE + 0.6, RZ], [RX, NOSE + 0.62, RZ], u, 44); } },
@@ -563,11 +563,11 @@ const SHOTS = [
     const sip = EV.spit - 33.65; if (lt < sip - 0.4) { techie.setExpr('smile'); techie.armL.rotation.set(-0.6, 0, 0); }
     else if (lt < sip) { techie.setExpr('eat'); techie.armL.rotation.set(-1.9, 0, 0.35); mug.rotation.set(0.9, 0, 0); }
     else { techie.setExpr('shock'); techie.armL.rotation.set(-0.7, 0, 0); const h = headW(techie); drops(h.x - 0.1, h.y - 0.1, h.z + 0.25, -0.6, 0.8, 2.4, lt - sip, 0xa0522d, 18, 0.7, 7, 0.6); const k = ease((lt - sip - 0.2) / 0.3); techie.armR.rotation.set(-0.3 * k, 0, 2.3 * k); techie.headG.rotation.y = 0.6 * ease((lt - sip - 0.3) / 0.3); }
-    FOCUS = V([MX2 + 0.6, 2.4, MZ2 - 2.8]); cam([MX2 + 0.25, 2.1, MZ2 + 4.6], [MX2 + 0.25, 2.1, MZ2 + 4.3], [MX2 + 0.25, 2.4, MZ2 - 3.0], [MX2 + 0.25, 2.4, MZ2 - 3.0], u, 50); } },
+    FOCUS = V([MX2 + 0.6, 2.4, MZ2 - 2.8]); cam([MX2 + 0.25, 2.0, MZ2 + 4.6], [MX2 + 0.25, 2.0, MZ2 + 4.3], [MX2 + 0.25, 2.15, MZ2 - 3.0], [MX2 + 0.25, 2.15, MZ2 - 3.0], u, 50); } },
   // 23. "The host was sweating. 'Max? Has anybody seen Max?'" (tense) push in, crowd restless
   { s: 36.3, e: 39.42, f(lt, u, t) { hallSet(t, { clock: 0.5, restless: true }); hostAt(t); host.setExpr('nervous'); sweatDrops(t, true); principalSeated(t);
     if (lt < 1.2) { host.armL.rotation.set(-2.6, 0, -0.4 + Math.sin(t * 9) * 0.15); } else { host.armL.rotation.set(0, 0, -0.3); host.headG.rotation.y = Math.sin((lt - 1.2) * 3) * 0.7; }
-    cam([SX - 2.45, 2.85, SZ - 3.4], [SX - 2.55, 2.88, SZ - 4.4], [SX - 2.65, 2.75, SZ - 6.4], [SX - 2.65, 2.77, SZ - 6.4], u, 42); } },
+    cam([SX - 2.45, 2.75, SZ - 3.0], [SX - 2.55, 2.75, SZ - 3.7], [SX - 2.65, 2.3, SZ - 6.4], [SX - 2.65, 2.35, SZ - 6.4], u, 42); } },
   // 24. "Last chance." wide: T-MINUS 3, 2... the rocket starts to shake
   { s: 39.42, e: 40.95, f(lt, u, t) { padSet(t, 0.02); maxOnNose(t); max.setExpr('nervous'); max.armL.rotation.set(-0.6, 0, -0.4); max.armR.rotation.set(-0.6, 0, 0.4);
     DOF = 0.3; cam([RX - 1.6, 3.8, RZ + 26.5], [RX - 1.5, 3.8, RZ + 26.0], [RX - 1.8, 8.6, RZ], [RX - 1.8, 8.6, RZ], u, 50); } },
@@ -584,23 +584,23 @@ const SHOTS = [
     if (t < EV.curtain) { max.setExpr(lt > 0.6 ? 'smile' : 'shock'); if (lt > 0.6) { max.headG.rotation.y = Math.sin((lt - 0.6) * 2) * 0.5; } principal.setExpr('happy'); principal.armR.rotation.set(-2.2 + Math.sin(t * 8) * 0.3, 0, 0.3); }
     else { max.setExpr('shock'); max.g.rotation.y = lerp(0.35, 0.9, ease((t - EV.curtain) / 0.2)); principal.setExpr('shock'); principal.armL.rotation.set(-1.5, 0, -0.3); }
     if (t < EV.curtain + 0.2) drops(TUB[0] - 0.6, 2.4, TUB[1] - 0.1, 0.4, -1, 0.2, (t * 2) % 0.5, 0xbfe8ff, 10, 0.5, 6, 0.4);
-    cam([PX - 0.25, 1.55, PZ + 4.6], [PX - 0.25, 1.56, PZ + 4.4], [PX - 0.25, 1.5, PZ - 1.0], [PX - 0.25, 1.5, PZ - 1.0], u, 46); } },
+    cam([PX - 0.25, 1.4, PZ + 4.6], [PX - 0.25, 1.4, PZ + 4.4], [PX - 0.25, 1.2, PZ - 1.0], [PX - 0.25, 1.2, PZ - 1.0], u, 46); } },
   // 27. "We both screamed."
   { s: 44.84, e: 45.6, f(lt, u, t) { bathSet(t); curtainAt(1); principalInTub(t); scream(principal, t); principal.armR.rotation.z = 2.6; place(max, PX - 0.9, 0.09, PZ - 0.45, 0.9, KID); scream(max, t + 1); sparkle(t, 0.4);
-    cam([PX - 0.25, 1.5, PZ + 4.0], [PX - 0.25, 1.5, PZ + 4.1], [PX - 0.25, 1.55, PZ - 1.0], [PX - 0.25, 1.55, PZ - 1.0], u, 46, 0.02, t); } },
+    cam([PX - 0.25, 1.4, PZ + 4.0], [PX - 0.25, 1.4, PZ + 4.1], [PX - 0.25, 1.25, PZ - 1.0], [PX - 0.25, 1.25, PZ - 1.0], u, 46, 0.02, t); } },
   // 28. "And the hiccups stopped." ... "For one whole second." HIC, pop
   { s: 45.6, e: HIC.second.pop + 0.06, f(lt, u, t) { bathSet(t); curtainAt(1); principalInTub(t); principal.setExpr('deadpan'); principal.armL.rotation.set(-1.35, 0, 0.75); principal.armR.rotation.set(-1.35, 0, -0.75); idle(principal, t, 0.3);
     place(max, PX - 0.9, 0.09, PZ - 0.45, 0.6, KID); sparkle(t, 0.4); const still = t < HIC.second.h - 0.6; max.setExpr(lt < 0.5 ? 'shock' : still ? 'happy' : 'nervous'); if (lt > 0.5 && still) { max.armL.rotation.set(0, 0, -0.3); max.armR.rotation.set(0, 0, 0.3); }
     vanish(max, hicAge('second', t), KID);
-    cam([PX - 0.4, 1.45, PZ + 3.7], [PX - 0.45, 1.45, PZ + 3.3], [PX - 0.3, 1.5, PZ - 1.0], [PX - 0.35, 1.5, PZ - 1.0], u, 44); } },
+    cam([PX - 0.4, 1.35, PZ + 3.7], [PX - 0.45, 1.35, PZ + 3.3], [PX - 0.3, 1.2, PZ - 1.0], [PX - 0.35, 1.2, PZ - 1.0], u, 44); } },
   // 29. "Center stage. Spotlight. The music started." Max lands under the spotlight
   { s: HIC.second.pop + 0.06, e: HIC.left.pop + 0.06, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); spot(ST_C[0], ST_C[2]); place(max, ST_C[0], STAGE, ST_C[2], 0, KID); appear(max, lt - 0.02, KID); sparkle(t);
     max.setExpr(t > HIC.left.h - 0.1 ? 'shock' : lt > 1.0 ? 'nervous' : 'shock'); max.armL.rotation.set(0, 0, -0.25); max.armR.rotation.set(0, 0, 0.25); principalSeated(t); principal.setExpr('shock');
-    hostAt(t, SX - 4.0, SZ - 5.95, 0.6); host.setExpr('shock');
+    hostAt(t, SX - 5.2, SZ - 9.6, 0.5); host.setExpr('shock');
     vanish(max, hicAge('left', t), KID);
     cam([SX + 0.3, 2.4, SZ - 3.6], [SX + 0.25, 2.35, SZ - 4.0], [SX, 2.2, ST_C[2]], [SX, 2.2, ST_C[2]], u, 46); } },
   // 30. "Left." "Right." "On top of the piano. Every hiccup landed right on the beat." pops on the beat; the camera whips after him
-  { s: HIC.left.pop + 0.06, e: 56.0, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); principalSeated(t); principal.setExpr(t > 54.5 ? 'happy' : 'shock'); hostAt(t, SX - 4.0, SZ - 5.95, 0.6); host.setExpr(t > 54.5 ? 'grin' : 'shock');
+  { s: HIC.left.pop + 0.06, e: 56.0, f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); principalSeated(t); principal.setExpr(t > 54.5 ? 'happy' : 'shock'); hostAt(t, SX - 5.2, SZ - 9.6, 0.5); host.setExpr(t > 54.5 ? 'grin' : 'shock');
     let cur = 0; for (let i = 1; i < DSEQ.length; i++) if (t >= HIC[DSEQ[i][0]].pop) cur = i;
     const [tag, P] = DSEQ[cur]; place(max, P[0], P[1], P[2], [0.35, -0.35, -0.2, 0.15, 0.4, 0][cur], KID); spot(P[0], P[2]); sparkle(t, 1.2); const la = t - HIC[tag].pop; appear(max, la, KID);
     // dance on the beat between pops (160 bpm)
@@ -611,7 +611,7 @@ const SHOTS = [
   // 31. "The crowd went wild. They thought it was the act." reverse: the hall on its feet
   { s: 56.0, e: 58.2, f(lt, u, t) { hallSet(t, { crowd: 2, stand: lt / 0.4, clock: 0 }); principalSeated(t, 2, lt / 0.4); drawConfetti(t, SX, SZ - 1, 16, 9);
     place(max, ST_C[0], STAGE, ST_C[2], 0, KID); spot(ST_C[0], ST_C[2]); max.setExpr('happy'); armsUp(max, t, 1); sparkle(t);
-    cam([SX + 0.4, 3.9, SZ - 5.9], [SX + 0.4, 3.95, SZ - 5.7], [SX, 1.6, SZ + 1.5], [SX, 1.65, SZ + 1.5], u, 50); } },
+    cam([SX - 0.6, 4.4, SZ - 7.6], [SX - 0.6, 4.45, SZ - 7.3], [SX - 0.3, 1.4, SZ + 1.5], [SX - 0.3, 1.45, SZ + 1.5], u, 50); } },
   // 32. "Best act in school history." the host hands Max the trophy
   { s: 58.2, e: 59.85, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); drawConfetti(t, SX, SZ - 7, 10, 9); spot(ST_C[0] + 0.15, ST_C[2]);
     place(max, ST_C[0] + 0.15, STAGE, ST_C[2], -0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX - 1.0, ST_C[2] + 0.25, 0.8); host.setExpr('grin');
@@ -622,7 +622,7 @@ const SHOTS = [
     const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.4, 1.85, s[1] - 3.3], [s[0] - 0.4, 1.85, s[1] - 3.0], [s[0] + 0.05, 1.6, s[1]], [s[0] + 0.05, 1.62, s[1]], u, 44); } },
   // 34. "She was still wearing her shower cap." close on the cap
   { s: 61.3, e: 63.4, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr(lt > 1.0 ? 'grin' : 'happy'); clapPose(principal, t); drawConfetti(t, SX, SZ - 2, 12, 8);
-    const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.25, 2.0, s[1] - 2.1], [s[0] - 0.2, 2.02, s[1] - 1.85], [s[0], 1.85, s[1]], [s[0], 1.88, s[1]], u, 40); } },
+    const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.25, 1.95, s[1] - 2.4], [s[0] - 0.2, 1.97, s[1] - 2.15], [s[0], 1.6, s[1]], [s[0], 1.62, s[1]], u, 40); } },
   // 35. "I took my first-place bow." HIC... pop, flash, and we are back on the moon
   { s: 63.4, e: END, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); spot(ST_C[0], ST_C[2]); drawConfetti(t, SX, SZ - 7, 10, 9);
     place(max, ST_C[0], STAGE, ST_C[2], -0.15, KID); max.setExpr('happy'); sparkle(t, 1.2); max.hold(trophy, 'R'); bowPose(max, (lt - 0.3) / 0.6, t); max.armR.rotation.set(-1.4, 0, 0.15); trophy.rotation.x = 1.4 - max.hips.rotation.x;
