@@ -27,6 +27,18 @@ while i < len(script):
         for k in range(i, j): times[k] = (t0 + step * (k - i), t0 + step * (k - i + 1))
         i = j
     i += 1
+# Whisper often drifts at line starts: pin each line's first word to the line's real voice onset
+try:
+    rows = [l.split(None, 2) for l in open(f'{ep}/line_timings.txt').read().splitlines()[1:] if l.strip()]
+    k = 0
+    for (st, ln, line) in rows:
+        n = len(re.sub(r'\[[^\]]*\]', '', line).split())
+        if n and k < len(times) and not line.lstrip().startswith("["):
+            s0, e0 = times[k]; s1 = float(st) + 0.03
+            times[k] = (s1, max(e0, s1 + 0.12))
+            if k > 0: times[k - 1] = (times[k - 1][0], min(times[k - 1][1], s1))
+        k += n
+except FileNotFoundError: pass
 json.dump([{'w': w, 's': round(s, 2), 'e': round(e, 2)} for w, (s, e) in zip(script, times)], open(f'{ep}/words.json', 'w'))
 miss = sum(1 for a in sm.get_opcodes() if a[0] != 'equal')
 print(len(script), 'words;', miss, 'mismatch spans (filled from neighbours)')

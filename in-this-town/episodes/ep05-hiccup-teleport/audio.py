@@ -1,95 +1,202 @@
-"""Ep 5 Hiccup Teleport: sound effects + music bed -> sfx.wav, music.wav (run from repo: python audio.py)."""
-import os, sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'engine'))
+"""Ep 5 Hiccup Teleport (talent show version): sound effects + music bed -> sfx.wav, music.wav.
+Run from the episode folder or the repo: python3 audio.py
+Hiccup and event times come from the SFX-JSON block in shots.js, so picture and sound share one source."""
+import os, sys, re, json
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'engine'))
 from audiolib import *
 
 D = os.path.dirname(os.path.abspath(__file__))
-END = 68.6
+SFX = json.loads(re.search(r'/\*SFX-JSON\*/(.*?)/\*END-SFX-JSON\*/', open(os.path.join(D, 'shots.js')).read(), re.S).group(1))
+END = SFX['end']; EV = SFX['ev']; HIC = {h['tag']: h for h in SFX['hic']}
 T = Track(END)
 r = np.random.RandomState(5)
 
 
-def hic(f=700):
-    """A cartoon hiccup: a quick rising vocal chirp with a breathy click."""
-    n = int(SR * 0.14); t = np.arange(n) / SR
-    fr = f * (1 + 0.6 * t / t[-1])
-    x = np.sin(2 * np.pi * np.cumsum(fr) / SR) + 0.4 * np.sin(4 * np.pi * np.cumsum(fr) / SR)
-    x = x * np.exp(-t * 18) + bp(r.randn(n), 1500, 5000) * np.exp(-t * 60) * 0.6
-    return norm(x, 0.8)
+def tt(dur): return np.arange(int(SR * dur)) / SR
 
 
-def zap():
-    """Teleport: pop + upward sparkle."""
-    p = pop(); s = whoosh(0.35, 800, 6000) * 0.5
-    out = np.zeros(int(SR * 0.6)); out[:len(p)] += p; out[:len(s)] += s
-    c = chime(2637, 0.4) * 0.35; out[int(0.03 * SR):int(0.03 * SR) + len(c)] += c[:len(out) - int(0.03 * SR)]
+def hiccup(f0=440):
+    """A real-sounding hiccup: a sharp gasp that is cut off by the throat snapping shut.
+    Short noisy inhale onset, a squeezed voiced 'hic' (pitch jumps up), then an abrupt glottal stop and a tiny click."""
+    n_on, n_v = int(0.018 * SR), int(0.075 * SR)
+    onset = bp(r.randn(n_on), 1800, 6500) * np.linspace(0.2, 1, n_on) * 0.5
+    t = np.arange(n_v) / SR
+    f = f0 * (1.0 + 0.35 * np.minimum(1, t / 0.025))              # the squeak jumps up as air rushes in
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    src = sum(np.sin(k * ph) / k ** 0.8 for k in range(1, 14))      # buzzy glottal source
+    v = bp(src, 300, 3200) + 0.6 * bp(src, 2000, 3000)              # 'ih' formants
+    v += bp(r.randn(n_v), 2500, 7000) * 0.25                         # breath
+    v *= np.minimum(1, t / 0.006)                                    # fast attack, then a hard stop (no release)
+    v[-int(0.003 * SR):] *= np.linspace(1, 0, int(0.003 * SR))
+    click = np.zeros(int(0.03 * SR)); click[:40] = np.hanning(80)[40:] * 0.9
+    click = hp(click + bp(r.randn(len(click)), 1000, 4000) * np.exp(-np.arange(len(click)) / SR * 300) * 0.3, 400)
+    thump = np.sin(2 * np.pi * 110 * tt(0.08)) * np.exp(-tt(0.08) * 50) * 0.5   # the body jolt
+    out = np.zeros(n_on + n_v + len(click) + 400)
+    out[:n_on] += onset; out[n_on:n_on + n_v] += v / (np.abs(v).max() + 1e-9)
+    out[n_on + n_v:n_on + n_v + len(click)] += click
+    out[n_on:n_on + len(thump)] += thump
     return norm(out, 0.85)
 
 
-def thud(dur=0.3):
-    t = np.arange(int(SR * dur)) / SR
-    return norm(lp(r.randn(len(t)), 300) * np.exp(-t * 14) + np.sin(2 * np.pi * 80 * t) * np.exp(-t * 16), 0.7)
+def zap():
+    """Teleport pop: a squashy pop, a fast upward swish and a sparkle."""
+    p = pop(); s = whoosh(0.3, 900, 7000) * 0.45
+    out = np.zeros(int(SR * 0.6)); out[:len(p)] += p; out[:len(s)] += s
+    c = chime(2637, 0.4) * 0.3; i = int(0.03 * SR); out[i:i + len(c)] += c[:len(out) - i]
+    return norm(out, 0.85)
+
+
+def land():
+    """Soft arrival 'fwump' a beat after the pop."""
+    t = tt(0.25); x = lp(r.randn(len(t)), 500) * np.exp(-t * 18) + 0.6 * np.sin(2 * np.pi * (140 - 200 * t) * t) * np.exp(-t * 20)
+    return norm(x, 0.6)
 
 
 def buzz(dur=0.5):
-    t = np.arange(int(SR * dur)) / SR
-    ph = (t * 118) % 1
+    t = tt(dur); ph = (t * 118) % 1
     return norm(lp(2 * ph - 1, 2500) * (0.7 + 0.3 * np.sin(2 * np.pi * 30 * t)) * env(len(t), 0.02, 0.05), 0.4)
 
 
-def splash(dur=0.7):
-    t = np.arange(int(SR * dur)) / SR
-    return norm(bp(r.randn(len(t)), 600, 6000) * np.exp(-t * 6) * (1 + 0.5 * np.sin(2 * np.pi * 13 * t)), 0.7)
+def thud(dur=0.3):
+    t = tt(dur)
+    return norm(lp(r.randn(len(t)), 300) * np.exp(-t * 14) + np.sin(2 * np.pi * 80 * t) * np.exp(-t * 16), 0.7)
+
+
+def blorp(f=120):
+    """Lava bubble."""
+    t = tt(0.3); x = np.sin(2 * np.pi * np.cumsum(f + 260 * t / 0.3) / SR) * np.exp(-t * 12)
+    return norm(lp(x + 0.2 * lp(r.randn(len(t)), 600) * np.exp(-t * 20), 1500), 0.6)
+
+
+def growl(dur=0.7):
+    t = tt(dur)
+    x = lp(r.randn(len(t)), 420) * (0.6 + 0.4 * np.sin(2 * np.pi * 26 * t)) + 0.5 * np.sin(2 * np.pi * 85 * t) * (0.7 + 0.3 * np.sin(2 * np.pi * 26 * t))
+    return norm(x * env(len(t), 0.05, 0.25), 0.7)
+
+
+def slurp(dur=0.5):
+    t = tt(dur); n = r.randn(len(t)); out = np.zeros(len(t))
+    for k in range(6):  # sweeping wet band
+        a, b = int(k * len(t) / 6), int((k + 1) * len(t) / 6); fc = 600 + 1600 * k / 6
+        out[a:b] = bp(n, fc, fc * 1.6)[a:b]
+    return norm(out * env(len(t), 0.03, 0.12) * (0.6 + 0.4 * np.sin(2 * np.pi * 18 * t)), 0.5)
+
+
+def tick():
+    t = tt(0.04); return norm(hp(r.randn(len(t)), 2500) * np.exp(-t * 200) + np.sin(2 * np.pi * 3200 * t) * np.exp(-t * 150), 0.5)
+
+
+def beep(f=1000, dur=0.16):
+    t = tt(dur); return norm(np.sign(np.sin(2 * np.pi * f * t)) * 0.4 * env(len(t), 0.005, 0.02), 0.45)
 
 
 def glug(n=3):
     out = np.zeros(int(SR * 0.22 * n))
     for k in range(n):
-        t = np.arange(int(SR * 0.15)) / SR
-        x = np.sin(2 * np.pi * (220 - 400 * t) * t) * np.exp(-t * 20)
+        t = tt(0.15); x = np.sin(2 * np.pi * (220 - 400 * t) * t) * np.exp(-t * 20)
         i = int(k * 0.22 * SR); out[i:i + len(x)] += x
     return norm(lp(out, 1200), 0.6)
 
 
-def growl(dur=0.6):
-    t = np.arange(int(SR * dur)) / SR
-    x = lp(r.randn(len(t)), 400) * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t)) + 0.5 * np.sin(2 * np.pi * 90 * t)
-    return norm(x * env(len(t), 0.03, 0.2), 0.7)
+def spray(dur=0.6):
+    t = tt(dur); return norm(bp(r.randn(len(t)), 800, 6000) * np.exp(-t * 5) * (1 + 0.4 * np.sin(2 * np.pi * 15 * t)), 0.6)
 
 
-def H(t, g=0.75): T.place(hic(680 + r.rand() * 120), t, g)    # hiccup
-def Z(t, g=0.7): T.place(zap(), t, g)                           # pop (vanish or arrival)
+def shower(dur):
+    t = tt(dur); return norm(bp(r.randn(len(t)), 1500, 9000) * (0.85 + 0.15 * np.sin(2 * np.pi * 3 * t)) * env(len(t), 0.2, 0.3), 0.35)
 
 
-# hook: clippers, hic, pop, pop
-T.place(buzz(0.45), 0.0, 0.6); H(0.13); Z(0.45); Z(0.85); T.place(thud(), 1.15, 0.5)
-for tp in (1.75, 2.2, 2.6): Z(tp, 0.45); Z(tp + 0.16, 0.35)       # town pops
-T.place(buzz(0.4), 3.8, 0.35)                                      # barber, clippers on nothing
-T.place(trombone(260, 200, 0.45), 7.2, 0.3)                        # stranger walks in
-T.place(bells(0.4), 8.3, 0.35)                                     # wedding
-T.place(glug(2), 10.05, 0.5); H(10.26); Z(10.58); Z(11.0); T.place(chime(2093, 0.8), 11.3, 0.25)   # groom to the tower
-H(14.2); Z(14.52); Z(14.64)                                        # lamp man, scared home
-T.place(growl(0.6), 16.55, 0.6); Z(17.14)                          # gorilla mailman
-H(21.18); Z(21.5)                                                  # laughing gives you hiccups
-T.place(chime(1568, 1.0), 25.3, 0.3)                               # holiday dinner
-T.place(whoosh(0.4, 300, 900), 29.95, 0.3)              # Grandpa's chair
-T.place(fizz(0.6), 35.06, 0.6); T.place(whoosh(0.4, 600, 3000), 35.06, 0.5)   # milk out of the nose
-H(38.41); Z(38.73); Z(38.96); T.place(splash(), 39.15, 0.6)        # Mom -> fountain
-H(40.73); Z(41.05); Z(41.26)                                       # Dad -> principal's office
-H(42.98); Z(43.30); Z(43.55)                                       # Ray -> moon
-T.place(glug(3), 48.45, 0.6); H(49.28); Z(49.6)                    # Nia chugs
-Z(49.69); H(50.26); Z(50.58); Z(50.62); H(51.48); Z(51.8); Z(51.92)   # bathroom, different bathroom, Mom
-Z(53.14); Z(53.45); Z(54.1); Z(54.72); Z(54.98)                    # Mom, Dad home
-Z(55.73); T.place(whoosh(0.8, 200, 900), 57.0, 0.4)                # moon
-Z(59.72, 0.8); Z(59.99, 0.8)                                       # both home
-T.place(chime(2349, 1.0), 60.8, 0.3)                               # hug
-H(66.13); Z(66.45); Z(66.58)                                       # Hic. Hi again
-T.place(whoosh(0.8, 400, 3500), 67.85, 0.7)                        # loop
+def curtain():
+    """Shower curtain whipped open: ring rattle + swish."""
+    w = whoosh(0.35, 500, 4000) * 0.6; out = np.zeros(int(SR * 0.4)); out[:len(w)] += w
+    for k in range(7):
+        b = bells(0.06, 3200 + 300 * (k % 3)) * 0.25; i = int(k * 0.035 * SR); out[i:i + len(b)] += b[:len(out) - i]
+    return norm(out, 0.7)
 
-# music: channel theme, a held-breath tense patch for "nobody wanted to laugh"
-T.theme(0.0, 32.9, gain=0.9, melody=False)
-T.tense(32.9, 36.86, root=48, bpm=116)
-T.theme(36.86, 55.69, gain=1.0)
-T.theme(55.69, 59.35, gain=0.8, drums=False, transpose=-3)
-T.theme(59.35, END, gain=1.05)
+
+def murmur(dur):
+    t = tt(dur); x = sum(bp(r.randn(len(t)), 250 + 90 * k, 900 + 90 * k) * (0.6 + 0.4 * np.sin(2 * np.pi * (0.7 + 0.37 * k) * t + k)) for k in range(5))
+    return norm(x * env(len(t), 0.6, 0.6), 0.3)
+
+
+def cheer(dur):
+    t = tt(dur); x = murmur(dur) * 1.5 + bp(r.randn(len(t)), 700, 3500) * 0.6
+    for k in range(8):  # a few 'woo!' glides
+        i = int(r.rand() * (dur - 0.6) * SR); g = tt(0.5); f = 500 + 300 * r.rand() + 400 * g
+        w = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(g), 0.05, 0.25) * 0.25
+        x[i:i + len(w)] += bp(w + 0.2 * np.sin(4 * np.pi * np.cumsum(f) / SR), 300, 3000)
+    return norm(x * env(len(t), 0.25, 1.0), 0.6)
+
+
+def applause(dur, dens=40):
+    out = np.zeros(int(SR * dur)); c = clap()
+    for _ in range(int(dur * dens)):
+        i = int(r.rand() * (len(out) - len(c))); out[i:i + len(c)] += c * (0.3 + 0.7 * r.rand())
+    return norm(out * env(len(out), 0.3, 0.8), 0.6)
+
+
+def chord(ms, d=0.8):
+    out = None
+    for m in ms:
+        p = cpluck(m, d); out = p if out is None else out[:len(p)] + p[:len(out)]
+    return norm(out, 0.7)
+
+
+# ---- every hiccup: a real hiccup sound on 'h', the teleport pop on 'pop', a soft landing just after ----
+PITCH = {'town1': 230, 'town2': 230, 'barber': 245, 'weather': 340}
+for h in SFX['hic']:
+    g = 0.8 if h['said'] else 0.5
+    T.place(hiccup(PITCH.get(h['tag'], 450) * (0.97 + 0.06 * r.rand())), h['h'], g)
+    T.place(zap(), h['pop'], 0.7 if h['said'] else 0.5)
+    if h['tag'] not in ('town2', 'bow'): T.place(land(), h['pop'] + 0.1, 0.35)
+
+# ---- town gags ----
+T.place(buzz(1.35), 3.15, 0.35)                                  # clippers
+T.place(thud(), HIC['barber']['pop'] + 0.1, 0.5)                  # chair lands on the van roof
+T.place(horn(0.35, 420), 5.35, 0.35)                              # van honk
+T.place(buzz(0.7), 5.97, 0.3)                                     # clipping thin air
+for k, m in enumerate([79, 84, 88]): T.place(mallet(m, 0.4), 6.75 + k * 0.13, 0.3)   # news jingle
+T.place(rumble(2.0), HIC['weather']['pop'] + 0.05, 0.35)          # volcano
+for tb, f in [(9.6, 110), (10.4, 140), (EV['lavaPop'], 95), (12.2, 125)]: T.place(blorp(f), tb, 0.55)
+
+# ---- the goal ----
+T.place(murmur(3.6), 13.6, 0.5)                                   # the hall filling up
+T.place(whoosh(0.4, 400, 2000), 17.3, 0.3)                        # pose
+T.place(whoosh(0.7, 300, 2500), 18.4, 0.35)                       # spin
+for k in range(4): T.place(chime(2637 + 300 * k, 0.5), EV['glint'] + k * 0.18, 0.18)   # sequins glint
+T.place(trombone(300, 330, 0.9), 24.0, 0.12)                      # cheeks puffing up
+
+# ---- cures ----
+T.place(growl(0.8), 25.45, 0.6); T.place(slurp(), EV['lick'], 0.5)   # lions at lunchtime
+for k in range(5): T.place(tick(), 27.2 + k * 0.5, 0.45)          # the clock (two minutes)
+T.place(glug(3), 30.4, 0.55)                                      # water upside down
+for tb in (32.0, 33.0): T.place(beep(), tb, 0.4)                  # countdown
+T.place(spray(), EV['spit'], 0.55)                                # mission control spit-take
+for k in range(12): T.place(tick(), 36.35 + k * 0.25, 0.5)        # the clock again, faster
+for tb in (39.5, 40.0, 40.5): T.place(beep(), tb, 0.45)
+T.place(rumble(1.6), EV['ignite'], 0.55); T.place(whoosh(1.2, 100, 1500), EV['ignite'], 0.4)   # ignition
+T.place(shower(3.3), HIC['scare']['pop'] + 0.05, 0.4)             # principal's shower
+T.place(curtain(), EV['curtain'], 0.7)
+T.place(trombone(392, 262, 0.7), EV['scream'], 0.45)              # the double scream sting (no voices)
+T.place(tick(), 47.4, 0.5)                                        # one whole second...
+
+# ---- the show ----
+T.place(thud(0.4), HIC['second']['pop'] + 0.08, 0.5); T.place(horn(0.25, 180), HIC['second']['pop'] + 0.1, 0.15)   # spotlight clunk
+T.place(murmur(1.6), 48.6, 0.3)
+T.place(chord([60, 64, 67, 72], 0.9), HIC['piano']['pop'] + 0.05, 0.5)    # lands on the piano
+T.place(cheer(5.0), EV['cheer'], 0.75); T.place(applause(7.4, 45), EV['cheer'] + 0.2, 0.55)
+for k in range(5): T.place(pop(), EV['cheer'] + 0.1 + k * 0.33, 0.2)       # confetti poppers
+T.place(chime(2093, 1.0), EV['trophy'], 0.4); T.place(chime(2637, 0.8), EV['trophy'] + 0.12, 0.3)
+T.place(applause(3.0, 30), EV['clap'], 0.35)
+T.place(whoosh(0.35, 500, 5000), HIC['bow']['pop'] - 0.05, 0.4)   # back to the moon (loop)
+
+# ---- music: channel theme; tense() under every clock-pressure beat; silence before the show, then the fast dance theme ----
+T.theme(0.0, 22.3, gain=0.85)
+T.tense(22.3, 25.0, root=45, bpm=118)                             # feeling the hiccup coming
+T.theme(25.0, 27.1, gain=0.7, drums=False, transpose=-3)          # lions
+T.tense(27.1, 29.48, root=45, bpm=124)                            # "two minutes!"
+T.theme(29.48, 36.3, gain=0.8)
+T.tense(36.3, 42.3, root=47, bpm=150)                             # "has anybody seen Max?" + countdown
+T.theme(42.3, 45.4, gain=0.6, drums=False, transpose=-5)
+T.theme(SFX['music_start'], END, gain=1.1, bpm=SFX['bpm'])        # the act: pops land on the kick
 T.write(D)
