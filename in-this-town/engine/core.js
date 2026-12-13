@@ -446,7 +446,7 @@ function drawCaption(t) {
   let size = 104;
   ctx.font = `900 ${size}px Inter`;
   const mw = ctx.measureText(txt).width;
-  if (mw > W * 0.86) size = Math.floor(size * W * 0.86 / mw);
+  if (mw > W * 0.74) size = Math.floor(size * W * 0.74 / mw); // room for the outline and the pop-in scale
   ctx.save(); ctx.translate(W / 2, H * 0.64); ctx.scale(pop, pop);
   ctx.font = `900 ${size}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round'; ctx.lineWidth = 20; ctx.strokeStyle = '#111111'; ctx.strokeText(txt, 0, 0);
