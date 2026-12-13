@@ -22,7 +22,7 @@ function faceCheck(t) {
     const a = _fa.clone().project(camera), b = _fb.clone().project(camera); if (a.z > 1 || Math.abs(a.x) > 1 || Math.abs(a.y) > 1) continue;
     const px = Math.abs(b.y - a.y) * H / 2; if (px < 16) continue;          // tiny far-off faces are fine
     const fy = (1 - a.y) / 2, fx = (a.x + 1) / 2;
-    if (fy < 0.565 || fy > 0.71 || Math.abs(fx - 0.5) >= half) continue;
+    if (fy < 0.575 || fy > 0.71 || Math.abs(fx - 0.5) >= half) continue;
     // skip the back of a head, and faces hidden behind something
     c.headG.getWorldPosition(_fc); if (_fd.copy(_fa).sub(_fc).dot(_fe.copy(camera.position).sub(_fa)) < 0) continue;
     _fe.copy(_fa).sub(camera.position); const dist = _fe.length(); _rc.set(camera.position, _fe.normalize()); _rc.camera = camera; _rc.far = dist - 0.05;
