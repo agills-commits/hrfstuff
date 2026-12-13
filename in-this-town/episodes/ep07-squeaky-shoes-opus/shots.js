@@ -89,7 +89,7 @@ function popAt(obj, age, o = {}) { const life = o.life || 0.85; if (age < 0 || a
 function sq(c, t, T, amp = 1, o = {}) {
   const stack = o.stack !== false && !o.above;
   T.forEach((tt, i) => { const foot = (i + (o.foot || 0)) % 2; squeakMove(c, t - tt + (amp >= 1.4 ? 0.2 : 0.18), amp, foot);
-    const nxt = T[i + (stack ? 2 : 1)], life = Math.min(o.life || 0.85, nxt !== undefined ? nxt - tt - 0.03 : 9); // never overlap the next pop in the same slot
+    const nxt = T[i + (stack ? 2 : 1)], life = Math.min(o.life || 0.85, nxt !== undefined ? nxt - tt - 0.03 : 9, o.until !== undefined ? o.until - tt : 9); // never overlap the next pop in the same slot
     popAt(shoesOf(c)[foot], t - tt, { ...o, life, alt: !!o.above || (o.stack !== false && i % 2 === 1), dx: o.dx ?? (i % 2 ? 90 : -90), dy: (o.dy ?? -70) - (i % 2 && o.stack !== false ? 150 : 0), rot: o.rot ?? (i % 2 ? 0.1 : -0.1) }); });
 }
 const STY = { sq: ['#fff3a8', '#ff3d7f'], honk: ['#bdf0ff', '#ff8a00'], big: ['#ffe14d', '#ff2d55'] };
@@ -177,7 +177,7 @@ const scooter = makeScooter();
 const scLight = new THREE.PointLight(0xfff0b0, 0, 7, 1.5); scene.add(scLight);
 function scooterAt(sc, x, y, z, ry) { sc.visible = true; sc.position.set(x, y, z); sc.rotation.set(0, ry, 0); sc.scale.setScalar(SC); const u = sc.userData; u.headMat.emissiveIntensity = 0.15; u.glowMat.emissiveIntensity = 0; u.tailMat.emissiveIntensity = 0.3; u.bulb.scale.setScalar(1); sc.updateMatrixWorld(true); return sc; }
 function scooterLights(sc, t, k = 1, flash = false) { const u = sc.userData, blink = Math.floor(t * 7) % 2; u.headMat.emissiveIntensity = (flash ? 0.6 + 2.4 * blink : 2.6) * k; u.glowMat.emissive.setHSL((t * 0.9) % 1, 1, 0.5); u.glowMat.emissiveIntensity = 2.4 * k; u.tailMat.emissiveIntensity = (0.6 + blink * 2.4) * k; sc.localToWorld(_v.set(0, 0.45, 0.2)); scLight.position.copy(_v); scLight.color.setHSL((t * 0.9) % 1, 0.7, 0.65); scLight.intensity = 7 * k; }
-function honk(sc, t, times, o = {}) { const u = sc.userData; for (const T of times) { const a = t - T; if (a > -0.06 && a < 0.2) u.bulb.scale.set(1.3, 0.5, 1.3); sc.updateMatrixWorld(true); u.bell.getWorldPosition(_v); ring(_v.x, _v.y, _v.z, a, 0.3 * (o.ring || 1), 0.5); popAt(u.bell, a, { text: 'HONK!', kind: 'honk', s: o.s || 0.7, dx: o.dx ?? 70, dy: o.dy ?? -90, rot: 0.12, lines: false, life: 0.7 }); } }
+function honk(sc, t, times, o = {}) { const u = sc.userData; for (const T of times) { const a = t - T; if (a > -0.06 && a < 0.2) u.bulb.scale.set(1.3, 0.5, 1.3); sc.updateMatrixWorld(true); u.bell.getWorldPosition(_v); ring(_v.x, _v.y, _v.z, a, 0.3 * (o.ring || 1), 0.5); popAt(u.bell, a, { text: 'HONK!', kind: 'honk', s: o.s || 0.7, dx: o.dx ?? 70, dy: o.dy ?? -90, rot: 0.12, lines: false, life: Math.min(0.7, o.until !== undefined ? o.until - T : 9) }); } }
 // a kid standing on the deck, hands on the bar
 function rideOn(c, sc, t, o = {}) { sc.localToWorld(_v.set(0, 0.205, o.z ?? 0)); c.at(_v.x, _v.y, _v.z, sc.rotation.y); c.g.scale.setScalar(KID);
   c.armL.rotation.set(-0.85, 0, 0.15); c.armR.rotation.set(-0.85, 0, -0.15); c.legL.rotation.x = 0.1; c.legR.rotation.x = -0.1;
@@ -212,8 +212,8 @@ const mailSet = new THREE.Group(); town.add(mailSet);
 const hall = new THREE.Group(); hall.position.set(400, 0, 0); scene.add(hall); makeInterior(400, 0, 14, 12);
 { box(14, 0.2, 12, '#b07d52', 0, -0.08, 0, hall, { sharp: true }); box(14, 7, 0.3, '#2f7f8f', 0, 3.5, -4, hall, { sharp: true }); box(0.3, 7, 12, '#2a7282', -6, 3.5, 0, hall, { sharp: true }); box(0.3, 7, 12, '#2a7282', 6, 3.5, 0, hall, { sharp: true });
   box(14, 0.5, 0.34, '#1f5a66', 0, 0.25, -3.84, hall);
-  const b = sign(['BINGO'], 4.2, 1.3, { w: 900, h: 280, bg: '#ffd23f', fg: '#d62839', size: 210, border: '#d62839' }); b.position.set(0, 5.8, -3.83); hall.add(b);
-  for (let i = 0; i < 16; i++) { const a = i / 16; const x = (a < 0.5 ? -2.3 + a * 2 * 4.6 : 2.3 - (a - 0.5) * 2 * 4.6), y = a < 0.5 ? 6.58 : 5.02; const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff3c0, emissive: 0xffd27a, emissiveIntensity: 1.6 })); l.position.set(x, y, -3.8); hall.add(l); }
+  const b = sign(['BINGO'], 4.2, 1.3, { w: 900, h: 280, bg: '#ffd23f', fg: '#d62839', size: 210, border: '#d62839' }); const sg = new THREE.Group(); hall.add(sg); hall.userData.signG = sg; b.position.set(0, 5.8, -3.83); sg.add(b);
+  for (let i = 0; i < 16; i++) { const a = i / 16; const x = (a < 0.5 ? -2.3 + a * 2 * 4.6 : 2.3 - (a - 0.5) * 2 * 4.6), y = a < 0.5 ? 6.58 : 5.02; const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff3c0, emissive: 0xffd27a, emissiveIntensity: 1.6 })); l.position.set(x, y, -3.8); sg.add(l); }
   box(1.7, 1.25, 0.06, '#d62839', -0.55, 3.65, -3.82, hall); const cal = sign(['DECEMBER', 'TUESDAY'], 1.5, 1.05, { w: 420, h: 300, bg: '#ffffff', fg: '#222222', size: [52, 84] }); cal.position.set(-0.55, 3.6, -3.78); hall.add(cal);
   const tb = new THREE.Group(); tb.position.set(0.3, 0, -2.6); hall.add(tb); box(5.2, 0.1, 1.1, '#f4f1e8', 0, 0.95, 0, tb); for (const x of [-2.4, 2.4]) box(0.1, 0.9, 0.9, '#8a5a34', x, 0.45, 0, tb);
   const cardTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fffbe6'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#2f6fb5'; g.lineWidth = 3; for (let i = 0; i <= 5; i++) { g.beginPath(); g.moveTo(8 + i * 22.4, 8); g.lineTo(8 + i * 22.4, 120); g.stroke(); g.beginPath(); g.moveTo(8, 8 + i * 22.4); g.lineTo(120, 8 + i * 22.4); g.stroke(); } const r = rng(3); g.fillStyle = '#e63946'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(19 + Math.floor(r() * 5) * 22.4, 19 + Math.floor(r() * 5) * 22.4, 8, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -288,9 +288,9 @@ const KB = [1.3, 75];
 const HOOK_CAM = [[1.05, 0.95, 71.6], [1.1, 0.95, 71.85], [1.25, 1.12, 75], [1.25, 1.12, 75]];
 const HOOK_SQ = [-0.1, 0.62, 1.22];
 function farScooter(t) { scooterAt(scooter, -1.1 + Math.sin(t * 2.2) * 0.5, YR, 101 + Math.sin(t * 1.3) * 0.6, Math.sin(t * 2.2 + 1.2) * 0.4); scooterLights(scooter, t, 1, true); dogOnDeck(biscuit, scooter, t); }
-function hookKai(lt, amp = 1.5) {
+function hookKai(lt, amp = 1.5, until) {
   place(kai, KB[0], YR, KB[1], PI, KID); jealous(kai, 1); crossArms(kai); kai.headG.rotation.y = 0.35; kai.headG.rotation.z = Math.sin(lt * 2.4) * 0.04;
-  sq(kai, lt, HOOK_SQ, amp, { s: 1.0, kind: 'big', text: 'SQUEAK!', stack: false });
+  sq(kai, lt, HOOK_SQ, amp, { s: 1.0, kind: 'big', text: 'SQUEAK!', stack: false, until });
   farScooter(lt);
 }
 
@@ -326,12 +326,12 @@ const SHOTS = [
   // 1a. HOOK: Kai's lime sneakers squeak (big pops) while Biscuit zooms off on his scooter behind him
   { s: 0, e: 1.5, f(lt, u, t) { setTOD('day', V([1, 0, 76])); hookKai(lt); cam(...HOOK_CAM, u, 50); } },
   // 1b. crane up: a jealous street, squeaks popping everywhere
-  { s: 1.5, e: 2.46, f(lt, u, t) { setTOD('day', V([1, 0, 76])); hookKai(t); crowdStreet(t, 70, 96);
-    [[2, 1.62], [4, 1.86], [7, 2.1]].forEach(([i, T]) => { const k = crowd[i]; jealous(k, i % 2 ? 1 : -1); sq(k, t, [T], 1, { s: 0.6, dy: -60 }); });
+  { s: 1.5, e: 2.46, f(lt, u, t) { setTOD('day', V([1, 0, 76])); hookKai(t, 1.5, 1.5); crowdStreet(t, 70, 96);
+    [[2, 1.62], [4, 1.86], [7, 2.1]].forEach(([i, T]) => { const k = crowd[i]; jealous(k, i % 2 ? 1 : -1); sq(k, t, [T], 1, { s: 0.6, dy: -60, above: true }); });
     cam(HOOK_CAM[0], [-0.4, 4.6, 66.5], HOOK_CAM[2], [0.6, 1.0, 80], ease(u), 50); } },
   // 2a. "See the baker?"
   { s: 2.46, e: 3.36, f(lt, u, t) { setTOD('day', V([5, 0, 52])); bakeSet.visible = true; bakerScene(t, 0);
-    cam([0.2, 2.1, 51.0], [0.6, 2.1, 51.15], [6.2, 2.45, 52], [6.2, 2.45, 52], u, 50); } },
+    cam([0.2, 2.6, 51.0], [0.6, 2.6, 51.15], [6.2, 1.9, 52], [6.2, 1.9, 52], u, 50); } },
   // 2b. "A new bakery opened across the street": whip from the baker to the new shop and its queue
   { s: 3.36, e: 4.95, f(lt, u, t) { setTOD('day', V([0, 0, 52])); bakeSet.visible = true; bakerScene(t, 1);
     const k = easeInOutBack(seg(lt, 0.08, 0.6), 1.3); WHIP = Math.max(0, Math.sin(seg(lt, 0.08, 0.6) * PI)) * 70 * (seg(lt, 0.08, 0.6) < 1 ? 1 : 0);
@@ -350,7 +350,7 @@ const SHOTS = [
     cam([1.9, 1.2, 82.0], [2.0, 1.2, 82.2], [5.3, 1.45, 84.4], [5.3, 1.45, 84.4], u, 52); } },
   // 4a. bingo hall: Grandma and her lookalike sister; the sister hoists the trophy
   { s: 9.22, e: 10.9, f(lt, u, t) { bingoScene(t);
-    cam([400.1, 2.5, 5.6], [400.1, 2.4, 5.0], [400.1, 2.4, -1.6], [400.1, 2.3, -1.6], u, 50); } },
+    cam([400.1, 2.05, 5.6], [400.1, 2.0, 5.1], [400.1, 1.25, -1.6], [400.1, 1.2, -1.6], u, 58); } },
   // 4b. "to her own sister": same face, one trophy
   { s: 10.9, e: 11.66, f(lt, u, t) { bingoScene(t);
     cam([400.0, 2.0, 3.5], [400.0, 2.0, 3.3], [400.0, 1.75, -1.0], [400.0, 1.75, -1.0], u, 40); } },
@@ -363,7 +363,7 @@ const SHOTS = [
     cam([-198.7, 1.75, 4.2], [-198.6, 1.75, 4.5], [-199.3, 1.75, -0.5], [-199.3, 1.75, -0.5], u, 50); } },
   // 5b. "every time the next town gets a bigger Christmas tree": two trees, one hill
   { s: 15.9, e: 18.52, f(lt, u, t) { mayorScene(t);
-    cam([-199.6, 1.9, 9.0], [-199.6, 2.0, 15.0], [-199.3, 3.0, -10], [-199.2, 8.5, -20], ease(u), 56); } },
+    DOF = 0.45; cam([-199.7, 1.55, 6.5], [-199.6, 1.6, 8.5], [-199.3, 1.42, 0], [-199.3, 1.5, 0], ease(u), 56); } },
   // 6a. "Everybody squeaks."
   { s: 18.52, e: 19.45, f(lt, u, t) { setTOD('day', V([0, 0, 52])); crowdStreet(t, 34, 76); watchers(t, 42, 70, 0, 56, 0, { n: 14 });
     [[0, 18.56], [3, 18.7], [5, 18.84], [16, 18.98], [9, 19.12], [21, 19.26], [12, 18.62], [24, 19.05]].forEach(([i, T], j) => { const k = crowd[i]; if (!k.g.visible) return; jealous(k, j % 2 ? 1 : -1); sq(k, t, [T], 1, { s: 0.55, dy: -50, dx: j % 2 ? 40 : -40 }); });
@@ -381,11 +381,15 @@ const SHOTS = [
   { s: 22.2, e: 24.63, f(lt, u, t) { streetA(t); leoIntro(t, lt, 3);
     cam([-0.85, 0.45, 57.6], [-0.9, 0.5, 57.9], [-1.0, 0.95, 60], [-1.0, 0.95, 60], u, 56); } },
   // 7a. "Then my best friend Kai" rolls up
-  { s: 24.63, e: 26.0, f(lt, u, t) { streetA(t); kaiArrive(t);
-    cam([-2.8, 1.5, 56.4], [-2.6, 1.45, 56.8], [0.1, 1.05, 63.0], [0.2, 1.0, 62.5], u, 50); } },
+  { s: 24.63, e: 25.4, f(lt, u, t) { streetA(t); kaiArrive(t);
+    cam([-2.8, 1.5, 56.4], [-2.7, 1.48, 56.6], [0.1, 1.05, 63.0], [0.15, 1.03, 62.8], u, 50); } },
+  // 7a2. hero tracking shot on the word "Kai": low, just ahead of the rolling scooter
+  { s: 25.4, e: 26.0, f(lt, u, t) { streetA(t); kaiArrive(t);
+    const z = lerp(80, KAI_STOP[1], 1 - Math.pow(1 - seg(t, 24.7, 26.0), 2.4)), z0 = lerp(64.3, KAI_STOP[1], 0.6);
+    cam([KAI_STOP[0] + 1.25, 0.75, z0 - 3.1 + (z - z0) * 0.55], [KAI_STOP[0] + 1.25, 0.75, z0 - 3.1 + (z - z0) * 0.55], [KAI_STOP[0], 1.12, z], [KAI_STOP[0], 1.12, z], u, 50); } },
   // 7b. "got a golden scooter." hero close-up
   { s: 26.0, e: 26.68, f(lt, u, t) { streetA(t); kaiArrive(t);
-    cam([3.2, 0.75, 59.0], [3.4, 0.85, 60.6], [0.9, 0.7, 61.3], [0.9, 0.72, 61.4], u, 48); } },
+    cam([3.9, 0.9, 58.6], [4.1, 1.0, 60.4], [0.9, 0.85, 61.3], [0.9, 0.87, 61.4], u, 48); } },
   // 7c. "With lights."
   { s: 26.68, e: 27.3, f(lt, u, t) { streetA(t); kaiArrive(t);
     cam([0.6, 0.9, 58.1], [0.65, 0.92, 58.3], [0.9, 0.95, 61.4], [0.9, 0.97, 61.4], u, 50); } },
@@ -411,7 +415,7 @@ const SHOTS = [
   // 9c. "Inside, I was screaming." thought bubble
   { s: 35.16, e: 36.8, f(lt, u, t) { ringOfFaces(t, 99); leo.headG.rotation.x = 0; leo.setExpr('grin'); leo.headG.rotation.z = Math.sin(t * 40) * 0.02 * seg(lt, 0.2, 0.5);
     BUBBLE = easeOutBack(seg(lt, 0.02, 0.3), 1.8);
-    cam([LA[0] + 0.15, 1.85, LA[1] - 3.8], [LA[0] + 0.15, 1.85, LA[1] - 4.1], [LA[0] + 0.15, 1.75, LA[1]], [LA[0] + 0.15, 1.75, LA[1]], u, 50, 0.012 * seg(lt, 0.1, 0.4), t); } },
+    cam([LA[0] + 0.15, 1.85, LA[1] - 3.8], [LA[0] + 0.15, 1.85, LA[1] - 4.1], [LA[0] + 0.15, 1.45, LA[1]], [LA[0] + 0.15, 1.45, LA[1]], u, 50, 0.012 * seg(lt, 0.1, 0.4), t); } },
   // 10. "Kai let me ride it. I said, 'It's okay, I guess.'"
   { s: 36.8, e: 39.65, f(lt, u, t) { const z = rideZ(t); streetA(t, { turn: 1, noLeo: true }); leoRide(t, lt);
     cam([-2.4, 1.45, z + 3.2], [-2.2, 1.45, z + 3.0], [0.4, 1.05, z], [0.4, 1.05, z], 0, 50); } },
@@ -520,7 +524,7 @@ function mailScene(t) {
   crowdStreet(t, 60, 78); clearNear(5, 86, 6);
 }
 function bingoScene(t) {
-  setTOD('interior', V([400, 0, 0])); hallLight.intensity = 34; DOF = 0.3; /* keep the BINGO sign and calendar readable */ hall.visible = true; hall.userData.cage.rotation.y = t * 2;
+  setTOD('interior', V([400, 0, 0])); hallLight.intensity = 34; DOF = 0.3; /* keep the BINGO sign and calendar readable */ hall.visible = true; hall.userData.cage.rotation.y = t * 2; hall.userData.signG.position.y = t < 10.9 ? -0.7 : 0; // the wide shot drops the sign so heads can sit higher
   const lt = t - 9.22;
   place(sister, 400.55, 0.02, -1.0, -0.12); sister.setExpr(lt > 1.4 ? 'happy' : 'smile');
   const lift = easeInOutBack(seg(lt, 1.15, 1.75), 1.5); sister.armR.rotation.set(0, 0, lerp(0.3, 2.75, lift) + Math.sin(t * 6) * 0.06 * lift); sister.hold(trophy, 'R'); trophy.position.set(0, -0.06, 0); trophy.rotation.set(0, 0, -lerp(0.3, 2.75, lift) - Math.sin(t * 6) * 0.06 * lift);
@@ -537,7 +541,7 @@ function mayorScene(t) {
   place(mayor, -199.2, 0.0, 0.0, 0.25);
   if (t < 15.9) { jealous(mayor, -1); mayor.headG.rotation.y = 0.2; mayor.armL.rotation.set(0, 0, -0.2); }
   else { jealous(mayor, -1); const turn = easeInOutBack(seg(t, 15.95, 16.3)); mayor.g.rotation.y = lerp(0.25, PI - 0.5, turn); mayor.headG.rotation.y = -0.3 * turn; if (t > 17.3) fist(mayor, t); }
-  sq(mayor, t, [14.92, 16.35, 17.08], 1.15, { s: 0.85, dy: -70 });
+  sq(mayor, t, [14.92, 16.35, 17.08], 1.15, { s: 0.85, dy: -70, stack: false });
 }
 function streetA(t, o = {}) {
   setTOD('day', V([0, 0, 60]));
@@ -642,7 +646,7 @@ function ending(t, lt, part) {
     const e = easeInOutBack(k, 1.0); dogAt(biscuit, lerp(c0[0], _v.x, e), lerp(c0[1], _v.y, k) + Math.sin(k * PI) * 0.75 - (k < 0.2 ? 0.08 * Math.sin(k / 0.2 * PI) : 0), lerp(c0[2], _v.z, e), lerpA(PI / 2, 0, ease(k * 1.6)), lerp(1.15, 1.0, k));
     biscuit.legs.forEach((l, i) => l.rotation.x = i < 2 ? -0.9 * Math.sin(k * PI) : 0.8 * Math.sin(k * PI)); biscuit.tongue.visible = true; }
   else if (t < 63.3) { dogOnDeck(biscuit, scooter, t); if (t < 61.3) biscuit.body.scale.set(1 + 0.2 * settle(t - 60.92, 16, 7), 1 - 0.25 * settle(t - 60.92, 16, 7), 1); }
-  if (t > 61.56) { honk(scooter, t, [61.98, 62.35, 62.72], { s: 0.6, dx: 60 }); for (let i = 0; i < 3; i++) puff(0.7, 0.2, sz - 0.6, (t - 61.6 - i * 0.18) % 0.55, 0.35, 0xe8e0d0, 3, 0.55); }
+  if (t > 61.56) { honk(scooter, t, [61.98, 62.35, 62.72], { s: 0.6, dx: 60, until: 63.17 }); for (let i = 0; i < 3; i++) puff(0.7, 0.2, sz - 0.6, (t - 61.6 - i * 0.18) % 0.55, 0.35, 0xe8e0d0, 3, 0.55); }
   // Leo and Kai
   if (part <= 2) {
     place(leo, -0.15, YR, 75.0, PI / 2, KID); place(kai, KB[0], YR, KB[1], -PI / 2, KID);
