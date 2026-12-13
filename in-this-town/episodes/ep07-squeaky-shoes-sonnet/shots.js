@@ -45,7 +45,16 @@ const faceTo = (c, x, z) => Math.atan2(x - c.g.position.x, z - c.g.position.z);
 const POPS = [];
 const _pv = new THREE.Vector3();
 function scr(x, y, z) { _pv.set(x, y, z).project(camera); return _pv.z > 1 ? null : [(_pv.x * 0.5 + 0.5) * W, (-_pv.y * 0.5 + 0.5) * H]; }
-const DRAWN = [], SLOTS = new Map();
+const DRAWN = [];
+// every pop's slot is fixed at load from the SQT / HK lists alone (first slot not used by any pop live at its spawn), so a frame's layout depends only on t
+const SLOTIDX = {}, SLOTRANK = {};
+(function () {
+  const L = [], life = k => 0.62 + 0.18 * Math.min(k, 2.5);
+  SQT.forEach((e, ei) => { if (e.w === 'crowd') for (let i = 0; i < e.n; i++) L.push({ id: 'S' + ei + '_' + i, ts: e.t + i * e.d, life: life(e.k) }); else L.push({ id: 'S' + ei, ts: e.t, life: life(e.k) }); });
+  HK.forEach((e, hi) => L.push({ id: 'H' + hi, ts: e.h, life: life(e.k) }));
+  L.sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1));
+  L.forEach((q, i) => { const used = new Set(); for (let j = 0; j < i; j++) if (L[j].ts + L[j].life > q.ts) used.add(SLOTIDX[L[j].id]); let n = 0; while (used.has(n)) n++; SLOTIDX[q.id] = n; SLOTRANK[q.id] = i; });
+})();
 const SLOTCAND = [[0, 0], [-1.45, 0], [1.45, 0], [-2.9, 0], [2.9, 0], [0, -0.6], [0, 0.6], [-1.45, -0.6], [-1.45, 0.6], [1.45, 0.6], [1.45, -0.6]];
 function drawPop(p) {
   const head = scr(p.x, p.y + p.h, p.z), foot = scr(p.x, p.y + 0.2, p.z);
@@ -55,15 +64,14 @@ function drawPop(p) {
   const a = p.age, sizePx = clamp(74 * Math.pow(p.k, 0.5), 40, 128);
   const sc = Math.max(0.01, easeOutBack(a / 0.17, 2.4)); const fade = a > p.life - 0.14 ? clamp((p.life - a) / 0.14) : 1;
   const fs = sizePx * sc; ctx.save(); ctx.font = `900 ${fs}px Inter`; const mw = ctx.measureText(p.text).width;
-  const x0 = clamp(sx, mw / 2 + 24, W - mw / 2 - 24);
+  // layout uses the pop's FULL size (scale 1), so a pop that is still growing already reserves its final box
+  ctx.font = `900 ${sizePx}px Inter`; const mwF = ctx.measureText(p.text).width; ctx.font = `900 ${fs}px Inter`;
   const rot = POPS.length > 1 ? 0 : Math.sin(a * 38) * 0.09 * (1 - a) + p.side * 0.07; // stacked pops never rotate
-  const padV = 0.3 * fs + mw * Math.abs(Math.sin(rot)), padH = 8 + fs * Math.abs(Math.sin(rot));
-  const yAt = (dy, dx) => [clamp(x0 + dx * mw, mw / 2 + 24, W - mw / 2 - 24), clamp(sy - a * 28 + dy * fs, H * 0.075 + fs / 2, H * 0.545 - fs / 2)];
-  const hit = (xy) => DRAWN.some(r => Math.abs(r[0] - xy[0]) < (r[2] + mw) / 2 + padH && Math.abs(r[1] - xy[1]) < (r[3] + fs) / 2 + padV);
-  // the slot is chosen once, when the pop first appears, then kept (no per-frame re-solving)
-  const key = p.cid + p.text + Math.round(p.ts * 100); let slot = SLOTS.get(key);
-  if (!slot) { for (const sl of SLOTCAND) if (!hit(yAt(sl[0], sl[1]))) { slot = sl; break; } if (!slot) { ctx.restore(); return; } SLOTS.set(key, slot); }
-  const [x, y] = yAt(slot[0], slot[1]); DRAWN.push([x, y, mw, fs]);
+  const padV = 0.3 * sizePx + mwF * Math.abs(Math.sin(rot)), padH = 8 + sizePx * Math.abs(Math.sin(rot));
+  const sl = SLOTCAND[p.slot]; if (!sl) { ctx.restore(); return; }
+  const x = clamp(sx + sl[1] * mwF, mwF / 2 + 24, W - mwF / 2 - 24), y = clamp(sy - a * 28 + sl[0] * sizePx, H * 0.075 + sizePx / 2, H * 0.545 - sizePx / 2);
+  if (DRAWN.some(r => Math.abs(r[0] - x) < (r[2] + mwF) / 2 + padH && Math.abs(r[1] - y) < (r[3] + sizePx) / 2 + padV)) { ctx.restore(); return; }
+  DRAWN.push([x, y, mwF, sizePx]);
   ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha = fade;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   ctx.lineWidth = fs * 0.2; ctx.strokeStyle = '#102000'; ctx.strokeText(p.text, 0, 0);
@@ -73,7 +81,7 @@ function drawPop(p) {
 let FLASH = 0, REDV = 0;
 function postDraw(t) {
   camera.updateMatrixWorld();
-  DRAWN.length = 0; POPS.sort((a, b) => b.age - a.age); for (const p of POPS.slice(0, 6)) { p.ts = t - p.age; drawPop(p); }
+  DRAWN.length = 0; POPS.sort((a, b) => SLOTRANK[a.id] - SLOTRANK[b.id]); for (const p of POPS.slice(0, 6)) { p.slot = SLOTIDX[p.id]; drawPop(p); }
   if (REDV > 0) { const g = ctx.createRadialGradient(W / 2, H * 0.45, H * 0.15, W / 2, H * 0.45, H * 0.7); g.addColorStop(0, `rgba(255,30,30,${0.05 * REDV})`); g.addColorStop(1, `rgba(200,0,0,${0.5 * REDV})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); }
 }
@@ -90,11 +98,11 @@ function sqk(c, age, k = 1, o = {}) {
   squash(c, age - 0.26, 0.22 * Math.min(k, 2));
   puff(p.x, by + 0.12 * sc, p.z, age, 0.3 * sc * (0.7 + 0.5 * k), 0x9be35a, 3, 0.45);
   ring(p.x, by + 0.08 * sc, p.z, age, 0.4 * sc * (0.6 + 0.5 * k), 0.4);
-  POPS.push({ cid: c.g.id, x: p.x, y: by, z: p.z, h: 2.55 * sc, age, k, life: 0.5 + 0.18 * Math.min(k, 2.5), side: o.side || (c.g.id % 2 ? 1 : -1), text: o.text || 'SQUEAK', col: SQCOL });
+  POPS.push({ id: o.id, cid: c.g.id, x: p.x, y: by, z: p.z, h: 2.55 * sc, age, k, life: 0.5 + 0.18 * Math.min(k, 2.5), side: o.side || (c.g.id % 2 ? 1 : -1), text: o.text || 'SQUEAK', col: SQCOL });
 }
-function sqt(c, who, t, kk = 1) { for (const e of SQT) if (e.w === who) sqk(c, t - e.t, e.k * kk); }
-function sqCrowd(list, t) { for (const e of SQT) if (e.w === 'crowd') for (let i = 0; i < Math.min(e.n, list.length); i++) { const a = t - (e.t + i * e.d); if (a >= 0 && a < 0.9 && list[i].g.visible) sqk(list[i], a, e.k, { side: i % 2 ? 1 : -1 }); } }
-function hkq(c, who, hk) { for (const e of HK) if (e.w === who) sqk(c, hk - e.h, e.k, { side: who === 'kai' ? -1 : 1 }); }
+function sqt(c, who, t, kk = 1) { SQT.forEach((e, ei) => { if (e.w === who) sqk(c, t - e.t, e.k * kk, { id: 'S' + ei }); }); }
+function sqCrowd(list, t) { SQT.forEach((e, ei) => { if (e.w === 'crowd') for (let i = 0; i < Math.min(e.n, list.length); i++) { const a = t - (e.t + i * e.d); if (a >= 0 && a < 0.9 && list[i].g.visible) sqk(list[i], a, e.k, { side: i % 2 ? 1 : -1, id: 'S' + ei + '_' + i }); } }); }
+function hkq(c, who, hk) { HK.forEach((e, hi) => { if (e.w === who) sqk(c, hk - e.h, e.k, { side: who === 'kai' ? -1 : 1, id: 'H' + hi }); }); }
 
 // ===== footwear: shoes / socks / bare feet =====
 function addFeet(c) {
@@ -306,7 +314,7 @@ const SHOTS = [
   { s: 16.3, e: 18.52, f(lt, u, t) { setTOD('day', V([MX, 0, 12])); mayorStage.visible = true;
     const g = easeOutBack(clamp((lt - 0.55) / 0.9), 1.6); bigTree.scale.setScalar(Math.max(0.05, g)); const k = easeInOutBack(clamp(lt / 1.2), 1.1);
     camK([MX + 0.9, 1.5, 0.4], [MX + 0.8, 1.9, -8.0], [MX + 1.6, 0.6, 9], [MX + 0.4, 3.0, 30], k, lerp(54, 60, k));
-    place(mayor, MX + 0.4, 0.03, 8.0, 0.0 + 0.2); mayor.setExpr(lt > 1.3 ? 'yell' : 'smug'); mayor.armR.rotation.z = lt > 1.3 ? 2.2 : 0.3; mayor.armL.rotation.z = lt > 1.3 ? -2.2 : -0.3; sqt(mayor, 'mayor', t); } },
+    place(mayor, MX + 0.4, 0.03, 8.0, lerp(0.2, Math.PI, ease(clamp((lt - 1.0) / 0.4)))); mayor.setExpr(lt > 1.3 ? 'yell' : 'smug'); mayor.armR.rotation.z = lt > 1.3 ? 2.2 : 0.3; mayor.armL.rotation.z = lt > 1.3 ? -2.2 : -0.3; sqt(mayor, 'mayor', t); } },
   // 11. everybody squeaks (wide street, crowd bobbing)
   { s: 18.52, e: 19.46, f(lt, u, t) { setTOD('day', V([0, 0, 100])); cam([-0.4, 2.8, 89.6], [0.6, 3.0, 88.6], [0, 1.0, 104], [0, 1.1, 105], u, 54);
     const cr = crowdFace(0, 12, 0, 101, 10, 9, 0, 80, 'nervous', t, 0.04); sqCrowd(cr, t); place(leo, -4.9, SWK, 97, Math.PI / 2 + 0.6, KID); leo.setExpr('deadpan'); } },
@@ -417,7 +425,7 @@ const SHOTS = [
   { s: 60.08, e: 61.5, f(lt, u, t) { setTOD('day', V([-1, 0, 101])); cam([1.4, 1.5, 95.6], [1.0, 1.5, 96.0], [-1.2, 1.0, 101.4], [-1.2, 1.0, 101.6], u, 54);
     scAt(-0.5, RDY, 101.9, 0, 1.15); scLights(scooter, t, lt > 0.6); const j = clamp((lt - 0.1) / 0.55); const jy = Math.sin(j * Math.PI) * 0.9;
     dogAt(biscuit, lerp(-2.0, -0.5, easeOutBack(j, 0.6)), RDY + jy + 0.3 * ease(j), lerp(100.9, 101.8, j), lerp(0.9, 0, ease(j)), 0.8); dogIdle(biscuit, t, 2); biscuit.userData.tongue.visible = true; if (j > 0.5) dogRear(biscuit, 0.55 * ease((j - 0.5) * 2)); if (j >= 1) { biscuit.userData.legs[0].rotation.x = -1.5; biscuit.userData.legs[1].rotation.x = -1.5; }
-    place(leo, -2.3, RDY, 103.0, Math.PI / 2 - 0.1, KID); leo.setExpr('shock'); place(kai, -1.0, RDY, 104.8, Math.PI, KID); kai.setExpr('shock'); armsUp(kai, t, 0.3); } },
+    place(leo, -2.3, RDY, 103.0, Math.PI / 2 - 0.1, KID); leo.setExpr('shock'); place(kai, -1.7, RDY, 104.2, Math.PI, KID); kai.setExpr('shock'); armsUp(kai, t, 0.3); } },
   // 39. zooms off, honking, lights flashing (follow cam, accelerating)
   { s: 61.5, e: 63.17, f(lt, u, t) { setTOD('day', V([0, 0, 112])); const z0 = 101.9 + 1.0 * lt + 7.5 * lt * lt;
     camK([-2.8, 1.7, 94.6 + (z0 - 101.9) * 0.8], [-2.8, 1.7, 94.6 + (z0 - 101.9) * 0.8], [-0.3, 1.0, z0 + 1.6], [-0.3, 1.0, z0 + 1.6], 0, 52);

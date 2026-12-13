@@ -32,3 +32,10 @@ New lessons:
 - Overlay pops: keep a per-pop slot chosen once (key by owner + spawn time), pad overlap boxes vertically by about 0.3 of the font size, and don't rotate stacked pops.
 - The 9:16 view is only about +-16 degrees wide: compute the angle from the camera to each person (atan2(dx, dz)) before placing them; anyone beyond about 13 degrees off the look direction is cut by the edge or a punch zoom.
 - A hero character's colour must differ from the hero prop (gold dog vs gold scooter blended together).
+
+## Review round 3 fixes (reviewer 7.5/10)
+- Pop layout is now fully deterministic: at load, every pop from SQT (crowd members individually) and HK is sorted by spawn time and given the first slot index not used by any pop live at its spawn (SLOTIDX/SLOTRANK). drawPop maps the slot to an offset, and sizes and tests every box at FULL size (scale 1) plus padding, so growing pops already reserve their final box; a pop that would still hit an earlier one is skipped. No memory between frames: layout depends only on t, and frame 0 / 66.46 show the same pops in the same places. Stills checked at 0, 2.0, 2.3, 2.6, 13.5, 45.5, 64.0, 66.25, 66.46.
+- Kai moved to (-1.7, 104.2) at 60.5 to 61.4 so he is visible beside the hopping Biscuit and Leo.
+- Mayor turns to face the camera on his 17.6 squeak (his back was to us).
+- Not done: blurry Kai on the left at 62.0 to 62.5 (follow-cam shot).
+Lesson: sizing overlay layout from the animated (growing) size lets new pops pick slots that later collide; always lay out at final size, and derive slots from spawn data, not from drawn history.
