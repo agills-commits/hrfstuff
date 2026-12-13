@@ -1,0 +1,22 @@
+start  len   line
+ 0.00  3.14  In this town, if you're on the naughty list, snow only falls on you.
+ 3.32  4.12  See this guy? Told his mom he brushed his teeth. Now he shovels his own head.
+ 7.61  3.65  Mrs. Pell cut in line at the bakery. She's been a snowman since Tuesday.
+11.44  4.74  But there's one rule. Never lie to the elf in the square. That's not a blizzard. That's the whole sky.
+16.36  2.79  My name is Max, and I've never seen a single snowflake.
+19.33  3.11  Everyone thinks I'm perfect. Truth is, I've just never been caught.
+22.63  2.41  My little sister Ruby? She's basically an igloo.
+25.22  3.24  Then, three days before Christmas, the elf asked me one question.
+28.64  1.51  "Max, have you been good this year?"
+30.33  1.96  And I said yes. Which was mostly true.
+32.48  0.62  Mostly.
+33.28  3.69  The first flake hit my nose. Then my hat. Then the whole sky fell on me.
+37.15  5.08  By dinner, I was a hill. By bedtime, the whole street was buried and the snowplows were honking at me.
+42.40  3.56  Ruby didn't laugh. She dug a tunnel to my face and handed me cocoa.
+46.15  2.15  There was only one way out. Actually be good.
+48.48  3.35  So I shoveled every driveway on the street. In my own blizzard.
+52.01  3.67  I gave back the cookie I stole from Santa's plate. Last year's cookie.
+55.86  2.05  On Christmas Eve, the snow finally stopped.
+58.09  3.33  Ruby looked up. Her sky was clear too. Turns out cocoa counts.
+61.60  2.52  She smiled. Then she stuffed a snowball down my back.
+64.29  3.09  And the snow came right back. On her. Merry Christmas, Ruby.

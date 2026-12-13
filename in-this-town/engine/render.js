@@ -1,0 +1,43 @@
+// usage: EP=<episode> node engine/render.js video <out.mp4> [start] [dur]  |  ... stills <dir> t1 t2 ...
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), { spawn } = require('child_process');
+const FPS = 24; const ROOT = path.join(__dirname, '..'); const EP = process.env.EP;
+if (!EP) { console.error('set EP=<episode dir name>'); process.exit(1); }
+(async () => {
+  const [mode, outp, ...rest] = process.argv.slice(2);
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 720, height: 1280 } });
+  p.on('console', m => console.log('PAGE', m.text()));
+  p.on('pageerror', e => { console.log('PAGEERROR', e.message); process.exit(1); });
+  await p.route('http://local/**', r => {
+    if (new URL(r.request().url()).pathname === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: `const EP = '${EP}';\n` + ['engine/core.js', `episodes/${EP}/shots.js`, 'engine/footer.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') });
+    const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
+    const ext = path.extname(f); const ct = { '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm' }[ext] || 'text/html';
+    if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: 'nf' });
+    r.fulfill({ path: f, contentType: ct });
+  });
+  await p.goto('http://local/engine/index.html');
+  await p.waitForFunction(() => window.READY === true, null, { timeout: 180000 });
+  if (mode === 'stills') {
+    fs.mkdirSync(outp, { recursive: true });
+    for (const ts of rest) {
+      const t0 = Date.now();
+      const d = await p.evaluate(t => window.renderAt(t), parseFloat(ts));
+      fs.writeFileSync(path.join(outp, `t_${ts.padStart(5, '0')}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+      console.log('still', ts, Date.now() - t0, 'ms');
+    }
+  } else {
+    const start = parseFloat(rest[0] || '0'), dur = parseFloat(rest[1] || '60');
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-preset', 'medium', outp], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const n = Math.round(dur * FPS); const T0 = Date.now();
+    for (let i = 0; i < n; i++) {
+      const t = start + i / FPS;
+      const d = await p.evaluate(t => window.renderAt(t), t);
+      if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+      if (i % 120 === 0) console.log('frame', i, '/', n, ((Date.now() - T0) / 1000).toFixed(0) + 's');
+    }
+    ff.stdin.end(); await new Promise(r => ff.on('close', r));
+    console.log('done', ((Date.now() - T0) / 1000).toFixed(0) + 's');
+  }
+  await b.close();
+})();
