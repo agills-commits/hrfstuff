@@ -1,0 +1,41 @@
+# Daily run: In This World Videos
+
+The evening scheduled task follows this file. Owner's settings (Dec 13, 2026): **10 new videos per run**, **Sonnet builds every episode**, Opus does the final review, start 6 PM Central. Every rule below is the owner's.
+
+## Setup (first 2 minutes)
+1. Repo: agills-commits/hrfstuff, folder in-this-town/. Fetch and merge the latest `claude/adoring-dijkstra-0jzs5d` into your working branch first (it holds the newest engine), then work and push on the branch your session was given.
+2. Read engine/BUILD.md, engine/LESSONS.md (all of it), research/formats.md and this file. Read the repo memory notes.
+3. Read the Episode Bank doc (Claude Docs project 1069b786-9df4-47ad-bc3f-28d177ef077e, body node 0fe4c0a3-ad74) so no idea repeats.
+
+## 1. Research (about 10 minutes; Sundays: a deeper 30-minute dive)
+Quick web research on what kids' Roblox/Lego animation and "In my town / In this world" shorts are doing well this week: formats, hooks, topics, seasonal moments. Save notes to research/YYYY-MM-DD-trend-research.md. Never copy another creator's audio, characters, script or shots; take the format idea only.
+
+## 2. Ten ideas, ten scripts
+- Pick 10 original "In this town, <absurd rule>" ideas. Mix: everyday made weird, gross-out (kid-safe), spooky, holiday or seasonal, big spectacle, and at least one from research/formats.md when it fits. The first time a "moving town" idea is picked, build the reusable kit described there.
+- One kid narrator, one clear goal, rising stakes, a payoff twist, last frame loops to the first. Hook in second 1, rule by about 3 s. 55 to 68 s (about 200 to 230 words with this voice).
+- Sound words are sound effects: write them in brackets as their own sentence, [Hic.], [Achoo.]. The voice never says them.
+- Do not start a line with "So" (the voice says "Though").
+- Script review: an Opus sub-agent grades all 10 against the checklist in the Episode Bank and returns fixes; revise once.
+
+## 3. Build (Sonnet sub-agents, model "sonnet")
+- One Sonnet builder per episode (run up to 3 at a time). Each gets: the script, engine/BUILD.md, engine/LESSONS.md, a nearby finished episode to copy patterns from (episodes/ep07-squeaky-shoes-sonnet, ep04-shrinking-lies, ep06-sneeze-gravity), and these rules:
+  - Voice: `python3 engine/tts.py episodes/<ep>` with defaults only (the pilot voice: am_puck, pitch 1.19), then `python3 engine/words.py episodes/<ep>`. END = voice length plus about 0.5 s.
+  - Effects: use engine/fx.js for every pop-up word, teleport, impact and particle. Sounds get sound ripples plus a pop-up word, never a coloured cloud.
+  - Music: Track.theme (the channel's original theme), tense() for suspense. Sound effects from audiolib.
+  - Every sign spelled right and fully in frame; no named face in the caption band (58 to 72% down); nobody clips through furniture; no floating characters or props.
+  - `node engine/render.js check END` must print PROPS OK and FACES OK. Look at stills of every shot. No full render, no commit.
+- Episode folder name: epNN-short-name, continuing the numbering.
+
+## 4. Render and review
+- Render one at a time (CPU bound): `engine/make.sh <ep> <END>`. Commit and push after each render.
+- Final review by an Opus sub-agent per episode: frames from review_strips and ffmpeg, speech-to-text on the mix to confirm captions and that no sound word is spoken. PASS or FIX with timestamps. Up to 2 fix rounds via the same Sonnet builder, then re-render.
+- An episode that still fails after 2 fix rounds is shelved (note why in the Episode Bank), not delivered.
+
+## 5. Deliver each passing episode
+- Merge its NOTES.md "New lessons" into engine/LESSONS.md (short, deduplicated).
+- Episode Bank: add a row (Stage "Ready to post") and a section with the script, production note, caption and hashtags.
+- Send the mp4 to the owner with: a caption (a short hook question, no emojis), 3 to 5 hashtags always including #InThisWorld, and 5 ranked next-episode ideas.
+- Writing style for anything the owner reads: no lone em dashes.
+
+## 6. End of run
+Push everything. Send one push notification summarising how many videos passed, their titles, and any that were shelved. If usage runs out mid-run, commit what exists and note in research/DAILY-LOG.md where to resume; the next run finishes those first.
