@@ -119,7 +119,7 @@ function drivePose(c, t, sh) {
 }
 // hide passers-by standing in front of the action
 function clearNear(x, z, r) { for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - x, k.g.position.z - z) < r) k.g.visible = false; }
-const HOOK_CAM = [[2.0, 2.5, 43.2], [1.7, 2.6, 42.4], [5.4, 2.6, 40.2], [5.4, 2.8, 40.2]];
+const HOOK_CAM = [[2.0, 2.6, 43.4], [1.7, 2.7, 42.6], [5.4, 2.1, 40.2], [5.4, 2.3, 40.2]];
 function hookGuy(lt) {
   const c = shovelGuy; c.at(5.6, 0.16, 40, SIDE + 0.55); c.setExpr('strain'); shovelPose(c, lt, shovelA);
   storm(5.6, 40, lt, 1, 4.0, 160);
@@ -143,13 +143,13 @@ const DRIVE = [62, 64.5, 67, 69.5];   // driveway piles Max shovels, z positions
 const PUNCH = [6.78, 16.98, 24.44, 34.2, 38.08, 41.16, 45.2, 50.2, 55.02, 57.28, 60.62, 63.52, 65.7];
 const SHOTS = [
   // 1a. HOOK: a man shovelling snow off his own head under his own private blizzard
-  { s: 0, e: 1.5, f(lt, u, t) { setTOD('day', V([5, 0, 40])); hookGuy(lt); cam(HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[2], HOOK_CAM[3], u, 48); } },
+  { s: 0, e: 1.5, f(lt, u, t) { setTOD('day', V([5, 0, 40])); hookGuy(lt); cam(HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[2], HOOK_CAM[3], u, 54); } },
   // 1b. wide: sunny town, a few private storms
   { s: 1.5, e: 3.32, f(lt, u, t) { setTOD('day', V([0, 0, 50])); hookGuy(t); crowdStreet(t, 30, 100);
     const w = crowd[30]; walkLine(w, -5.0, 70, -5.0, 52, lt * 1.4, 0.16); w.setExpr('nervous'); storm(w.g.position.x, w.g.position.z, t, 0.9, 3.8);
     clearNear(5.6, 40, 3); cam([-1, 7, 57], [1.0, 3.4, 47.5], [4.5, 1.8, 41], [5.4, 1.9, 40], u, 50); } },
   // 2. "Told his mom he brushed his teeth. Now he shovels his own head."
-  { s: 3.32, e: 7.61, f(lt, u, t) { setTOD('day', V([5, 0, 40])); hookGuy(t); cam([1.2, 2.4, 44], [2.6, 2.3, 42.2], [5.4, 2.2, 40], [5.5, 2.6, 40], u, 46); } },
+  { s: 3.32, e: 7.61, f(lt, u, t) { setTOD('day', V([5, 0, 40])); hookGuy(t); cam([1.2, 2.6, 44], [2.6, 2.5, 42.2], [5.4, 1.6, 40], [5.5, 1.9, 40], u, 50); } },
   // 3. Mrs. Pell, snowman since Tuesday
   { s: 7.61, e: 11.44, f(lt, u, t) { setTOD('day', V([-5, 0, 52]));
     place(pell, -5.7, 0.25, 52, Math.PI / 2); pell.setExpr('yell'); pellShell.visible = true; pellShell.position.set(-5.7, 0.16, 52); pellShell.rotation.y = Math.PI / 2; bakery.visible = true;
@@ -261,6 +261,6 @@ const SHOTS = [
     if (lt < 0.5) { setTOD('night', V([5, 0, 73])); place(maxK, ...MAXH, SIDE, KID); maxK.setExpr('happy'); place(ruby, 5.75, 0.16, 73.9, SIDE + 0.3, SIS); ruby.setExpr('shock'); storm(5.75, 73.9, t, 1.0, 2.8, 240); mound(5.75, 0.16, 73.9, 0.75, 0.6);
       snow(3, 72, 3, 8, t, Math.round(900 * ease(lt / 0.5)), 5); FLASH = ease((lt - 0.25) / 0.25); cam([0.8, 3.4, 69.8], [3.0, 6.5, 71.5], [5.6, 1.4, 73.0], [5.6, 6, 73.0], lt / 0.5, 48); }
     else { const l2 = t - END; setTOD('day', V([5, 0, 40])); hookGuy(l2); FLASH = 1 - ease((lt - 0.5) / 0.25);
-      const k = 1 - ease((lt - 0.5) / 0.45); cam(HOOK_CAM[0], [HOOK_CAM[0][0] - 1.2 * k, HOOK_CAM[0][1] + 2.0 * k, HOOK_CAM[0][2] + 2.5 * k], HOOK_CAM[2], HOOK_CAM[2], 1, 48); } } },
+      const k = 1 - ease((lt - 0.5) / 0.45); cam(HOOK_CAM[0], [HOOK_CAM[0][0] - 1.2 * k, HOOK_CAM[0][1] + 2.0 * k, HOOK_CAM[0][2] + 2.5 * k], HOOK_CAM[2], HOOK_CAM[2], 1, 54); } } },
 ];
 const _shotF = SHOTS.map(s => s.f); SHOTS.forEach((s, i) => { s.f = (lt, u, t) => { FLASH = 0; pell.armL.visible = pell.armR.visible = true; _shotF[i](lt, u, t); }; });
