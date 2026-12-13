@@ -63,17 +63,19 @@ function room(cx, cz, w, d, h, floorMat, wallMat, sideMat, front = false) {
 // ---------- clip check: named characters vs solid furniture (logged as CLIP lines by `render.js check`) ----------
 // Register individual meshes (a seat, a table top, a wall), never a whole group: a group's box includes the air under a chair.
 const SOLIDS = [];
-function solid(name, m) { SOLIDS.push({ name, m, box: new THREE.Box3() }); return m; }
+// solids are tested as oriented boxes (point moved into the mesh's local space), so a rotated mesh does not get an inflated world box
+function solid(name, m) { SOLIDS.push({ name, m, box: new THREE.Box3(), inv: new THREE.Matrix4() }); return m; }
+const _lp = new THREE.Vector3();
 const _cp = new THREE.Vector3(); const CLIPSEEN = {};
 function shown(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 function clipCheck(t) {
   const live = SOLIDS.filter(s => shown(s.m));
-  for (const s of live) { s.m.updateMatrixWorld(true); s.box.setFromObject(s.m); s.box.expandByScalar(-0.025); }
+  for (const s of live) { s.m.updateMatrixWorld(true); const gm = s.m.geometry; if (!gm.boundingBox) gm.computeBoundingBox(); s.box.copy(gm.boundingBox); s.inv.copy(s.m.matrixWorld).invert(); const sc = new THREE.Vector3().setFromMatrixScale(s.m.matrixWorld); s.shr = 0.025; s.sc = sc; }
   for (const c of chars) { if (!c.name || !shown(c.g)) continue; c.g.updateMatrixWorld(true); let hit = null;
     c.g.traverse(m => { if (hit || !m.isMesh || !m.visible || m.isSprite || m.userData.noclip) return; const gm = m.geometry; if (!gm.boundingBox) gm.computeBoundingBox(); const b = gm.boundingBox;
       for (let i = 0; i < 5 && !hit; i++) for (let j = 0; j < 5 && !hit; j++) for (let k = 0; k < 5 && !hit; k++) {
         _cp.set(lerp(b.min.x, b.max.x, 0.1 + 0.2 * i), lerp(b.min.y, b.max.y, 0.1 + 0.2 * j), lerp(b.min.z, b.max.z, 0.1 + 0.2 * k)).applyMatrix4(m.matrixWorld);
-        for (const s of live) if (s.box.containsPoint(_cp)) { hit = s.name; break; } } });
+        for (const s of live) { _lp.copy(_cp).applyMatrix4(s.inv); const b2 = s.box, e = s.shr; if (_lp.x > b2.min.x + e / s.sc.x && _lp.x < b2.max.x - e / s.sc.x && _lp.y > b2.min.y + e / s.sc.y && _lp.y < b2.max.y - e / s.sc.y && _lp.z > b2.min.z + e / s.sc.z && _lp.z < b2.max.z - e / s.sc.z) { hit = s.name; break; } } } });
     if (hit) { const key = c.name + '|' + hit; if (!CLIPSEEN[key] || t - CLIPSEEN[key] > 0.3) console.log('CLIP', c.name, 'into', hit, 'at', t.toFixed(2)); CLIPSEEN[key] = t; } }
 }
 
