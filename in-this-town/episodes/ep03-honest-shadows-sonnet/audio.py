@@ -35,7 +35,7 @@ T.place(scramble(), 0.3, 0.4); T.place(whoosh(0.6, 400, 2200), 0.72, 0.5)      #
 T.place(thud(0.3), 2.25, 0.45); T.place(bleep(300, 0.18), 2.25, 0.25)          # GRRR! fist shake
 T.place(scramble(0.7), 6.1, 0.45); T.place(whoosh(0.7, 500, 2600), 6.74, 0.6)  # DJ shadow out the window (WHOOSH! 6.76)
 T.place(chime(2349, 0.9), 6.78, 0.25)
-T.place(burp(0.5, 80), 10.85, 0.6); T.place(pop(), 11.05, 0.5)                 # fruitcake gag (BLEH! 10.85), splat 11.05
+T.place(burp(0.5, 80), 10.85, 0.4); T.place(pop(), 11.05, 0.5)                 # fruitcake gag (BLEH! 10.85), splat 11.05
 T.place(horn(0.25, 300), 12.9, 0.25)                                           # door creak-ish honk
 T.place(pop(), 14.3, 0.8); T.place(pop(), 14.38, 0.5); T.place(chime(1760, 0.6), 14.36, 0.3)   # BOING! shadows jump early
 T.place(trombone(233, 196, 0.6), 15.5, 0.35); T.place(chime(2093, 0.9), 15.56, 0.3)           # guests late, TA-DA!

@@ -15,7 +15,7 @@ const ph = (t, a, b) => clamp((t - a) / (b - a));   // 0..1 progress of t betwee
 function addSkirt(c, col) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.6, 0.5, 18), mat(col)); s.position.y = -0.12; s.castShadow = true; c.hips.add(s); }
 function addHeadphones(c) { const m = mat('#222'); const b = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.04, 6, 20, Math.PI), m); b.position.y = 0.12; c.headG.add(b); for (const s of [-1, 1]) box(0.12, 0.24, 0.24, '#ff4d6d', s * 0.33, 0.06, 0, c.headG); }
 function addTie(c) { box(0.13, 0.5, 0.03, '#c0392b', 0, 0.5, 0.215, c.hips); box(0.3, 0.12, 0.03, '#ffffff', 0, 0.78, 0.212, c.hips); }
-function addWhistle(c) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), mat('#c0c4cc', { metalness: 0.7, roughness: 0.3 })); w.rotation.z = Math.PI / 2; w.position.set(0.08, 0.5, 0.24); c.hips.add(w); box(0.02, 0.36, 0.02, '#1d3557', 0, 0.68, 0.22, c.hips); }
+function addWhistle(c) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), mat('#c0c4cc', { metalness: 0.7, roughness: 0.3 })); w.rotation.z = Math.PI / 2; w.position.set(0.08, 0.5, 0.24); c.hips.add(w); c.whistle = w; box(0.02, 0.36, 0.02, '#1d3557', 0, 0.68, 0.22, c.hips); }
 
 // ---------- shadow puppets ----------
 const SHADOWS = [];
@@ -348,7 +348,7 @@ const SHOTS = [
   /* 2. "...whatever you're really thinking": a man waves, his wall shadow shakes a fist (low diagonal view along the wall) */
   { s: 1.5, e: 3.06, f(lt, u, t) { setTOD('morning', V([6, 0, 45.5])); setSun(V([6, 0, 45.5]), STREET_SUN); gwall.visible = true;
     place(waveGuy, 5.5, 0.16, 46.4, -Math.PI / 2 - 0.55); waveGuy.setExpr('grin'); wave(waveGuy, t);
-    place(neighbor, 5.3, 0.16, 44.6, -Math.PI / 2 + 0.6); neighbor.setExpr('smile'); wave(neighbor, t + 0.4, 'L');
+    place(neighbor, 5.3, 0.16, 44.6, -2.2); neighbor.setExpr('smile'); wave(neighbor, t + 0.4, 'R');
     const a = onWall(gen(), GWALL, 0.16, 46.4 - 0.7, -Math.PI / 2, 1.2); fist(a, t); a.armL.rotation.z = -0.5; a.headG.rotation.z = -0.15 + Math.sin(t * 14) * 0.05; shade(a, 0x5a5348);
     const b = onWall(gen(), GWALL, 0.16, 44.6 - 0.7, -Math.PI / 2, 1.2); copyPose(neighbor, b); shade(b, 0x5a5348);
     fx.pop(2.25, 'GRRR!', [GWALL - 0.3, 3.2, 45.7], { size: 0.85 }); fx.stars(2.25, [GWALL - 0.2, 2.2, 45.7], { size: 0.8, color: '#ff8a5c' });
@@ -442,7 +442,8 @@ const SHOTS = [
     place(coach, GX + 1.3, 0.02, 6.0, Math.PI); coach.setExpr('grin'); coach.armL.rotation.x = -1.1; coach.hold(clipboard, 'L'); clipboard.position.set(0, -0.05, 0.08); clipboard.rotation.set(1.1, 0, 0);
     coach.armR.rotation.z = lerp(0.2, 2.6, easeInOutBack(ph(t, 31.5, 32.0))) + Math.sin(t * 6) * 0.05; coach.headG.rotation.z = Math.sin(t * 2.5) * 0.06;
     const drop = lerp(3.0, 0, easeOutBack(ph(t, 33.4, 34.0), 2.0)); hangBall(t, drop); disco.rotation.z = settle(t - 34.0, 6, 2.5) * 0.25; if (t < 33.4) disco.visible = discoCord.visible = false;
-    fx.sound(31.5, 'TWEET!', coach, { size: 0.7, source: 'mouth' });
+    fx.ripples(31.5, coach, { source: 'mouth', size: 0.8, color: '#fff' }); fx.pop(31.5, 'TWEET!', G(0.1, 2.0, 6.0), { size: 0.7 });
+    if (t > 31.4 && t < 32.1) { coach.headG.add(coach.whistle); coach.whistle.position.set(0.0, -0.12, 0.3); } else { coach.hips.add(coach.whistle); coach.whistle.position.set(0.08, 0.5, 0.24); }
     fx.flash(34.0, G(BALL.x, BALL.y, BALL.z), { size: 2.2, color: '#fff7d0' }); fx.sparkles(34.0, G(BALL.x, BALL.y, BALL.z), { size: 2.0, color: '#ffffff', n: 28 }); fx.rings(34.0, G(BALL.x, BALL.y, BALL.z), { size: 2.2, color: '#d8e8ff', n: 3 }); fx.shake(34.0, 0.12, 0.4);
     if (t < 33.3) { cam(G(0.6, 1.0, 1.6), G(1.3, 1.1, 2.6), G(1.3, 1.9, 6.0), G(1.3, 1.9, 6.0), ph(t, 31.0, 33.3), 44); DOF = 0.35; }
     else cam(G(1.0, 2.0, 3.8), G(1.0, 2.0, 3.6), G(BALL.x, 6.35, BALL.z), G(BALL.x, 6.45, BALL.z), ph(t, 33.3, 34.72), 50); } },
@@ -471,7 +472,7 @@ const SHOTS = [
       else { const k = ph(t, 42.72, 43.88); s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base + k * 1.6, 1.45, KID); cartwheel(s, -k * Math.PI * 4); }
       shade(s, 0x231820); }
     const hp = [H.x, 0.1, H.z];
-    for (const bt of [40.3, 40.98, 41.66]) fx.pop(bt, 'BEEP!', [GX + J[0] + 0.5, 0.3, J[1] + 0.8], { size: 0.55, color: '#7de3ff' });
+    for (const bt of [40.3, 40.98, 41.66]) fx.pop(bt, 'BEEP!', [GX + J[0] - 2.6, 0.3, J[1] - 0.6], { size: 0.9, color: '#7de3ff' });
     fx.rings(42.75, [GX + J[0], 0.08, J[1]], { size: 1.3, color: '#ffe9a8', flat: true }); fx.pop(42.8, 'WHEE!', [GX + J[0], 0.3, J[1] - 1.2], { size: 0.7 });
     fx.sparkles(44.5, hp, { size: 1.6, color: PINK, n: 36, life: 1.3 }); fx.rings(44.5, hp, { size: 1.8, color: PINK, flat: true, n: 3 }); fx.screenFlash(44.5, { alpha: 0.35, color: '#ffd0ea' }); fx.shake(44.5, 0.1, 0.35);
     cam(C, [C[0] - 0.2, C[1] + 0.2, C[2] + 0.2], G(J[0] - 0.3, 0, J[1] + 0.3), G(J[0] - 0.8, 0, J[1] - 0.5), ease(ph(t, 42.9, 44.2)), 52); } },
@@ -507,6 +508,7 @@ const SHOTS = [
     place(june, GX + SNK.x + 1.25, lerp(-0.8, -0.42, ease(ph(t, 54.05, 54.4))), SNK.z - 0.3, -Math.PI / 2, KID); june.setExpr('nervous'); june.headG.rotation.x = 0.35 * ease(ph(t, 54.3, 54.8));
     const T = [SNK.x - 2.4, SNK.z - 0.3]; place(theo, GX + T[0], 0.02, T[1], Math.PI / 2, KID); theo.setExpr('smile'); theo.armL.rotation.set(0.3, 0, 0); theo.armR.rotation.set(0.3, 0, 0); theo.headG.rotation.z = Math.sin(t * 2) * 0.06;
     for (let j = 0; j < 5; j++) { const s = onGround(theoSh[j], GX + T[0], 0.045, T[1], t * 0.35 + j * Math.PI * 2 / 5, 0.95, KID); copyPose(theo, s); shade(s, 0x231820); }
+    gymFill.position.set(GX + T[0] - 1.0, 2.2, T[1] + 1.8); gymFill.intensity = 40;
     cam(G(SNK.x + 2.0, 2.0, SNK.z + 0.5), G(SNK.x + 1.9, 2.5, SNK.z + 0.4), G(T[0] + 0.3, 1.1, T[1]), G(T[0] - 0.3, 0.1, T[1]), ease(ph(t, 54.3, 55.4)), 50); } },
   /* 18. It was making the exact same heart (top-down) */
   { s: 55.79, e: 57.61, f(lt, u, t) { gymDance(SNK.x - 3, 3, SNK.z, 20); hangBall(t); discoSpots(t * 0.35);
