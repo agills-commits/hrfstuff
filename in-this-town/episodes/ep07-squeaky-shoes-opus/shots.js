@@ -226,7 +226,7 @@ const hallLight = new THREE.PointLight(0xffe2b0, 0, 16, 1.2); hallLight.position
 const room = new THREE.Group(); room.position.set(400, 0, 40); scene.add(room); makeInterior(400, 40, 12, 10);
 { box(12, 0.2, 10, '#c49a6c', 0, -0.08, 0, room, { sharp: true }); box(12, 6, 0.3, '#a8d8f0', 0, 3, -3.5, room, { sharp: true }); box(0.3, 6, 10, '#98cce6', -5, 3, 0, room, { sharp: true }); box(0.3, 6, 10, '#98cce6', 5, 3, 0, room, { sharp: true });
   box(12, 0.3, 0.32, '#ffffff', 0, 0.15, -3.36, room);
-  const bed = inst('bedDouble', 2.2); bed.position.set(1.6, 0.02, -2.2); room.add(bed); room.userData.bed = bed;
+  const bed = inst('bedDouble', 2.2); bed.position.set(0.9, 0.02, -2.2); room.add(bed); room.userData.bed = bed;
   const rug = inst('rugRound', 3.0); rug.position.set(0, 0.025, 0.2); room.add(rug);
   const lampT = inst('cabinetBedDrawerTable', 2.2); lampT.position.set(-0.4, 0.02, -2.9); room.add(lampT);
   const bear = inst('bear', 2.4); bear.position.set(-3.6, 0.02, -2.6); bear.rotation.y = 0.5; room.add(bear);
@@ -618,7 +618,7 @@ function bedroom(t, mode) {
   if (mode === 'socks') sq(leo, t, [47.74], 1.0, { s: 0.85 });
   else { sq(leo, t, [49.62, 49.95], 0.6, { s: 0.75 }); if (t > 49.4) leoToes.forEach((tg, i) => tg.rotation.x = Math.sin(t * 18 + i * 1.5) * 0.35); }
   // Biscuit on the bed, head tilting
-  room.userData.bed.updateMatrixWorld(true); dogAt(biscuit, 401.0, 0.62, 38.3, -0.35, 1.0); dogSit(biscuit); biscuit.head.rotation.z = Math.sin(t * 2.2) * 0.3;
+  room.userData.bed.updateMatrixWorld(true); dogAt(biscuit, 401.45, 0.57, 37.3, -0.35, 1.0); // paws on the mattress top (raycast 0.57) dogSit(biscuit); biscuit.head.rotation.z = Math.sin(t * 2.2) * 0.3;
 }
 // street B: Kai's spot; Leo walks up to tell the truth
 function streetB(t) { setTOD('day', V([0, 0, 75])); crowdStreet(t, 84, 110); }
