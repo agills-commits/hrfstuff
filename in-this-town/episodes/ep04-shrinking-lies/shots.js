@@ -288,7 +288,7 @@ const SHOTS = [
     place(customer, 0.4, 0.06, 104.4, Math.PI + 0.1, 0.95); customer.setExpr(lt > 1.0 ? 'shock' : 'smile'); customer.headG.rotation.x = 0.35;
     sales.forEach((c, i) => { const x = 0.0 + i * 0.22, z = 103.5 - (i % 2) * 0.15; const hop = Math.abs(Math.sin(t * 8 + i * 1.3)) * 0.06; place(c, x, 0.06 + hop, z, faceTo(x, z, 0.4, 104.4), 0.075); c.setExpr(i === 1 ? 'happy' : 'grin'); armsUp(c, t + i, 1.2);
       if (i === 0) { c.armR.rotation.set(-2.6, 0, 0.3); c.hold(flagProp, 'R'); flagProp.rotation.set(0, 0, 0); } });
-    if (lt < 1.0) cam([3.2, 2.3, 110.5], [2.6, 2.0, 108.5], [0, 2.1, 98], [0, 1.7, 99], lt / 1.0, 46);
+    if (lt < 1.0) cam([3.2, 2.05, 110.5], [2.6, 1.85, 108.5], [0, 2.15, 98], [0, 1.8, 99], lt / 1.0, 46);
     else cam([1.5, 0.3, 104.95], [1.4, 0.28, 104.85], [0.2, 0.2, 103.45], [0.2, 0.2, 103.45], (lt - 1.0) / 1.2, 44); } },
   // 5. "The mayor gives speeches with a microphone and a magnifying glass."
   { s: 9.61, e: 13.4, f(lt, u, t) { setTOD('day', V([6, 0, -6])); stage.visible = true;
@@ -417,7 +417,7 @@ const SHOTS = [
     place(mayor, ...MAYP, faceTo(MAYP[0], MAYP[2], SG[0], SG[2]), 0.3); mayor.setExpr('shock'); lookUp(mayor, clamp(s * 0.9, 0, 0.7)); mayor.hold(handMic, 'R'); handMic.rotation.set(Math.PI, 0, 0); mayor.armR.rotation.x = -0.4;
     gauge(gaugeA, SG[0] + 0.62, 0.03, SG[2] + 0.05, 0.15, s * 72, 21 + 6 * W.filter(x => lt >= x + 0.12).length, 0.9);
     blameCrowd(t, 0, SG); clearNear(SG[0], SG[2] + 3, 2.5);
-    const k = ease(clamp(lt / 4.2)), d = lerp(3.2, 5.5, k), ly = lerp(0.6, 1.15, k); cam([SG[0] + 0.46, ly + 0.25, SG[2] + d], [SG[0] + 0.46, ly + 0.25, SG[2] + d], [SG[0] + 0.46, ly, SG[2]], [SG[0] + 0.46, ly, SG[2]], 0, 48); } },
+    const k = ease(clamp(lt / 4.2)), d = lerp(3.2, 5.5, k), cy = s * HT * 0.85 + 0.05, ly = cy - 0.3; cam([SG[0] + 0.46, cy, SG[2] + d], [SG[0] + 0.46, cy, SG[2] + d], [SG[0] + 0.46, ly, SG[2]], [SG[0] + 0.46, ly, SG[2]], 0, 48); } },
   // 18a. "Every truth, I grew. Taller than Dev."
   { s: 55.2, e: 57.1, f(lt, u, t) { setTOD('day', V(PUMP)); const SG = [-0.3, 0.03, 13.5]; place(sam, ...SG, 0.1, sOf(51));
     const s = sizeAt(sam, lt, [[0.28, sOf(58), 0.4], [0.82, sOf(66), 0.4], [1.42, sOf(80), 0.45]], sOf(51)); goo.visible = true; sam.setExpr('happy'); sam.armL.rotation.z = -0.4;
@@ -437,8 +437,8 @@ const SHOTS = [
     const ky = ease(clamp((lt - 0.1) / 0.5)), LT = [-5.5, lerp(12.5, 18.5, ky), -18]; cam([10, 1.6, 20], [13, 1.5, 26.5], LT, LT, u, 52); } },
   // 19a. "Dev looked all the way up at me"
   { s: 59.9, e: 61.3, f(lt, u, t) { setTOD('day', V([0, 0, 16])); const SG = [-0.6, 0.03, 12.0]; place(sam, ...SG, 0.12, 13.5); goo.visible = true; sam.setExpr('smile'); sam.armL.rotation.z = -0.3; sam.armR.rotation.z = 0.3; lookUp(sam, -0.35);
-    const DP = [2.6, 0.03, 21.5]; place(dev, ...DP, faceTo(DP[0], DP[2], SG[0], SG[2]), 1); dev.setExpr('shock'); lookUp(dev, lerp(0.2, 0.75, ease(lt / 0.8))); stand.visible = false;
-    cam([5.2, 0.55, 33.0], [5.4, 0.5, 33.8], [0.6, 14.3, 13], [0.6, 14.8, 13], u, 60); } },
+    const DP = [5.06, 0.03, 30.36]; place(dev, ...DP, faceTo(DP[0], DP[2], SG[0], SG[2]), 1); dev.setExpr('shock'); lookUp(dev, lerp(0.2, 0.75, ease(lt / 0.8))); stand.visible = false;
+    cam([5.2, 0.25, 33.0], [5.25, 0.25, 33.25], [0.6, 14.3, 13], [0.6, 14.8, 13], u, 60); } },
   // 19b. "...and said, 'It's okay. I'm not even mad.'"
   { s: 61.3, e: 63.9, f(lt, u, t) { setTOD('day', V([2, 0, 20])); const SG = [-0.6, 0.03, 12.0]; place(sam, ...SG, 0.12, 13.5); goo.visible = true; stand.visible = false;
     const DP = [2.6, 0.03, 21.5]; place(dev, ...DP, faceTo(DP[0], DP[2], SG[0], SG[2]), 1); dev.setExpr('smile'); lookUp(dev, 0.7); dev.headG.rotation.z = Math.sin(t * 2.2) * 0.08;
