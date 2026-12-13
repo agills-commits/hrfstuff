@@ -1,5 +1,5 @@
 
-// ---------- engine frame loop (episode defines SHOTS, PUNCH, specials, optional frameReset/afterShot) ----------
+// ---------- engine frame loop (episode defines SHOTS, PUNCH, specials, optional frameReset/afterShot; engine/fx.js effects are driven from here) ----------
 const _hl = new THREE.Vector3();
 // soft vignette drawn over every frame (darkens corners ~18%, pulls the eye to the middle)
 const VIG = document.createElement('canvas'); VIG.width = W; VIG.height = H;
@@ -33,6 +33,7 @@ function faceCheck(t) {
 }
 function renderAt(t) {
   DOF = 1; GRADE = 1; FOCUS = null;
+  fx.begin(t);
   for (const c of chars) c.reset();
   for (const s of specials) s.visible = false;
   for (const p of puffs) p.visible = false; for (const r of rings) r.visible = false; for (const c of cans) { c.visible = false; c.scale.set(1, 1, 1); } for (const p of pigeons) p.visible = false;
@@ -47,12 +48,14 @@ function renderAt(t) {
     camera.position.x += (Math.sin(t * 0.83) + 0.5 * Math.sin(t * 1.91 + 2)) * a; camera.position.y += (Math.sin(t * 0.67 + 1) + 0.5 * Math.sin(t * 1.53)) * a * 0.7;
     _hl.copy(look); _hl.x += Math.sin(t * 0.71 + 3) * a * 0.8; _hl.y += Math.sin(t * 0.59 + 4) * a * 0.6; camera.lookAt(_hl); }
   if (typeof afterShot === 'function') afterShot(t);
+  fx.update(t); // engine/fx.js: screen shake, character squash, 3D effects (no-op when the episode calls no fx)
   if (INTERIORS.length) ground.visible = !inInterior(camera.position);
   propCheck(t); if (window.CHECKING) faceCheck(t);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   lookPost(); composer.render();
   ctx.filter = GRADE ? 'contrast(1.06) saturate(0.94) brightness(1.02)' : 'none'; ctx.drawImage(renderer.domElement, 0, 0); ctx.filter = 'none';
   ctx.drawImage(VIG, 0, 0);
+  fx.draw2d(ctx, t); // ripples, speed lines, pop-up words, screen flash
   if (typeof postDraw === 'function') postDraw(t);
   drawCaption(t);
   return out.toDataURL('image/jpeg', 0.9);

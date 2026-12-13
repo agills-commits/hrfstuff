@@ -435,7 +435,7 @@ const MOONSPOT = [MX + 0.6, MZ + 0.4];
 function moonMax(t, age) { moonLight(V([MX, 0, MZ])); moonSet.visible = true;
   place(max, MOONSPOT[0], mY(MOONSPOT[0], MOONSPOT[1]), MOONSPOT[1], 0.25, KID); bowPose(max, 1 - ease((age - 0.5) / 0.4), t); max.hold(trophy, 'R'); { const k = easeOutBack(clamp((age - 0.55) / 0.35), 1.4); max.armR.rotation.set(-1.4 * (1 - k), 0, 0.15 + 2.45 * k); trophy.rotation.set((1.4 - max.hips.rotation.x) * (1 - k), 0, -2.6 * k); }
   max.setExpr(age < 0.55 ? 'shock' : 'deadpan'); if (age > 0.9) { max.headG.rotation.y = Math.sin((age - 0.9) * 3) * 0.35; } sparkle(t, 0.6); appear(max, age, KID);
-  cam([MOONSPOT[0] - 0.5, 0.8, MOONSPOT[1] + 4.9], [MOONSPOT[0] - 0.6, 0.8, MOONSPOT[1] + 4.5], [MOONSPOT[0] + 0.15, 1.4, MOONSPOT[1]], [MOONSPOT[0] + 0.15, 1.45, MOONSPOT[1]], clamp(age / 1.6), 42); }
+  cam([MOONSPOT[0] - 0.5, 0.8, MOONSPOT[1] + 4.9], [MOONSPOT[0] - 0.6, 0.8, MOONSPOT[1] + 4.5], [MOONSPOT[0] + 0.15, 0.95, MOONSPOT[1]], [MOONSPOT[0] + 0.15, 1.45, MOONSPOT[1]], ease(age / 1.2), 42); }
 function hook(t) { moonMax(t, t + 0.1); HANDHELD = clamp(t / 0.6) * clamp((END - t) / 0.6); if (t < 0) HANDHELD = 0; }
 
 // ---------- staging helpers ----------

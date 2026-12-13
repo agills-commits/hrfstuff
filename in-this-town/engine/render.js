@@ -10,7 +10,7 @@ if (!EP) { console.error('set EP=<episode dir name>'); process.exit(1); }
   p.on('console', m => console.log('PAGE', m.text()));
   p.on('pageerror', e => { console.log('PAGEERROR', e.message); process.exit(1); });
   await p.route('http://local/**', r => {
-    if (new URL(r.request().url()).pathname === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: `const EP = '${EP}';\n` + ['engine/core.js', `episodes/${EP}/shots.js`, 'engine/footer.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') });
+    if (new URL(r.request().url()).pathname === '/bundle.js') return r.fulfill({ contentType: 'text/javascript', body: `const EP = '${EP}';\n` + ['engine/core.js', 'engine/fx.js', `episodes/${EP}/shots.js`, 'engine/footer.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') });
     const f = path.join(ROOT, decodeURIComponent(new URL(r.request().url()).pathname));
     const ext = path.extname(f); const ct = { '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm' }[ext] || 'text/html';
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: 'nf' });

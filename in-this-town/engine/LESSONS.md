@@ -62,6 +62,14 @@ Every review finding that could happen again becomes a rule here. Builders read 
 ## Music
 - Every episode uses the channel theme: `t.theme(t0, t1)` from audiolib as the main bed. `tense()` only for scary or suspense beats. Never copy other creators' audio.
 
+## Effects (engine/fx.js)
+- Always use engine/fx.js for effects (pop-up words, sounds, magic, impacts, weather). Never hand-roll particles, puffs, rings or text pop-ups in shots.js; the library is deterministic, cheap, laid out and tuned for Look v2.
+- A sound is shown as sound: `fx.sound(t0, 'SQUEAK!', char)` (ripples + pop-up word). Never a coloured gas cloud for a sound (Ep 7's green squeak cloud read as a smell). Gas clouds are only for smells, steam and smoke.
+- t0 is the moment of the sound or hit: put the sfx at the same time in audio.py.
+- Call character effects (teleport, vanish, appear, transform) inside the shot that shows them, and keep placing the character there as usual; fx handles scale, visibility and held props.
+- Pop-ups avoid captions, faces, each other and the frame edges automatically. Don't add your own pop text on top, and keep a pop's anchor on screen (a pop for an off-screen thing gets pushed to the frame edge).
+- Effect sizes: size 1 suits a character 4 to 7 m from the camera. In a close-up use size 0.6 to 0.8; a huge flash or ring in a close-up whites out the frame at night (bloom).
+
 ## Look v2 (cinematic post, Roblox-style characters)
 - Hair must fit the head (fixed in core.js Dec 13): the cap no longer overhangs the face, crown tufts stay off the forehead, and the fringe hugs the forehead and ends above the eyes. Don't add hair pieces that jut out in front of the face plane (z > 0.28 in head space); the owner sees it as hair clipping into the face, especially from high cameras.
 - Never put a // comment in the middle of a long one-line statement: everything after it on that line is lost. Use /* */.
@@ -81,3 +89,6 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Disco or light spots: additive blending, plus renderOrder on stacked transparent floor layers.
 - Keep interior cameras below the ceiling; put a wall banner only where its own shot faces it.
 - Kokoro pronounces a line-opening "So" close to "Though"; avoid starting a line with "So" when it matters.
+
+### Hair hairline (Dec 13, user feedback)
+- No cone tufts on the front of the head at all: the jagged dark spikes over the forehead read as broken. The hairline is one smooth band (bottom edge just above the face decal); spiky tufts only on top and at the back.
