@@ -330,13 +330,13 @@ function drawConfetti(t, cx, cz, spread, top) {
 // ---------- town ----------
 const town = new THREE.Group(); scene.add(town);
 function noiseTex(base, vary, size = 256, rep = 40, cell = 4) { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, size, size); const r = rng(13); for (let i = 0; i < size * size / (cell * cell) * 0.6; i++) { g.fillStyle = vary[Math.floor(r() * vary.length)]; g.globalAlpha = 0.35; g.fillRect(Math.floor(r() * size / cell) * cell, Math.floor(r() * size / cell) * cell, cell, cell); } g.globalAlpha = 1; const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ map: noiseTex('#7cc35a', ['#86cc62', '#72b852', '#8fd46a', '#6cb04e'], 256, 150), roughness: 0.95 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; town.add(ground);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshStandardMaterial({ map: noiseTex('#7cc35a', ['#86cc62', '#72b852', '#8fd46a', '#6cb04e'], 256, 150), roughness: 0.95, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; town.add(ground);
 const plazaTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#cbbfa8'; g.fillRect(0, 0, 256, 256); const r = rng(4); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const s = 0.9 + r() * 0.12; g.fillStyle = `rgb(${Math.floor(222 * s)},${Math.floor(210 * s)},${Math.floor(188 * s)})`; g.fillRect(x * 32 + 2 + (y % 2) * 16, y * 32 + 2, 28, 28); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(7, 7); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
 const plaza = new THREE.Mesh(new THREE.CircleGeometry(15, 64), new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.9 })); plaza.rotation.x = -Math.PI / 2; plaza.position.y = 0.03; plaza.receiveShadow = true; town.add(plaza);
 { const ringPath = new THREE.Mesh(new THREE.RingGeometry(15, 19, 64), new THREE.MeshStandardMaterial({ map: noiseTex('#7d7f88', ['#868892', '#73757e'], 128, 30, 2), roughness: 0.9 })); ringPath.rotation.x = -Math.PI / 2; ringPath.position.y = 0.02; ringPath.receiveShadow = true; town.add(ringPath);
   const curb = new THREE.Mesh(new THREE.TorusGeometry(15, 0.12, 6, 64), mat('#e9e4d8')); curb.rotation.x = Math.PI / 2; curb.position.y = 0.05; town.add(curb); }
 // main street: Kenney road tiles (7 x 7), lamp-post tiles every third
-for (let k = 0, z = 22.5; z < 140; z += 7, k++) { const rd = inst(k % 3 === 1 ? 'road-straight-lightposts' : 'road-straight', 7, 4, 7); rd.position.set(0, 0, z); rd.rotation.y = Math.PI / 2; town.add(rd); }
+for (let k = 0, z = 22.5; z < 140; z += 7, k++) { const rd = inst(k % 3 === 1 ? 'road-straight-lightposts' : 'road-straight', 7, 4, 7); rd.position.set(0, 0.06, z); town.add(rd); }
 for (const x of [-5.3, 5.3]) { const sw = box(3.6, 0.16, 120, '#d8d1c3', x, 0.08, 79, town, { sharp: true }); sw.castShadow = false; }
 
 const HOUSES = ['building-small-a', 'building-small-b', 'building-small-c', 'building-small-d'];
@@ -344,7 +344,7 @@ const HS = 6.5;
 const raycaster = new THREE.Raycaster();
 function makeHouse(ci, kind, fridge = true) {
   const h = new THREE.Group();
-  const m = inst(HOUSES[kind % 4], HS); h.add(m);
+  const m = inst(HOUSES[kind % 4], HS); m.position.y = 0.04; h.add(m);
   const bb = new THREE.Box3().setFromObject(m);
   if (fridge) {
     const f = new THREE.Group(); f.position.set(HS * 0.27, 0, bb.max.z + 0.55);
@@ -390,7 +390,7 @@ for (const [n, a] of [['sedan', 2.2], ['van', 3.6], ['taxi', -2.0], ['hatchback_
 // lamps around plaza
 for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; const lp = new THREE.Group(); const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 4, 10), mat('#2f3238', { metalness: 0.4, roughness: 0.5 })); pole.position.y = 2; pole.castShadow = true; lp.add(pole); const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), lampMat); bulb.position.y = 4.25; lp.add(bulb); box(0.5, 0.12, 0.5, '#2f3238', 0, 4.6, 0, lp); lp.position.set(Math.sin(a) * 15.6, 0, Math.cos(a) * 15.6); town.add(lp); }
 // fountain (Kenney tile)
-const fountain = inst('pavement-fountain', 7, 5, 7); town.add(fountain);
+const fountain = inst('pavement-fountain', 7, 5, 7); fountain.position.y = 0.05; town.add(fountain);
 // clouds
 const clouds = [];
 { const r = rng(9); const cm = mat('#ffffff', { roughness: 1 }); for (let i = 0; i < 40; i++) { const cg = new THREE.Group(); const n = 5 + Math.floor(r() * 4); for (let k = 0; k < n; k++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(2 + r() * 2.5, 2), cm); s.position.set((k - n / 2) * 2.6 + r(), r() * 1.5, r() * 2); s.scale.y = 0.75; cg.add(s); } const a = r() * Math.PI * 2, d = 20 + r() * 150; cg.position.set(Math.sin(a) * d, 45 + r() * 45, Math.cos(a) * d); scene.add(cg); clouds.push(cg); } }
