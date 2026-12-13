@@ -11,6 +11,21 @@ function propCheck(t) {
     for (const p of c.held) { if (!p.visible || p.userData.free || !p.parent) continue; p.getWorldPosition(_pa); c.handR.getWorldPosition(_pb); c.handL.getWorldPosition(_pc);
       const d = Math.min(_pa.distanceTo(_pb), _pa.distanceTo(_pc)) / c.g.scale.x; if (d > 0.3) PROPLOG.push({ t: +t.toFixed(2), char: c.name || 'char' + i, dist: +d.toFixed(2) }); } }
 }
+// face check: a named character's face that sits behind the caption word (advisory, printed by `render.js check`)
+const FACELOG = []; window.FACELOG = FACELOG; const _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
+function faceCheck(t) {
+  let w = null; for (let i = 0; i < WORDS.length; i++) { const x = WORDS[i], nx = WORDS[i + 1], end = nx ? Math.min(nx.s, x.e + 0.35) : x.e + 0.4; if (t >= x.s && t < end) { w = x; break; } }
+  if (!w) return;
+  ctx.font = '900 104px Inter'; const half = Math.min(ctx.measureText(w.w.toUpperCase()).width, W * 0.74) / 2 / W + 0.02;
+  for (let i = 0; i < chars.length; i++) { const c = chars[i]; if (!c.name || !c.g.visible) continue; c.g.updateMatrixWorld(true);
+    c.headG.localToWorld(_fa.set(0, -0.02, 0.29)); c.headG.localToWorld(_fb.set(0, 0.26, 0.29));
+    const a = _fa.clone().project(camera), b = _fb.clone().project(camera); if (a.z > 1 || Math.abs(a.x) > 1 || Math.abs(a.y) > 1) continue;
+    const px = Math.abs(b.y - a.y) * H / 2; if (px < 16) continue;          // tiny far-off faces are fine
+    const fy = (1 - a.y) / 2, fx = (a.x + 1) / 2;
+    const hh = px * 0.6 / H; // face half-height as a fraction of the frame
+    if (fy + hh > 0.59 && fy - hh < 0.695 && Math.abs(fx - 0.5) < half) FACELOG.push({ t: +t.toFixed(2), char: c.name, word: w.w, y: Math.round(fy * 100) });
+  }
+}
 function renderAt(t) {
   DOF = 1; GRADE = 1; FOCUS = null;
   for (const c of chars) c.reset();
@@ -28,7 +43,7 @@ function renderAt(t) {
     _hl.copy(look); _hl.x += Math.sin(t * 0.71 + 3) * a * 0.8; _hl.y += Math.sin(t * 0.59 + 4) * a * 0.6; camera.lookAt(_hl); }
   if (typeof afterShot === 'function') afterShot(t);
   if (INTERIORS.length) ground.visible = !inInterior(camera.position);
-  propCheck(t);
+  propCheck(t); if (window.CHECKING) faceCheck(t);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   lookPost(); composer.render();
   ctx.filter = GRADE ? 'contrast(1.06) saturate(0.94) brightness(1.02)' : 'none'; ctx.drawImage(renderer.domElement, 0, 0); ctx.filter = 'none';
@@ -37,5 +52,5 @@ function renderAt(t) {
   drawCaption(t);
   return out.toDataURL('image/jpeg', 0.9);
 }
-window.renderAt = renderAt;
+window.renderAt = renderAt; window.CHARS = chars; window.CAM = camera;
 fetch(`/episodes/${EP}/words.json`).then(r => r.json()).then(w => { WORDS = w; return document.fonts.load('900 100px Inter'); }).then(() => { window.READY = true; });

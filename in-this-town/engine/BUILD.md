@@ -22,3 +22,6 @@ Repo root: /home/user/hrfstuff/in-this-town . Episode dir: episodes/<ep>/ . Alre
 
 ## Hand back
 Write episodes/<ep>/NOTES.md: END value, what each shot shows, anything unresolved, and a "New lessons" list (general rules you learned that other episodes should follow; one line each). Then report END, status and the new lessons.
+
+## Faces behind captions (automatic)
+`render.js check` now also prints `FACE UNDER CAPTION: <name> <t0>s to <t1>s` for any named character whose face sits behind the caption word. This was the most common review failure on Eps 4 to 6. Clear every line that lasts more than a few frames, or that falls on the line where that character is the subject. A one-frame flag in a chaotic crowd shot is fine. Name every character who matters with `makeChar({ name })`, or the check can't see them.

@@ -21,10 +21,15 @@ if (!EP) { console.error('set EP=<episode dir name>'); process.exit(1); }
   if (mode === 'check') {
     // pre-render check: sample every 0.25 s, report held props that are not at a hand
     const dur = parseFloat(outp || '60');
+    await p.evaluate(() => { window.CHECKING = true; });
     for (let t = 0; t < dur; t += 0.25) await p.evaluate(t => { window.renderAt(t); }, t);
     const log = await p.evaluate(() => window.PROPLOG);
     if (!log.length) console.log('PROPS OK: every held prop is in a hand');
     else { const by = {}; for (const e of log) (by[e.char] = by[e.char] || []).push(e); for (const k in by) console.log(`FLOATING PROP: ${k} at`, by[k].map(e => `${e.t}s (${e.dist})`).join(', ')); process.exitCode = 2; }
+    const fl = await p.evaluate(() => window.FACELOG);
+    if (!fl.length) console.log('FACES OK: no named face behind a caption');
+    else { const sp = []; for (const e of fl) { const l = sp.filter(q => q.char === e.char).pop(); if (l && e.t - l.t1 <= 0.26) { l.t1 = e.t; l.y = Math.max(l.y, e.y); } else sp.push({ char: e.char, t0: e.t, t1: e.t, y: e.y, word: e.word }); }
+      sp.sort((a, b) => a.t0 - b.t0); for (const q of sp) console.log(`FACE UNDER CAPTION: ${q.char} ${q.t0}s to ${q.t1}s (face ${q.y}% down, word "${q.word}")`); }
   } else if (mode === 'stills') {
     fs.mkdirSync(outp, { recursive: true });
     for (const ts of rest) {
