@@ -214,7 +214,7 @@ const office = room(OX, OZ, 8, 7, 5.2, texMat(checkTex('#9aa5b1', '#8a95a1', [10
   box(0.5, 0.06, 0.4, '#f4efe1', 1.2, 1.08, -1.5, g); box(0.25, 0.3, 0.2, '#e63946', 1.8, 1.2, -1.6, g);
   const ch = new THREE.Group(); ch.position.set(0.8, 0.05, -2.4); g.add(ch); box(0.8, 0.1, 0.8, '#2b2b2b', 0, 0.5, 0, ch); box(0.8, 1.2, 0.1, '#2b2b2b', 0, 1.1, -0.4, ch);
   // tiny school chair for Dad
-  const sc = new THREE.Group(); sc.position.set(-1.35, 0.05, -0.15); sc.rotation.y = 0.35; g.add(sc); box(0.6, 0.06, 0.55, '#e76f51', 0, 0.38, 0, sc); box(0.6, 0.5, 0.06, '#e76f51', 0, 0.7, -0.27, sc); for (const [a, b] of [[-0.25, -0.22], [0.25, -0.22], [-0.25, 0.22], [0.25, 0.22]]) box(0.04, 0.38, 0.04, '#cfd3d8', a, 0.19, b, sc);
+  const sc = new THREE.Group(); sc.position.set(-1.1, 0.05, -0.15); sc.rotation.y = 0.35; g.add(sc); box(0.6, 0.06, 0.55, '#e76f51', 0, 0.38, 0, sc); box(0.6, 0.5, 0.06, '#e76f51', 0, 0.7, -0.27, sc); for (const [a, b] of [[-0.25, -0.22], [0.25, -0.22], [-0.25, 0.22], [0.25, 0.22]]) box(0.04, 0.38, 0.04, '#cfd3d8', a, 0.19, b, sc);
   const bk = inst('bookcaseOpen', 2.4); bk.position.set(-2.4, 0.05, -3.2); g.add(bk);
   box(1.0, 0.75, 0.05, '#d4a373', 1.8, 2.8, -3.47, g); box(0.8, 0.55, 0.06, '#fffaf0', 1.8, 2.8, -3.46, g);
   box(0.9, 0.9, 0.05, '#ffffff', -0.6, 3.1, -3.47, g); { const c = new THREE.Mesh(new THREE.CircleGeometry(0.36, 24), mat('#ffffff')); c.position.set(-0.6, 3.1, -3.43); g.add(c); box(0.04, 0.26, 0.02, '#222', -0.6, 3.2, -3.42, g); box(0.2, 0.04, 0.02, '#222', -0.52, 3.1, -3.42, g); }
@@ -364,7 +364,7 @@ function postDraw() { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH
 function frameReset() {
   spI = flI = drI = 0; for (const s of sparkPool) s.visible = false; for (const s of flashPool) s.visible = false; for (const s of dropPool) s.visible = false;
   for (const q of [clippers, towel, book, bouquet, letter, milk, drumstick]) q.visible = true;
-  ONMOON = false; town.visible = true; fountainLight.intensity = 0; for (const c of clouds) c.visible = true; FLASH = 0;
+  HANDHELD = 1; ONMOON = false; town.visible = true; fountainLight.intensity = 0; for (const c of clouds) c.visible = true; FLASH = 0;
 }
 function afterShot() {
   moon.position.copy(camera.position).add(V([-380, 460, -1050])); sunDisk.position.copy(camera.position).add(V([-700, 90, -900]));
@@ -415,7 +415,7 @@ const SHOTS = [
     bride.armR.rotation.x = -0.7; bride.hold(bouquet, 'R'); bride.setExpr(lt > 0.6 ? 'shock' : 'smile');
     const sip = easeInOutBack(clamp(lt / 0.3)); groom.armR.rotation.set(lerp(-0.3, -2.1, sip), 0, lerp(0, -0.45, sip)); handCan(groom, 'R', lerp(0, 1.4, sip)); groom.setExpr('eat'); groom.headG.rotation.x = -0.25 * sip;
     vanish(groom, lt - 0.62);
-    cam([-0.3, 1.95, W0 + 4.3], [-0.3, 1.95, W0 + 4.0], [0.38, 1.7, W0 + 0.5], [0.38, 1.72, W0 + 0.5], u, 44); } },
+    cam([-0.3, 1.95, W0 + 5.1], [-0.3, 1.95, W0 + 4.9], [0.0, 1.7, W0 + 0.5], [0.0, 1.72, W0 + 0.5], u, 44); } },
   // 3c. "...said 'I do' from the top of the clock tower"
   { s: 10.95, e: 13.02, f(lt, u, t) { setTOD('day', V([0, 18, -28]));
     place(groom, 0, 22.45, -27.95, 0); groom.g.rotation.x = -0.42; groom.armL.rotation.set(0, 0, -1.3); groom.setExpr(lt > 0.4 ? 'grin' : 'shock');
@@ -461,7 +461,7 @@ const SHOTS = [
     if (lt < 0.9) { nia.setExpr('smile'); nia.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 11) * 0.3); }
     else if (lt < 2.4) { nia.setExpr('deadpan'); idle(nia, t); }
     else { nia.setExpr('deadpan'); const k = (lt - 2.4) / 0.35; act(nia, {}, { armL: [-1.35, 0, 0.75], armR: [-1.35, 0, -0.75] }, k); nia.headG.rotation.y = Math.sin((lt - 2.4) * 12) * 0.3 * clamp(1 - (lt - 2.6) / 0.6); }
-    cam([HX + 2.0, 1.6, 47.9], [HX + 1.9, 1.6, 47.4], [HX + 0.9, 1.45, 43.0], [HX + 0.9, 1.48, 43.0], u, 46); } },
+    cam([HX + 2.0, 1.6, 47.9], [HX + 1.9, 1.6, 47.4], [HX + 0.62, 1.45, 43.0], [HX + 0.62, 1.48, 43.0], u, 46); } },
   // 7a. "Then came the holiday dinner." Mom brings in the turkey
   { s: 25.27, e: 26.72, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; family(t, { skip: ['mom'] });
     const k = ease(lt / 1.1); turkey.position.set(lerp(HX - 0.9, HX, k), lerp(1.75, 1.13, k), lerp(42.6, 38.4, k)); place(mom, lerp(HX - 1.6, HX - 1.0, k), 0.05, lerp(44, 39.4, k), lerp(Math.PI, Math.PI + 0.9, k)); if (lt < 1.1) walk(mom, lt * 7, 0.4); mom.armL.rotation.x = mom.armR.rotation.x = -1.4; mom.setExpr('happy');
@@ -507,9 +507,9 @@ const SHOTS = [
   { s: 40.85, e: 41.22, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); family(t, { skip: ['grandpa', 'mom'] }); standGrandpa(1); for (const c of [dad, ray, ...REL]) laugh(c, t + c.g.position.z, 1); nia.setExpr('deadpan');
     vanish(dad, lt - 0.2); seatCam(-1, 1, u, 1.83, 3.4, 44); } },
   // 11d. "Dad was in my principal's office."
-  { s: 41.22, e: 43.12, f(lt, u, t) { setTOD('interior', V([OX, 0, OZ])); place(dad, OX - 1.35, 0.17, OZ - 0.15, 0.35); sit(dad); dad.armR.rotation.x = -0.9; dad.hold(drumstick, 'R'); drumstick.rotation.set(-0.5, 0, 0); dad.setExpr(lt > 0.5 ? 'nervous' : 'shock'); appear(dad, lt - 0.04); idle(dad, t, 0.6);
+  { s: 41.22, e: 43.12, f(lt, u, t) { setTOD('interior', V([OX, 0, OZ])); place(dad, OX - 1.1, 0.17, OZ - 0.15, 0.35); sit(dad); dad.armL.rotation.x = -0.9; dad.hold(drumstick, 'L'); drumstick.rotation.set(-0.5, 0, 0); dad.setExpr(lt > 0.5 ? 'nervous' : 'shock'); appear(dad, lt - 0.04); idle(dad, t, 0.6);
     place(principal, OX + 0.8, 0.05, OZ - 2.2, -0.15); crossArms(principal); principal.setExpr('deadpan'); principal.headG.rotation.y = -0.35; idle(principal, t, 0.4);
-    cam([OX - 0.3, 1.75, OZ + 4.2], [OX - 0.35, 1.7, OZ + 3.8], [OX - 0.3, 1.35, OZ - 1.0], [OX - 0.3, 1.35, OZ - 1.0], u, 48); } },
+    HANDHELD = 0; FOCUS = V([OX - 0.45, 1.25, OZ - 0.6]); cam([OX - 0.5, 1.8, OZ + 5.0], [OX - 0.5, 1.78, OZ + 4.8], [OX - 0.5, 1.3, OZ - 0.6], [OX - 0.5, 1.3, OZ - 0.6], u, 48); } },
   // 12a. Hic: Uncle Ray pops, milk and all
   { s: 43.12, e: 43.5, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); family(t, { skip: ['grandpa', 'mom', 'dad'] }); standGrandpa(1); for (const c of [ray, ...REL]) laugh(c, t + c.g.position.z, 1); milkInHand(ray, 0); nia.setExpr('deadpan');
     vanish(ray, lt - 0.18, RAY); seatCam(1, 1, u, 1.96, 3.4, 44); } },
@@ -520,7 +520,7 @@ const SHOTS = [
     else cam([MX + 1.1, 2.3, MZ + 4.2], [MX + 1.0, 2.25, MZ + 3.8], [MX + 0.25, 1.95, MZ + 0.2], [MX + 0.25, 1.95, MZ + 0.2], (lt - 1.4) / 1.4, 44); } },
   // 13a. "Only Grandpa and I were left."
   { s: 46.32, e: 48.0, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); seatGrandpa(); grandpa.setExpr('grin'); idle(grandpa, t); seat(nia, 1, 0, KID, 0.18); nia.setExpr('deadpan'); idle(nia, t);
-    cam([HX, 3.8, 46.5], [HX, 3.4, 45.2], [HX, 1.3, 36.5], [HX, 1.3, 36.0], u, 48); } },
+    cam([HX - 4.0, 2.95, 40.3], [HX - 3.4, 2.85, 39.6], [HX + 0.9, 1.55, 34.95], [HX + 0.9, 1.55, 34.95], u, 48); } },
   // 13b. "So I chugged a soda." ... hic
   { s: 48.0, e: 49.66, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); seatGrandpa(); grandpa.setExpr(lt > 0.8 ? 'shock' : 'grin'); seat(nia, 1, 0, KID, 0.18);
     const k = clamp((lt - 0.2) / 0.5); act(nia, { armR: [-0.5, 0, 0] }, { armR: [-2.5, 0, -0.35] }, k); handCan(nia, 'R', lerp(0, 1.9, easeInOutBack(k))); nia.headG.rotation.x = -0.35 * easeInOutBack(k) + (lt > 0.7 && lt < 1.3 ? Math.sin(lt * 30) * 0.04 : 0); nia.setExpr(lt < 0.7 ? 'smug' : lt < 1.3 ? 'eat' : 'strain');
@@ -543,10 +543,10 @@ const SHOTS = [
     place(mom, HX - 0.6, 0.05, 44.4, 0.1); mom.setExpr(lt > 0.3 ? 'happy' : 'shock'); appear(mom, lt - 0.03); mom.armL.rotation.z = -2.4 * ease((lt - 0.3) / 0.2); mom.armR.rotation.z = 2.4 * ease((lt - 0.3) / 0.2);
     cam([HX - 0.3, 1.95, 49.2], [HX - 0.3, 1.95, 48.8], [HX - 0.4, 1.5, 43.5], [HX - 0.4, 1.5, 43.5], u, 46); } },
   // 15c. "Hic. Boo." Dad in the office
-  { s: 54.08, e: 54.86, f(lt, u, t) { setTOD('interior', V([OX, 0, OZ])); place(dad, OX - 1.35, 0.17, OZ - 0.15, 0.35); sit(dad); dad.armR.rotation.x = -0.9; dad.hold(drumstick, 'R'); drumstick.rotation.set(-0.5, 0, 0); dad.setExpr(lt > 0.25 ? 'shock' : 'nervous'); vanish(dad, lt - 0.64);
+  { s: 54.08, e: 54.86, f(lt, u, t) { setTOD('interior', V([OX, 0, OZ])); place(dad, OX - 1.1, 0.17, OZ - 0.15, 0.35); sit(dad); dad.armL.rotation.x = -0.9; dad.hold(drumstick, 'L'); drumstick.rotation.set(-0.5, 0, 0); dad.setExpr(lt > 0.25 ? 'shock' : 'nervous'); vanish(dad, lt - 0.64);
     place(principal, OX + 0.8, 0.05, OZ - 2.2, -0.15); crossArms(principal); principal.setExpr(lt > 0.3 ? 'shock' : 'deadpan');
-    place(nia, OX - 2.15, 0.05, OZ + 0.2, Math.PI / 2 - 0.35, KID); appear(nia, lt - 0.02, KID); if (lt > 0.14) booPose(nia, (lt - 0.16) / 0.15, t); else nia.setExpr('smug');
-    cam([OX - 1.7, 1.6, OZ + 4.5], [OX - 1.72, 1.6, OZ + 4.3], [OX - 1.65, 1.2, OZ - 0.2], [OX - 1.65, 1.2, OZ - 0.2], u, 48); } },
+    place(nia, OX - 1.9, 0.05, OZ + 0.2, Math.PI / 2 - 0.35, KID); appear(nia, lt - 0.02, KID); if (lt > 0.14) booPose(nia, (lt - 0.16) / 0.15, t); else nia.setExpr('smug');
+    cam([OX - 1.75, 1.6, OZ + 4.7], [OX - 1.77, 1.6, OZ + 4.5], [OX - 1.6, 1.2, OZ - 0.2], [OX - 1.6, 1.2, OZ - 0.2], u, 44); } },
   // 15d. "Dad popped home."
   { s: 54.86, e: 55.69, f(lt, u, t) { setTOD('interior', V([HX, 0, 40])); turkey.visible = true; turkey.position.set(HX, 1.13, 38.4); seatGrandpa(); grandpa.setExpr('happy');
     place(mom, HX - 0.6, 0.05, 44.4, 0.5); mom.setExpr('happy'); idle(mom, t); place(dad, HX + 0.5, 0.05, 44.6, -0.4); dad.hold(drumstick, 'R'); dad.armR.rotation.x = -0.6; drumstick.rotation.set(-0.5, 0, 0); dad.setExpr(lt > 0.4 ? 'happy' : 'shock'); appear(dad, lt - 0.12);
