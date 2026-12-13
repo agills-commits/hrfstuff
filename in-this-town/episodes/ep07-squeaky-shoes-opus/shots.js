@@ -214,7 +214,7 @@ const hall = new THREE.Group(); hall.position.set(400, 0, 0); scene.add(hall); m
   box(14, 0.5, 0.34, '#1f5a66', 0, 0.25, -3.84, hall);
   const b = sign(['BINGO'], 4.2, 1.3, { w: 900, h: 280, bg: '#ffd23f', fg: '#d62839', size: 210, border: '#d62839' }); b.position.set(0, 5.8, -3.83); hall.add(b);
   for (let i = 0; i < 16; i++) { const a = i / 16; const x = (a < 0.5 ? -2.3 + a * 2 * 4.6 : 2.3 - (a - 0.5) * 2 * 4.6), y = a < 0.5 ? 6.58 : 5.02; const l = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshStandardMaterial({ color: 0xfff3c0, emissive: 0xffd27a, emissiveIntensity: 1.6 })); l.position.set(x, y, -3.8); hall.add(l); }
-  box(1.7, 1.25, 0.06, '#d62839', -0.55, 3.2, -3.82, hall); const cal = sign(['DECEMBER', 'TUESDAY'], 1.5, 1.05, { w: 420, h: 300, bg: '#ffffff', fg: '#222222', size: [52, 84] }); cal.position.set(-0.55, 3.15, -3.78); hall.add(cal);
+  box(1.7, 1.25, 0.06, '#d62839', -0.55, 3.65, -3.82, hall); const cal = sign(['DECEMBER', 'TUESDAY'], 1.5, 1.05, { w: 420, h: 300, bg: '#ffffff', fg: '#222222', size: [52, 84] }); cal.position.set(-0.55, 3.6, -3.78); hall.add(cal);
   const tb = new THREE.Group(); tb.position.set(0.3, 0, -2.6); hall.add(tb); box(5.2, 0.1, 1.1, '#f4f1e8', 0, 0.95, 0, tb); for (const x of [-2.4, 2.4]) box(0.1, 0.9, 0.9, '#8a5a34', x, 0.45, 0, tb);
   const cardTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#fffbe6'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#2f6fb5'; g.lineWidth = 3; for (let i = 0; i <= 5; i++) { g.beginPath(); g.moveTo(8 + i * 22.4, 8); g.lineTo(8 + i * 22.4, 120); g.stroke(); g.beginPath(); g.moveTo(8, 8 + i * 22.4); g.lineTo(120, 8 + i * 22.4); g.stroke(); } const r = rng(3); g.fillStyle = '#e63946'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(19 + Math.floor(r() * 5) * 22.4, 19 + Math.floor(r() * 5) * 22.4, 8, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   for (let i = 0; i < 6; i++) { const cd = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshStandardMaterial({ map: cardTex })); cd.rotation.x = -PI / 2; cd.rotation.z = (i % 3 - 1) * 0.15; cd.position.set(-2.1 + i * 0.75, 1.01, 0.1); tb.add(cd); }
@@ -463,7 +463,7 @@ const SHOTS = [
     cam([0.6, 1.5, 69.4], [0.6, 1.5, 69.8], [0.6, 1.0, 75.6], [0.6, 1.0, 75.6], u, 50); } },
   // 17. "Kai grinned. 'Want to share it?'"
   { s: 57.17, e: 58.83, f(lt, u, t) { streetB(t); confess(t, lt, 4);
-    cam([-1.0, 1.5, 72.6], [-0.9, 1.48, 72.8], [1.45, 1.25, 75.2], [1.4, 1.22, 75.3], u, 46); } },
+    cam([-1.0, 1.5, 72.6], [-0.9, 1.48, 72.8], [1.75, 1.25, 75.1], [1.7, 1.22, 75.2], u, 46); } },
   // 18a. "My shoes went quiet."
   { s: 58.83, e: 60.0, f(lt, u, t) { streetB(t); ending(t, lt, 0);
     cam([1.3, 0.45, 73.0], [1.25, 0.43, 73.2], [-0.15, 0.0, 75.0], [-0.15, 0.0, 75.0], u, 50); } },
