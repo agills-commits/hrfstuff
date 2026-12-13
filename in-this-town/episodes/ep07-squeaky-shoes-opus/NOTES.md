@@ -45,3 +45,10 @@ Status: built and self-checked (stills passes, `render.js check 66.5` gives PROP
 - Signs on a back wall get covered by the head of whoever stands in front of them from low camera angles. Hang them about 1.2 m above head height.
 - Background walkers (crowdStreet) drift into staged scenes. Call clearNear around the action after crowdStreet in every staged shot.
 - Wireframe props (a tumbleweed) vanish on dark ground at 720p. Build them from thin solid tori instead.
+
+## Review round 1 fixes
+- `sq` and `honk` take `until` (a hard end time for a pop): the hook pops end at the 1.5 s cut and Biscuit's HONKs at 63.17.
+- The bingo wide drops the BINGO sign group 0.7 m so the grandmas' heads sit at about 40%. The tree shot is reframed around the mayor (head about 45%).
+- Leo's Street B mark is now `LX = 0.2`. In the confession both kids are cheated 0.5 rad toward the camera, and the scooter is parked facing +z between them so it reads in the two-shot.
+- There is a new 25.4 hero tracking shot on "Kai". Biscuit is on the bed in frame in 14a/14c and hidden in 14b.
+- `render.js check`: PROPS OK, FACES OK.

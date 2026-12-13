@@ -2,6 +2,11 @@
 
 Every review finding that could happen again becomes a rule here. Builders read this first; the loop adds to it after each episode.
 
+## Voice and sound words
+- Every episode uses the pilot's narrator voice: am_puck, pitch 1.19 (tts.py defaults), even when the narrator is a girl. To fix an old episode without re-timing it, use engine/revoice.py.
+- Sound words (Hic, Achoo, Squeak, Splat, Pop, Burp, Boo-as-a-sound) are never narrated or captioned. Write them in script.txt in brackets, [Achoo.], so tts.py and words.py skip them, and place a real sound in audio.py at that beat. engine/sfxwords.py converts an already-voiced episode.
+- A pop-up word on screen (ACHOO!, SQUEAK!) is fine; it is the voice reading it that sounds wrong.
+
 ## Text and captions
 - Captions sit at 64% down the frame (band about 58% to 72%). Keep faces and key action out of that band: aim cameras so heads sit around 35% to 50% down.
 - Every sign in the world must be fully in frame and readable whenever it is on screen: not clipped by the edge, not covered by props, clouds, snow or characters. sign() auto-fits text to the board; check it in stills anyway.

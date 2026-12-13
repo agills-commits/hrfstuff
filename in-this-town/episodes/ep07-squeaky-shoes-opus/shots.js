@@ -305,9 +305,9 @@ function frameReset() {
 }
 function afterShot() {
   if (BUBBLE > 0.01) { // bubble faces the camera, up and to the side of Leo's head
-    bubble.visible = true; leo.g.updateMatrixWorld(true); leo.headG.getWorldPosition(_v); _v.y += 0.95; _v2.set(0.3, 0, 0).applyQuaternion(camera.quaternion); _v.add(_v2);
-    bubble.position.copy(_v); bubble.quaternion.copy(camera.quaternion); bubble.scale.setScalar(BUBBLE * 0.8);
-    _v2.set(0, -0.32, 0.22).multiplyScalar(BUBBLE * 0.8).applyQuaternion(camera.quaternion); place(leoIn, _v.x + _v2.x, _v.y + _v2.y, _v.z + _v2.z, Math.atan2(camera.position.x - _v.x, camera.position.z - _v.z), 0.22 * BUBBLE);
+    bubble.visible = true; leo.g.updateMatrixWorld(true); leo.headG.getWorldPosition(_v); _v.y += 0.86; _v2.set(0.3, 0, 0).applyQuaternion(camera.quaternion); _v.add(_v2);
+    bubble.position.copy(_v); bubble.quaternion.copy(camera.quaternion); bubble.scale.setScalar(BUBBLE * 0.72);
+    _v2.set(0, -0.32, 0.22).multiplyScalar(BUBBLE * 0.72).applyQuaternion(camera.quaternion); place(leoIn, _v.x + _v2.x, _v.y + _v2.y, _v.z + _v2.z, Math.atan2(camera.position.x - _v.x, camera.position.z - _v.z), 0.2 * BUBBLE);
     leoIn.setExpr('yell'); armsUp(leoIn, FRAME_T, 1.4); leoIn.g.position.x += Math.sin(FRAME_T * 47) * 0.01; leoIn.headG.rotation.z = Math.sin(FRAME_T * 31) * 0.15;
   }
 }
@@ -327,7 +327,7 @@ const SHOTS = [
   { s: 0, e: 1.5, f(lt, u, t) { setTOD('day', V([1, 0, 76])); hookKai(lt); cam(...HOOK_CAM, u, 50); } },
   // 1b. crane up: a jealous street, squeaks popping everywhere
   { s: 1.5, e: 2.46, f(lt, u, t) { setTOD('day', V([1, 0, 76])); hookKai(t, 1.5, 1.5); crowdStreet(t, 70, 96);
-    [[2, 1.62], [4, 1.86], [7, 2.1]].forEach(([i, T]) => { const k = crowd[i]; jealous(k, i % 2 ? 1 : -1); sq(k, t, [T], 1, { s: 0.6, dy: -60, above: true }); });
+    [[2, 1.62], [4, 1.86], [7, 2.1]].forEach(([i, T]) => { const k = crowd[i]; jealous(k, i % 2 ? 1 : -1); sq(k, t, [T], 1, { s: 0.6, dy: -60, stack: false, life: 0.23 }); });
     cam(HOOK_CAM[0], [-0.4, 4.6, 66.5], HOOK_CAM[2], [0.6, -0.6, 80], ease(u), 50); } },
   // 2a. "See the baker?"
   { s: 2.46, e: 3.36, f(lt, u, t) { setTOD('day', V([5, 0, 52])); bakeSet.visible = true; bakerScene(t, 0);

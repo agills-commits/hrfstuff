@@ -6,7 +6,7 @@ import numpy as np
 from faster_whisper import WhisperModel
 ep = sys.argv[1]
 norm = lambda w: re.sub(r"[^a-z0-9']", '', w.lower())
-script = [w for l in open(f'{ep}/script.txt') for w in l.split()]
+script = [w for l in open(f'{ep}/script.txt') for w in re.sub(r'\[[^\]]*\]', '', l).split()]  # [sound words] have no caption
 m = WhisperModel('small.en', device='cpu', compute_type='int8')
 pcm = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f'{ep}/voiceover_kid.wav', '-ar', '16000', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
 segs, _ = m.transcribe(np.frombuffer(pcm, np.float32), beam_size=5, word_timestamps=True)
