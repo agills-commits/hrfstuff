@@ -43,7 +43,7 @@ function slowClap(c, t, period = 1.1, off = 0) { const a = 0.66 * Math.pow(0.5 +
 // arms joined over the head
 function heartArms(c, k = 1, t = 0) { const a = 0.55 + Math.sin(t * 6) * 0.04; c.armR.rotation.z = lerp(0, Math.PI + a, k); c.armL.rotation.z = -lerp(0, Math.PI + a, k); }
 // side-on gag: bent over, hand at the mouth, heaving (call after setting profile)
-function gag(c, t, k = 1) { const h = Math.sin(t * 13) * 0.1; c.hips.rotation.x = (0.65 + h) * k; c.legL.rotation.x = c.legR.rotation.x = -(0.65 + h) * k; c.armR.rotation.x = -2.35 * k; c.armL.rotation.x = -0.5 * k + Math.sin(t * 13) * 0.2 * k; c.headG.rotation.x = 0.25 * k; }
+function gag(c, t, k = 1) { const h = Math.sin(t * 13) * 0.12; c.hips.rotation.x = (0.95 + h) * k; c.legL.rotation.x = c.legR.rotation.x = -(0.95 + h) * k; c.armR.rotation.x = -2.0 * k; c.armL.rotation.x = 0.6 * k + Math.sin(t * 13) * 0.2 * k; c.headG.rotation.x = -0.35 * k; }
 // robot: stiff arm positions that snap with overshoot every beat
 const ROBOT = [{ armL: [0, 0, -1.57], armR: [0, 0, 0.15], headG: [0, 0, 0.22], legL: [0, 0, -0.15], legR: [0, 0, 0] },
   { armL: [0, 0, -0.15], armR: [0, 0, 1.57], headG: [0, 0, -0.22], legL: [0, 0, 0], legR: [0, 0, 0.15] },
@@ -53,7 +53,7 @@ function robot(c, t, beat = 0.34) { const i = Math.floor(t / beat), p = (t - i *
 // cartwheel spin around the waist; ang = turned angle, travels along local x
 function cartwheel(c, ang, k = 1) { c.armR.rotation.z = 2.4 * k; c.armL.rotation.z = -2.4 * k; c.legR.rotation.z = 0.5 * k; c.legL.rotation.z = -0.5 * k; const h = 1.25, cx = -ang * 0.55; c.g.rotation.z = ang; c.g.position.set(cx + h * Math.sin(ang), h - h * Math.cos(ang), 0); }
 // side-on face cover: head bowed, both hands over the eyes, a small cringe shake
-function coverEyes(c, t, k = 1) { const s = Math.sin(t * 20) * 0.03; c.headG.rotation.x = 0.42 * k; c.armR.rotation.x = -2.55 * k + s; c.armL.rotation.x = -2.4 * k - s; c.hips.rotation.x = 0.16 * k; c.legL.rotation.x = c.legR.rotation.x = -0.16 * k; }
+function coverEyes(c, t, k = 1) { const s = Math.sin(t * 20) * 0.03; c.headG.rotation.x = 0.5 * k; c.armR.rotation.x = -2.05 * k + s; c.armL.rotation.x = -1.95 * k - s; c.hips.rotation.x = 0.16 * k; c.legL.rotation.x = c.legR.rotation.x = -0.16 * k; }
 // the worm (side-on, laid flat by the caller): a wave runs from chest to feet
 function worm(c, t) { const w = t * 7; c.hips.rotation.x = -0.35 * Math.sin(w); c.legL.rotation.x = c.legR.rotation.x = 0.55 * Math.sin(w - 1.4); c.armL.rotation.x = c.armR.rotation.x = -2.9 + 0.3 * Math.sin(w + 1); c.headG.rotation.x = -0.25 * Math.sin(w + 0.6); }
 function jumpingJack(c, t, f = 3) { const k = 0.5 - 0.5 * Math.cos(t * f * Math.PI * 2); c.armR.rotation.z = lerp(0.2, 2.9, k); c.armL.rotation.z = -lerp(0.2, 2.9, k); c.legR.rotation.z = 0.35 * k; c.legL.rotation.z = -0.35 * k; c.g.position.y = Math.abs(Math.sin(t * f * Math.PI)) * 0.35; }
@@ -114,7 +114,7 @@ const gymWallTex = (() => { const c = document.createElement('canvas'); c.width 
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const gymWallMat = new THREE.MeshStandardMaterial({ map: gymWallTex, roughness: 0.9 });
 const paneMat = new THREE.MeshStandardMaterial({ color: 0xbfe6ff, emissive: 0x9fd4ff, emissiveIntensity: 0.9, roughness: 0.3 });
-const WIN = { x: -6.7, y0: 3.9, y1: 5.9, w: 2.0 };   // DJ-side window on the back wall
+const WIN = { x: -6.7, y0: 3.2, y1: 5.8, w: 2.0 };   // DJ-side window on the back wall
 const STAGE = 0.8;    // DJ stage height (back wall, left)
 { const f = box(GW, 0.2, GD, new THREE.MeshStandardMaterial({ map: gymFloorTex, roughness: 0.55 }), 0, -0.08, 0, gym, { sharp: true }); f.receiveShadow = true;
   box(GW, GH, 0.3, gymWallMat, 0, GH / 2, -GD / 2 - 0.15, gym, { sharp: true }); box(GW, GH, 0.3, gymWallMat, 0, GH / 2, GD / 2 + 0.15, gym, { sharp: true });
@@ -127,7 +127,7 @@ const STAGE = 0.8;    // DJ stage height (back wall, left)
     for (const y of [WIN.y0, WIN.y1]) box(WIN.w + 0.12, 0.14, 0.12, '#8a5a34', x, y, -GD / 2 + 0.09, gym, { sharp: true }); }
   for (const z of [-5, 5]) for (const s of [-1, 1]) { box(0.04, 2.0, 3.0, paneMat, s * (GW / 2 - 0.06), 7.4, z, gym, { sharp: true }); }
   // banner
-  const b = sign(['WINTER DANCE'], 4.4, 1.0, { w: 1100, h: 250, bg: '#1d3557', fg: '#ffffff', size: 140, border: '#a8dadc' }); b.position.set(1.6, 5.4, -GD / 2 + 0.05); gym.add(b);
+  const b = sign(['WINTER DANCE'], 4.4, 1.0, { w: 1100, h: 250, bg: '#1d3557', fg: '#ffffff', size: 140, border: '#a8dadc' }); b.position.set(1.6, 5.4, GD / 2 - 0.05); b.rotation.y = Math.PI; gym.add(b);
   // paper snowflakes on strings
   const r = rng(23); for (let i = 0; i < 12; i++) { const x = -10 + r() * 20, z = -8 + r() * 16, y = 7.4 + r() * 1.6; const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.3, 0), mat('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.25 })); s.scale.z = 0.12; s.position.set(x, y, z); s.rotation.y = r() * 3; gym.add(s); box(0.015, GH - y - 0.3, 0.015, '#dddddd', x, (GH + y) / 2, z, gym); }
 }
@@ -136,7 +136,7 @@ const DJP = [-4.6, -9.45];
 { const bt = new THREE.Group(); bt.position.set(DJP[0], STAGE, DJP[1] + 0.8); gym.add(bt); box(2.4, 1.0, 0.8, '#26262e', 0, 0.52, 0, bt); box(2.5, 0.08, 0.9, '#3a3a46', 0, 1.06, 0, bt);
   box(2.3, 0.12, 0.05, '#39ff14', 0, 0.85, 0.41, bt, { emissive: '#39ff14', emissiveIntensity: 1.2 }); box(2.3, 0.12, 0.05, '#ff4d6d', 0, 0.25, 0.41, bt, { emissive: '#ff4d6d', emissiveIntensity: 1.2 });
   for (const x of [-0.55, 0.55]) { const d = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 24), mat('#111')); d.position.set(x, 1.13, 0); bt.add(d); bt.userData['disc' + (x < 0 ? 'L' : 'R')] = d; box(0.06, 0.05, 0.06, '#ff4d6d', x, 1.17, 0.1, bt); }
-  for (const x of [-1.75, 1.75]) { box(0.7, 1.7, 0.7, '#1b1b22', x, 0.85, -0.1, bt); for (const y of [0.55, 1.25]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 20), mat('#444')); s.rotation.x = Math.PI / 2; s.position.set(x, y, 0.26); bt.add(s); } }
+  for (const x of [1.75]) { box(0.7, 1.7, 0.7, '#1b1b22', x, 0.85, -0.1, bt); for (const y of [0.55, 1.25]) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 20), mat('#444')); s.rotation.x = Math.PI / 2; s.position.set(x, y, 0.26); bt.add(s); } }
   const s = sign(['DJ'], 0.7, 0.32, { w: 256, h: 116, bg: '#26262e', fg: '#39ff14', size: 84 }); s.position.set(0, 0.55, 0.42); bt.add(s); }
 // snack table (right wall)
 const SNK = { x: 10.9, z: -1.2 };
@@ -198,11 +198,11 @@ function dancers(t, n = 14, spin = 0, faceRy = null, little = true) {
 // ---------- the living room (x = 400): grandma's table on the left, party couch on the right ----------
 const RX = 400;
 const room = new THREE.Group(); room.position.set(RX, 0, 0); scene.add(room); makeInterior(RX, 2, 16, 12);
-const wallpaper = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#efd9ae'; for (let x = 0; x < 256; x += 32) g.fillRect(x, 0, 12, 256); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 3); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const wallpaper = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#f6e7c8'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#efd9ae'; for (let x = 0; x < 256; x += 32) g.fillRect(x, 0, 12, 256); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 4); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const roomWallMat = new THREE.MeshStandardMaterial({ map: wallpaper, roughness: 0.9 });
 const DOOR = { x: 5.9, w: 1.3, h: 2.5 };
 const door = new THREE.Group(); room.add(door); door.position.set(DOOR.x - DOOR.w / 2, 0, -3.94);
-{ box(16, 0.2, 12, '#9c6b45', 0, -0.08, 2, room, { sharp: true }); box(16, 6, 0.3, roomWallMat, 0, 3, -4.15, room, { sharp: true }); box(0.3, 6, 12, roomWallMat, -8.15, 3, 2, room, { sharp: true }); box(0.3, 6, 12, roomWallMat, 8.15, 3, 2, room, { sharp: true });
+{ box(16, 0.2, 12, '#9c6b45', 0, -0.08, 2, room, { sharp: true }); box(16, 8, 0.3, roomWallMat, 0, 4, -4.15, room, { sharp: true }); box(0.3, 8, 12, roomWallMat, -8.15, 4, 2, room, { sharp: true }); box(0.3, 8, 12, roomWallMat, 8.15, 4, 2, room, { sharp: true });
   box(16, 0.3, 0.06, '#8a5a34', 0, 0.15, -3.98, room, { sharp: true });
   box(DOOR.w, DOOR.h, 0.02, '#2b2230', DOOR.x, DOOR.h / 2, -3.99, room, { sharp: true }); box(DOOR.w + 0.2, 0.12, 0.08, '#8a5a34', DOOR.x, DOOR.h + 0.06, -3.96, room); for (const s of [-1, 1]) box(0.1, DOOR.h, 0.08, '#8a5a34', DOOR.x + s * (DOOR.w / 2 + 0.05), DOOR.h / 2, -3.96, room);
   box(DOOR.w, DOOR.h, 0.08, '#b5651d', DOOR.w / 2, DOOR.h / 2, 0, door); const kn = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), mat('#f1c40f', { metalness: 0.6 })); kn.position.set(DOOR.w - 0.15, 1.1, 0.07); door.add(kn);
@@ -217,13 +217,17 @@ const door = new THREE.Group(); room.add(door); door.position.set(DOOR.x - DOOR.
   for (const [x, c] of [[-6.4, '#7fb3d5'], [-0.2, '#f5b7b1']]) { const f = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.7), mat('#8a5a34')); f.position.set(x, 3.6, -3.985); room.add(f); const p = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.52), mat(c)); p.position.set(x, 3.6, -3.982); room.add(p); }
 }
 const partyDecor = new THREE.Group(); room.add(partyDecor);
-{ const s = sign(['SURPRISE!'], 3.6, 0.8, { w: 900, h: 200, bg: '#ffd166', fg: '#d62839', size: 150 }); s.position.set(2.4, 4.55, -3.975); partyDecor.add(s);
+{ const s = sign(['SURPRISE!'], 3.6, 0.8, { w: 900, h: 200, bg: '#ffd166', fg: '#d62839', size: 150 }); s.position.set(3.5, 4.55, -3.975); partyDecor.add(s);
   const r = rng(41); for (let i = 0; i < 9; i++) { const x = i < 5 ? -0.4 + i * 0.25 : 4.6 + (i - 5) * 0.28, y = 2.4 + r() * 1.2, z = -3.3 + r() * 0.4; const b = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 10), mat(['#ef476f', '#ffd166', '#06d6a0', '#118ab2', '#9b5de5'][i % 5], { roughness: 0.35 })); b.scale.y = 1.2; b.position.set(x, y, z); partyDecor.add(b); box(0.012, y - 0.3, 0.012, '#eeeeee', x, (y - 0.3) / 2, z, partyDecor); } }
 const roomLight = new THREE.PointLight(0xffe2b8, 0, 22, 1.2); scene.add(roomLight);
 function roomTOD(fx) { setTOD('interior', V([RX + fx, 0, -1])); sun.castShadow = false; roomLight.position.set(RX + fx + 0.8, 3.2, 4.5); roomLight.intensity = 26; }
 const RWALL = -3.965;   // shadow layer on the living-room back wall
 
 // ---------- town sets ----------
+// garden wall along the right-hand sidewalk of main street (shadows land on it)
+const gwall = new THREE.Group(); town.add(gwall);
+const GWX = 7.3, GWALL = GWX - 0.035;   // wall face, shadow layer
+{ box(0.4, 3.2, 14, '#f3eee2', GWX + 0.2, 1.6, 46, gwall, { sharp: true }); box(0.56, 0.16, 14.1, '#c97b4a', GWX + 0.2, 3.25, 46, gwall, { sharp: true }); box(0.06, 0.4, 14, '#d8cdb8', GWX - 0.02, 0.36, 46, gwall, { sharp: true }); }
 // café on the north side of the plaza
 const cafe = new THREE.Group(); cafe.position.set(0, 0.03, -12); town.add(cafe);
 { box(8, 4.4, 0.4, '#f4e1c1', 0, 2.2, -0.2, cafe, { sharp: true }); box(8.2, 0.25, 0.6, '#c97b4a', 0, 4.45, -0.2, cafe);
@@ -232,45 +236,59 @@ const cafe = new THREE.Group(); cafe.position.set(0, 0.03, -12); town.add(cafe);
   const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.05, 20), mat('#ffffff')); tb.position.set(0, 0.78, 1.4); cafe.add(tb); box(0.08, 0.78, 0.08, '#333', 0, 0.39, 1.4, cafe);
   for (const x of [-0.95, 0.95]) box(0.5, 0.4, 0.5, '#8a5a34', x, 0.2, 1.4, cafe);
   const cn = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.22, 10), mat('#ffffff')); cn.position.set(0, 0.92, 1.4); cafe.add(cn); const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), mat('#ffb347', { emissive: '#ff8a00', emissiveIntensity: 2 })); fl.position.set(0, 1.06, 1.4); fl.scale.y = 1.6; cafe.add(fl);
-  for (const x of [-2.6, 2.6]) { const pot = inst('pottedPlant', 2.0); pot.position.set(x, 0, 0.5); cafe.add(pot); } }
+  for (const x of [-3.0, 3.0]) { const pot = inst('pottedPlant', 2.0); pot.position.set(x, 0, 0.5); cafe.add(pot); } }
 const CAFE_WALL = -11.965;
 // the "NO DISCO BALLS. EVER." sign where main street meets the plaza
 const ruleSign = new THREE.Group(); ruleSign.position.set(0, 0.03, 17.6); town.add(ruleSign);
 { for (const x of [-1.6, 1.6]) box(0.16, 3.4, 0.16, '#5b3a1e', x, 1.7, 0, ruleSign); const s = sign(['NO DISCO BALLS.', 'EVER.'], 3.6, 1.7, { w: 900, h: 425, bg: '#ffffff', fg: '#c1121f', size: [118, 150], border: '#c1121f' }); s.position.set(0, 2.55, 0.1); ruleSign.add(s); box(3.75, 1.85, 0.08, '#5b3a1e', 0, 2.55, 0.04, ruleSign);
-  const ic = new THREE.Group(); ic.position.set(0, 4.35, 0.1); ruleSign.add(ic); ruleSign.userData.icon = ic; const b = makeDisco(0.42); ic.add(b); ruleSign.userData.ball = b.userData.ball;
+  const ic = new THREE.Group(); ic.position.set(0, 4.35, 0.1); ruleSign.add(ic); const b = makeDisco(0.42); ic.add(b); ruleSign.userData.ball = b.userData.ball;
   const rr = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.08, 10, 36), mat('#c1121f')); ic.add(rr); const sl = box(1.3, 0.14, 0.12, '#c1121f', 0, 0, 0.1, ic); sl.rotation.z = -Math.PI / 4; }
-// the shade tree in the schoolyard corner of the plaza
-const TREE = [-10.4, 5.2];
-const shadeTree = inst('tree_oak', 6.5); shadeTree.position.set(TREE[0], 0, TREE[1]); shadeTree.traverse(m => { if (m.isMesh) m.castShadow = false; }); town.add(shadeTree);
-const shadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.72, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); return t; })();
-const SHADE_OUT = '#4d5a3c';
-const shadeDisc = new THREE.Mesh(new THREE.CircleGeometry(3.0, 48), new THREE.MeshBasicMaterial({ color: SHADE_OUT, alphaMap: shadeTex, transparent: true, depthWrite: false })); shadeDisc.rotation.x = -Math.PI / 2; shadeDisc.scale.y = 0.8; shadeDisc.position.set(TREE[0] + 1.0, 0.05, TREE[1] + 0.2); shadeDisc.renderOrder = 2; town.add(shadeDisc);
-// a big rain cloud for "cloudy days"
+// the shade tree in the schoolyard corner of the plaza (built by hand so it reads clearly up close)
+const TREE = [-10.6, 5.0];
+const shadeTree = new THREE.Group(); shadeTree.position.set(TREE[0], 0.03, TREE[1]); town.add(shadeTree);
+{ const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 4.2, 12), mat('#7a5230')); tr.position.y = 2.1; shadeTree.add(tr);
+  const lm = mat('#3f9b4a', { roughness: 0.9 }), lm2 = mat('#4fb35a', { roughness: 0.9 }); for (const [x, y, z, r, m] of [[0, 4.6, 0, 1.9, lm], [1.3, 4.2, 0.4, 1.4, lm2], [-1.2, 4.3, -0.3, 1.4, lm2], [0.3, 5.4, -0.6, 1.3, lm], [0.2, 4.1, 1.2, 1.2, lm]]) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), m); s.position.set(x, y, z); shadeTree.add(s); }
+  shadeTree.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } }); }
+const shadeTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.8, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c); })();
+const SHADE_OUT = '#5f5848';   // shadow colour on the plaza tiles (shade patch and shadows match, so a shadow vanishes in the shade)
+const shadeDisc = new THREE.Mesh(new THREE.CircleGeometry(2.9, 48), new THREE.MeshBasicMaterial({ color: SHADE_OUT, alphaMap: shadeTex, transparent: true, depthWrite: false })); shadeDisc.rotation.x = -Math.PI / 2; shadeDisc.position.set(TREE[0] + 1.0, 0.05, TREE[1] + 0.2); shadeDisc.renderOrder = -1; town.add(shadeDisc);
+// a big grey cloud for "cloudy days"
 const bigCloud = new THREE.Group(); scene.add(bigCloud);
 { const r = rng(31); const m = new THREE.MeshStandardMaterial({ color: 0x8a92a3, roughness: 1, emissive: 0x4a5163, emissiveIntensity: 0.6 }); for (let i = 0; i < 40; i++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(4 + r() * 4, 2), m); s.position.set((r() - 0.5) * 70, r() * 4, (r() - 0.5) * 60); s.scale.y = 0.6; bigCloud.add(s); } }
-function darken(k) { hemi.intensity *= 1 - 0.45 * k; sun.intensity *= 1 - 0.92 * k; skyMat.uniforms.top.value.lerp(new THREE.Color(0x59627a), k); skyMat.uniforms.bot.value.lerp(new THREE.Color(0xa3abba), k); scene.fog.color.lerp(new THREE.Color(0xa3abba), k); }
+function darken(k) { hemi.intensity *= 1 - 0.4 * k; sun.intensity *= 1 - 0.95 * k; skyMat.uniforms.top.value.lerp(new THREE.Color(0x59627a), k); skyMat.uniforms.bot.value.lerp(new THREE.Color(0xa3abba), k); scene.fog.color.lerp(new THREE.Color(0xa3abba), k); }
 function setSun(focus, off) { sun.target.position.copy(focus); sun.position.copy(focus).add(V(off)); }
+const STREET_SUN = [-36, 30, 16];   // street shots: sun from the road side, shadows land on the garden wall
 
 // ---------- shot helpers ----------
-// DJ at his booth, scratching and bobbing to the beat
-function djPlay(t, thumbs = 0) { place(dj, GX + DJP[0], 0.02, DJP[1], 0, KID); dj.setExpr('grin'); bob(dj, t, 1.3); dj.armR.rotation.set(-1.25 + Math.sin(t * 9) * 0.18, 0, 0.35 + Math.sin(t * 9) * 0.15);
+function djPlay(t, thumbs = 0) { place(dj, GX + DJP[0], STAGE + 0.07, DJP[1], 0, KID); dj.setExpr('grin'); bob(dj, t, 1.3); dj.armR.rotation.set(-1.25 + Math.sin(t * 9) * 0.18, 0, 0.35 + Math.sin(t * 9) * 0.15);
   if (thumbs > 0) { thumbsUp(dj, 'L', thumbs); dj.armL.rotation.z -= 0.2; } else dj.armL.rotation.set(-1.1, 0, -0.3);
   const bt = gym.children.find(o => o.userData.discL); if (bt) { bt.userData.discL.rotation.y = t * 7; bt.userData.discR.rotation.y = -t * 6; } }
 const BW = -GD / 2 + 0.035;   // shadow layer on the gym back wall
-const DJS = 1.25;              // DJ shadow scale on the wall
-// the DJ's shadow climbing out of the window; p: 0 standing under it, 1 gone
+const DJS = 1.05;              // DJ shadow scale on the wall
+const DJSX = DJP[0] - 1.35;    // where the DJ's shadow stands on the wall
+// the DJ's shadow climbing out of the window; p: 0 standing under it, 1 gone (side-on, facing the window)
 function djClimb(p, t) {
-  const c = djSh, pa = ph(p, 0, 0.22), pb = ph(p, 0.22, 0.62), pc = ph(p, 0.62, 1);
-  const handH = 2.25 * DJS;    // hand height above feet with arms straight up
-  const y = lerp(0, WIN.y0 - handH + 0.15, easeOutBack(pa, 1.4)) + lerp(0, 1.25, easeInOutBack(pb, 1.2)) + lerp(0, 1.5, ease(pc));
-  const x = WIN.x + 0.55 - 0.5 * ease(pc);
-  onWall(c, GX + x, 0.02 + y, BW, 0, DJS, -0.9 * ease(pc)); c.g.rotation.y = -Math.PI / 2;
-  const up = ease(pa * 1.6); c.armR.rotation.x = c.armL.rotation.x = lerp(0, -3.05, up) + pb * 0.3;
-  c.hips.rotation.x = 1.35 * easeInOutBack(pb, 1.2); c.legL.rotation.x = Math.sin(t * 13) * 0.55 * (pa > 0.9 ? 1 : 0) - 0.4 * pb; c.legR.rotation.x = -Math.sin(t * 13) * 0.55 * (pa > 0.9 ? 1 : 0) - 0.9 * pb;
+  const c = djSh, pw = ph(p, 0, 0.1), pa = ph(p, 0.1, 0.3), pb = ph(p, 0.3, 0.66), pc = ph(p, 0.66, 1);
+  const handH = 2.27 * DJS;
+  const y = STAGE + lerp(0, WIN.y0 - handH + 0.02 - STAGE, easeOutBack(pa, 1.4)) + lerp(0, 1.0, easeInOutBack(pb, 1.2)) + lerp(0, 1.33, ease(pc));
+  const x = lerp(DJSX, WIN.x + 0.15, ease(pw));
+  onWall(c, GX + x, y + 0.02, BW, 0, DJS);
+  const crouch = Math.sin(Math.PI * pw) * 0.22; c.hips.position.y = 0.8 - crouch; c.legL.rotation.x = c.legR.rotation.x = -crouch;
+  const up = ease(ph(p, 0.05, 0.18)); c.armR.rotation.z = lerp(0.1, 2.95, up); c.armL.rotation.z = -lerp(0.1, 2.95, up);
+  const kick = pa > 0.6 ? 1 - pb : 0; c.legL.rotation.z = -0.12 + Math.sin(t * 12) * 0.3 * kick; c.legR.rotation.z = 0.12 - Math.sin(t * 12) * 0.3 * kick + 1.75 * easeInOutBack(pb, 1.3); c.hips.rotation.z = -0.18 * pb;
+  c.headG.rotation.z = Math.sin(t * 12) * 0.08 * kick;
   shade(c, 0x3a3046);
 }
-const HOOK_CAM = [G(-5.3, 2.2, -2.6), G(-5.5, 2.3, -3.1), G(-6.1, 3.35, -10.5), G(-6.2, 3.45, -10.5)];
-function hookDJ(lt) { gymDay(DJP[0], DJP[1]); djPlay(lt + 3, 1); djClimb(0.28 + lt * 0.3, lt); cam(HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[2], HOOK_CAM[3], clamp(lt / 1.5), 50); }
+const HOOK_CAM = [G(-5.0, 2.2, -2.0), G(-5.1, 2.25, -2.4), G(-5.45, 2.4, -9.45), G(-5.5, 2.45, -9.45)];
+function hookDJ(lt) { gymDay(DJP[0], DJP[1]); djPlay(lt + 3, 1); djClimb(0.27 + lt * 0.27, lt); cam(HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[2], HOOK_CAM[3], clamp(lt / 1.5), 50); }
+// a heart on the floor beyond (px, pz) as seen from the camera at (cx, cz): returns centre + heading with the lobes away from camera
+function heartAway(cx, cz, px, pz, d) { const dx = px - cx, dz = pz - cz, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L; return { x: px + ux * d, z: pz + uz * d, h: Math.atan2(-ux, -uz) }; }
+const heartPts = heartShape.getSpacedPoints(5).slice(0, 5);
+const _hp = new THREE.Vector3();
+// spread shadows around the heart outline, pointing outward (call after heartFloor)
+function heartRing(m, list, k, fromX, fromZ, len, y = 0.05) { m.updateMatrixWorld(true); const cx = m.position.x, cz = m.position.z;
+  list.forEach((s, j) => { const p = heartPts[j % heartPts.length]; _hp.set(p.x, p.y, 0); m.localToWorld(_hp); const px = lerp(fromX, _hp.x, k), pz = lerp(fromZ, _hp.z, k);
+    onGround(s, px, y, pz, Math.atan2(_hp.x - cx, _hp.z - cz), len, KID); heartArms(s, 1, 0); }); }
 
 function frameReset() {
   genI = 0; spotI = 0; lsI = 0;
@@ -281,209 +299,205 @@ function frameReset() {
 }
 function afterShot() { moon.position.copy(camera.position).add(V(-380, 460, -1050)); sunDisk.position.copy(camera.position).add(V(-700, 90, -900));
   spotMesh.count = spotI; spotMesh.instanceMatrix.needsUpdate = true; lsMesh.count = lsI; lsMesh.instanceMatrix.needsUpdate = true; }
-const specials = [cafe, ruleSign, shadeTree, shadeDisc];
+const specials = [cafe, ruleSign, shadeTree, shadeDisc, gwall];
 let FLASH = 0;
 function postDraw() { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
-// disco ball hung in place (y offset for the drop)
 function hangBall(t, drop = 0) { disco.visible = discoCord.visible = true; disco.position.set(BALL.x, BALL.y + drop, BALL.z); disco.userData.ball.rotation.y = t * 0.9; discoCord.position.set(BALL.x, (GH + BALL.y + drop + 0.75) / 2, BALL.z); discoCord.scale.y = Math.max(0.01, GH - (BALL.y + drop + 0.75)); }
+// June at the dance, standing at the edge of the floor
+const J = [6.6, 1.6];
+function juneStand(expr) { place(june, GX + J[0], 0.02, J[1], -Math.PI / 2 - 0.3, KID); june.setExpr(expr); june.armL.rotation.set(-0.5, 0, 0.45); june.armR.rotation.set(-0.5, 0, -0.45); }
+// Theo and June at the back-wall dance spot
+function couple(t, sway = 0) { place(june, GX + 2.0 + sway, 0.02, -8.4, Math.PI / 2, KID); place(theo, GX + 3.0 + sway, 0.02, -8.4, -Math.PI / 2 + 0.35, KID); }
 
-const PUNCH = [6.74, 10.9, 14.96, 17.4, 24.8, 27.3, 30.36, 34.0, 39.6, 41.96, 44.52, 46.04, 48.24, 53.36, 56.94, 59.28, 62.78, 66.36];
+const PUNCH = [6.74, 10.9, 14.96, 24.8, 27.3, 30.36, 34.0, 39.6, 41.96, 44.52, 46.04, 48.24, 53.36, 56.94, 59.28, 62.78, 66.36];
 const SHOTS = [
   // 1. HOOK: the school DJ grins and gives a thumbs-up while his shadow climbs out the gym window
   { s: 0, e: 1.5, f(lt, u, t) { hookDJ(lt); } },
-  // 2. "...whatever you're really thinking": a man waves to his neighbour; his shadow shakes its fist at hers
-  { s: 1.5, e: 3.06, f(lt, u, t) { setTOD('morning', V([5, 0, 45])); setSun(V([5, 0, 45]), [0, 30, 40]);
-    place(waveGuy, 5.4, 0.16, 46.6, -Math.PI / 2 - 0.5); waveGuy.setExpr('grin'); wave(waveGuy, t);
-    place(neighbor, 5.0, 0.16, 43.2, -Math.PI / 2 + 0.6); neighbor.setExpr('smile'); wave(neighbor, t + 0.4, 'L');
-    const a = onGround(gen(), 5.4, 0.18, 46.6, Math.PI, 1.3); fist(a, t); a.armL.rotation.z = -0.5; shade(a, 0x4a443c);
-    const b = onGround(gen(), 5.0, 0.18, 43.2, Math.PI, 1.3); copyPose(neighbor, b); shade(b, 0x4a443c);
-    cam([-0.6, 4.6, 47.2], [-0.2, 4.4, 46.6], [5.2, 0.9, 44.6], [5.2, 0.9, 44.6], u, 50); } },
+  // 2. "...whatever you're really thinking": a man waves to his neighbour; his shadow shakes its fist
+  { s: 1.5, e: 3.06, f(lt, u, t) { setTOD('morning', V([6, 0, 45.5])); setSun(V([6, 0, 45.5]), STREET_SUN); gwall.visible = true;
+    place(waveGuy, 5.5, 0.16, 46.4, -Math.PI / 2 - 0.55); waveGuy.setExpr('grin'); wave(waveGuy, t);
+    place(neighbor, 5.3, 0.16, 44.6, -Math.PI / 2 + 0.6); neighbor.setExpr('smile'); wave(neighbor, t + 0.4, 'L');
+    const a = onWall(gen(), GX * 0 + GWALL, 0.16, 46.4 - 0.7, -Math.PI / 2, 1.15); fist(a, t); a.armL.rotation.z = -0.5; a.headG.rotation.z = -0.15; shade(a, 0x5a5348);
+    const b = onWall(gen(), GWALL, 0.16, 44.6 - 0.7, -Math.PI / 2, 1.15); copyPose(neighbor, b); shade(b, 0x5a5348);
+    cam([0.4, 1.9, 45.9], [0.7, 1.9, 45.7], [6.6, 1.75, 45.4], [6.6, 1.75, 45.4], u, 50); } },
   // 3. "See this guy? He says he loves being the school DJ. His shadow is climbing out the window."
   { s: 3.06, e: 8.02, f(lt, u, t) { gymDay(DJP[0], DJP[1]); djPlay(t, ease(ph(t, 3.9, 4.3)) * (1 - ease(ph(t, 5.8, 6.1))));
-    if (t < 6.1) { const c = onWall(djSh, GX - 5.5, 0.02, BW, 0, DJS); bob(c, t * 0.5, 0.4); c.headG.rotation.x = 0.35; c.hips.rotation.z = 0.05; c.armL.rotation.z = -0.08; c.armR.rotation.z = 0.08; shade(c, 0x3a3046);
-      if (t > 5.4) { c.headG.rotation.y = -0.9 * ease(ph(t, 5.4, 5.8)); } }
-    else if (t < 6.66) { const k = ph(t, 6.1, 6.66); const c = onWall(djSh, GX + lerp(-5.5, WIN.x + 0.55, ease(k)), 0.02, BW, 0, DJS); c.g.rotation.y = -Math.PI / 2; walk(c, k * 9, 0.7); shade(c, 0x3a3046); }
-    else djClimb(ph(t, 6.66, 7.95) * 0.98, t);
-    if (t < 6.0) cam(G(-4.5, 1.85, -4.4), G(-4.7, 1.85, -5.4), G(-4.95, 1.75, -9.3), G(-5.0, 1.8, -9.3), ph(t, 3.06, 6.0), 46);
-    else cam(G(-4.7, 1.85, -5.4), HOOK_CAM[1], G(-5.0, 1.8, -9.3), HOOK_CAM[3], ease(ph(t, 6.0, 6.9)), lerp(46, 50, ph(t, 6.0, 6.9))); } },
+    if (t < 6.1) { const c = onWall(djSh, GX + DJSX, STAGE + 0.02, BW, 0, DJS); bob(c, t * 0.5, 0.4); c.headG.rotation.x = 0.35; c.armL.rotation.z = -0.08; c.armR.rotation.z = 0.08; shade(c, 0x3a3046);
+      if (t > 5.3) c.headG.rotation.z = 0.5 * ease(ph(t, 5.3, 5.8)); }
+    else djClimb(ph(t, 6.1, 7.95) * 0.98, t);
+    if (t < 6.0) cam(G(-4.3, 2.3, -5.4), G(-4.5, 2.35, -6.0), G(-4.8, 2.3, -9.45), G(-4.9, 2.35, -9.45), ph(t, 3.06, 6.0), 46);
+    else cam(G(-4.5, 2.35, -6.0), HOOK_CAM[1], G(-4.9, 2.35, -9.45), HOOK_CAM[3], ease(ph(t, 6.0, 6.8)), lerp(46, 50, ph(t, 6.0, 6.8))); } },
   // 4. Grandma's fruitcake: everyone smiles... and every shadow gags
   { s: 8.02, e: 12.36, f(lt, u, t) { roomTOD(-3.4);
-    place(grandma, RX - 5.6, 0.02, -1.4, Math.PI / 2 - 0.25); grandma.setExpr('happy'); grandma.armR.rotation.x = -1.45 + settle(lt, 7, 3) * 0.1; grandma.hold(cake, 'R'); cake.position.set(0, -0.05, 0.05); cake.rotation.set(1.45, 0, 0);
-    const fam = [[dad, -4.4, 1], [mom, -3.3, 1], [cousin, -2.2, KID]];
-    fam.forEach(([c, x, s], i) => { place(c, RX + x, 0.02, -2.6, 0, s); c.setExpr(t > 9.36 ? 'grin' : 'smile'); thumbsUp(c, i % 2 ? 'L' : 'R', ease(ph(t, 9.3 + i * 0.1, 9.7 + i * 0.1))); c.headG.rotation.z = Math.sin(t * 2 + i) * 0.06;
-      const sh = onWall(gen(), RX + x - 0.45, 0.02, RWALL, 0, 1.3 * s); shade(sh, 0x5a4a3c); const k = ease(ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08));
+    place(grandma, RX - 5.6, 0.02, -1.5, Math.PI / 2 - 0.3); grandma.setExpr('happy'); grandma.armR.rotation.x = -1.45 + settle(lt, 7, 3) * 0.1; grandma.hold(cake, 'R'); cake.position.set(0, -0.05, 0.05); cake.rotation.set(1.45, 0, 0);
+    const fam = [[dad, -4.5, 1], [mom, -3.2, 1], [cousin, -1.95, KID]];
+    fam.forEach(([c, x, s], i) => { place(c, RX + x, 0.02, -2.6, -0.15, s); c.setExpr(t > 9.36 ? 'grin' : 'smile'); thumbsUp(c, i % 2 ? 'L' : 'R', ease(ph(t, 9.3 + i * 0.1, 9.7 + i * 0.1))); c.headG.rotation.z = Math.sin(t * 2 + i) * 0.06;
+      const sh = onWall(gen(), RX + x * 1.45 + 1.3, 0.02, RWALL, 0, 1.9 * s); shade(sh, 0x5a4a3c); const k = ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08);
       if (k <= 0) copyPose(c, sh); else { sh.g.rotation.y = -Math.PI / 2 * easeOutBack(k); gag(sh, t + i, easeInOutBack(k)); } });
-    const gs = onWall(gen(), RX - 6.1, 0.02, RWALL, 0, 1.3); copyPose(grandma, gs); gs.g.rotation.y = Math.PI / 2 - 0.25; shade(gs, 0x5a4a3c);
-    if (t < 10.6) cam([RX - 3.5, 1.75, 3.2], [RX - 3.6, 1.8, 2.6], [RX - 3.9, 1.7, -2.4], [RX - 3.9, 1.7, -2.4], ph(t, 8.02, 10.6), 48);
-    else cam([RX - 3.6, 1.8, 2.6], [RX - 3.6, 2.2, 4.2], [RX - 3.9, 1.7, -2.4], [RX - 3.9, 2.3, -3.6], ease(ph(t, 10.6, 11.4)), 50); } },
+    const gs = onWall(gen(), RX - 7.0, 0.02, RWALL, 0, 1.9); copyPose(grandma, gs); gs.g.rotation.y = Math.PI / 2; shade(gs, 0x5a4a3c);
+    if (t < 10.6) cam([RX - 4.0, 1.7, 7.5], [RX - 4.0, 1.75, 7.0], [RX - 4.0, 1.9, -2.4], [RX - 4.0, 1.95, -2.4], ph(t, 8.02, 10.6), 52);
+    else cam([RX - 4.0, 1.75, 7.0], [RX - 3.6, 2.9, 5.0], [RX - 4.0, 1.95, -2.4], [RX - 3.6, 3.35, -4], ease(ph(t, 10.6, 11.3)), 54); } },
   // 5. Surprise parties never work: the shadows jump out before the guests do
   { s: 12.36, e: 16.08, f(lt, u, t) { roomTOD(3); partyDecor.visible = true;
-    const op = easeOutBack(ph(t, 12.9, 13.5)); door.rotation.y = -1.6 * op;
-    const bw = walkLine(uncle, RX + DOOR.x, -3.7, RX + 5.4, -1.8, Math.max(0, t - 13.1) * 1.6, 0.02); uncle.setExpr(t > 14.4 ? 'deadpan' : 'smile'); if (bw) uncle.g.rotation.y = -Math.PI / 2 - 0.4;
+    door.rotation.y = -1.6 * easeOutBack(ph(t, 12.9, 13.5));
+    const bw = walkLine(uncle, RX + DOOR.x, -3.7, RX + 5.2, -1.9, Math.max(0, t - 13.1) * 1.6, 0.02); uncle.setExpr(t > 14.4 ? 'deadpan' : 'smile'); if (bw) uncle.g.rotation.y = -Math.PI / 2 - 0.45;
     const pop = easeOutBack(ph(t, 15.45, 15.75));
-    [[dad, 1.1, 1], [mom, 2.2, 1], [cousin, 3.2, KID]].forEach(([c, x, s], i) => { place(c, RX + x, lerp(-1.25, 0.02, pop), -2.85, 0, s); c.setExpr(pop > 0.5 ? 'nervous' : 'grin'); if (pop > 0) armsUp(c, t, 0.5 * pop);
-      const sh = onWall(gen(), RX + x - 0.4, 0.02, RWALL, 0, 1.25 * s); shade(sh, 0x5a4a3c); const k = ph(t, 14.25 + i * 0.07, 14.6 + i * 0.07);
-      sh.g.position.y = lerp(-2.1, 0, easeOutBack(k)) + (k >= 1 ? Math.abs(Math.sin((t - 14.6) * 7 + i)) * 0.35 : 0); armsUp(sh, t + i, 1); sh.legL.rotation.z = -0.3 * k; sh.legR.rotation.z = 0.3 * k; });
-    cam([RX + 2.8, 1.9, 4.6], [RX + 3.0, 1.95, 4.0], [RX + 3.2, 1.9, -2.6], [RX + 3.1, 2.0, -2.8], u, 50); } },
+    [[dad, 1.2, 1], [mom, 2.3, 1], [cousin, 3.3, KID]].forEach(([c, x, s], i) => { place(c, RX + x, lerp(-1.45, 0.02, pop), -2.85, 0, s); c.setExpr(pop > 0.5 ? 'nervous' : 'grin'); if (pop > 0) armsUp(c, t, 0.5 * pop);
+      const sh = onWall(gen(), RX + x - 0.4, 0.02, RWALL, 0, 1.3 * s); shade(sh, 0x5a4a3c); const k = ph(t, 14.25 + i * 0.07, 14.6 + i * 0.07);
+      armsUp(sh, t + i, 1); sh.legL.rotation.z = -0.3 * k; sh.legR.rotation.z = 0.3 * k; sh.g.position.y = lerp(-2.2, 0, easeOutBack(k)) + (k >= 1 ? Math.abs(Math.sin((t - 14.6) * 7 + i)) * 0.35 : 0); });
+    cam([RX + 3.6, 2.0, 7.5], [RX + 3.6, 2.05, 7.0], [RX + 3.6, 2.15, -2.6], [RX + 3.6, 2.2, -2.8], u, 52); } },
   // 6. First dates last about four seconds: her shadow bolts first, then she follows
   { s: 16.08, e: 18.35, f(lt, u, t) { setTOD('day', V([0, 0, -11])); setSun(V([0, 0, -11]), [26, 60, 40]); cafe.visible = true;
     place(dateBoy, -0.95, 0.03, -10.6, Math.PI / 2); sit(dateBoy); dateBoy.setExpr(t > 17.7 ? 'shock' : 'happy'); dateBoy.armR.rotation.x = -0.9; dateBoy.armL.rotation.x = -0.9;
-    const bs = onWall(gen(), -1.55, 0.03, CAFE_WALL, 0, 1.15); bs.g.rotation.y = Math.PI / 2; sit(bs); heartArms(bs, ease(ph(t, 16.3, 16.7)), t); shade(bs, 0x6a5a48);
-    const gs = gen(); const run = ph(t, 16.75, 17.6);
-    if (run <= 0) { onWall(gs, 0.35, 0.03, CAFE_WALL, 0, 1.15); gs.g.rotation.y = -Math.PI / 2; sit(gs); }
-    else { onWall(gs, 0.35 + Math.pow(run, 1.4) * 4.5, 0.03, CAFE_WALL, 0, 1.15); gs.g.rotation.y = Math.PI / 2; walk(gs, run * 16, 0.95); gs.hips.rotation.x = 0.25; }
+    const bs = onWall(gen(), -2.0, 0.03, CAFE_WALL, 0, 1.3); bs.g.rotation.y = Math.PI / 2; sit(bs); bs.armR.rotation.x = bs.armL.rotation.x = lerp(-0.9, -2.9, easeInOutBack(ph(t, 16.3, 16.7))); bs.headG.rotation.z = Math.sin(t * 5) * 0.1; shade(bs, 0x6a5a48);
+    const gs = gen(); const run = ph(t, 16.75, 17.55);
+    if (run <= 0) { onWall(gs, -0.05, 0.03, CAFE_WALL, 0, 1.3); gs.g.rotation.y = -Math.PI / 2; sit(gs); gs.armR.rotation.x = gs.armL.rotation.x = -0.9; gs.headG.rotation.z = 0.3 * ease(ph(t, 16.4, 16.7)); }
+    else { onWall(gs, -0.05 + Math.pow(run, 1.5) * 4.4, 0.03 + Math.abs(Math.sin(run * 8)) * 0.12, CAFE_WALL, 0, 1.3); gs.g.rotation.y = Math.PI / 2; walk(gs, run * 18, 0.95); gs.hips.rotation.x = 0.3; }
     shade(gs, 0x6a5a48);
-    const leave = ph(t, 17.55, 18.35); if (leave <= 0) { place(dateGirl, 0.95, 0.03, -10.6, -Math.PI / 2); sit(dateGirl); dateGirl.setExpr(t > 16.8 ? 'nervous' : 'smile'); dateGirl.armR.rotation.x = -0.9; dateGirl.armL.rotation.x = -0.9; }
-    else { walkLine(dateGirl, 0.95, -10.4, 4.0, -9.6, leave * 2.8, 0.03); dateGirl.setExpr('nervous'); }
-    cam([0.15, 1.55, -5.2], [0.1, 1.6, -5.6], [0.0, 1.45, -11.2], [0.0, 1.5, -11.2], u, 48); } },
+    const leave = ph(t, 17.6, 18.35); if (leave <= 0) { place(dateGirl, 0.95, 0.03, -10.6, -Math.PI / 2); sit(dateGirl); dateGirl.setExpr(t > 16.8 ? 'nervous' : 'smile'); dateGirl.armR.rotation.x = -0.9; dateGirl.armL.rotation.x = -0.9; }
+    else { walkLine(dateGirl, 0.95, -10.4, 4.0, -9.4, leave * 2.8, 0.03); dateGirl.setExpr('nervous'); }
+    cam([0.1, 1.9, -4.3], [0.05, 1.9, -4.7], [0.0, 1.8, -11.5], [0.0, 1.8, -11.5], u, 50); } },
   // 7. That's why everyone loves cloudy days: a cloud covers the sun and the shadows go away
-  { s: 18.35, e: 22.73, f(lt, u, t) { setTOD('morning', V([5, 0, 46])); setSun(V([5, 0, 46]), [0, 30, 40]);
-    const k = ease(ph(t, 19.4, 20.7)); bigCloud.visible = true; bigCloud.position.set(lerp(-80, 8, k), 46, 30); darken(k);
-    const fade = 1 - ease(ph(t, 20.6, 21.3)); const happy = t > 21.0;
-    const P = [[waveGuy, 5.3, 49.6], [neighbor, 5.6, 46.0], [dad, 5.2, 42.4]];
-    P.forEach(([c, x, z], i) => { place(c, x, 0.16, z, -Math.PI / 2); c.setExpr(happy ? 'happy' : 'nervous'); c.headG.rotation.y = happy ? 0 : Math.sin(t * 3 + i) * 0.25; if (t > 21.85) armsUp(c, t + i, 0.6 * ease(ph(t, 21.85, 22.2)));
-      const s = onGround(gen(), x, 0.18, z, Math.PI, 1.3); shade(s, 0x4a443c, fade); if (fade <= 0) s.g.visible = false;
+  { s: 18.35, e: 22.73, f(lt, u, t) { setTOD('morning', V([6, 0, 45.5])); setSun(V([6, 0, 45.5]), STREET_SUN); gwall.visible = true;
+    const k = ease(ph(t, 19.4, 20.6)); bigCloud.visible = true; bigCloud.position.set(lerp(-90, 0, k), 42, 40); darken(k);
+    const fade = 1 - ease(ph(t, 20.6, 21.25)); const happy = t > 21.0;
+    const P = [[waveGuy, 5.4, 48.0], [neighbor, 5.6, 45.8], [dad, 5.3, 43.6]];
+    P.forEach(([c, x, z], i) => { place(c, x, 0.16, z, -Math.PI / 2); c.setExpr(happy ? 'happy' : 'nervous'); c.headG.rotation.y = happy ? 0 : Math.sin(t * 3 + i) * 0.25; if (t > 21.85) armsUp(c, t + i, 0.6 * easeOutBack(ph(t, 21.85, 22.2)));
+      const s = onWall(gen(), GWALL, 0.16, z - 0.7, -Math.PI / 2, 1.15); shade(s, 0x5a5348, fade); if (fade <= 0) s.g.visible = false;
       if (i === 0) { armsUp(s, t, 1); s.hips.rotation.z = Math.sin(t * 9) * 0.25; s.legL.rotation.z = -0.3 + Math.sin(t * 9) * 0.2; }
-      else if (i === 1) { fist(s, t); }
-      else { s.armR.rotation.z = 2.4 + Math.sin(t * 6) * 0.2; s.armL.rotation.z = -0.3; s.headG.rotation.z = 0.3; s.hips.rotation.z = Math.sin(t * 4) * 0.15; } });
-    cam([-2.6, 5.4, 47.0], [-2.0, 5.0, 46.4], [5.2, 0.8, 46.0], [5.2, 1.4, 46.0], u, 56); } },
+      else if (i === 1) { fist(s, t); s.armL.rotation.z = -0.5; }
+      else jumpingJack(s, t, 1.6); });
+    cam([-2.6, 2.1, 45.9], [-2.2, 2.3, 45.8], [6.4, 1.8, 45.6], [6.4, 2.0, 45.6], u, 54); } },
   // 8. But there's one rule: NO DISCO BALLS. EVER.
-  { s: 22.73, e: 25.37, f(lt, u, t) { setTOD('day', V([0, 0, 18])); ruleSign.visible = true; ruleSign.userData.ball.rotation.y = t; const sk = settle(t - 24.8, 14, 5) * 0.06; ruleSign.rotation.z = sk;
-    if (t < 23.8) cam([0.6, 2.4, 31.0], [0.4, 2.8, 28.4], [0, 3.0, 17.6], [0, 3.1, 17.6], ph(t, 22.73, 23.8), 48);
-    else cam([0.4, 2.8, 28.4], [0.2, 2.9, 26.6], [0, 3.1, 17.6], [0, 3.15, 17.6], ease(ph(t, 23.8, 24.6)), 48); } },
+  { s: 22.73, e: 25.37, f(lt, u, t) { setTOD('day', V([0, 0, 18])); ruleSign.visible = true; ruleSign.userData.ball.rotation.y = t; ruleSign.rotation.z = settle(t - 24.8, 14, 5) * 0.05;
+    if (t < 23.8) cam([0.6, 2.2, 37.0], [0.5, 2.3, 32.4], [0, 1.6, 17.6], [0, 1.55, 17.6], ph(t, 22.73, 23.8), 48);
+    else cam([0.5, 2.3, 32.4], [0.3, 2.3, 30.0], [0, 1.55, 17.6], [0, 1.5, 17.6], ease(ph(t, 23.8, 24.6)), 48); } },
   // 9. My name is June, and I have a crush on Theo Park.
-  { s: 25.37, e: 28.19, f(lt, u, t) { setTOD('morning', V([-8, 0, 3])); setSun(V([-8, 0, 3]), [-40, 30, 6]); shadeTree.visible = true; shadeDisc.visible = true;
-    place(june, TREE[0] + 1.3, 0.03, TREE[1] + 0.3, Math.PI / 2 - 0.5, KID); june.setExpr(t > 26.6 ? 'happy' : 'smile'); if (t < 26.4) wave(june, t, 'R'); else { june.armL.rotation.set(-0.4, 0, 0.5); june.armR.rotation.set(-0.4, 0, -0.5); june.headG.rotation.z = Math.sin(t * 2.4) * 0.1; }
-    const js = onGround(juneSh[0], june.g.position.x, 0.05, june.g.position.z, Math.PI / 2, 1.33, KID); copyPose(june, js); shade(js, SHADE_OUT);
-    const tx = -3.6, tz = -1.2; place(theo, tx, 0.03, tz, -Math.PI / 2 + 0.7, KID); theo.setExpr('grin'); const d = Math.abs(Math.sin(t * 5.2)); theo.armR.rotation.set(-0.9 + d * 0.3, 0, 0.1);
-    theo.g.updateMatrixWorld(true); const hp = new THREE.Vector3(); theo.handR.getWorldPosition(hp); bball.visible = true; bball.position.set(hp.x, lerp(0.2, hp.y - 0.15, d), hp.z);
-    const ts = onGround(theoSh[0], tx, 0.05, tz, Math.PI / 2, 1.33, KID); copyPose(theo, ts); shade(ts, 0x5d574c);
-    if (t < 26.48) cam([TREE[0] + 3.9, 1.45, TREE[1] + 1.6], [TREE[0] + 3.6, 1.45, TREE[1] + 1.4], [TREE[0] + 1.3, 1.3, TREE[1] + 0.3], [TREE[0] + 1.3, 1.3, TREE[1] + 0.3], ph(t, 25.37, 26.48), 44);
-    else cam([TREE[0] + 0.2, 1.6, TREE[1] + 2.2], [TREE[0] - 0.2, 1.7, TREE[1] + 2.0], [tx + 0.4, 1.0, tz], [tx, 1.0, tz], ease(ph(t, 26.48, 27.2)), 44); } },
-  // 10. Nobody knows. Because I always stand in the shade. (one step into the sun and her shadow makes hearts)
-  { s: 28.19, e: 31.0, f(lt, u, t) { setTOD('morning', V([-8, 0, 3])); setSun(V([-8, 0, 3]), [-40, 30, 6]); shadeTree.visible = true; shadeDisc.visible = true;
-    const out = ease(ph(t, 29.3, 29.75)) * (1 - ease(ph(t, 30.35, 30.8))); const x = TREE[0] + 1.3 + out * 1.9;
-    place(june, x, 0.03, TREE[1] + 0.3, Math.PI / 2 - 0.3, KID); june.setExpr(t < 29.3 ? 'smile' : t < 30.3 ? 'shock' : 'nervous'); if (t < 29.2) { june.armL.rotation.z = -0.5; june.armR.rotation.z = 0.5; june.headG.rotation.z = 0.15 * Math.sin(t * 3); }
-    const js = onGround(juneSh[0], x, 0.05, TREE[1] + 0.3, Math.PI / 2, 1.33, KID); shade(js, SHADE_OUT); if (out > 0.05) { heartArms(js, ease(out * 1.5), t); js.hips.rotation.z = Math.sin(t * 8) * 0.12; } else copyPose(june, js);
-    place(theo, -3.6, 0.03, -1.2, -Math.PI / 2 + 0.7, KID); theo.setExpr('smile'); const ts = onGround(theoSh[0], -3.6, 0.05, -1.2, Math.PI / 2, 1.33, KID); copyPose(theo, ts); shade(ts, 0x5d574c);
-    cam([TREE[0] + 3.4, 1.7, TREE[1] + 5.4], [TREE[0] + 3.2, 4.4, TREE[1] + 7.4], [TREE[0] + 2.2, 0.9, TREE[1] + 0.2], [TREE[0] + 2.0, 0.5, TREE[1] + 0.2], ease(ph(t, 28.3, 29.3)), 50); } },
-  // 11. The new gym teacher planned the winter dance... and hung a disco ball
-  { s: 31.0, e: 34.72, f(lt, u, t) { gymDay(0, -8);
-    place(coach, GX + 1.4, 0.02, -8.4, -0.25); coach.setExpr('grin'); coach.armL.rotation.x = -1.1; coach.hold(clipboard, 'L'); clipboard.position.set(0, -0.05, 0.08); clipboard.rotation.set(1.1, 0, 0);
-    if (t < 33.2) { coach.armR.rotation.z = lerp(0.2, 2.5, easeInOutBack(ph(t, 31.4, 31.9))); coach.armR.rotation.x = -0.3; }
-    else { coach.armR.rotation.x = lerp(-0.3, -3.0, easeInOutBack(ph(t, 33.2, 33.5))); coach.armR.rotation.z = 0.2; lookUp(coach, 0.5 * ease(ph(t, 33.3, 33.7))); }
-    const drop = t < 33.4 ? 6 : lerp(3.2, 0, easeOutBack(ph(t, 33.4, 34.0), 2.2)); hangBall(t, Math.min(drop, 3.2)); disco.visible = t > 33.4; discoCord.visible = t > 33.4; disco.rotation.z = settle(t - 34.0, 6, 2.5) * 0.25;
-    if (t < 33.3) cam(G(2.6, 2.2, -2.2), G(2.2, 2.6, -2.9), G(0.9, 3.4, -9.6), G(0.6, 4.6, -10), ph(t, 31.0, 33.3), 54);
-    else cam(G(2.2, 2.6, -2.9), G(1.6, 2.4, 1.6), G(0.6, 4.6, -10), G(0.2, 6.6, -1.2), ease(ph(t, 33.3, 34.1)), 54); } },
+  { s: 25.37, e: 28.19, f(lt, u, t) { setTOD('morning', V([-8, 0, 3])); setSun(V([-8, 0, 3]), [-40, 44, 6]); shadeTree.visible = true; shadeDisc.visible = true;
+    const jx = TREE[0] + 1.2, jz = TREE[1] + 0.3, tx = -6.4, tz = 0.9;
+    const toTheo = Math.atan2(tx - jx, tz - jz); place(june, jx, 0.03, jz, t < 26.4 ? 1.0 : lerp(1.0, toTheo, ease(ph(t, 26.4, 26.9))), KID);
+    june.setExpr(t > 26.7 ? 'happy' : 'smile'); if (t < 26.4) wave(june, t, 'R'); else { june.armL.rotation.set(-0.4, 0, 0.5); june.armR.rotation.set(-0.4, 0, -0.5); june.headG.rotation.z = Math.sin(t * 2.4) * 0.1; }
+    const js = onGround(juneSh[0], jx, 0.055, jz, 1.72, 0.92, KID); copyPose(june, js); shade(js, SHADE_OUT);
+    place(theo, tx, 0.03, tz, Math.atan2(jx - tx, jz - tz) + 0.5, KID); theo.setExpr('grin'); const d = Math.abs(Math.sin(t * 5.2)); theo.armR.rotation.set(-0.9 + d * 0.3, 0, 0.1);
+    theo.g.updateMatrixWorld(true); const hp = new THREE.Vector3(); theo.handR.getWorldPosition(hp); bball.visible = true; bball.position.set(hp.x, lerp(0.2, hp.y - 0.17, d), hp.z);
+    const ts = onGround(theoSh[0], tx, 0.055, tz, 1.72, 0.92, KID); copyPose(theo, ts); shade(ts, SHADE_OUT);
+    if (t < 26.48) cam([jx + 2.0, 1.45, jz + 1.4], [jx + 1.8, 1.45, jz + 1.2], [jx, 1.35, jz], [jx, 1.35, jz], ph(t, 25.37, 26.48), 46);
+    else { const ux = (tx - jx), uz = (tz - jz), L = Math.hypot(ux, uz); const bx = jx - ux / L * 1.6 + uz / L * 0.55, bz = jz - uz / L * 1.6 - ux / L * 0.55;
+      cam([jx + 1.8, 1.45, jz + 1.2], [bx, 1.75, bz], [jx, 1.35, jz], [tx, 1.15, tz], ease(ph(t, 26.48, 27.15)), 46); } } },
+  // 10. Nobody knows. Because I always stand in the shade. (one step into the sun and her shadow makes a heart)
+  { s: 28.19, e: 31.0, f(lt, u, t) { setTOD('morning', V([-8, 0, 3])); setSun(V([-8, 0, 3]), [4, 40, 34]); shadeTree.visible = true; shadeDisc.visible = true;
+    const o1 = easeInOutBack(ph(t, 29.3, 29.8), 1.2), o2 = easeInOutBack(ph(t, 30.35, 30.85), 1.2); const x = TREE[0] + 1.6 + o1 * 2.4 - o2 * 1.8, z = TREE[1] + 0.3;
+    place(june, x, 0.03, z, 0.35, KID); june.setExpr(t < 29.3 ? 'smile' : t < 30.3 ? 'shock' : 'nervous'); if (t < 29.2) { june.armL.rotation.z = -0.4; june.armR.rotation.z = 0.4; june.headG.rotation.z = 0.15 * Math.sin(t * 3); } else if (t > 30.3) { june.armL.rotation.x = june.armR.rotation.x = -0.6; }
+    const js = onGround(juneSh[0], x, 0.055, z, Math.atan2(-4, -34), 1.5, KID * 1.1); shade(js, SHADE_OUT); const hk = ease(ph(t, 29.55, 29.85)); if (hk > 0) { const A = lerp(0, Math.PI - 0.62 + Math.sin(t * 8) * 0.06, hk); js.armR.rotation.z = A; js.armL.rotation.z = -A; js.hips.rotation.z = Math.sin(t * 8) * 0.1 * hk; js.g.position.y = Math.abs(Math.sin(t * 8)) * 0.12 * hk; } else copyPose(june, js);
+    if (t > 29.6 && t < 30.4) { const sh = Math.atan2(-4, -34), ux = Math.sin(sh), uz = Math.cos(sh), D = 2.6 + Math.abs(Math.sin(t * 8)) * 0.12 * 1.5 * KID * 1.1;
+      heartFloor(heartA, x + ux * D, 0.06, z + uz * D, Math.atan2(-ux, -uz), 0.85 * Math.max(0.05, easeOutBack(ph(t, 29.6, 29.9), 2.0)) * (1 - ease(ph(t, 30.3, 30.4)))); heartA.material.color.set(SHADE_OUT); }
+    if (t < 29.2) cam([x + 1.6, 1.6, z + 5.2], [x + 1.4, 1.7, z + 4.8], [x + 0.6, 1.05, z], [x + 0.6, 1.05, z], ph(t, 28.19, 29.2), 48);
+    else cam([TREE[0] + 2.6, 1.7, TREE[1] + 5.1], [TREE[0] + 3.4, 8.0, TREE[1] + 4.0], [TREE[0] + 1.8, 1.05, TREE[1] + 0.3], [TREE[0] + 3.4, 0.3, TREE[1] - 0.5], ease(ph(t, 29.2, 29.8)), 56); } },
+  // 11. The new gym teacher planned the winter dance... and hung a disco ball (banner is on the front wall)
+  { s: 31.0, e: 34.72, f(lt, u, t) { gymDay(1.0, 6);
+    place(coach, GX + 1.3, 0.02, 6.0, Math.PI + 0.1); coach.setExpr('grin'); coach.armL.rotation.x = -1.1; coach.hold(clipboard, 'L'); clipboard.position.set(0, -0.05, 0.08); clipboard.rotation.set(1.1, 0, 0);
+    coach.armR.rotation.z = lerp(0.2, 2.6, easeInOutBack(ph(t, 31.5, 32.0))) + Math.sin(t * 6) * 0.05; coach.headG.rotation.z = Math.sin(t * 2.5) * 0.06;
+    const drop = lerp(3.0, 0, easeOutBack(ph(t, 33.4, 34.0), 2.0)); hangBall(t, drop); disco.rotation.z = settle(t - 34.0, 6, 2.5) * 0.25; if (t < 33.4) disco.visible = discoCord.visible = false;
+    if (t < 33.3) cam(G(1.6, 1.0, 1.4), G(1.6, 1.05, 1.9), G(1.5, 3.2, 11), G(1.5, 3.25, 11), ph(t, 31.0, 33.3), 50);
+    else cam(G(1.0, 2.0, 3.8), G(1.0, 2.0, 3.6), G(BALL.x, 7.3, BALL.z), G(BALL.x, 7.4, BALL.z), ph(t, 33.3, 34.72), 50); } },
   // 12. A thousand little lights. A thousand little shadows.
-  { s: 34.72, e: 37.59, f(lt, u, t) { gymDance(0, 5, -2, 14); hangBall(t); discoSpots(t * 0.35, ease(ph(t, 34.72, 35.2)));
-    djPlay(t); dancers(t, 14, t * 0.35); littleShadows(GX + DJP[0], DJP[1], 6, t * 0.35, KID, 0.7);
-    if (t < 36.1) cam(G(10.5, 7.8, 9.5), G(9.8, 7.2, 8.6), G(-1.5, 4.2, -6), G(-1.2, 3.4, -5.5), ph(t, 34.72, 36.1), 56);
-    else cam(G(9.8, 7.2, 8.6), G(4.6, 6.4, 5.2), G(-1.2, 3.4, -5.5), G(-0.6, 0, -2.2), ease(ph(t, 36.1, 36.9)), 56); } },
+  { s: 34.72, e: 37.59, f(lt, u, t) { gymDance(0, 5, -2, 12); hangBall(t); discoSpots(t * 0.35, ease(ph(t, 34.72, 35.2)));
+    djPlay(t); dancers(t, 14, t * 0.35); littleShadows(GX + DJP[0], DJP[1], 6, t * 0.35, KID, 0.7, STAGE + 0.03);
+    if (t < 36.1) cam(G(10.5, 7.2, 9.5), G(9.8, 6.8, 8.6), G(-1.5, 4.2, -6), G(-1.2, 3.6, -5.5), ph(t, 34.72, 36.1), 56);
+    else cam(G(9.8, 6.8, 8.6), G(4.2, 6.6, 5.4), G(-1.2, 3.6, -5.5), G(-0.8, 0, -2.0), ease(ph(t, 36.1, 36.9)), 54); } },
   // 13. Theo walked right up to me and said, "Hi."
-  { s: 37.59, e: 40.03, f(lt, u, t) { gymDance(6.5, 3, 1.5); hangBall(t); discoSpots(t * 0.35); dancers(t, 12, t * 0.35);
-    const J = [6.6, 1.6]; place(june, GX + J[0], 0.02, J[1], -Math.PI / 2 - 0.3, KID); june.setExpr(t > 39.6 ? 'shock' : 'nervous'); june.armL.rotation.set(-0.5, 0, 0.45); june.armR.rotation.set(-0.5, 0, -0.45);
-    const done = walkLine(theo, GX + 1.6, -0.4, GX + 5.2, 1.1, (t - 37.59) * 1.9, 0.02); theo.g.scale.setScalar(KID); theo.setExpr('smile'); if (done) { theo.g.rotation.y = Math.PI / 2 + 0.3; if (t > 39.5) wave(theo, t, 'R'); }
-    const jn = 6, sp = t * 0.35; for (let j = 0; j < jn; j++) { const s = onGround(juneSh[j], GX + J[0], 0.045, J[1], sp + j * Math.PI * 2 / jn, 0.72, KID); copyPose(june, s); shade(s, 0x2a1d24); }
-    for (let j = 0; j < 4; j++) { const p = theo.g.position; const s = onGround(theoSh[j], p.x, 0.045, p.z, sp + 0.4 + j * Math.PI / 2, 0.72, KID); copyPose(theo, s); shade(s, 0x2a1d24); }
-    cam(G(4.4, 2.0, 5.6), G(4.7, 2.0, 5.2), G(5.9, 1.3, 1.2), G(6.0, 1.3, 1.3), u, 46); } },
+  { s: 37.59, e: 40.03, f(lt, u, t) { gymDance(6.0, 3, 2.5); hangBall(t); discoSpots(t * 0.35); dancers(t, 12, t * 0.35);
+    juneStand(t > 39.6 ? 'shock' : 'nervous');
+    const done = walkLine(theo, GX + 3.0, 0.1, GX + 5.3, 1.0, (t - 37.59) * 1.7, 0.02); theo.g.scale.setScalar(KID); theo.setExpr('smile'); if (done) { theo.g.rotation.y = Math.PI / 2 + 0.3; if (t > 39.5) wave(theo, t, 'R'); }
+    const sp = t * 0.35; for (let j = 0; j < 6; j++) { const s = onGround(juneSh[j], GX + J[0], 0.045, J[1], sp + j * Math.PI / 3, 0.9, KID); copyPose(june, s); shade(s, 0x231820); }
+    for (let j = 0; j < 4; j++) { const p = theo.g.position; const s = onGround(theoSh[j], p.x, 0.045, p.z, sp + 0.4 + j * Math.PI / 2, 0.9, KID); copyPose(theo, s); shade(s, 0x231820); }
+    cam(G(4.4, 1.7, 8.8), G(4.6, 1.7, 8.4), G(5.6, 1.2, 1.2), G(5.8, 1.2, 1.2), u, 50); } },
   // 14. And my shadows, all of them: the robot, cartwheels, a giant heart
-  { s: 40.03, e: 45.13, f(lt, u, t) { gymDance(6.5, 4, 1.5); hangBall(t); discoSpots(t * 0.35); dancers(t, 12, t * 0.35);
-    const J = [6.6, 1.6]; place(june, GX + J[0], 0.02, J[1], -Math.PI / 2 - 0.3, KID); june.setExpr('shock'); june.armL.rotation.set(-0.5, 0, 0.45); june.armR.rotation.set(-0.5, 0, -0.45);
-    place(theo, GX + 5.2, 0.02, 1.1, Math.PI / 2 + 0.3, KID); theo.setExpr(t > 44.4 ? 'happy' : 'shock'); for (let j = 0; j < 4; j++) { const s = onGround(theoSh[j], GX + 5.2, 0.045, 1.1, 0.4 + j * Math.PI / 2, 0.72, KID); copyPose(theo, s); shade(s, 0x2a1d24); }
-    const jn = 8, hk = easeOutBack(ph(t, 43.9, 44.45), 1.6);
-    for (let j = 0; j < jn; j++) { const base = j * Math.PI * 2 / jn; let s;
-      if (t < 42.72) { s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base, 0.8, KID); robot(s, t - 40.2 + (t > 41.0 ? 0 : 0)); if (t < 40.4) copyPose(june, s); }
-      else if (t < 43.88) { const k = ph(t, 42.72, 43.88); s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base + k * 2.2, 0.8, KID); cartwheel(s, -k * Math.PI * 4 * easeInOutBack(clamp(k * 1.2), 0.8)); }
-      else { const hp = [Math.sin(j / jn * Math.PI * 2) * 1.9 * hk, 0]; const ang = j / jn * Math.PI * 2; const px = J[0] - 2.2 + Math.sin(ang) * 1.6, pz = J[1] + Math.cos(ang) * 1.4;
-        s = onGround(juneSh[j], GX + lerp(J[0], px, ease(ph(t, 43.88, 44.3))), 0.05, lerp(J[1], pz, ease(ph(t, 43.88, 44.3))), Math.PI / 2 + ang, 0.75, KID); heartArms(s, 1, t); }
-      shade(s, 0x2a1d24); }
-    if (t > 43.9) { heartFloor(heartA, GX + J[0] - 2.25, 0.04, J[1], Math.PI / 2, 3.6 * hk); heartA.material.color.set(0x2a1d24); }
-    if (t < 42.72) cam(G(8.6, 5.6, 5.2), G(8.4, 5.9, 4.8), G(6.4, 0.4, 1.0), G(6.4, 0.4, 1.0), ph(t, 40.03, 42.72), 50);
-    else cam(G(8.4, 5.9, 4.8), G(7.4, 7.4, 5.4), G(6.4, 0.4, 1.0), G(5.4, 0.2, 1.0), ease(ph(t, 42.72, 44.0)), 52); } },
+  { s: 40.03, e: 45.13, f(lt, u, t) { gymDance(6.5, 4, 1.5); hangBall(t); discoSpots(t * 0.35); dancers(t, 10, t * 0.35);
+    juneStand('shock'); june.headG.rotation.x = 0.3;
+    place(theo, GX + 4.5, 0.02, 0.4, Math.PI / 2 + 0.5, KID); theo.setExpr(t > 44.4 ? 'happy' : 'shock'); for (let j = 0; j < 4; j++) { const s = onGround(theoSh[j], GX + 4.5, 0.045, 0.4, 0.4 + j * Math.PI / 2, 0.6, KID); copyPose(theo, s); shade(s, 0x231820); }
+    const C = [GX + 7.5, 9.0, 4.9], hk = easeOutBack(ph(t, 43.9, 44.45), 1.6), H = heartAway(C[0], C[2], GX + J[0], J[1], 1.9);
+    if (t > 43.88) { heartFloor(heartA, H.x, 0.04, H.z, H.h, 2.3 * Math.max(0.05, hk)); heartA.material.color.set(0x231820); heartRing(heartA, juneSh.slice(0, 5), ease(ph(t, 43.88, 44.3)), GX + J[0], J[1], 0.75); juneSh.slice(0, 5).forEach(s => shade(s, 0x231820)); }
+    else for (let j = 0; j < 5; j++) { const base = 0.3 + j * Math.PI * 2 / 5; let s;
+      if (t < 42.72) { s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base, 1.35, KID); if (t < 40.3) copyPose(june, s); else robot(s, t - 40.3); }
+      else { const k = ph(t, 42.72, 43.88); s = onGround(juneSh[j], GX + J[0], 0.045, J[1], base + k * 1.6, 1.3, KID); cartwheel(s, -k * Math.PI * 4); }
+      shade(s, 0x231820); }
+    cam(C, [C[0] - 0.2, C[1] + 0.2, C[2] + 0.2], G(J[0] - 0.3, 0, J[1] + 0.3), G(J[0] - 0.8, 0, J[1] - 0.5), ease(ph(t, 42.9, 44.2)), 52); } },
   // 15. The whole gym turned around. Every shadow in the room started slow-clapping.
-  { s: 45.13, e: 49.22, f(lt, u, t) { gymDance(-2, 4, -1, 18); hangBall(t); discoSpots(t * 0.35);
+  { s: 45.13, e: 49.22, f(lt, u, t) { gymDance(-2, 4, -1, 16); hangBall(t); discoSpots(t * 0.35);
     const turn = i => lerp(-Math.PI / 2, Math.PI / 2, easeInOutBack(ph(t, 45.6 + (i % 5) * 0.08, 46.15 + (i % 5) * 0.08), 1.6));
-    dancers(t < 45.6 ? t : 45.6, 14, t * 0.35, turn); for (let i = 0; i < 14; i++) { const k = crowd[i]; if (t > 45.7) { k.setExpr('shock'); k.armL.rotation.set(0, 0, 0); k.armR.rotation.set(0, 0, 0); k.hips.position.y = 0.8; k.headG.rotation.z = 0; } }
-    for (let i = 0; i < 10; i++) { const [x, z] = DANCERS[i]; const s = onWall(gen(), GX - GW / 2 + 0.035, 0.02, z * 1.25 - 0.6, Math.PI / 2, 2.1); shade(s, 0x221a2c);
-      if (t < 46.9) { s.armR.rotation.z = 0.2; s.armL.rotation.z = -0.2; } else slowClap(s, t - 46.9, 1.05, 0); }
-    place(june, GX + 7.2, 0.02, 1.4, -Math.PI / 2, KID); june.setExpr('nervous');
-    if (t < 46.8) cam(G(9.6, 2.4, 3.4), G(9.2, 2.5, 3.1), G(-2, 1.6, -1.2), G(-2, 1.7, -1.2), ph(t, 45.13, 46.8), 46);
-    else cam(G(9.2, 2.5, 3.1), G(10.6, 3.2, 4.6), G(-2, 1.7, -1.2), G(-6, 3.8, -1.6), ease(ph(t, 46.8, 47.6)), 52); } },
+    dancers(t < 45.6 ? t : 45.6, 14, t * 0.35, turn); for (let i = 0; i < 14; i++) { const k = crowd[i]; if (t > 45.7) { k.setExpr('shock'); k.armL.rotation.set(0, 0, 0); k.armR.rotation.set(0, 0, 0); k.hips.position.y = 0.8; k.headG.rotation.z = 0; k.hips.rotation.z = 0; } }
+    for (let i = 0; i < 5; i++) { const s = onWall(gen(), GX - GW / 2 + 0.035, 0.02, -4.4 + i * 2.3, Math.PI / 2, 1.5); shade(s, 0x1c1524);
+      if (t < 46.9) { s.armR.rotation.z = 0.2; s.armL.rotation.z = -0.2; } else slowClap(s, t - 46.9, 1.0, 0); }
+    place(june, GX + 7.4, 0.02, 0.6, -Math.PI / 2, KID); june.setExpr('nervous');
+    if (t < 46.8) cam(G(10.8, 2.3, 0.4), G(10.4, 2.35, 0.3), G(-2, 1.5, -0.3), G(-2, 1.55, -0.3), ph(t, 45.13, 46.8), 48);
+    else cam(G(-4.4, 1.6, 7.6), G(-4.9, 1.7, 7.2), G(-13, 2.6, 0.2), G(-13, 2.7, 0.2), ph(t, 46.8, 49.22), 52); } },
   // 16. I wanted to melt into the floor. I hid behind the snack table. My shadows did not.
-  { s: 49.22, e: 54.01, f(lt, u, t) { gymDance(SNK.x - 2, 3, SNK.z, 22); hangBall(t); discoSpots(t * 0.35);
+  { s: 49.22, e: 54.01, f(lt, u, t) { gymDance(SNK.x - 2.5, 3, SNK.z - 1, 20); hangBall(t); discoSpots(t * 0.35);
     const mk = ease(ph(t, 49.6, 50.3)) * (1 - ease(ph(t, 50.8, 51.1)));
-    const hide = ph(t, 51.0, 51.85); const jz = lerp(SNK.z - 2.4, SNK.z - 0.2, ease(hide)), jx = lerp(SNK.x - 0.4, SNK.x + 1.3, ease(hide));
-    if (hide <= 0) { place(june, GX + SNK.x - 0.4, 0.02, SNK.z - 2.4, -Math.PI / 2, KID); melt(june, mk); june.setExpr('nervous'); }
-    else { walkLine(june, GX + SNK.x - 0.4, SNK.z - 2.4, GX + SNK.x + 1.3, SNK.z - 0.2, hide * 3.0, 0.02); june.g.scale.setScalar(KID); june.setExpr('nervous'); june.g.position.y -= 0.75 * ease(ph(t, 51.6, 51.95)); }
+    const hide = ph(t, 51.0, 51.85), sink = ease(ph(t, 51.6, 51.95));
+    if (hide <= 0) { place(june, GX + SNK.x - 0.4, 0.02, SNK.z - 2.6, -Math.PI / 2 - 0.2, KID); melt(june, mk); june.setExpr('nervous'); }
+    else { walkLine(june, GX + SNK.x - 0.4, SNK.z - 2.6, GX + SNK.x + 1.25, SNK.z - 0.3, hide * 2.6, 0.02); june.g.scale.setScalar(KID); june.setExpr('nervous'); june.g.position.y -= 0.8 * sink; }
     littleShadows(june.g.position.x, june.g.position.z, 5, t * 0.35, KID, 0.6);
     const wx = GX + GW / 2 - 0.035, out = easeOutBack(ph(t, 52.6, 53.0));
-    for (let j = 0; j < 6; j++) { const s = onWall(juneSh[j], wx, 0.02, SNK.z - 2.3 + j * 0.92, -Math.PI / 2, 1.2); shade(s, 0x2a1d24);
-      if (t < 52.6) { if (hide <= 0) { copyPose(june, s); melt(s, mk); } else { s.g.position.y = -2.4 * ease(ph(t, 51.6, 51.95)); } }
-      else { if (j % 3 === 0) jumpingJack(s, t + j * 0.1); else if (j % 3 === 1) { heartArms(s, 1, t); s.hips.rotation.z = Math.sin(t * 7 + j) * 0.2; } else { wave(s, t + j, 'R'); wave(s, t + j + 0.3, 'L'); s.g.position.y = Math.abs(Math.sin(t * 8 + j)) * 0.25; } s.g.position.y += lerp(-2.4, 0, out); } }
-    if (t < 50.85) cam(G(SNK.x - 3.6, 1.55, SNK.z - 2.6), G(SNK.x - 3.0, 1.5, SNK.z - 2.5), G(SNK.x - 0.4, 1.2, SNK.z - 2.4), G(SNK.x - 0.4, 1.05, SNK.z - 2.4), ph(t, 49.22, 50.85), 46);
-    else if (t < 52.5) cam(G(SNK.x - 3.0, 1.5, SNK.z - 2.5), G(SNK.x - 4.2, 1.7, SNK.z - 1.4), G(SNK.x - 0.4, 1.05, SNK.z - 2.4), G(SNK.x + 0.8, 1.1, SNK.z - 0.4), ease(ph(t, 50.85, 51.8)), 48);
-    else cam(G(SNK.x - 4.2, 1.7, SNK.z - 1.4), G(SNK.x - 6.2, 2.4, SNK.z - 0.6), G(SNK.x + 0.8, 1.1, SNK.z - 0.4), G(SNK.x + 1.6, 2.1, SNK.z), ease(ph(t, 52.5, 53.3)), 54); } },
+    for (let j = 0; j < 4; j++) { const s = onWall(juneSh[j], wx, 0.02, SNK.z - 1.75 + j * 1.15, -Math.PI / 2, 1.2); shade(s, 0x231820);
+      if (t < 52.6) { if (hide <= 0) { copyPose(june, s); melt(s, mk); } else s.g.position.y = -2.6 * sink; }
+      else { if (j % 3 === 0) jumpingJack(s, t + j * 0.1); else if (j % 3 === 1) { heartArms(s, 1, t); s.hips.rotation.z = Math.sin(t * 7 + j) * 0.2; } else { wave(s, t + j, 'R'); wave(s, t + j + 0.3, 'L'); s.g.position.y = Math.abs(Math.sin(t * 8 + j)) * 0.25; } s.g.position.y += lerp(-2.6, 0, out); } }
+    if (t < 50.85) cam(G(SNK.x - 3.3, 1.5, SNK.z - 3.1), G(SNK.x - 2.8, 1.45, SNK.z - 3.0), G(SNK.x - 0.4, 1.15, SNK.z - 2.6), G(SNK.x - 0.4, 1.0, SNK.z - 2.6), ph(t, 49.22, 50.85), 46);
+    else if (t < 52.5) cam(G(SNK.x - 2.8, 1.45, SNK.z - 3.0), G(SNK.x - 5.4, 1.7, SNK.z - 1.0), G(SNK.x - 0.4, 1.0, SNK.z - 2.6), G(SNK.x + 1.0, 1.2, SNK.z - 0.3), ease(ph(t, 50.85, 51.8)), 48);
+    else cam(G(SNK.x - 5.4, 1.7, SNK.z - 1.0), G(SNK.x - 8.4, 1.8, SNK.z - 0.4), G(SNK.x + 1.0, 1.2, SNK.z - 0.3), G(SNK.x + 2.1, 2.55, SNK.z - 0.1), ease(ph(t, 52.5, 53.3)), 54); } },
   // 17. Then I looked down at Theo's shadow.
-  { s: 54.01, e: 55.79, f(lt, u, t) { gymDance(SNK.x - 2, 3, SNK.z, 22); hangBall(t); discoSpots(t * 0.35);
-    place(june, GX + SNK.x + 1.3, lerp(-0.75, -0.42, ease(ph(t, 54.05, 54.4))), SNK.z - 0.2, -Math.PI / 2, KID); june.setExpr('nervous'); june.headG.rotation.x = 0.35 * ease(ph(t, 54.3, 54.8));
+  { s: 54.01, e: 55.79, f(lt, u, t) { gymDance(SNK.x - 2.5, 3, SNK.z, 20); hangBall(t); discoSpots(t * 0.35);
+    place(june, GX + SNK.x + 1.25, lerp(-0.8, -0.42, ease(ph(t, 54.05, 54.4))), SNK.z - 0.3, -Math.PI / 2, KID); june.setExpr('nervous'); june.headG.rotation.x = 0.35 * ease(ph(t, 54.3, 54.8));
     const T = [SNK.x - 2.4, SNK.z - 0.3]; place(theo, GX + T[0], 0.02, T[1], Math.PI / 2, KID); theo.setExpr('smile'); theo.armL.rotation.set(0.3, 0, 0); theo.armR.rotation.set(0.3, 0, 0); theo.headG.rotation.z = Math.sin(t * 2) * 0.06;
-    for (let j = 0; j < 5; j++) { const s = onGround(theoSh[j], GX + T[0], 0.045, T[1], t * 0.35 + j * Math.PI * 2 / 5, 0.8, KID); copyPose(theo, s); shade(s, 0x2a1d24); }
-    cam(G(SNK.x + 2.1, 2.3, SNK.z + 0.6), G(SNK.x + 2.0, 2.7, SNK.z + 0.5), G(T[0] + 0.4, 1.0, T[1]), G(T[0], 0.2, T[1]), ease(ph(t, 54.3, 55.5)), 50); } },
+    for (let j = 0; j < 5; j++) { const s = onGround(theoSh[j], GX + T[0], 0.045, T[1], t * 0.35 + j * Math.PI * 2 / 5, 0.95, KID); copyPose(theo, s); shade(s, 0x231820); }
+    cam(G(SNK.x + 2.0, 2.0, SNK.z + 0.5), G(SNK.x + 1.9, 2.5, SNK.z + 0.4), G(T[0] + 0.3, 1.1, T[1]), G(T[0] - 0.3, 0.1, T[1]), ease(ph(t, 54.3, 55.4)), 50); } },
   // 18. It was making the exact same heart.
-  { s: 55.79, e: 57.61, f(lt, u, t) { gymDance(SNK.x - 2.5, 3, SNK.z, 22); hangBall(t); discoSpots(t * 0.35);
+  { s: 55.79, e: 57.61, f(lt, u, t) { gymDance(SNK.x - 3, 3, SNK.z, 20); hangBall(t); discoSpots(t * 0.35);
     const T = [SNK.x - 2.4, SNK.z - 0.3]; place(theo, GX + T[0], 0.02, T[1], Math.PI / 2, KID); theo.setExpr(t > 56.6 ? 'happy' : 'smile'); theo.armR.rotation.set(-2.6, 0, 0); theo.headG.rotation.z = 0.12;
-    place(june, GX + SNK.x + 1.3, -0.42, SNK.z - 0.2, -Math.PI / 2, KID); june.setExpr(t > 56.9 ? 'happy' : 'nervous');
-    const hk = easeOutBack(ph(t, 56.1, 56.7), 1.6), cx = T[0] - 2.1;
-    for (let j = 0; j < 5; j++) { const ang = j / 5 * Math.PI * 2; const px = cx + Math.sin(ang) * 1.5, pz = T[1] + Math.cos(ang) * 1.3, m = ease(ph(t, 55.85, 56.3));
-      const s = onGround(theoSh[j], GX + lerp(T[0], px, m), 0.05, lerp(T[1], pz, m), lerp(t * 0.35 + j * Math.PI * 2 / 5, Math.PI / 2 + ang, m), 0.8, KID); if (m < 0.05) copyPose(theo, s); else heartArms(s, m, t); shade(s, 0x2a1d24); }
-    if (t > 56.1) heartFloor(heartB, GX + cx, 0.04, T[1], Math.PI / 2, 3.4 * hk); heartB.material.color.set(0x2a1d24);
-    cam(G(T[0] + 1.6, 6.4, T[1] + 3.0), G(T[0] + 1.4, 6.8, T[1] + 2.8), G(T[0] - 1.2, 0.3, T[1]), G(T[0] - 1.3, 0.3, T[1]), u, 50); } },
+    place(june, GX + SNK.x + 1.25, -0.42, SNK.z - 0.3, -Math.PI / 2, KID); june.setExpr(t > 56.9 ? 'happy' : 'nervous');
+    const C = [GX + T[0] + 1.2, 7.4, T[1] + 2.6], hk = easeOutBack(ph(t, 56.1, 56.7), 1.6), H = heartAway(C[0], C[2], GX + T[0], T[1], 1.8);
+    heartFloor(heartB, H.x, 0.04, H.z, H.h, 2.7 * Math.max(0.05, hk)); heartB.material.color.set(0x231820); heartB.visible = t > 56.1;
+    const m = ease(ph(t, 55.85, 56.3)); if (m < 0.02) for (let j = 0; j < 5; j++) { const s = onGround(theoSh[j], GX + T[0], 0.045, T[1], t * 0.35 + j * Math.PI * 2 / 5, 0.95, KID); copyPose(theo, s); }
+    else heartRing(heartB, theoSh.slice(0, 5), m, GX + T[0], T[1], 0.75); theoSh.slice(0, 5).forEach(s => shade(s, 0x231820));
+    cam(C, [C[0] - 0.1, C[1] + 0.3, C[2] + 0.1], G(T[0] - 0.6, 0, T[1] - 0.2), G(T[0] - 0.7, 0, T[1] - 0.3), u, 52); } },
   // 19. So we danced. Our shadows danced better.
-  { s: 57.61, e: 59.99, f(lt, u, t) { gymDance(2.5, 3, -7, 22); hangBall(t); discoSpots(t * 0.35); dancers(t, 6, t * 0.35);
-    const sw = Math.sin(t * Math.PI * 2 * 0.5) * 0.12;
-    place(june, GX + 2.0 + sw, 0.02, -8.4, Math.PI / 2, KID); june.setExpr('happy'); june.armR.rotation.set(-1.2, 0, 0); june.armL.rotation.set(-0.2, 0, 0.2);
-    place(theo, GX + 3.0 + sw, 0.02, -8.4, -Math.PI / 2, KID); theo.setExpr('happy'); theo.armL.rotation.set(-1.2, 0, 0); theo.armR.rotation.set(-0.2, 0, -0.2);
+  { s: 57.61, e: 59.99, f(lt, u, t) { gymDance(2.5, 3, -6, 20); hangBall(t); discoSpots(t * 0.35);
+    const sw = Math.sin(t * Math.PI) * 0.12; couple(t, sw); theo.g.rotation.y = -Math.PI / 2; june.setExpr('happy'); theo.setExpr('happy'); june.armR.rotation.set(-1.2, 0, 0); theo.armL.rotation.set(-1.2, 0, 0); june.headG.rotation.z = theo.headG.rotation.z = sw;
     littleShadows(GX + 2.0, -8.4, 5, t * 0.35, KID, 0.6); littleShadows(GX + 3.0, -8.4, 5, t * 0.35 + 1, KID, 0.6);
-    const fancy = ph(t, 58.45, 59.95), S = 1.5;
-    const ts = onWall(theoSh[0], GX + 3.1, 0.02, BW, 0, S); ts.g.rotation.y = -Math.PI / 2; shade(ts, 0x2a1d24);
-    const js = juneSh[0]; shade(js, 0x2a1d24);
-    if (fancy <= 0) { onWall(js, GX + 1.9, 0.02, BW, 0, S); js.g.rotation.y = Math.PI / 2; copyPose(june, js); copyPose(theo, ts); }
-    else { const lift = easeInOutBack(ph(t, 58.5, 59.0), 1.3); ts.armR.rotation.x = ts.armL.rotation.x = lerp(-0.4, -3.1, lift); ts.legR.rotation.x = 0.3 * lift; ts.legL.rotation.x = -0.3 * lift;
-      const spin = ease(ph(t, 59.05, 59.9)) * Math.PI * 2; const hx = lerp(1.9, 3.1, lift), hy = lerp(0, 2.25 * S + 0.1, lift);
-      onWall(js, GX + hx, 0.02 + hy, BW, 0, S, lerp(0, Math.PI / 2, lift) + spin); js.g.rotation.y = Math.PI / 2; js.armR.rotation.x = js.armL.rotation.x = -3.0 * lift; js.legR.rotation.x = 0.4 * lift; }
-    if (t < 58.45) cam(G(2.5, 1.7, -4.6), G(2.5, 1.7, -5.0), G(2.5, 1.4, -8.4), G(2.5, 1.45, -8.4), ph(t, 57.61, 58.45), 46);
-    else cam(G(2.5, 1.7, -5.0), G(2.5, 2.4, -3.2), G(2.5, 1.45, -8.4), G(2.5, 3.6, -10.5), ease(ph(t, 58.45, 59.1)), 52); } },
+    const S = 1.5, lift = easeInOutBack(ph(t, 58.5, 59.0), 1.3), flip = ease(ph(t, 59.1, 59.85)) * Math.PI * 2;
+    const ts = onWall(theoSh[0], GX + 3.1, 0.02, BW, 0, S); ts.g.rotation.y = -Math.PI / 2; shade(ts, 0x231820); ts.armR.rotation.x = ts.armL.rotation.x = lerp(-0.6, -3.1, lift); ts.legR.rotation.x = 0.3 * lift; ts.legL.rotation.x = -0.3 * lift;
+    const js = juneSh[0]; const px = lerp(1.9, 3.0, lift), py = lerp(1.15 * S, 2.25 * S + 0.25 * S, lift);
+    onWall(js, GX + px, 0.02 + py, BW, 0, S, lerp(0, Math.PI / 2, lift) + flip); js.g.position.y = -1.15; js.g.rotation.y = Math.PI / 2; js.armR.rotation.x = lerp(-0.6, -3.0, lift); js.armL.rotation.x = lerp(-0.2, -3.0, lift); js.legR.rotation.x = 0.4 * lift; shade(js, 0x231820);
+    if (t < 58.45) cam(G(2.5, 1.5, -4.8), G(2.5, 1.5, -5.1), G(2.5, 1.55, -8.4), G(2.5, 1.55, -8.4), ph(t, 57.61, 58.45), 46);
+    else cam(G(2.5, 1.5, -5.1), G(2.6, 1.6, -0.6), G(2.5, 1.55, -8.4), G(2.6, 2.75, -11), ease(ph(t, 58.45, 59.0)), 50); } },
   // 20. Even the principal was smiling. His shadow was doing the worm.
-  { s: 59.99, e: 63.39, f(lt, u, t) { gymDance(-11, 3, 3, 24); hangBall(t); discoSpots(t * 0.35);
-    place(principal, GX - 11.9, 0.02, 4.2, Math.PI / 2 + 0.35); crossArms(principal); principal.setExpr(t > 60.9 ? 'happy' : 'smile'); principal.headG.rotation.z = Math.sin(t * 2.2) * 0.07;
-    littleShadows(GX - 11.9, 4.2, 5, t * 0.35, 1, 0.6);
+  { s: 59.99, e: 63.39, f(lt, u, t) { gymDance(-10, 3, 2.6, 22); hangBall(t); discoSpots(t * 0.35);
+    place(principal, GX - 11.4, 0.02, 3.5, Math.PI / 2 + 0.25); crossArms(principal); principal.setExpr(t > 60.9 ? 'happy' : 'smile'); principal.headG.rotation.z = Math.sin(t * 2.2) * 0.07;
+    littleShadows(GX - 11.4, 3.5, 5, t * 0.35, 1, 0.6);
     const wx = GX - GW / 2 + 0.035;
-    if (t < 61.7) { const s = onWall(prinSh, wx, 0.02, 3.2, Math.PI / 2, 1.15); copyPose(principal, s); s.g.rotation.y = 0.35; shade(s, 0x221a2c); }
-    else { const k = ph(t, 61.7, 63.39); const s = onWall(prinSh, wx, 0.02 + 0.45 + Math.abs(Math.sin(t * 7)) * 0.08, lerp(3.4, 1.4, k), Math.PI / 2, 1.15, -Math.PI / 2 * easeOutBack(ph(t, 61.7, 62.0))); s.g.rotation.y = Math.PI / 2; s.g.position.y = -0.0; worm(s, t); shade(s, 0x221a2c); }
-    if (t < 61.7) cam(G(-6.2, 1.9, 6.4), G(-6.6, 1.9, 6.0), G(-12, 1.75, 3.9), G(-12, 1.75, 3.8), ph(t, 59.99, 61.7), 46);
-    else cam(G(-6.6, 1.9, 6.0), G(-6.0, 1.9, 4.6), G(-12, 1.75, 3.8), G(-12.6, 1.2, 2.6), ease(ph(t, 61.7, 62.4)), 50); } },
+    if (t < 61.7) { const s = onWall(prinSh, wx, 0.02, 2.6, Math.PI / 2, 1.0); copyPose(principal, s); s.g.rotation.y = 0.25; shade(s, 0x1c1524); }
+    else { const k = ph(t, 61.7, 63.39), lay = easeOutBack(ph(t, 61.7, 62.05)); const s = onWall(prinSh, wx, 0.02 + 0.24 * lay + Math.abs(Math.sin(t * 7)) * 0.06 * lay, lerp(0.9, 1.5, k), Math.PI / 2, 1.0, Math.PI / 2 * lay); s.g.rotation.y = -Math.PI / 2; worm(s, t); shade(s, 0x1c1524); }
+    cam(G(-5.6, 0.55, 2.7), G(-5.9, 0.55, 2.6), G(-13, 2.35, 2.5), G(-13, 2.35, 2.4), u, 50); } },
   // 21. Then Theo said, "You're a really good dancer."
-  { s: 63.39, e: 65.83, f(lt, u, t) { gymDance(2.5, 3, -7, 22); hangBall(t); discoSpots(t * 0.35);
-    place(theo, GX + 3.0, 0.02, -8.4, -Math.PI / 2 + 0.35, KID); theo.setExpr('grin'); thumbsUp(theo, 'R', ease(ph(t, 64.5, 64.9))); theo.headG.rotation.z = Math.sin(t * 2.4) * 0.06;
-    place(june, GX + 2.0, 0.02, -8.4, Math.PI / 2, KID); june.setExpr(t > 64.9 ? 'happy' : 'smile');
+  { s: 63.39, e: 65.83, f(lt, u, t) { gymDance(2.5, 3, -6, 20); hangBall(t); discoSpots(t * 0.35);
+    couple(t); theo.setExpr('grin'); thumbsUp(theo, 'R', ease(ph(t, 64.5, 64.9))); theo.headG.rotation.z = Math.sin(t * 2.4) * 0.06; june.setExpr(t > 64.9 ? 'happy' : 'smile');
     littleShadows(GX + 3.0, -8.4, 5, t * 0.35, KID, 0.6);
-    const ts = onWall(theoSh[0], GX + 3.3, 0.02, BW, 0, 1.5); ts.g.rotation.y = -Math.PI / 2 + 0.35; copyPose(theo, ts); shade(ts, 0x2a1d24);
+    const ts = onWall(theoSh[0], GX + 3.3, 0.02, BW, 0, 1.5); ts.g.rotation.y = -Math.PI / 2 + 0.35; copyPose(theo, ts); shade(ts, 0x231820);
     cam(G(1.2, 1.55, -6.2), G(1.35, 1.55, -6.6), G(2.95, 1.5, -8.5), G(2.95, 1.5, -8.5), u, 40); } },
   // 22. And his shadow covered its eyes.
-  { s: 65.83, e: 67.32, f(lt, u, t) { gymDance(2.5, 3, -7, 22); hangBall(t); discoSpots(t * 0.35);
-    place(theo, GX + 3.0, 0.02, -8.4, -Math.PI / 2 + 0.35, KID); theo.setExpr('grin'); thumbsUp(theo, 'R', 1); theo.headG.rotation.z = Math.sin(t * 2.4) * 0.06;
-    place(june, GX + 2.0, 0.02, -8.4, Math.PI / 2, KID); june.setExpr('happy');
+  { s: 65.83, e: 67.32, f(lt, u, t) { gymDance(2.5, 3, -6, 20); hangBall(t); discoSpots(t * 0.35);
+    couple(t); theo.setExpr('grin'); thumbsUp(theo, 'R', 1); theo.headG.rotation.z = Math.sin(t * 2.4) * 0.06; june.setExpr('happy');
     littleShadows(GX + 3.0, -8.4, 5, t * 0.35, KID, 0.6); littleShadows(GX + 2.0, -8.4, 5, t * 0.35 + 1, KID, 0.6);
-    const ts = onWall(theoSh[0], GX + 3.3, 0.02, BW, 0, 1.5); ts.g.rotation.y = -Math.PI / 2; shade(ts, 0x2a1d24); coverEyes(ts, t, easeInOutBack(ph(t, 66.1, 66.5), 1.6));
-    const js = onWall(juneSh[0], GX + 1.8, 0.02, BW, 0, 1.5); js.g.rotation.y = Math.PI / 2; copyPose(june, js); shade(js, 0x2a1d24);
-    cam(G(1.35, 1.55, -6.6), G(2.1, 2.2, -3.6), G(2.95, 1.5, -8.5), G(2.8, 2.9, -10.5), ease(ph(t, 65.83, 66.4)), lerp(40, 50, ease(ph(t, 65.83, 66.4)))); } },
+    const ts = onWall(theoSh[0], GX + 3.3, 0.02, BW, 0, 1.5); ts.g.rotation.y = -Math.PI / 2; shade(ts, 0x231820); coverEyes(ts, t, easeInOutBack(ph(t, 66.1, 66.5), 1.6));
+    const js = onWall(juneSh[0], GX + 1.8, 0.02, BW, 0, 1.5); js.g.rotation.y = Math.PI / 2; copyPose(june, js); shade(js, 0x231820);
+    cam(G(1.35, 1.55, -6.6), G(2.4, 1.4, -2.4), G(2.95, 1.5, -8.5), G(2.8, 1.9, -11), ease(ph(t, 65.83, 66.4)), lerp(40, 50, ease(ph(t, 65.83, 66.4)))); } },
   // 23. loop: rise toward the window, white-out, land back on the hook
   { s: 67.32, e: END, f(lt, u, t) {
-    if (lt < 0.5) { gymDance(2.5, 3, -7, 22); hangBall(t); discoSpots(t * 0.35); place(theo, GX + 3.0, 0.02, -8.4, -Math.PI / 2 + 0.35, KID); theo.setExpr('grin'); thumbsUp(theo, 'R', 1); place(june, GX + 2.0, 0.02, -8.4, Math.PI / 2, KID); june.setExpr('happy');
-      const ts = onWall(theoSh[0], GX + 3.3, 0.02, BW, 0, 1.5); ts.g.rotation.y = -Math.PI / 2; shade(ts, 0x2a1d24); coverEyes(ts, t, 1);
-      FLASH = ease((lt - 0.25) / 0.25); cam(G(2.1, 2.2, -3.6), G(0.4, 4.6, -4.2), G(2.8, 2.9, -10.5), G(-3, 5.6, -10.5), ease(lt / 0.5), 50); }
+    if (lt < 0.5) { gymDance(2.5, 3, -6, 20); hangBall(t); discoSpots(t * 0.35); couple(t); theo.setExpr('grin'); thumbsUp(theo, 'R', 1); june.setExpr('happy');
+      const ts = onWall(theoSh[0], GX + 3.3, 0.02, BW, 0, 1.5); ts.g.rotation.y = -Math.PI / 2; shade(ts, 0x231820); coverEyes(ts, t, 1);
+      FLASH = ease((lt - 0.25) / 0.25); cam(G(2.4, 1.4, -2.4), G(0.6, 3.6, -3.2), G(2.8, 1.9, -11), G(-3, 4.6, -11), ease(lt / 0.5), 50); }
     else { const l2 = t - END; hookDJ(l2); FLASH = 1 - ease((lt - 0.5) / 0.25);
-      const k = 1 - ease((lt - 0.5) / 0.28); cam(HOOK_CAM[0], [HOOK_CAM[0][0] + 1.2 * k, HOOK_CAM[0][1] + 1.6 * k, HOOK_CAM[0][2] + 1.8 * k], HOOK_CAM[2], HOOK_CAM[2], 1, 50); } } },
+      const k = 1 - ease((lt - 0.5) / 0.28); cam(HOOK_CAM[0], [HOOK_CAM[0][0] + 1.0 * k, HOOK_CAM[0][1] + 1.4 * k, HOOK_CAM[0][2] + 1.4 * k], HOOK_CAM[2], HOOK_CAM[2], 1, 50); } } },
 ];
 const _shotF = SHOTS.map(s => s.f); SHOTS.forEach((s, i) => { s.f = (lt, u, t) => { FLASH = 0; door.rotation.y = 0; _shotF[i](lt, u, t); }; });
