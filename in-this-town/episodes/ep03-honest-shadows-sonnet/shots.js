@@ -370,7 +370,7 @@ const SHOTS = [
       const sh = onWall(gen(), RX + x - 0.9, 2.3, RWALL, 0, 1.05 * s); shade(sh, 0x5a4a3c); const k = ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08);
       if (k <= 0) copyPose(c, sh); else { sh.g.rotation.y = Math.PI / 2 * easeOutBack(k); gag(sh, t + i, easeInOutBack(k)); splash(i, sh, RWALL, 1, 1.05 * s, t, ease(ph(t, 10.95 + i * 0.08, 11.2 + i * 0.08))); } });
     fx.pop(10.85, 'BLEH!', [RX - 3.3, 3.3, -2.9], { size: 0.9, color: '#a8c93a' }); fx.impact(11.05, [RX - 4.6, 2.9, RWALL + 0.05], { kind: 'splat', color: '#8a7a3c', size: 0.8, normal: [0, 0, 1] });
-    cam([RX - 2.4, 1.5, 7.4], [RX - 2.6, 1.6, 6.8], [RX - 2.6, 2.2, -2.5], [RX - 2.8, 2.3, -2.9], ease(ph(t, 8.02, 12.36)), 48); } },
+    cam([RX - 2.4, 1.5, 7.4], [RX - 2.6, 1.6, 6.8], [RX - 2.6, 1.65, -2.5], [RX - 2.8, 1.75, -2.9], ease(ph(t, 8.02, 12.36)), 48); } },
   /* 5. Surprise parties never work: shadows jump out early, the guests pop up late behind the couch */
   { s: 12.36, e: 16.08, f(lt, u, t) { roomTOD(3); partyDecor.visible = true;
     door.rotation.y = -1.6 * easeOutBack(ph(t, 12.9, 13.5));
@@ -381,7 +381,7 @@ const SHOTS = [
       armsUp(sh, t + i, 1); sh.legL.rotation.z = -0.3 * k; sh.legR.rotation.z = 0.3 * k; sh.g.position.y = lerp(-2.2, 0, easeOutBack(k)) + (k >= 1 ? Math.abs(Math.sin((t - 14.6) * 7 + i)) * 0.35 : 0); });
     fx.pop(14.3, 'BOING!', [RX + 2.3, 2.3, RWALL + 0.2], { size: 1.0 }); fx.sparkles(14.35, [RX + 2.3, 1.2, RWALL + 0.2], { size: 1.2, color: '#ffd166', n: 18 }); fx.dust(14.3, [RX + 2.3, 0.05, RWALL + 0.3], { size: 0.8 });
     fx.pop(15.55, 'TA-DA!', V([RX + 2.3, 2.5, -2.85]), { size: 0.85 }); fx.weather('confetti', { from: 15.5, to: 16.1, density: 1.4 });
-    cam([RX + 3.4, 1.5, 9.0], [RX + 3.2, 1.6, 3.8], [RX + 3.6, 2.0, -2.8], [RX + 3.0, 2.2, -2.8], ease(ph(t, 12.36, 16.08)), 50); } },
+    cam([RX + 3.4, 1.5, 9.0], [RX + 3.2, 1.6, 3.8], [RX + 3.6, 1.9, -2.8], [RX + 3.0, 1.55, -2.8], ease(ph(t, 12.36, 16.08)), 50); } },
   /* 6. First dates last about four seconds: his shadow throws up its arms, hers bolts, then she follows */
   { s: 16.08, e: 18.35, f(lt, u, t) { setTOD('day', V([0, 0, -11])); setSun(V([0, 0, -11]), [26, 60, 40]); cafe.visible = true;
     place(dateBoy, -0.95, 0.03, -10.6, Math.PI / 2); sit(dateBoy); dateBoy.setExpr(t > 17.7 ? 'shock' : 'happy'); dateBoy.armR.rotation.x = -0.9; dateBoy.armL.rotation.x = -0.9;
