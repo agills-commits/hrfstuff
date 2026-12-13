@@ -282,9 +282,9 @@ const SHOTS = [
     place(mGuy, -5.25, 0.16, 58.05, faceTo(-5.25, 58.05, -3.2, 58.9), 0.16); const ck = [3.5, 4.2]; const cough = ck.some(c => t > c && t < c + 0.3); mGuy.setExpr(cough ? 'sleep' : 'nervous');
     mGuy.armR.rotation.set(-1.75, 0, 0.25); mGuy.hold(phone, 'R'); phone.position.set(0, -0.02, 0.05); phone.rotation.set(-1.45, 0, 0);
     mGuy.hips.rotation.x = cough ? 0.3 : Math.sin(t * 3) * 0.04; mGuy.armL.rotation.set(cough ? -2.0 : 0, 0, cough ? 0.3 : -0.1);
-    for (const c of ck) fx.sound(c, 'COUGH!', mGuy, { size: 0.5, color: '#fff3b0', color2: '#d99a00', text: '#6b3e00', source: 'mouth' });
+    for (const c of ck) fx.sound(c, 'COUGH!', mGuy, { size: 0.65, color: '#fff3b0', color2: '#d99a00', text: '#6b3e00', source: 'mouth' });
     const w = crowd[30]; walkLine(w, -4.7, 63, -4.7, 52, lt * 1.6, 0.16); w.setExpr('smile');
-    cam([-3.1, 0.3, 59.6], [-3.9, 0.36, 58.9], [-5.4, 0.3, 57.9], [-5.3, 0.3, 58.0], u, 38); } },
+    cam([-3.1, 0.45, 59.6], [-3.9, 0.48, 58.9], [-5.4, 0.36, 57.9], [-5.3, 0.36, 58.0], u, 38); } },
   /* 4 "Now he rides the bus in a shoebox": track along the bus, push in to the window */
   { s: 5.0, e: 7.4, f(lt, u, t) { setTOD('day', V([-2, 0, 48])); bus.visible = true; busLight.intensity = 6;
     const sbx = -2.75, sby = 0.06 + 1.32 + 0.02; place(mGuy, sbx + 0.12, sby - 0.25 * 0.16, 48.62, -Math.PI / 2, 0.16); sit(mGuy); mGuy.setExpr('smile'); mGuy.armL.rotation.z = -2.4 + Math.sin(t * 9) * 0.3;
@@ -298,7 +298,7 @@ const SHOTS = [
     place(customer, 0.4, 0.06, 104.4, Math.PI + 0.1, 0.95); customer.setExpr(lt > 1.3 ? 'shock' : 'smile'); customer.headG.rotation.x = 0.35;
     sales.forEach((c, i) => { const x = 0.0 + i * 0.22, z = 103.5 - (i % 2) * 0.15; const hop = Math.abs(Math.sin(t * 8 + i * 1.3)) * 0.06; place(c, x, 0.06 + hop, z, faceTo(x, z, 0.4, 104.4), 0.075); c.setExpr(i === 1 ? 'happy' : 'grin'); armsUp(c, t + i, 1.2);
       if (i === 0) { c.armR.rotation.set(-2.6, 0, 0.3); c.hold(flagProp, 'R'); flagProp.rotation.set(0, 0, 0); } });
-    fx.sound(8.84, 'SQUEAK!', sales[1], { size: 0.5 }); fx.pop(8.1, 'HEY MISTER!', sales[2], { size: 0.45, color: '#ffd23f', color2: '#d62839' });
+    fx.sound(8.84, 'SQUEAK!', sales[1], { size: 0.65 }); fx.pop(8.1, 'HEY MISTER!', sales[2], { size: 0.6, color: '#ffd23f', color2: '#d62839' });
     if (lt < 1.0) cam([3.2, 2.05, 110.5], [2.6, 1.85, 108.5], [0, 2.15, 98], [0, 1.8, 99], lt / 1.0, 46);
     else cam([1.6, 0.26, 105.0], [1.2, 0.3, 104.6], [0.22, 0.12, 103.4], [0.22, 0.1, 103.4], (lt - 1.0) / 1.2, 40); } },
   /* 6 "mayor speeches with a microphone and a magnifying glass" */
@@ -357,7 +357,7 @@ const SHOTS = [
   /* 12 "Then the cat saw a bird." */
   { s: 30.25, e: 31.25, f(lt, u, t) { setTOD('day', V(PUMP)); catAt(-1.5, 21.8, Math.PI); const k = ease(clamp((lt - 0.35) / 0.3)); catPose(t, 'crouch', k); cat.head.rotation.x = 0.2 * k; rideCat(); sam.setExpr(k > 0.5 ? 'nervous' : 'happy');
     const ph = clamp(lt / 0.6); pigeon(lerp(-0.4, -1.45, ease(ph)), lerp(1.2, 0.1, ease(ph)), lerp(20.2, 20.85, ease(ph)), -0.4 + Math.sin(t * 5) * 0.3 * (ph >= 1), t, ph < 1 ? 1 : 0); pigeons[pigI - 1].scale.setScalar(0.7);
-    fx.sound(30.95, 'COO!', V([-1.45, 0.45, 20.85]), { size: 0.45, color: '#e6e6ff', color2: '#6a6ad0', text: '#2a2a70' });
+    fx.sound(30.95, 'COO!', V([-1.45, 0.45, 20.85]), { size: 0.6, color: '#e6e6ff', color2: '#6a6ad0', text: '#2a2a70' });
     cam([1.1, 0.42, 21.35], [1.05, 0.4, 21.35], [-1.5, 0.3, 21.35], [-1.5, 0.3, 21.35], lt, 56); } },
   /* 13a "And we crashed straight through the mayor's prize pumpkin." side-on tracking chase, crash on "pumpkin" */
   { s: 31.25, e: 34.1, f(lt, u, t) { setTOD('day', V(PUMP)); pSign.visible = false; clearNear(0, 10, 5);

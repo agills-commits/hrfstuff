@@ -83,7 +83,7 @@ T.place(boom(0.6), 48.74, 0.5); T.place(chime(1568, 0.6), 48.74, 0.3) # IT WAS M
 T.place(grow(0.5, 2400), 50.0, 0.8); T.place(chime(1568, 0.6), 50.1, 0.3)     # shot up a foot
 for i, t in enumerate((52.04, 52.66, 53.16, 53.72, 54.4)): T.place(grow(0.3, 1400 + i * 250), t, 0.55); T.place(pop(), t, 0.3)
 for t in (55.5, 56.0, 56.45): T.place(grow(0.3, 1600), t, 0.5)
-T.place(boom(1.0), 57.5, 0.8); T.place(boom(1.4), 58.55, 1.0)         # school, clock tower
+T.place(boom(1.0), 57.5, 0.5); T.place(boom(1.4), 58.55, 0.6)         # school, clock tower
 T.place(chime(1046, 1.4), 62.6, 0.3)
 shrk(64.3)                                                            # Dev shrinks an inch
 T.place(whoosh(0.9, 400, 3500), 65.05, 0.7)                           # loop
