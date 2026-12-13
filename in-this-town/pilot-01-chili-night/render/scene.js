@@ -59,6 +59,7 @@ function box(w, h, d, color, x, y, z, parent, opts) {
   if (parent) parent.add(m);
   return m;
 }
+const SIGN_TEXT = []; window.SIGN_TEXT = SIGN_TEXT;
 function textTex(lines, { w = 512, h = 256, bg = '#ffffff', fg = '#222222', size = 64, border = null, weight = 900 } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
@@ -68,7 +69,11 @@ function textTex(lines, { w = 512, h = 256, bg = '#ffffff', fg = '#222222', size
   const lh = h / (lines.length + 1);
   lines.forEach((l, i) => {
     const s = Array.isArray(size) ? size[i] : size;
-    g.font = `${weight} ${s}px Inter, 'DejaVu Sans', sans-serif`;
+    let fs = s; g.font = `${weight} ${fs}px Inter, 'DejaVu Sans', sans-serif`;
+    const maxW = w * (border ? 0.86 : 0.92);
+    while (g.measureText(l).width > maxW && fs > 10) { fs -= 2; g.font = `${weight} ${fs}px Inter, 'DejaVu Sans', sans-serif`; }
+    if (fs !== s) console.log('SIGN-FIT', JSON.stringify(l), s, '->', fs);
+    SIGN_TEXT.push(l);
     g.fillText(l, w / 2, lh * (i + 1));
   });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
@@ -397,8 +402,8 @@ const clouds = [];
 
 // ---------- festival props ----------
 const fest = new THREE.Group(); town.add(fest);
-{ for (const x of [-7, 7]) box(0.3, 7, 0.3, '#6d4c41', x, 3.5, -10, fest);
-  const ban = sign(['HAPPY 100TH BIRTHDAY!'], 13, 1.8, { w: 1300, h: 180, bg: '#ffd166', fg: '#c1121f', size: 110, border: '#c1121f' }); ban.position.set(0, 6.2, -10); fest.add(ban);
+{ for (const x of [-3.4, 1.8]) box(0.3, 9.6, 0.3, '#6d4c41', x, 4.8, -10, fest);
+  const ban = sign(['HAPPY', '100TH!'], 4.9, 2.7, { w: 700, h: 386, bg: '#ffd166', fg: '#c1121f', size: 110, border: '#c1121f' }); ban.position.set(-0.8, 8.3, -10); fest.add(ban);
   const flagCols = ['#ef476f', '#ffd166', '#06d6a0', '#118ab2'];
   for (let k = 0; k < 3; k++) for (let i = 0; i < 18; i++) { const u = i / 17; const fl = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 3), mat(flagCols[i % 4])); fl.rotation.x = Math.PI; const ang = k * 1.05 + 0.5; const R = 15; fl.position.set(Math.sin(ang) * R * (1 - u) + Math.sin(ang + 2.1) * R * u, 6.8 - Math.sin(u * Math.PI) * 1.6, Math.cos(ang) * R * (1 - u) + Math.cos(ang + 2.1) * R * u); fest.add(fl); }
 }
@@ -499,16 +504,31 @@ function cam(p0, p1, l0, l1, u, fov = 50, shake = 0, t = 0) {
   camera.lookAt(look);
 }
 
+// ---------- hook / loop helpers ----------
+const HOOK_CAM = [[2.3, 2.1, 11.4], [1.75, 2.0, 10.0], [0, 1.6, 6], [0, 1.7, 6]];
+function hookGuy(lt) {
+  const c = burpGuy; c.at(0, 0, 6, 0.4); c.setExpr(lt < 0.22 ? 'smile' : 'shock');
+  if (lt > 0.22) { c.g.position.y = ease((lt - 0.22) / 0.5) * 0.9 + (lt > 0.72 ? Math.sin(lt * 5) * 0.06 : 0); floaty(c, lt, 0.6); puff(0, 0.6, 5.6, lt - 0.22, 1.2); }
+}
+// snap zooms on key words so the frame changes roughly every 2 seconds
+const PUNCH = [4.60, 11.78, 14.42, 20.02, 30.54, 33.86, 38.06, 40.72, 43.78, 46.56, 49.50, 56.04];
 // ---------- shots ----------
 const SHOTS = [
-  // 1. establishing + first fart
-  { s: 0, e: 3.0, f(lt, u, t) {
-    setTOD('day', V([0, 0, 0]));
-    cam([30, 32, 50], [4, 3.0, 13], [0, 2, 3], [0, 1.6, 6], u, 50);
+  // 1a. HOOK: close on a guy who farts and floats in the first quarter second
+  { s: 0, e: 1.45, f(lt, u, t) {
+    setTOD('day', V([0, 0, 6]));
     crowdIdle(t, 0, 24, 0, 7);
-    const c = burpGuy; c.at(0, 0, 6, 0.4); c.setExpr(lt < 1.9 ? 'smile' : 'shock');
-    const rise = ease((lt - 1.9) / 0.5) * 0.9; c.g.position.y = rise + (lt > 2.4 ? Math.sin(lt * 5) * 0.06 : 0);
-    if (lt > 1.9) { floaty(c, t, 0.6); puff(0, 0.6, 5.6, lt - 1.9, 1.2); }
+    hookGuy(lt);
+    cam(HOOK_CAM[0], HOOK_CAM[1], HOOK_CAM[2], HOOK_CAM[3], u, 50);
+  } },
+  // 1b. wide reveal of the town, a second person floats on "one foot"
+  { s: 1.45, e: 3.0, f(lt, u, t) {
+    setTOD('day', V([0, 0, 0]));
+    cam([16, 13, 30], [7, 5, 17], [0, 2.5, 4], [0, 1.8, 5], u, 50);
+    crowdIdle(t, 0, 24, 0, 7);
+    hookGuy(t);
+    const k = crowd[30]; k.at(-3, 0, 4.5, 0.7); const l2 = t - 1.88; k.setExpr(l2 < 0 ? 'smile' : 'shock');
+    if (l2 > 0) { k.g.position.y = ease(l2 / 0.5) * 0.9 + (l2 > 0.5 ? Math.sin(l2 * 5) * 0.06 : 0); floaty(k, t, 0.6); puff(-3, 0.6, 4.2, l2, 1.2); }
   } },
   // 2. beans guy on roof
   { s: 3.0, e: 6.11, f(lt, u, t) {
@@ -587,7 +607,7 @@ const SHOTS = [
     for (let i = 0; i < 6; i++) puff(Math.sin(i * 2) * 0.9, 2.6 + ((lt * 0.8 + i * 0.3) % 1.6), -7.5 + Math.cos(i * 2) * 0.9, ((lt + i * 0.25) % 1.2), 0.7, 0xffffff, 1, 1.2);
     drawConfetti(t, 0, -6, 16, 12);
     crowdIdle(t, 2, 12, -2);
-    cam([5, 5.5, 7], [2.5, 4.2, 1.5], [-1, 3.2, -8], [-1.5, 2.6, -7.5], u, 50);
+    cam([1.6, 5.2, 8], [0.4, 4.4, 3], [-0.9, 3.8, -8], [-1.0, 3.6, -7.5], u, 50);
   } },
   // 11. ten thousand bowls
   { s: 27.99, e: 29.41, f(lt, u, t) {
@@ -701,7 +721,7 @@ const SHOTS = [
     cam([0, 3, 78], [0, 6, 76], [0, 6, 62], [1.5, 34.5, 62], u, 50);
   } },
   // 23. never burped (close-up in clouds) + pigeon lands
-  { s: 62.99, e: 99, f(lt, u, t) {
+  { s: 62.99, e: 65.3, f(lt, u, t) {
     setTOD('morning', V([2, 34, 62]));
     const L = leo; L.at(2, 34 + Math.sin(t * 1.5) * 0.15, 62, Math.PI * 0.9); crossArms(L); L.setExpr('deadpan'); L.legL.rotation.x = 0.2; L.legR.rotation.x = 0.1;
     const hx = 2, hy = L.g.position.y + 2.55, hz = 62;
@@ -709,6 +729,18 @@ const SHOTS = [
     pigeon(lerp(hx + 5, hx, pu), lerp(hy + 3, hy, pu), lerp(hz - 3, hz - 0.1, pu), -1.2, t, pu < 1 ? 1 : 0.05);
     const dirx = Math.sin(Math.PI * 0.9), dirz = Math.cos(Math.PI * 0.9);
     cam([hx + dirx * 4.2, 36.2, hz + dirz * 4.2], [hx + dirx * 3.6, 36.1, hz + dirz * 3.6], [hx, 35.9, hz], [hx, 36.0, hz], clamp(lt / 3), 42);
+  } },
+  // 24. LOOP: drop from the sky straight back into the opening frame
+  { s: 65.3, e: 99, f(lt, u, t) {
+    const L = leo; L.at(2, 34 + Math.sin(t * 1.5) * 0.15, 62, Math.PI * 0.9); crossArms(L); L.setExpr('deadpan');
+    pigeon(2, L.g.position.y + 2.55, 61.9, -1.2, t, 0.05);
+    const tau = t - 66.2; // negative, reaching the frame before t = 0
+    crowdIdle(tau, 0, 24, 0, 7); hookGuy(0);
+    const dirx = Math.sin(Math.PI * 0.9), dirz = Math.cos(Math.PI * 0.9), e0 = ease(2.31 / 3);
+    const p0 = [2 + dirx * lerp(4.2, 3.6, e0), lerp(36.2, 36.1, e0), 62 + dirz * lerp(4.2, 3.6, e0)], l0 = [2, lerp(35.9, 36.0, e0), 62];
+    const k = clamp(lt / 0.86);
+    setTOD(k < 0.5 ? 'morning' : 'day', V([0, 0, 6]));
+    cam(p0, HOOK_CAM[0], l0, HOOK_CAM[2], k, lerp(42, 50, ease(k)));
   } },
 ];
 
@@ -779,7 +811,8 @@ function renderAt(t) {
   confetti.visible = false; puffI = ringI = canI = pigI = 0;
   const shot = SHOTS.find(s => t >= s.s && t < s.e) || SHOTS[SHOTS.length - 1];
   shot.f(t - shot.s, (t - shot.s) / (shot.e - shot.s), t);
-  fountain.visible = !tables.visible && !sodaPile.visible;
+  { const p = PUNCH.filter(q => q > shot.s && q <= t && q < shot.e).pop(); if (p !== undefined) { const k = clamp((t - p) / 0.07); camera.fov *= lerp(1, 0.74, k); const sh = 0.05 * Math.exp(-(t - p) * 9); camera.position.x += Math.sin(t * 70) * sh; camera.position.y += Math.cos(t * 55) * sh; camera.updateProjectionMatrix(); } }
+  fountain.visible = !tables.visible && !sodaPile.visible && !fest.visible;
   for (const cg of clouds) cg.position.x += 0; // static clouds
   sky.position.copy(camera.position);
   stars.position.copy(camera.position);

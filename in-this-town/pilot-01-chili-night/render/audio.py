@@ -142,6 +142,7 @@ def place(x, t, gain=1.0):
 
 
 # timeline (seconds) — matched to the shots in scene.js
+place(fart(0.5, 105), 0.22, 0.9)             # hook float
 place(fart(0.55, 100), 1.88, 0.9)            # first float
 place(fart(0.4, 130, 0.3), 4.58, 0.7)        # beans guy
 place(burp(0.6, 80), 11.78, 1.0)             # burp brings you down
@@ -155,6 +156,7 @@ place(rumble(1.2), 46.7, 0.9)                # three bowls
 place(rumble(0.9), 47.4, 0.6)
 place(fart(1.3, 70, 0.6), 52.3, 1.0)         # let go
 place(whoosh(1.4, 150, 4000), 52.6, 0.9)      # rocket
+place(whoosh(0.9, 3000, 300), 65.3, 0.7)      # loop dive
 for tt in [55.04, 55.25]:
     place(pop(), tt - 0.6, 0.5)
 place(burp(0.4, 110), 55.04, 0.45)
