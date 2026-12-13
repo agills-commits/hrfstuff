@@ -12,6 +12,7 @@ function propCheck(t) {
       const d = Math.min(_pa.distanceTo(_pb), _pa.distanceTo(_pc)) / c.g.scale.x; if (d > 0.3) PROPLOG.push({ t: +t.toFixed(2), char: c.name || 'char' + i, dist: +d.toFixed(2) }); } }
 }
 function renderAt(t) {
+  DOF = 1; GRADE = 1; FOCUS = null;
   for (const c of chars) c.reset();
   for (const s of specials) s.visible = false;
   for (const p of puffs) p.visible = false; for (const r of rings) r.visible = false; for (const c of cans) { c.visible = false; c.scale.set(1, 1, 1); } for (const p of pigeons) p.visible = false;
@@ -29,8 +30,8 @@ function renderAt(t) {
   if (INTERIORS.length) ground.visible = !inInterior(camera.position);
   propCheck(t);
   sky.position.copy(camera.position); stars.position.copy(camera.position);
-  renderer.render(scene, camera);
-  ctx.drawImage(renderer.domElement, 0, 0);
+  lookPost(); composer.render();
+  ctx.filter = GRADE ? 'contrast(1.06) saturate(0.94) brightness(1.02)' : 'none'; ctx.drawImage(renderer.domElement, 0, 0); ctx.filter = 'none';
   ctx.drawImage(VIG, 0, 0);
   if (typeof postDraw === 'function') postDraw(t);
   drawCaption(t);

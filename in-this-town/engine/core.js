@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ---------- free CC0/MIT assets (Kenney City Builder kit, Kenney/Quaternius props) ----------
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -33,6 +38,64 @@ const ctx = out.getContext('2d');
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 2500);
+
+// ---------- LOOK v2: cinematic post (depth of field, bloom, grade). Episodes may set DOF / BLOOM / GRADE per shot (reset every frame). ----------
+let DOF = 1, BLOOM = 0, GRADE = 1, FOCUS = null; // FOCUS: optional Vector3 to focus on instead of the camera's look point
+const _rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+_rt.depthTexture = new THREE.DepthTexture(W, H); _rt.depthTexture.type = THREE.FloatType;
+const composer = new EffectComposer(renderer, _rt);
+composer.addPass(new RenderPass(scene, camera));
+// depth of field: blur gathered at half resolution (cheap on the CPU renderer), then blended over the sharp frame by circle of confusion
+const DOF_GLSL = `#include <packing>
+  uniform sampler2D tDiffuse, tDepth; uniform float focus, aperture, maxblur, near, far, aspect; varying vec2 vUv;
+  float vz(vec2 uv){ return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, near, far); }
+  float coc(float z){ return clamp(aperture * abs(z - focus) / (z * focus), 0.0, maxblur); }`;
+class DofPass extends Pass {
+  constructor() { super();
+    this.u = { tDiffuse: { value: null }, tDepth: { value: null }, tBlur: { value: null }, focus: { value: 5 }, aperture: { value: 0.05 }, maxblur: { value: 0.012 }, near: { value: 0.1 }, far: { value: 2500 }, aspect: { value: W / H } };
+    const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
+    this.half = new THREE.WebGLRenderTarget(W / 2, H / 2, { type: THREE.HalfFloatType });
+    this.blurQ = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: vs, fragmentShader: DOF_GLSL + `
+      void main(){ float z0 = vz(vUv); float k0 = coc(z0); vec3 acc = texture2D(tDiffuse, vUv).rgb; float ws = 1.0;
+        for (int i = 0; i < 24; i++) { float fi = float(i) + 0.5; float r = sqrt(fi / 24.0) * maxblur; float a = fi * 2.39996;
+          vec2 uv = vUv + vec2(cos(a) / aspect, sin(a)) * r; float zi = vz(uv); float ki = coc(zi); if (zi > z0) ki = min(ki, k0);
+          float w = smoothstep(r - 0.002, r + 0.0005, ki); acc += texture2D(tDiffuse, uv).rgb * w; ws += w; }
+        gl_FragColor = vec4(acc / ws, 1.0); }` }));
+    this.mixQ = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: this.u, vertexShader: vs, fragmentShader: DOF_GLSL + `
+      uniform sampler2D tBlur;
+      void main(){ vec4 c = texture2D(tDiffuse, vUv); float k = coc(vz(vUv)); gl_FragColor = vec4(mix(c.rgb, texture2D(tBlur, vUv).rgb, smoothstep(0.0006, 0.003, k)), c.a); }` }));
+  }
+  render(renderer, writeBuffer, readBuffer) {
+    this.u.tDiffuse.value = readBuffer.texture; this.u.tDepth.value = readBuffer.depthTexture;
+    renderer.setRenderTarget(this.half); this.blurQ.render(renderer);
+    this.u.tBlur.value = this.half.texture;
+    renderer.setRenderTarget(this.renderToScreen ? null : writeBuffer); this.mixQ.render(renderer);
+  }
+}
+const dofPass = new DofPass(); dofPass.uniforms = dofPass.u;
+composer.addPass(dofPass);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.55, 0.45, 0.82); composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+// soft key light that rides with the camera so faces never go dark (strength set per time of day)
+const camKey = new THREE.DirectionalLight(0xfff1e0, 0.35); scene.add(camKey); scene.add(camKey.target);
+function lookPost() {
+  const f = FOCUS ? camera.position.distanceTo(FOCUS) : camera.position.distanceTo(look);
+  dofPass.enabled = DOF > 0; dofPass.uniforms.focus.value = Math.max(0.5, f); dofPass.uniforms.aperture.value = 0.05 * DOF;
+  dofPass.uniforms.maxblur.value = 0.012 * Math.min(1, DOF);
+  bloomPass.enabled = BLOOM > 0; bloomPass.strength = 0.55 * BLOOM;
+  camKey.position.copy(camera.position).add(_ck.set(0.6, 1.2, 0).applyQuaternion(camera.quaternion)); camKey.target.position.copy(FOCUS || look);
+}
+const _ck = new THREE.Vector3();
+// fabric weave for clothes, strand streaks for hair (multiplied with the base colour, also used as bump)
+function grainTex(kind) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const r = rng(kind === 'hair' ? 5 : 9);
+  g.fillStyle = '#e6e6e6'; g.fillRect(0, 0, 256, 256);
+  if (kind === 'hair') { for (let i = 0; i < 900; i++) { const x = r() * 256, v = 150 + r() * 105 | 0; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (r() - 0.5) * 30, 90, x + (r() - 0.5) * 30, 170, x + (r() - 0.5) * 20, 256); g.stroke(); } }
+  else { const d = g.getImageData(0, 0, 256, 256); for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = (y * 256 + x) * 4, w = ((x + y) % 4 < 2 ? 6 : -6) + ((x % 3) ? 0 : -5), v = 222 + (r() - 0.5) * 34 + w; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; } g.putImageData(d, 0, 0); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(kind === 'hair' ? 2 : 3, kind === 'hair' ? 1 : 3); t.anisotropy = 4; return t; }
+const FABRIC = grainTex('cloth'), STRANDS = grainTex('hair');
+const clothCache = {};
+function cloth(color) { return clothCache[color] || (clothCache[color] = new THREE.MeshStandardMaterial({ color, map: FABRIC, bumpMap: FABRIC, bumpScale: 1.2, roughness: 0.9 })); }
+function hairMat(color) { const k = 'h' + color; return clothCache[k] || (clothCache[k] = new THREE.MeshStandardMaterial({ color, map: STRANDS, bumpMap: STRANDS, bumpScale: 2, roughness: 0.55 })); }
 
 // ---------- helpers ----------
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -127,6 +190,7 @@ function setTOD(name, focus) {
   sun.color.set(o.sc); sun.intensity = o.si;
   scene.fog.color.set(o.fog);
   winMat.emissiveIntensity = o.win; lampMat.emissiveIntensity = o.win;
+  BLOOM = o.win > 0 ? 1 : 0; camKey.intensity = name === 'night' ? 1.3 : name === 'sunset' ? 0.7 : 0.35; camKey.color.set(name === 'night' ? 0xc8d4ff : 0xfff1e0);
   sun.target.position.copy(focus);
   sun.position.copy(focus).add(V(o.sunOffset));
   stars.visible = name === 'night'; moon.visible = name === 'night'; sunDisk.visible = name === 'sunset';
@@ -134,12 +198,12 @@ function setTOD(name, focus) {
 
 // ---------- faces ----------
 const faceCache = {};
-function faceTex(expr, skin, extra = {}) {
-  const key = expr + skin + JSON.stringify(extra);
+function faceTex(expr, skin, extra = {}, decal = false) {
+  const key = expr + skin + JSON.stringify(extra) + decal;
   if (faceCache[key]) return faceCache[key];
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
-  g.fillStyle = skin; g.fillRect(0, 0, 128, 128);
+  if (!decal) { g.fillStyle = skin; g.fillRect(0, 0, 128, 128); }
   g.lineCap = 'round'; g.lineJoin = 'round';
   const ink = '#1d1d1d';
   const eye = (x, y, r) => { g.fillStyle = ink; g.beginPath(); g.ellipse(x, y, r * 0.75, r, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - r * 0.22, y - r * 0.38, r * 0.3, 0, 7); g.fill(); };
@@ -192,7 +256,7 @@ function faceTex(expr, skin, extra = {}) {
       g.fillStyle = ink; g.beginPath(); g.ellipse(64, 88, 6, 7, 0, 0, 7); g.fill(); break;
   }
   if (extra.mustache) { g.fillStyle = '#3a2a1a'; g.beginPath(); g.ellipse(52, 76, 14, 6, -0.2, 0, 7); g.fill(); g.beginPath(); g.ellipse(76, 76, 14, 6, 0.2, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(2.6, 1); t.offset.set(-0.8, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (!decal) { t.repeat.set(2.6, 1); t.offset.set(-0.8, 0); }
   faceCache[key] = t; return t;
 }
 
@@ -204,30 +268,35 @@ function makeChar(o = {}) {
   const hips = new THREE.Group(); hips.position.y = 0.8; g.add(hips);
   const legL = new THREE.Group(); legL.position.set(-0.19, 0, 0); hips.add(legL);
   const legR = new THREE.Group(); legR.position.set(0.19, 0, 0); hips.add(legR);
-  box(0.36, 0.8, 0.4, pants, 0, -0.4, 0, legL); box(0.36, 0.8, 0.4, pants, 0, -0.4, 0, legR);
+  box(0.36, 0.8, 0.4, cloth(pants), 0, -0.4, 0, legL); box(0.36, 0.8, 0.4, cloth(pants), 0, -0.4, 0, legR);
   box(0.38, 0.12, 0.46, o.shoes || '#2a2a2a', 0, -0.76, 0.03, legL); box(0.38, 0.12, 0.46, o.shoes || '#2a2a2a', 0, -0.76, 0.03, legR);
-  box(0.8, 0.82, 0.42, shirt, 0, 0.41, 0, hips);
+  box(0.8, 0.82, 0.42, cloth(shirt), 0, 0.41, 0, hips);
   if (o.sash) { const s = box(0.14, 0.95, 0.44, o.sash, 0, 0.42, 0.005, hips); s.rotation.z = 0.7; }
   if (o.stripe) box(0.82, 0.12, 0.44, o.stripe, 0, 0.5, 0, hips);
   const armL = new THREE.Group(); armL.position.set(-0.54, 0.74, 0); hips.add(armL);
   const armR = new THREE.Group(); armR.position.set(0.54, 0.74, 0); hips.add(armR);
-  for (const a of [armL, armR]) { box(0.28, 0.5, 0.32, o.sleeve || shirt, 0, -0.2, 0, a); box(0.26, 0.3, 0.3, skin, 0, -0.6, 0, a); }
+  for (const a of [armL, armR]) { box(0.28, 0.5, 0.32, cloth(o.sleeve || shirt), 0, -0.2, 0, a); box(0.26, 0.3, 0.3, skin, 0, -0.6, 0, a); }
   const headG = new THREE.Group(); headG.position.y = 1.08; hips.add(headG);
   const handL = new THREE.Object3D(); handL.position.set(0, -0.74, 0.04); armL.add(handL);
   const handR = new THREE.Object3D(); handR.position.set(0, -0.74, 0.04); armR.add(handR);
-  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex(o.expr || 'smile', skin, o.faceExtra), roughness: 0.6 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex(o.expr || 'smile', skin, o.faceExtra, true), roughness: 0.6, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
   const sk = mat(skin);
   const headTopColor = o.hair && o.hairStyle !== 'bald' ? mat(o.hair) : sk;
-    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.52, 28, 1, false, Math.PI), [faceMat, headTopColor, sk]);
-  { const chin = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.25, 0.06, 28), sk); chin.position.y = -0.29; headG.add(chin); const top = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.29, 0.06, 28), headTopColor); top.position.y = 0.29; headG.add(top); }
-  if (!o.hair || o.hairStyle === 'bald') { const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.1, 20), sk); stud.position.y = 0.36; headG.add(stud); }
+  const head = new THREE.Mesh(new RoundedBoxGeometry(0.6, 0.56, 0.56, 4, 0.15), sk);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.4), faceMat); face.position.set(0, -0.02, 0.281); headG.add(face);
   head.castShadow = true; headG.add(head);
   if (o.hair) {
     if (o.hairStyle === 'bald') { const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.2, 24, 1, true, Math.PI / 2 + 0.3, Math.PI - 0.6), mat(o.hair)); ring.material.side = THREE.DoubleSide; headG.add(ring); }
     else {
-      { const hm = mat(o.hair); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); cap.scale.y = 0.62; cap.position.y = 0.24; cap.castShadow = true; headG.add(cap);
+      { const hm = hairMat(o.hair); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); cap.scale.y = 0.62; cap.position.y = 0.24; cap.castShadow = true; headG.add(cap);
         const back = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.46, 24, 1, false, Math.PI / 2 + 0.25, Math.PI - 0.5), hm); back.position.set(0, 0.04, 0); back.material.side = THREE.DoubleSide; back.castShadow = true; headG.add(back);
-        const fringe = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.315, 0.1, 24, 1, true, -Math.PI / 2 - 0.15, Math.PI + 0.3), hm); fringe.position.y = 0.23; headG.add(fringe); }
+        const fringe = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.315, 0.1, 24, 1, true, -Math.PI / 2 - 0.15, Math.PI + 0.3), hm); fringe.position.y = 0.23; headG.add(fringe);
+        // clumps: tapered tufts around the crown and a ragged fringe, so hair reads as hair, not a helmet
+        if (o.hairStyle !== 'bun' && o.hairStyle !== 'neat') { const hr = rng(o.hair.length * 13 + (o.name || '').length * 7 + (o.shirt || '').charCodeAt(2)); const tg = new THREE.ConeGeometry(0.1, 0.19, 4); tg.translate(0, 0.07, 0);
+          const up = V([0, 1, 0]), d = new THREE.Vector3();
+          for (let i = 0; i < 30; i++) { const az = (i / 22) * Math.PI * 2 + hr() * 0.3, el = 0.25 + hr() * 0.9; d.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+            if (d.z > 0.55 && d.y < 0.75) continue; const t = new THREE.Mesh(tg, hm); t.position.set(d.x * 0.27, 0.2 + d.y * 0.16, d.z * 0.27 - 0.02); d.y += 0.5; d.z -= 0.15; t.quaternion.setFromUnitVectors(up, d.normalize()); t.scale.set(0.8 + hr() * 0.5, 0.7 + hr() * 0.6, 0.6 + hr() * 0.3); t.rotateY(hr() * 3); headG.add(t); }
+          for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(tg, hm); const x = -0.24 + i * 0.096 + (hr() - 0.5) * 0.03; t.position.set(x, 0.27, 0.24); d.set(x * 0.8, -0.5 - hr() * 0.4, 1).normalize(); t.quaternion.setFromUnitVectors(up, d); t.scale.set(1.1, 0.55 + hr() * 0.3, 0.8); headG.add(t); } } }
       if (o.hairStyle === 'bun') { const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), mat(o.hair)); b.position.set(0, 0.42, -0.18); headG.add(b); }
       if (o.hairStyle === 'spiky') for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 4), mat(o.hair)); c.position.set(-0.22 + i * 0.11, 0.46, 0.05 - (i % 2) * 0.1); headG.add(c); }
     }
@@ -245,7 +314,7 @@ function makeChar(o = {}) {
   scene.add(g);
   const c = {
     name: o.name || '', g, hips, legL, legR, armL, armR, headG, handL, handR, held: [], faceMat, skin, faceExtra: o.faceExtra, extras, expr: o.expr || 'smile',
-    setExpr(e) { if (e !== this.expr) { this.expr = e; this.faceMat.map = faceTex(e, this.skin, this.faceExtra); this.faceMat.needsUpdate = true; } },
+    setExpr(e) { if (e !== this.expr) { this.expr = e; this.faceMat.map = faceTex(e, this.skin, this.faceExtra, true); this.faceMat.needsUpdate = true; } },
     reset() { for (const p of this.held) { if (p.parent) p.parent.remove(p); } this.held.length = 0; this.g.visible = false; this.g.rotation.set(0, 0, 0); this.g.scale.setScalar(1); this.hips.position.y = 0.8; this.hips.rotation.set(0, 0, 0); this.hips.scale.set(1, 1, 1); for (const p of [this.legL, this.legR, this.armL, this.armR, this.headG]) p.rotation.set(0, 0, 0); },
     hold(obj, side = 'R') { (side === 'R' ? this.handR : this.handL).add(obj); this.held.push(obj); return obj; },
     at(x, y, z, ry = 0) { this.g.visible = true; this.g.position.set(x, y, z); this.g.rotation.y = ry; return this; },
