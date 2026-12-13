@@ -288,7 +288,7 @@ const SHOTS = [
     place(customer, 0.4, 0.06, 104.4, Math.PI + 0.1, 0.95); customer.setExpr(lt > 1.0 ? 'shock' : 'smile'); customer.headG.rotation.x = 0.35;
     sales.forEach((c, i) => { const x = 0.0 + i * 0.22, z = 103.5 - (i % 2) * 0.15; const hop = Math.abs(Math.sin(t * 8 + i * 1.3)) * 0.06; place(c, x, 0.06 + hop, z, faceTo(x, z, 0.4, 104.4), 0.075); c.setExpr(i === 1 ? 'happy' : 'grin'); armsUp(c, t + i, 1.2);
       if (i === 0) { c.armR.rotation.set(-2.6, 0, 0.3); c.hold(flagProp, 'R'); flagProp.rotation.set(0, 0, 0); } });
-    if (lt < 1.0) cam([3.2, 3.0, 110.5], [2.6, 2.4, 108.5], [0, 2.3, 98], [0, 1.8, 99], lt / 1.0, 46);
+    if (lt < 1.0) cam([3.2, 2.3, 110.5], [2.6, 2.0, 108.5], [0, 2.1, 98], [0, 1.7, 99], lt / 1.0, 46);
     else cam([1.5, 0.3, 104.95], [1.4, 0.28, 104.85], [0.2, 0.2, 103.45], [0.2, 0.2, 103.45], (lt - 1.0) / 1.2, 44); } },
   // 5. "The mayor gives speeches with a microphone and a magnifying glass."
   { s: 9.61, e: 13.4, f(lt, u, t) { setTOD('day', V([6, 0, -6])); stage.visible = true;
@@ -307,7 +307,7 @@ const SHOTS = [
     mGuy.setExpr(lt < 1.68 ? 'strain' : lt < 2.2 ? 'shock' : lt < 2.6 ? 'happy' : lt < 3.15 ? 'strain' : 'happy'); lookUp(mGuy, 0.4);
     if (lt < 1.68 || (lt > 2.6 && lt < 3.15)) { mGuy.g.position.x += Math.sin(t * 60) * 0.008; mGuy.armL.rotation.z = -0.3; mGuy.armR.rotation.z = 0.3; } else armsUp(mGuy, t, 0.6);
     if (lt > 1.68) puff(-5.3, 0.16 + s * 2.2, 58.0, lt - 1.68, 0.3, WHITE, 5, 0.6); if (lt > 3.15) puff(-5.3, 0.16 + s * 2.2, 58.0, lt - 3.15, 0.35, WHITE, 5, 0.6);
-    if (lt < 1.95) cam([-2.4, 0.45, 59.6], [-2.55, 0.5, 59.4], [-5.3, 1.0, 57.5], [-5.3, 1.0, 57.5], lt / 1.95, 56);
+    if (lt < 1.95) cam([-1.27, 0.37, 60.22], [-1.45, 0.4, 60.0], [-5.3, 0.5, 57.5], [-5.3, 0.5, 57.5], lt / 1.95, 56);
     else cam([-4.1, 0.85, 59.6], [-4.25, 0.9, 59.35], [-5.3, 0.7, 58.0], [-5.3, 0.78, 58.0], (lt - 1.95) / 1.9, 48); } },
   // 7. "But there's one rule. Nobody touches the mayor's prize pumpkin."
   { s: 17.25, e: 20.7, f(lt, u, t) { setTOD('day', V(PUMP)); crowdIdle(t, 0, 14, 0, 30); clearNear(0, 9, 4.2); clearNear(0, 14, 5); clearNear(-4.2, 11.6, 2.5);
@@ -360,16 +360,16 @@ const SHOTS = [
     else { place(sam, 2.4, 0.03, 9.3, Math.PI / 2 + 0.2, sOf(9)); squash(sam, dt - TL, 0.45); goo.visible = dt - TL > 0.06; sam.setExpr(dt - TL < 0.5 ? 'shock' : 'deadpan'); sit(sam); sam.armL.rotation.z = -0.5; sam.armR.rotation.z = 0.5;
       puff(2.4, 0.2, 9.3, dt - TL, 0.35, ORANGE, 6, 0.6); }
     catAt(lerp(-0.6, -3.5, clamp(dt / 1.2)), lerp(10.5, 4.0, clamp(dt / 1.2)), faceTo(-0.6, 10.5, -3.5, 4.0)); catPose(t, 'run');
-    cam([5.9, 1.35, 9.2], [4.9, 0.5, 9.25], [1.2, 1.0, 9.3], [2.0, 0.2, 9.3], ease(u * 1.3), 46); } },
+    cam([5.9, 1.35, 9.2], [4.9, 0.5, 9.25], [1.2, 1.0, 9.3], [2.0, -0.08, 9.3], ease(u * 1.3), 46); } },
   // 12. "The whole town blamed my neighbor, Dev. Because who else is big enough?"
   { s: 35.05, e: 38.9, f(lt, u, t) { setTOD('day', V(PUMP)); blameCrowd(t, 1);
     place(dev, ...DEVP, faceTo(DEVP[0], DEVP[2], 0, 11), 1); dev.setExpr('nervous'); act(dev, {}, { armL: [0, 0, -0.7], armR: [0, 0, 0.7] }, clamp((lt - 1.9) / 0.5)); dev.headG.rotation.y = Math.sin(t * 2.2) * 0.25;
     place(mayor, ...MAYP, faceTo(MAYP[0], MAYP[2], DEVP[0], DEVP[2]), 0.3); mayor.setExpr('yell'); mayor.armR.rotation.x = -1.6 + Math.sin(t * 10) * 0.15;
     place(sam, -1.7, 0.03, 11.9, 0.5, sOf(9)); goo.visible = true; sam.setExpr('nervous'); sam.headG.rotation.y = Math.sin(t * 3) * 0.4;
-    if (lt < 1.85) cam([-3.6, 3.6, 7.0], [-3.3, 3.4, 7.4], [0.8, 0.9, 15.0], [0.8, 0.9, 15.0], lt / 1.85, 50);
+    if (lt < 1.85) cam([-3.6, 3.6, 7.0], [-3.3, 3.4, 7.4], [-0.3, 0.3, 13.3], [-0.3, 0.3, 13.3], lt / 1.85, 50);
     else cam([0.4, 0.55, 12.2], [0.5, 0.5, 12.1], [1.6, 1.8, 13.4], [1.6, 1.9, 13.4], (lt - 1.85) / 2.0, 54); } },
   // 13. "Dev is a terrible liar. He's never told one. He's six feet tall and he's eleven."
-  { s: 38.9, e: 43.7, f(lt, u, t) { const DH = [5.4, 0.16, 63]; setTOD('day', V(DH)); place(dev, ...DH, SIDE + 0.1, 1); gauge(gaugeA, DH[0], DH[1], DH[2] + 0.62, SIDE, 72, 72);
+  { s: 38.9, e: 43.7, f(lt, u, t) { const DH = [5.4, 0.16, 63]; setTOD('day', V(DH)); place(dev, ...DH, SIDE + 0.1, 1); if (lt < 1.4 || lt >= 2.55) gauge(gaugeA, DH[0], DH[1], DH[2] + 0.62, SIDE, 72, 72);
     dev.armL.rotation.set(-0.35, 0, -0.25); dev.hold(balloon, 'L'); dev.g.updateMatrixWorld(true); orientHeld(balloon, uprightFacing(SIDE + 0.1), 1); balloon.children[1].position.y = 1.25 + Math.sin(t * 2) * 0.03;
     if (lt < 1.4) { dev.setExpr('nervous'); dev.armR.rotation.set(0.6, 0, 0.1); dev.g.position.z += Math.sin(t * 40) * 0.01; puff(DH[0] - 0.2, 2.5, DH[2] - 0.3, lt % 0.7, 0.1, 0x7fd0ff, 2, 0.5);
       cam([0.2, 1.45, 63.35], [0.5, 1.45, 63.3], [5.4, 1.4, 63.2], [5.4, 1.4, 63.2], lt / 1.4, 46); }
@@ -397,7 +397,7 @@ const SHOTS = [
     blameCrowd(t, 0, MAYP); place(dev, ...DEVP, faceTo(DEVP[0], DEVP[2], MAYP[0], MAYP[2]), 1); dev.setExpr(lt > 2.2 ? 'shock' : 'nervous');
     const C1 = [shoe.x + f[0] * 1.0 + r[0] * 0.7, 0.22, shoe.z + f[1] * 1.0 + r[1] * 0.7], C2 = [shoe.x + f[0] * 1.3 + r[0] * 0.6, 0.3, shoe.z + f[1] * 1.3 + r[1] * 0.6];
     if (lt < 2.05) cam(C1, C1, [shoe.x + r[0] * 0.35, 0.2, shoe.z + r[1] * 0.35], [shoe.x, 0.22, shoe.z], lt / 2.05, 50);
-    else cam(C2, [C2[0], 0.28, C2[2]], [shoe.x, 0.36, shoe.z], [shoe.x, 0.36, shoe.z], (lt - 2.05) / 1.0, 54); } },
+    else cam([C2[0], 0.2, C2[2]], [C2[0], 0.19, C2[2]], [shoe.x, 0.2, shoe.z], [shoe.x, 0.2, shoe.z], (lt - 2.05) / 1.0, 54); } },
   // 16. "I shot up a foot." (9 IN -> 1 FT 9 IN)
   { s: 49.72, e: 50.92, f(lt, u, t) { setTOD('day', V(PUMP)); const ry = faceTo(MAYP[0], MAYP[2], DEVP[0], DEVP[2]); place(mayor, ...MAYP, ry, 0.3); mayor.setExpr('shock'); mayor.hold(handMic, 'R'); handMic.rotation.set(Math.PI, 0, 0); mayor.armR.rotation.x = -0.5;
     mayor.g.updateMatrixWorld(true); const shoe = mayor.legR.localToWorld(new V3(0, -0.7, 0.18)); const T = 0.23; const f = [Math.sin(ry), Math.cos(ry)], r = [Math.cos(ry), -Math.sin(ry)];
@@ -406,8 +406,8 @@ const SHOTS = [
     lookUp(mayor, lerp(-0.45, 0, clamp((lt - T) / 0.4)));
     const gx = shoe.x + R[0] * 0.42, gz = shoe.z + R[1] * 0.42; gauge(gaugeB, gx, 0.03, gz, faceTo(gx, gz, C[0], C[2]), s * 72, lt < T + 0.15 ? 9 : 21, 0.75);
     if (lt > T) { puff(shoe.x, 0.4, shoe.z, lt - T, 0.45, WHITE, 6, 0.7); ring(shoe.x, 0.4, shoe.z, lt - T, 0.6); }
-    blameCrowd(t, 0, MAYP); const L = [shoe.x + R[0] * 0.33, 0.45, shoe.z + R[1] * 0.33];
-    cam(C, [C[0], 0.52, C[2]], L, [L[0], 0.48, L[2]], u, 46); } },
+    blameCrowd(t, 0, MAYP); const g2 = ease(clamp((lt - T) / 0.5)); const L = [shoe.x + R[0] * 0.33, lerp(0.17, 0.35, g2), shoe.z + R[1] * 0.33];
+    cam([C[0], lerp(0.28, 0.46, g2), C[2]], [C[0], lerp(0.28, 0.46, g2), C[2]], L, L, 0, 46); } },
   // 17. "Then I kept going. The homework. The dog. The cookies. The window. The other window."
   { s: 50.92, e: 55.2, f(lt, u, t) { setTOD('day', V(PUMP)); const SG = [-0.3, 0.03, 13.5], W = [51.94, 52.58, 53.06, 53.62, 54.3].map(x => x - 50.92);
     place(sam, ...SG, 0.15, sOf(21)); const s = sizeAt(sam, lt, W.map((x, i) => [x, sOf(27 + i * 6), 0.4]), sOf(21)); goo.visible = true;
@@ -431,19 +431,19 @@ const SHOTS = [
     if (lt > 0.25) puff(SG[0], 0.5, SG[2], lt - 0.25, 2.0, WHITE, 6, 0.9);
     cam([10, 6, -6], [9.6, 6.3, -6.4], [-11.1, 5, 15.3], [-11.1, 5.6, 15.3], u, 46); } },
   // 18c. "Taller than the clock tower."
-  { s: 58.3, e: 59.9, f(lt, u, t) { setTOD('day', V([-3, 0, -18])); const SG = [-8, 0.03, -14]; place(sam, ...SG, faceTo(SG[0], SG[2], 10, 20), 4.6);
-    const s = sizeAt(sam, lt, [[0.25, 13.5, 0.7]], 4.6); goo.visible = true; sam.setExpr('happy'); armsUp(sam, t, 0.4); stand.visible = false;
+  { s: 58.3, e: 59.9, f(lt, u, t) { setTOD('day', V([-3, 0, -18])); const SG = [-8, 0.03, -14]; place(sam, ...SG, faceTo(SG[0], SG[2], 10, 20), 7.5);
+    const s = sizeAt(sam, lt, [[0.25, 13.5, 0.7]], 7.5); goo.visible = true; sam.setExpr('happy'); armsUp(sam, t, 0.4); stand.visible = false;
     if (lt > 0.25) puff(SG[0], 1, SG[2], lt - 0.25, 5, WHITE, 6, 1.0);
-    cam([10, 1.6, 20], [9.6, 1.5, 19.6], [-5.5, 15, -18], [-5.5, 16, -18], u, 50); } },
+    const ky = ease(clamp((lt - 0.1) / 0.5)), LT = [-5.5, lerp(12.5, 18.5, ky), -18]; cam([10, 1.6, 20], [13, 1.5, 26.5], LT, LT, u, 52); } },
   // 19a. "Dev looked all the way up at me"
   { s: 59.9, e: 61.3, f(lt, u, t) { setTOD('day', V([0, 0, 16])); const SG = [-0.6, 0.03, 12.0]; place(sam, ...SG, 0.12, 13.5); goo.visible = true; sam.setExpr('smile'); sam.armL.rotation.z = -0.3; sam.armR.rotation.z = 0.3; lookUp(sam, -0.35);
     const DP = [2.6, 0.03, 21.5]; place(dev, ...DP, faceTo(DP[0], DP[2], SG[0], SG[2]), 1); dev.setExpr('shock'); lookUp(dev, lerp(0.2, 0.75, ease(lt / 0.8))); stand.visible = false;
-    cam([4.6, 0.55, 28.6], [4.8, 0.5, 29.0], [0.6, 12.5, 13], [0.6, 13.5, 13], u, 60); } },
+    cam([5.2, 0.55, 33.0], [5.4, 0.5, 33.8], [0.6, 14.3, 13], [0.6, 14.8, 13], u, 60); } },
   // 19b. "...and said, 'It's okay. I'm not even mad.'"
   { s: 61.3, e: 63.9, f(lt, u, t) { setTOD('day', V([2, 0, 20])); const SG = [-0.6, 0.03, 12.0]; place(sam, ...SG, 0.12, 13.5); goo.visible = true; stand.visible = false;
     const DP = [2.6, 0.03, 21.5]; place(dev, ...DP, faceTo(DP[0], DP[2], SG[0], SG[2]), 1); dev.setExpr('smile'); lookUp(dev, 0.7); dev.headG.rotation.z = Math.sin(t * 2.2) * 0.08;
     act(dev, {}, { armL: [0, 0, -0.55], armR: [0, 0, 0.55] }, clamp((lt - 1.25) / 0.4)); if (lt > 1.95) { dev.armL.rotation.z = -0.55 + Math.sin((lt - 1.95) * 6) * 0.05; }
-    cam([1.85, 4.6, 19.4], [1.9, 4.5, 19.55], [2.6, 2.05, 21.5], [2.6, 2.05, 21.5], u, 44); } },
+    cam([1.85, 4.6, 19.4], [1.9, 4.5, 19.55], [2.6, 1.7, 21.5], [2.6, 1.7, 21.5], u, 44); FOCUS = V([2.6, 2.0, 21.5]); } },
   // 20. "And he shrank one inch." (6 FT 0 IN -> 5 FT 11 IN), mirrors the hook
   { s: 63.9, e: 65.05, f(lt, u, t) { devShrink(lt); cam([2.38, 1.8, 16.5], [2.38, 1.8, 16.55], [2.38, 1.62, 21.5], [2.38, 1.62, 21.5], u, 40); } },
   // 21. loop: rise, flash white, land on the hook
