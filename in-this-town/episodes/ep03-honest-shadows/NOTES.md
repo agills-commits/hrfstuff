@@ -35,13 +35,20 @@ Music is the channel theme (`Track.theme`), with `tense()` for the ball drop (33
 - `node engine/render.js check 68.1`: PROPS OK. The cake is in Grandma's hand and the clipboard is in the coach's hand; the basketball is free and placed under Theo's hand each frame.
 - On-screen text checked in Look v2 stills: WINTER DANCE, NO DISCO BALLS. / EVER., SURPRISE!, CAFE and DJ are all spelled right, fully in frame and in focus. SIGN-FIT auto-shrank two signs (WINTER DANCE 140 to 118, NO DISCO BALLS. 118 to 88); both are readable.
 
+## Review round 1 fixes
+- Shot 3: the push-in is shorter and aims lower, so the booth's DJ label stays in frame; FOCUS sits between the DJ and the label.
+- Shot 4: smaller push with a lower look point, so faces sit near 45%. Wall shadows are now three separated profile figures raised above the family. gag() bends deeper and clamps a hand over the mouth, and flat splash droplets in the shadow colour spray from each mouth.
+- Shot 11: added a lighting truss with coloured can lights and strings of bulbs to the gym ceiling. The ball close-up looks lower, so the ball sits above the caption. DOF is lowered on the coach/banner half.
+- Shot 15: three bigger slow-clappers in profile. New profileClap() brings the hands together at chest height.
+- Shot 16: the melt cam looks lower, so June's face stays around 45-50%.
+- Shot 19: the camera pulls back further and tilts down, so faces clear the caption band and the lift/flip stays fully in frame.
+- Shots 22-23: Theo's shadow slides to GX+4.0, turns to face front and covers its eyes with both palms (new coverFront()). Both wall shadows are raised 0.6 so they clear the real kids' heads. The camera re-centres, and June's shadow also appears in the loop's first half.
+- `render.js check 68.1`: PROPS OK, FACES OK.
+
 ## Unresolved / weaker spots
-- Gag shadows (shot 4) are readable but not crisp; bent-over silhouettes merge a little with the heads.
-- Slow-clap wall shadows (shot 15) are a dense row. The clap motion reads; individual figures less so.
-- Cover-eyes (shot 22) is a profile silhouette. It reads, but a front-facing shadow could be clearer.
-- The fruitcake push-in briefly puts faces near the caption band around 11.2 s.
-- The disco ball close-up (shot 11b) has a plain grey ceiling background.
-- Shot 10 shows real sun shadows going a different direction than in shot 9 (sun moved so the heart shadow runs up-frame). The two shots are separate, but a sharp-eyed viewer might notice.
+- In the slow-clap shot, the nearest of the three shadows is cut off at the left edge by the oblique camera.
+- Silhouette arms are single straight segments, so cover-eyes and clap poses read through arm placement, not hands.
+- Shot 10 shows real sun shadows going a different direction than in shot 9.
 
 ## New lessons
 - Make "living" shadows as flattened character copies (scale one axis to 0.02) with one flat material, so you can pose them separately from the real character; turn real shadow casting off for those characters.
@@ -55,3 +62,5 @@ Music is the channel theme (`Track.theme`), with `tense()` for the ball drop (33
 - Window panes drawn in front of a wall-shadow layer let a shadow "climb out" through the window.
 - Use additive blending for disco or light spots (normal blending looks like confetti), and set renderOrder on stacked transparent floor layers.
 - A low camera pitched up keeps floor-level action under the caption band while heads stay mid-frame.
+- Flattening hides motion in the squashed axis: show claps and cover-ups with in-plane movement (profile view for claps, front view for hands over the face).
+- Wall shadows behind a seated group should be raised above the heads, or the people hide them.
