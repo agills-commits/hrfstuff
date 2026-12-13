@@ -10,11 +10,11 @@ const FPS = 24;
   p.on('pageerror', e => console.log('PAGEERROR', e.message));
   await p.route('http://local/**', r => {
     const f = path.join(__dirname, decodeURIComponent(new URL(r.request().url()).pathname));
-    const ct = f.endsWith('.js') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'text/html';
+    const ext = path.extname(f); const ct = { '.js': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.wasm': 'application/wasm' }[ext] || 'text/html';
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: 'nf' });
     r.fulfill({ path: f, contentType: ct });
   });
-  await p.goto('http://local/index.html');
+  await p.goto('http://local/' + (process.env.PAGE || 'index.html'));
   await p.waitForFunction(() => window.READY === true, null, { timeout: 180000 });
   if (mode === 'stills') {
     fs.mkdirSync(outp, { recursive: true });
