@@ -40,6 +40,9 @@ function wave(c, t, side = 'R') { const a = side === 'R' ? c.armR : c.armL, s = 
 function thumbsUp(c, side = 'R', k = 1) { const a = side === 'R' ? c.armR : c.armL; a.rotation.x = -1.35 * k; a.rotation.z = (side === 'R' ? 0.25 : -0.25) * k; }
 // overhead slow clap: hands meet above the head once per period
 function slowClap(c, t, period = 1.1, off = 0) { const a = 0.66 * Math.pow(0.5 + 0.5 * Math.cos(((t + off) / period) * Math.PI * 2), 0.6); c.armR.rotation.z = Math.PI + a - 0.12; c.armL.rotation.z = -(Math.PI + a - 0.12); }
+// slow clap seen side-on: both arms forward at chest height, hands part (one up, one down) and snap together once per period
+function profileClap(c, t, period = 1.0, off = 0) { const p = ((t + off) / period) % 1, open = p < 0.18 ? 1 - easeOutBack(p / 0.18, 2.5) : ease((p - 0.18) / 0.82);
+  c.armR.rotation.set(-1.45 - 0.55 * open, 0, 0); c.armL.rotation.set(-1.45 + 0.5 * open, 0, 0); c.headG.rotation.x = 0.12 * (1 - open); c.hips.rotation.x = 0.05 * (1 - open); }
 // arms joined over the head
 function heartArms(c, k = 1, t = 0) { const a = 0.55 + Math.sin(t * 6) * 0.04; c.armR.rotation.z = lerp(0, Math.PI + a, k); c.armL.rotation.z = -lerp(0, Math.PI + a, k); }
 // side-on gag: bent over, hand at the mouth, heaving (call after setting profile)
@@ -340,9 +343,9 @@ const SHOTS = [
     place(grandma, RX - 5.6, 0.02, -1.5, Math.PI / 2 - 0.3); grandma.setExpr('happy'); grandma.armR.rotation.x = -1.45 + settle(lt, 7, 3) * 0.1; grandma.hold(cake, 'R'); cake.position.set(0, -0.05, 0.05); cake.rotation.set(1.45, 0, 0);
     const fam = [[dad, -4.5, 1], [mom, -3.2, 1], [cousin, -1.95, KID]];
     fam.forEach(([c, x, s], i) => { place(c, RX + x, 0.02, -2.6, -0.15, s); c.setExpr(t > 9.36 ? 'grin' : 'smile'); thumbsUp(c, i % 2 ? 'L' : 'R', ease(ph(t, 9.3 + i * 0.1, 9.7 + i * 0.1))); c.headG.rotation.z = Math.sin(t * 2 + i) * 0.06;
-      const sh = onWall(gen(), RX - 6.1 + i * 2.25, 1.5, RWALL, 0, 0.98 * s); shade(sh, 0x5a4a3c); const k = ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08);
-      if (k <= 0) copyPose(c, sh); else { sh.g.rotation.y = Math.PI / 2 * easeOutBack(k); gag(sh, t + i, easeInOutBack(k)); splash(i, sh, RWALL, 1, 0.98 * s, t, ease(ph(t, 10.95 + i * 0.08, 11.2 + i * 0.08))); } });
-    const gs = onWall(gen(), RX - 7.0, 1.15, RWALL, 0, 1.6); copyPose(grandma, gs); gs.g.rotation.y = Math.PI / 2; shade(gs, 0x5a4a3c);
+      const sh = onWall(gen(), RX - 6.2 + i * 2.3, 2.25, RWALL, 0, 1.05 * s); shade(sh, 0x5a4a3c); const k = ph(t, 10.7 + i * 0.08, 11.05 + i * 0.08);
+      if (k <= 0) copyPose(c, sh); else { sh.g.rotation.y = Math.PI / 2 * easeOutBack(k); gag(sh, t + i, easeInOutBack(k)); splash(i, sh, RWALL, 1, 1.05 * s, t, ease(ph(t, 10.95 + i * 0.08, 11.2 + i * 0.08))); } });
+    const gs = onWall(gen(), RX - 7.2, 2.25, RWALL, 0, 1.05); copyPose(grandma, gs); gs.g.rotation.y = Math.PI / 2; shade(gs, 0x5a4a3c);
     if (t < 10.6) cam([RX - 4.0, 1.7, 7.5], [RX - 4.0, 1.75, 7.0], [RX - 4.0, 1.9, -2.4], [RX - 4.0, 1.95, -2.4], ph(t, 8.02, 10.6), 52);
     else cam([RX - 4.0, 1.75, 7.0], [RX - 3.4, 2.0, 6.4], [RX - 4.0, 1.95, -2.4], [RX - 3.4, 1.55, -4], ease(ph(t, 10.6, 11.3)), 54); } },
   // 5. Surprise parties never work: the shadows jump out before the guests do
@@ -435,8 +438,9 @@ const SHOTS = [
   { s: 45.13, e: 49.22, f(lt, u, t) { gymDance(-2, 4, -1, 16); hangBall(t); discoSpots(t * 0.35);
     const turn = i => lerp(-Math.PI / 2, Math.PI / 2, easeInOutBack(ph(t, 45.6 + (i % 5) * 0.08, 46.15 + (i % 5) * 0.08), 1.6));
     dancers(t < 45.6 ? t : 45.6, 14, t * 0.35, turn); for (let i = 0; i < 14; i++) { const k = crowd[i]; if (t > 45.7) { k.setExpr('shock'); k.armL.rotation.set(0, 0, 0); k.armR.rotation.set(0, 0, 0); k.hips.position.y = 0.8; k.headG.rotation.z = 0; k.hips.rotation.z = 0; } }
-    for (let i = 0; i < 5; i++) { const s = onWall(gen(), GX - GW / 2 + 0.035, 0.02, -4.4 + i * 2.3, Math.PI / 2, 1.5); shade(s, 0x1c1524);
-      if (t < 46.9) { s.armR.rotation.z = 0.2; s.armL.rotation.z = -0.2; } else slowClap(s, t - 46.9, 1.0, 0); }
+    for (let i = 0; i < 3; i++) { const s = onWall(gen(), GX - GW / 2 + 0.035, 0.02, -2.6 + i * 3.0, Math.PI / 2, 1.95); shade(s, 0x1c1524);
+      s.g.rotation.y = -Math.PI / 2 * ease(ph(t, 46.0 + i * 0.1, 46.5 + i * 0.1));
+      if (t < 46.9) { s.armR.rotation.z = 0.2; s.armL.rotation.z = -0.2; } else profileClap(s, t - 46.9, 1.0, i * 0.04); }
     place(june, GX + 7.4, 0.02, 0.6, -Math.PI / 2, KID); june.setExpr('nervous');
     if (t < 46.8) cam(G(10.8, 2.3, 0.4), G(10.4, 2.35, 0.3), G(-2, 1.5, -0.3), G(-2, 1.55, -0.3), ph(t, 45.13, 46.8), 48);
     else cam(G(-4.4, 1.6, 7.6), G(-4.9, 1.7, 7.2), G(-13, 2.6, 0.2), G(-13, 2.7, 0.2), ph(t, 46.8, 49.22), 52); } },

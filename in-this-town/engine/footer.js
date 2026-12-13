@@ -12,18 +12,23 @@ function propCheck(t) {
       const d = Math.min(_pa.distanceTo(_pb), _pa.distanceTo(_pc)) / c.g.scale.x; if (d > 0.3) PROPLOG.push({ t: +t.toFixed(2), char: c.name || 'char' + i, dist: +d.toFixed(2) }); } }
 }
 // face check: a named character's face that sits behind the caption word (advisory, printed by `render.js check`)
-const FACELOG = []; window.FACELOG = FACELOG; const _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
+const FACELOG = []; window.FACELOG = FACELOG; const _fa = new THREE.Vector3(), _fb = new THREE.Vector3(); const _fc = new THREE.Vector3(), _fd = new THREE.Vector3(), _fe = new THREE.Vector3(), _rc = new THREE.Raycaster();
 function faceCheck(t) {
   let w = null; for (let i = 0; i < WORDS.length; i++) { const x = WORDS[i], nx = WORDS[i + 1], end = nx ? Math.min(nx.s, x.e + 0.35) : x.e + 0.4; if (t >= x.s && t < end) { w = x; break; } }
   if (!w) return;
   ctx.font = '900 104px Inter'; const half = Math.min(ctx.measureText(w.w.toUpperCase()).width, W * 0.74) / 2 / W + 0.02;
-  for (let i = 0; i < chars.length; i++) { const c = chars[i]; if (!c.name || !c.g.visible) continue; c.g.updateMatrixWorld(true);
+  for (let i = 0; i < chars.length; i++) { const c = chars[i]; if (!c.name || !c.g.visible || /shadow/i.test(c.name)) continue; c.g.updateMatrixWorld(true);
     c.headG.localToWorld(_fa.set(0, -0.02, 0.29)); c.headG.localToWorld(_fb.set(0, 0.26, 0.29));
     const a = _fa.clone().project(camera), b = _fb.clone().project(camera); if (a.z > 1 || Math.abs(a.x) > 1 || Math.abs(a.y) > 1) continue;
     const px = Math.abs(b.y - a.y) * H / 2; if (px < 16) continue;          // tiny far-off faces are fine
     const fy = (1 - a.y) / 2, fx = (a.x + 1) / 2;
-    const hh = px * 0.6 / H; // face half-height as a fraction of the frame
-    if (fy + hh > 0.59 && fy - hh < 0.695 && Math.abs(fx - 0.5) < half) FACELOG.push({ t: +t.toFixed(2), char: c.name, word: w.w, y: Math.round(fy * 100) });
+    if (fy < 0.565 || fy > 0.71 || Math.abs(fx - 0.5) >= half) continue;
+    // skip the back of a head, and faces hidden behind something
+    c.headG.getWorldPosition(_fc); if (_fd.copy(_fa).sub(_fc).dot(_fe.copy(camera.position).sub(_fa)) < 0) continue;
+    _fe.copy(_fa).sub(camera.position); const dist = _fe.length(); _rc.set(camera.position, _fe.normalize()); _rc.camera = camera; _rc.far = dist - 0.05;
+    const hit = _rc.intersectObjects(scene.children, true).find(h => h.object.visible && h.object.isMesh && !h.object.isInstancedMesh && !(h.object.material && h.object.material.transparent));
+    if (hit) { let o = hit.object, own = false; while (o) { if (o === c.g) { own = true; break; } o = o.parent; } if (!own) continue; }
+    if (true) FACELOG.push({ t: +t.toFixed(2), char: c.name, word: w.w, y: Math.round(fy * 100) });
   }
 }
 function renderAt(t) {
