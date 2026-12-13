@@ -1,0 +1,20 @@
+start  len   line
+ 0.00  2.58  In this town, every lie makes you one inch shorter.
+ 2.76  4.46  See this guy? Calls in sick every Monday. Now he rides the bus in a shoebox.
+ 7.40  2.03  Car salesmen here are the size of mice.
+ 9.61  3.67  The mayor gives speeches with a microphone and a magnifying glass.
+13.46  3.69  The only way to grow back is the truth. And it has to be a hard one.
+17.33  3.29  But there's one rule. Nobody touches the mayor's prize pumpkin.
+20.79  2.41  My name is Sam, and I'm a professional liar.
+23.38  4.33  "I did my homework." Shrink. "The dog ate it." Shrink. "We don't have a dog." Shrink.
+27.89  2.24  By Friday, I was riding the cat to school.
+30.31  4.63  Then the cat saw a bird. And we crashed straight through the mayor's prize pumpkin. Splat.
+35.12  3.65  The whole town blamed my neighbor, Dev. Because who else is big enough?
+38.95  4.63  Dev is a terrible liar. He's never told one. He's six feet tall and he's eleven.
+43.76  2.79  They were going to ban him from the pumpkin contest forever.
+46.73  2.86  So I climbed onto the mayor's shoe and yelled, "It was me!"
+49.77  1.00  I shot up a foot.
+50.96  4.16  Then I kept going. The homework. The dog. The cookies. The window. The other window.
+55.30  4.48  Every truth, I grew. Taller than Dev. Taller than the school. Taller than the clock tower.
+59.96  3.82  Dev looked all the way up at me and said, "It's okay. I'm not even mad."
+63.95  1.13  And he shrank one inch.
