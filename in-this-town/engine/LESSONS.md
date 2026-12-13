@@ -12,6 +12,11 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Rooms inside the town scene: register them with `makeInterior(x, z, w, d)` so the town grass is hidden while the camera is inside, and keep floors at y >= 0.02.
 - The moon and sun disk are not placed by core: position them relative to the camera in afterShot (see ep02 afterShot), or they sit at the town centre as giant balls.
 - Lamp-post road tiles and crowd walkers block close shots: swap tiles near the action and call clearNear(x, z, r).
+- Hide held props while a character's scale is below about 35% (teleport or pop effects), or the prop check flags them; reset prop visibility in frameReset. (Ep 5)
+- A room you shoot both ways needs a front wall; an open front shows the void on a reverse shot. (Ep 5)
+- Rotate big spheres (moon, planet) so the texture pole is not under the camera; poles pinch into streaks. (Ep 5)
+- Register off-town sets (moon, space) with makeInterior; the footer resets ground.visible after afterShot. (Ep 5)
+- Measure Kenney assets (Box3 or raycast) before placing people near them. Plaza fountain: solid 2.7 m centre jet, water ring r 1.25 to 1.85, surface y about 1.0. (Ep 5)
 
 ## Camera
 - 9:16 is narrow: at fov 50 the horizontal view is only about 29 degrees. Two subjects fit only if they are within about 12 degrees of each other from the camera: pull the camera back rather than widening fov.
@@ -19,6 +24,9 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Never put the camera inside a character, counter, booth, post or roof; check the sightline from camera to subject for anything in between (counters, awnings, other characters' heads).
 - PUNCH zooms (now easing back out) still crop the edges for about a second: keep signs and faces away from the frame edges at punch times.
 - Night and dusk shots need fill light (a point light near the action) and slightly emissive snow or ground, or subjects go muddy.
+- Two people at very different heights: keep the camera level with the lower face and pull back to about 10 m. (Ep 5)
+- Check camera sightlines against street houses (x = +-11, about 6.5 wide); a camera at x 8.6 is inside a house. (Ep 5)
+- No sideways camera move in a shot that holds a sign near the frame edge. (Ep 5)
 
 ## Story on screen
 - At every line, whoever or whatever the narration names must be on screen and readable at that moment (Ruby when "Ruby", the cocoa when "cocoa", the plow when "plows honk").

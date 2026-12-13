@@ -455,22 +455,22 @@ const SHOTS = [
     cam([400.25, 0.42, 42.1], [400.25, 0.4, 41.95], [400.0, -0.15, 40.1], [400.0, -0.15, 40.1], u, 46); } },
   // 15a. "So I did the scariest thing ever." (sky dims, Leo shaking)
   { s: 50.73, e: 52.22, f(lt, u, t) { streetB(t); confess(t, lt, 0); DIM = 0.28 * ease(seg(lt, 0, 0.8));
-    { const lx = lerp(-4.8, -0.15, seg(t, 50.73, 52.4)); cam([lx + 2.6, 0.8, 73.6], [lx + 2.6, 0.8, 73.6], [lx, 1.2, 74.85], [lx, 1.2, 74.85], 0, 48, 0.006, t); }; } },
+    { const lx = lerp(-4.8, LX, seg(t, 50.73, 52.4)); cam([lx + 2.6, 0.8, 73.6], [lx + 2.6, 0.8, 73.6], [lx, 1.2, 74.85], [lx, 1.2, 74.85], 0, 48, 0.006, t); }; } },
   // 15b. "I told Kai the truth."
   { s: 52.22, e: 53.81, f(lt, u, t) { streetB(t); confess(t, lt, 1); DIM = 0.28 * (1 - ease(seg(lt, 0.8, 1.5)));
-    cam([0.6, 1.45, 68.6], [0.6, 1.45, 68.9], [0.6, 1.15, 75.2], [0.6, 1.15, 75.2], u, 50); } },
+    cam([0.78, 2.05, 71.6], [0.78, 2.0, 71.9], [0.78, 0.62, 75.6], [0.78, 0.62, 75.6], u, 50); } },
   // 16a. "I'm jealous."
   { s: 53.81, e: 54.5, f(lt, u, t) { streetB(t); confess(t, lt, 2);
-    cam([1.55, 1.48, 73.75], [1.5, 1.48, 73.85], [0.1, 1.25, 75.05], [0.1, 1.25, 75.05], u, 44); } },
+    cam([1.9, 1.48, 73.75], [1.85, 1.48, 73.85], [0.45, 1.25, 75.05], [0.45, 1.25, 75.05], u, 44); } },
   // 16b. "Your scooter is the coolest thing I've ever seen."
   { s: 54.5, e: 57.17, f(lt, u, t) { streetB(t); confess(t, lt, 3);
-    cam([0.6, 1.5, 69.4], [0.6, 1.5, 69.8], [0.6, 1.0, 75.6], [0.6, 1.0, 75.6], u, 50); } },
+    cam([0.9, 1.95, 71.9], [0.85, 1.9, 72.25], [0.75, 0.6, 75.8], [0.7, 0.6, 75.8], u, 50); } },
   // 17. "Kai grinned. 'Want to share it?'"
   { s: 57.17, e: 58.83, f(lt, u, t) { streetB(t); confess(t, lt, 4);
-    cam([-1.0, 1.5, 72.6], [-0.9, 1.48, 72.8], [1.75, 1.25, 75.1], [1.7, 1.22, 75.2], u, 46); } },
+    DOF = 0.5; cam([-1.35, 1.5, 78.3], [-1.3, 1.48, 78.15], [1.05, 0.8, 75.55], [1.05, 0.8, 75.55], u, 50); } },
   // 18a. "My shoes went quiet."
   { s: 58.83, e: 60.0, f(lt, u, t) { streetB(t); ending(t, lt, 0);
-    cam([1.3, 0.45, 73.0], [1.25, 0.43, 73.2], [-0.15, 0.0, 75.0], [-0.15, 0.0, 75.0], u, 50); } },
+    cam([1.65, 0.45, 73.0], [1.6, 0.43, 73.2], [LX, 0.0, 75.0], [LX, 0.0, 75.0], u, 50); } },
   // 18b. "Then Biscuit hopped on the scooter"
   { s: 60.0, e: 61.56, f(lt, u, t) { streetB(t); ending(t, lt, 1);
     cam([2.6, 1.3, 79.6], [2.5, 1.25, 79.4], [0.2, 0.8, 76.0], [0.2, 0.8, 76.0], u, 50); } },
@@ -558,6 +558,7 @@ function leoIntro(t, lt, part) {
   if (part === 3) { biscuit.g.position.x = LA[0] - 2.6; leo.setExpr('smug'); for (const T of [0.45, 1.3]) { const a = lt - T; if (a > -0.25 && a < 0.6) { const h = a < 0 ? -0.08 * Math.sin((a + 0.25) / 0.25 * PI) : Math.max(0, Math.sin(a / 0.34 * PI)) * 0.28; leo.g.position.y += a < 0.34 ? h : 0; if (a > 0.34) { squash(leo, a - 0.34, 0.12); puff(LA[0], 0.15, LA[1], (a - 0.34), 0.25, 0xe8e0d0, 3, 0.4); } } }
     leo.armL.rotation.z = -0.25; leo.armR.rotation.z = 0.25; }
 }
+const LX = 0.2; // Leo's mark on Street B
 const KAI_STOP = [0.9, 61.4];
 function kaiArrive(t) {
   const k = seg(t, 24.7, 26.0), z = lerp(80, KAI_STOP[1], 1 - Math.pow(1 - k, 2.4));
@@ -623,18 +624,19 @@ function bedroom(t, mode) {
 function streetB(t) { setTOD('day', V([0, 0, 75])); crowdStreet(t, 84, 110); }
 function confess(t, lt, part) {
   place(kai, KB[0], YR, KB[1], -PI / 2, KID); kai.setExpr('smile');
-  scooterAt(scooter, 0.75, YR, 76.3, -PI / 2); scooterLights(scooter, t, 0.5);
-  if (part === 0) { const k = seg(t, 50.73, 52.4); const x = lerp(-4.8, -0.15, k);
-    walkLine(leo, -4.8, 74.7, -0.15, 75.0, (x + 4.8) * 1.0, YR); leo.g.scale.setScalar(KID); leo.setExpr('nervous'); leo.g.position.x += Math.sin(t * 60) * 0.012; leo.headG.rotation.z = Math.sin(t * 50) * 0.03; kai.headG.rotation.y = 0.2; }
-  else { place(leo, -0.15, YR, 75.0, PI / 2, KID); }
+  scooterAt(scooter, 0.7, YR, 76.3, 0); scooterLights(scooter, t, 0.5); // parked facing +z, as in the ending
+  if (part === 0) { const k = seg(t, 50.73, 52.4); const x = lerp(-4.8, LX, k);
+    walkLine(leo, -4.8, 74.7, LX, 75.0, (x + 4.8) * 1.0, YR); leo.g.scale.setScalar(KID); leo.setExpr('nervous'); leo.g.position.x += Math.sin(t * 60) * 0.012; leo.headG.rotation.z = Math.sin(t * 50) * 0.03; kai.headG.rotation.y = 0.2; }
+  else { place(leo, LX, YR, 75.0, PI / 2, KID); }
+  if (part >= 1 && part <= 3) { leo.g.rotation.y = PI / 2 + 0.5; kai.g.rotation.y = -PI / 2 - 0.5; } // cheat both toward the camera
   if (part === 1) { leo.setExpr('nervous'); const b = Math.sin(clamp((t - 52.6) / 0.8) * PI); leo.hips.scale.set(1 + b * 0.06, 1 + b * 0.04, 1 + b * 0.08); leo.headG.rotation.x = -0.15 * b; }
   if (part === 2) { leo.setExpr('strain'); const k = easeOutBack(seg(lt, 0, 0.18), 2); leo.armL.rotation.set(0.25 * k, 0, -0.3 * k); leo.armR.rotation.set(0.25 * k, 0, 0.3 * k); leo.hips.rotation.x = -0.08 * k; kai.setExpr('shock'); }
   if (part === 3) { leo.setExpr('happy'); act(leo, {}, { armL: [-0.4, 0, -1.9], armR: [-0.4, 0, 1.9] }, seg(lt, 0.0, 0.45)); leo.armL.rotation.z += Math.sin(t * 5) * 0.08; leo.headG.rotation.y = 0.25;
     for (let i = 0; i < 6; i++) spark(0.75 + [0.0, 0.1, -0.1, 0.05, 0.12, -0.05][i], [0.3, 0.6, 0.85, 1.0, 0.2, 0.75][i], 76.3 + [0.4, -0.3, 0.2, -0.4, 0.0, 0.5][i], t, i);
     kai.setExpr(lt > 1.5 ? 'happy' : 'smile'); kai.headG.rotation.z = Math.sin(t * 2) * 0.06; }
   if (part === 4) { kai.setExpr('grin'); const k = easeInOutBack(seg(lt, 0.45, 0.95), 1.4); kai.armR.rotation.set(-0.9 * k, 0, 0); kai.headG.rotation.z = 0.12 * Math.sin(t * 3);
-    scooterAt(scooter, 0.75, YR, lerp(76.3, 75.95, k), -PI / 2); scooterLights(scooter, t, 0.5); leo.setExpr(lt > 0.7 ? 'happy' : 'smile'); }
-  if (part === 0) { const lx = lerp(-4.8, -0.15, seg(t, 50.73, 52.4)); dogAt(biscuit, lx - 0.9, YR, 74.35, PI / 2); if (seg(t, 50.73, 52.4) < 1) dogTrot(biscuit, t * 9); } else { dogAt(biscuit, -1.05, YR, 74.35, PI / 2 - 0.3); dogSit(biscuit); dogWag(biscuit, t, 10, 0.4); }
+    scooterAt(scooter, 0.7, YR, lerp(76.3, 75.95, k), 0); scooterLights(scooter, t, 0.5); leo.setExpr(lt > 0.7 ? 'happy' : 'smile'); }
+  if (part === 0) { const lx = lerp(-4.8, LX, seg(t, 50.73, 52.4)); dogAt(biscuit, lx - 0.9, YR, 74.35, PI / 2); if (seg(t, 50.73, 52.4) < 1) dogTrot(biscuit, t * 9); } else { dogAt(biscuit, LX - 0.9, YR, 74.35, PI / 2 - 0.3); dogSit(biscuit); dogWag(biscuit, t, 10, 0.4); }
 }
 function ending(t, lt, part) {
   // scooter: parked (facing +z) until Biscuit hops on at 60.9, zooms off at 61.6
@@ -649,8 +651,8 @@ function ending(t, lt, part) {
   if (t > 61.56) { honk(scooter, t, [61.98, 62.35, 62.72], { s: 0.6, dx: 60, until: 63.17 }); for (let i = 0; i < 3; i++) puff(0.7, 0.2, sz - 0.6, (t - 61.6 - i * 0.18) % 0.55, 0.35, 0xe8e0d0, 3, 0.55); }
   // Leo and Kai
   if (part <= 2) {
-    place(leo, -0.15, YR, 75.0, PI / 2, KID); place(kai, KB[0], YR, KB[1], -PI / 2, KID);
-    if (part === 0) { biscuit.g.visible = false; leo.setExpr('happy'); kai.setExpr('happy'); for (let i = 0; i < 5; i++) spark(-0.15 + [0.25, 0.3, 0.2, 0.32, 0.26][i], [0.15, 0.35, 0.5, 0.25, 0.42][i], 75.0 + [0.2, -0.15, 0.05, -0.25, 0.25][i], t, i); }
+    place(leo, LX, YR, 75.0, PI / 2, KID); place(kai, KB[0], YR, KB[1], -PI / 2, KID);
+    if (part === 0) { biscuit.g.visible = false; leo.setExpr('happy'); kai.setExpr('happy'); for (let i = 0; i < 5; i++) spark(LX + [0.25, 0.3, 0.2, 0.32, 0.26][i], [0.15, 0.35, 0.5, 0.25, 0.42][i], 75.0 + [0.2, -0.15, 0.05, -0.25, 0.25][i], t, i); }
     if (part >= 1) { const w = t > 60.5 ? lookAtXZ(0, 75, 0.7, Math.max(sz, 77)) : PI / 2; leo.g.rotation.y = lerpA(PI / 2, w, easeInOutBack(seg(t, 60.45, 60.8))); kai.g.rotation.y = lerpA(-PI / 2, lookAtXZ(1.3, 75, 0.7, Math.max(sz, 77)), easeInOutBack(seg(t, 60.5, 60.85)));
       leo.setExpr(t > 60.5 ? 'shock' : 'happy'); kai.setExpr(t > 60.5 ? 'shock' : 'happy'); if (t > 61.6) { gasp(leo, t - 61.62); leo.setExpr('happy'); kai.setExpr('shock'); kai.armL.rotation.set(-1.4, 0, 0.2); } }
   } else {
