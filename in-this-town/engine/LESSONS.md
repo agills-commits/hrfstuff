@@ -22,6 +22,8 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Rotate big spheres (moon, planet) so the texture pole is not under the camera; poles pinch into streaks. (Ep 5)
 - Register off-town sets (moon, space) with makeInterior; the footer resets ground.visible after afterShot. (Ep 5)
 - Measure Kenney assets (Box3 or raycast) before placing people near them. Plaza fountain: solid 2.7 m centre jet, water ring r 1.25 to 1.85, surface y about 1.0. (Ep 5)
+- A stem prop (flower) held in a hand needs about PI rotation on x, or it points back up the arm. (Ep 6)
+- Turn off default decor that contradicts the episode rule (no flowers in a no-flower town). Index seed arrays with ((i % N) + N) % N. (Ep 6)
 
 ## Camera
 - 9:16 is narrow: at fov 50 the horizontal view is only about 29 degrees. Two subjects fit only if they are within about 12 degrees of each other from the camera: pull the camera back rather than widening fov.
@@ -32,6 +34,11 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Two people at very different heights: keep the camera level with the lower face and pull back to about 10 m. (Ep 5)
 - Check camera sightlines against street houses (x = +-11, about 6.5 wide); a camera at x 8.6 is inside a house. (Ep 5)
 - No sideways camera move in a shot that holds a sign near the frame edge. (Ep 5)
+- Upside-down characters: aim the camera about 0.4 to 0.5 m below the face so it sits at 40 to 50%. Camera roll goes in afterShot (handheld lookAt wipes a roll set in the shot). (Ep 6)
+- Ramp HANDHELD to 0 at t = 0 and t = END so the loop frame matches. (Ep 6)
+- No PUNCH zoom in shots whose subject is a sign. Signs off the look point need FOCUS on them. (Ep 6)
+- Before a close-up from a 'who + forward * d' formula, check nobody stands in front of the subject; pick front-row subjects. (Ep 6)
+- Filter instanced particles by distance to the final camera in afterShot so nothing passes through the lens. (Ep 6)
 
 ## Story on screen
 - At every line, whoever or whatever the narration names must be on screen and readable at that moment (Ruby when "Ruby", the cocoa when "cocoa", the plow when "plows honk").
@@ -42,6 +49,8 @@ Every review finding that could happen again becomes a rule here. Builders read 
 ## Motion
 - No linear snaps: use easeInOutBack (wind-up + overshoot) for big actions, easeOutBack for pops and landings, settle() for wobble after impacts, squash() on landings, act(c, poseA, poseB, k) to blend poses.
 - Characters that stand still for more than ~1.5 s need some motion (head tilt, arm shift, expression change).
+- Flip a character between floor and ceiling by rotating about the body centre, not the feet. (Ep 6)
+- In close-ups with raised or hugging arms, check no hand crosses the face from the camera side. (Ep 6)
 
 ## Music
 - Every episode uses the channel theme: `t.theme(t0, t1)` from audiolib as the main bed. `tense()` only for scary or suspense beats. Never copy other creators' audio.

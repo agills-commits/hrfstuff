@@ -252,7 +252,7 @@ const hallLight = new THREE.PointLight(0xffe2b8, 20, 22, 1.2); hallLight.positio
 const stageLight = new THREE.PointLight(0xfff1d6, 22, 16, 1.2); stageLight.position.set(SX, 6.0, SZ - 6.0); scene.add(stageLight);
 const SEATS = []; for (const z of [-2.5, -1.0, 0.5, 2.0]) for (let i = 0; i < 9; i++) SEATS.push([SX - 6 + i * 1.5, SZ + z]);
 const PSEAT = 5; // the principal's seat (front row)
-const ST_C = [SX, STAGE, SZ - 8.0], ST_L = [SX - 4.2, STAGE, SZ - 8.2], ST_R = [SX + 2.4, STAGE, SZ - 7.4], ST_F = [SX - 0.6, STAGE, SZ - 6.6], ST_W = [SX + 7.5, STAGE, SZ - 7.65];
+const ST_C = [SX, STAGE, SZ - 8.0], ST_L = [SX - 4.2, STAGE, SZ - 8.2], ST_R = [SX + 2.4, STAGE, SZ - 7.4], ST_F = [SX - 0.6, STAGE, SZ - 7.0], ST_W = [SX + 7.5, STAGE, SZ - 7.65];
 function setClock(minsTo7) { const m = (60 - minsTo7) / 60; clockHandM.rotation.z = -m * Math.PI * 2; clockHandH.rotation.z = -((6 + m) / 12) * Math.PI * 2; }
 
 // ---------- LION DEN (x 600, z 300) ----------
@@ -429,7 +429,7 @@ function hook(t) { moonMax(t, t + 0.1); HANDHELD = clamp(t / 0.6) * clamp((END -
 function barberShop(t) { setTOD('interior', V([BX, 0, BZ])); bchair.position.set(...BCHAIR_HOME); bchair.rotation.set(0, 0, 0); }
 function custInChair(t) { bchair.updateMatrixWorld(true); const p = new THREE.Vector3(0, BSEAT - 0.27, 0.12); bchair.localToWorld(p); place(cust, p.x, p.y, p.z, bchair.rotation.y); sit(cust); cust.armL.rotation.set(-0.15, 0, -0.05); cust.armR.rotation.set(-0.15, 0, 0.05); }
 function barberAt(t, buzz = true) { place(barber, BX - 1.45, 0.05, BZ - 1.15, Math.PI / 2 - 0.15); barber.armL.rotation.set(-1.75 + (buzz ? Math.sin(t * 9) * 0.08 : 0), 0, 0.2); barber.armR.rotation.set(-0.3, 0, 0.1); barber.hold(clippers, 'L'); clippers.rotation.set(-0.3, 0, 0); }
-function studioSet(t) { setTOD('interior', V([NX, 0, NZ])); place(weather, NX - 2.05, 0.05, NZ - 2.6, 0.55); weather.hold(pointer, 'R'); }
+function studioSet(t) { setTOD('interior', V([NX, 0, NZ])); place(weather, NX - 1.8, 0.05, NZ - 2.6, 0.55); weather.hold(pointer, 'R'); }
 function hallSet(t, opts = {}) { setTOD('interior', V([SX, 0, SZ - 4])); hemi.intensity = opts.dim ? 0.9 : 1.25;
   const cr = opts.crowd === undefined ? 1 : opts.crowd;
   for (let i = 0; i < 34; i++) { const s = SEATS[i + (i >= PSEAT ? 1 : 0)]; if (!s) continue; const c = crowd[i]; c.at(s[0], 0.28, s[1], Math.PI); sit(c);
@@ -488,7 +488,7 @@ const SHOTS = [
     custInChair(t); cust.setExpr(lt > 0.5 ? 'deadpan' : 'shock'); appear(cust, lt - 0.02); { const k = clamp((lt - 0.02) / 0.3), s = easeOutBack(k, 2.2); bchair.scale.set(s, 0.45 + 0.55 * s + 0.4 * (1 - k), s); }
     if (lt > 0.6) cust.headG.rotation.y = Math.sin((lt - 0.6) * 2.5) * 0.4;
     const sd = new THREE.Vector3(1, 0, 0).applyAxisAngle(V([0, 1, 0]), van.rotation.y), f = new THREE.Vector3(0, 0, 1).applyAxisAngle(V([0, 1, 0]), van.rotation.y);
-    const cx = p.x + sd.x * 7.2 + f.x * 1.2, cz = p.z + sd.z * 7.2 + f.z * 1.2; cam([cx + sd.x * 1.3, 3.3, cz + sd.z * 1.3], [cx + sd.x * 0.9, 3.35, cz + sd.z * 0.9], [p.x, 3.75, p.z], [p.x, 3.8, p.z], u, 48); } },
+    const cx = p.x + sd.x * 7.2 + f.x * 1.2, cz = p.z + sd.z * 7.2 + f.z * 1.2; cam([cx + sd.x * 1.3, 3.3, cz + sd.z * 1.3], [cx + sd.x * 0.9, 3.35, cz + sd.z * 0.9], [p.x, 3.95, p.z], [p.x, 4.0, p.z], u, 48); } },
   // 5. ...and the barber clips thin air
   { s: 5.95, e: 6.68, f(lt, u, t) { barberShop(t); bchair.visible = false; barberAt(t); barber.setExpr('nervous'); barber.headG.rotation.y = Math.sin(t * 4) * 0.35; barber.armL.rotation.set(-1.75 + Math.sin(t * 11) * 0.12, 0, 0.2);
     cam([BX + 0.4, 1.75, BZ + 3.6], [BX + 0.3, 1.75, BZ + 3.4], [BX - 0.9, 1.6, BZ - 1.2], [BX - 0.9, 1.6, BZ - 1.2], u, 44); } },
@@ -614,9 +614,9 @@ const SHOTS = [
     cam([SX - 0.6, 4.4, SZ - 7.6], [SX - 0.6, 4.45, SZ - 7.3], [SX - 0.3, 1.4, SZ + 1.5], [SX - 0.3, 1.45, SZ + 1.5], u, 50); } },
   // 32. "Best act in school history." the host hands Max the trophy
   { s: 58.2, e: 59.85, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); drawConfetti(t, SX, SZ - 7, 10, 9); spot(ST_C[0] + 0.15, ST_C[2]);
-    place(max, ST_C[0] + 0.15, STAGE, ST_C[2], -0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX - 1.0, ST_C[2] + 0.25, 0.8); host.setExpr('grin');
+    place(max, ST_C[0] + 0.1, STAGE, ST_C[2], 0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.35, ST_C[2] + 0.3, -0.75); host.setExpr('grin');
     const k = easeOutBack(clamp((lt - 0.15) / 0.35)); max.hold(trophy, 'R'); max.armR.rotation.set(0, 0, 2.7 * k); trophy.rotation.z = -2.7 * k; max.armL.rotation.set(0, 0, -0.5); host.armL.rotation.set(0, 0, -2.0 - Math.sin(t * 8) * 0.2);
-    cam([SX - 0.2, 2.45, SZ - 3.7], [SX - 0.25, 2.45, SZ - 4.0], [SX - 0.4, 2.45, ST_C[2]], [SX - 0.4, 2.45, ST_C[2]], u, 46); } },
+    cam([SX + 0.5, 2.3, SZ - 3.5], [SX + 0.5, 2.3, SZ - 3.8], [SX + 0.6, 2.35, ST_C[2]], [SX + 0.6, 2.35, ST_C[2]], u, 46); } },
   // 33. "Even the principal clapped." front row, robe and all
   { s: 59.85, e: 61.3, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr('happy'); clapPose(principal, t); drawConfetti(t, SX, SZ - 2, 12, 8);
     const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.4, 1.85, s[1] - 3.3], [s[0] - 0.4, 1.85, s[1] - 3.0], [s[0] + 0.05, 1.6, s[1]], [s[0] + 0.05, 1.62, s[1]], u, 44); } },
