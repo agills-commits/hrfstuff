@@ -7,8 +7,17 @@ EP=$1; DUR=$2; ROOT=$(cd "$(dirname "$0")/.." && pwd); D=$ROOT/episodes/$EP
 # 1. prop check before spending time on the full render (every held prop must be in a hand)
 EP=$EP node "$ROOT/engine/render.js" check "$DUR" 2>&1 | grep -E "PROPS OK|FLOATING PROP" | tee "$D/checks.txt"
 if grep -q "FLOATING PROP" "$D/checks.txt" && [ -z "$ALLOW_FLOAT" ]; then echo "fix floating props first (or ALLOW_FLOAT=1)"; exit 2; fi
-# 2. full render
-EP=$EP node "$ROOT/engine/render.js" video "$D/video_silent.mp4" 0 "$DUR"
+# 2. full render, split into CHUNKS parallel pieces on exact frame boundaries (CHUNKS=1 = one piece)
+N=${CHUNKS:-4}; F=$(python3 -c "print(round($DUR*24))"); PIDS=()
+for i in $(seq 0 $((N-1))); do
+  A=$(( i * F / N )); B=$(( (i + 1) * F / N ))
+  S=$(python3 -c "print($A/24)"); L=$(python3 -c "print(($B-$A)/24)")
+  EP=$EP node "$ROOT/engine/render.js" video "$D/chunk_$i.mp4" "$S" "$L" > "$D/chunk_$i.log" 2>&1 & PIDS+=($!)
+done
+for p in "${PIDS[@]}"; do wait $p || { echo "a render chunk failed: see $D/chunk_*.log"; exit 1; }; done
+for i in $(seq 0 $((N-1))); do echo "file '$D/chunk_$i.mp4'"; done > "$D/chunks.txt"
+ffmpeg -y -loglevel error -f concat -safe 0 -i "$D/chunks.txt" -c copy "$D/video_silent.mp4"
+rm -f "$D"/chunk_*.mp4 "$D/chunks.txt"; tail -qn1 "$D"/chunk_*.log; rm -f "$D"/chunk_*.log
 # 3. flicker check (advisory) + motion strips for the reviewers, incl. every flagged moment
 python3 "$ROOT/engine/flicker.py" "$D/video_silent.mp4" | tee -a "$D/checks.txt" || true
 FT=$(grep -oP "FLICKER: \K[0-9.]+" "$D/checks.txt" | tr "\n" " ")
