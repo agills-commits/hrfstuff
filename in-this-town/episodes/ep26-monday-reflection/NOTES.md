@@ -31,3 +31,15 @@ END = 56.85 (voice fixed; not re-run). check 56.85: PROPS OK, FACES OK. make.sh 
 - Hide kids within a radius of a corner camera when a crowd runs a circle.
 - A held-up pop sign must sit clear above the head (rise 0.7, camera dy 0.7), not behind it.
 - Fit 2x4 desk grid, not 3x3, for 9:16 classroom wides.
+
+## Fix round 1 (Opus review 6.5/10)
+check 56.85: PROPS OK, FACES OK after the last edit; stills viewed at each fixed time; audio.py re-run.
+1. EXIT sign plane moved to x 8.43 (no z-fight); sign hidden in corner-camera wides (3.6-4.71, 30.83-32.1) and look start x 7.0 in 41.03 shot.
+2. Whisper: whisperer 0.35 m further from Pip, lean 0.25 with legs counter-rotated, far-side hand cupped, hidden foreground seats, camera swung to the front (both faces ~40% down).
+3. SCRITCH! anchored beside Mia below the board (size 0.5).
+4. Counting pops anchored at pt(-5.4,1.75,lineZ(i)), size 0.55, life 0.35; look y 1.0 so SCHOOL is clear.
+5. Panic wide replaced by a camera near the running kids (2-3 kids, confetti density 0.2, kids within 1.6 m of the camera hidden). Still only 2-3 kids fill the frame; Zed hidden for the first frame (face under caption).
+6. Ruby x 0.35 (and walk end 0.55), FOCUS on her chest so BRAVE is sharp.
+7. TUESDAYS sign positioned from rubyR hand world positions, scaled to the hand gap + 0.1, arms +-2.8.
+Nice-to-haves done: alarm light ramps 0.15 s, RING! off the bell, both medal straps blue, buzzers 0.3 gain at 28.62/30.35 (BZZT pops moved too), stamp click/thud 0.5/0.3, thump 0.3. Not done: 3/4 camera on the medal hand-over.
+New lessons: hide-by-radius around the real camera; decide a whisperer's facing from the camera side (seen from behind, only hair shows); compute held-up signs from hand matrices.
