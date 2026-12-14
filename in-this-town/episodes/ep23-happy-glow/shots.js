@@ -122,6 +122,7 @@ function afterShot(t) {
   /* cull glow on crowd members that stand just off-screen (their bloom bled in as a 1-frame white blob at 2.25) */
   camera.updateMatrixWorld(); for (let i = GL.length - 1; i >= 0; i--) { const e = GL[i]; if (!e.c.headG || !crowd.includes(e.c)) continue; e.c.g.getWorldPosition(_p); _p.y += 0.9; const q = _p.project(camera); if (q.z > 1 || Math.abs(q.x) > 1.12) { GL.splice(i, 1); if (e.c.gl) { e.c.gl.back.opacity = 0; } } }
   applyGlow(); gFace.visible = !(t >= 34.34 && t < 39.28);
+  if(t>2.1&&t<2.4){camera.updateMatrixWorld();const L=[];crowd.forEach((k,i)=>{if(!k.g.visible)return;k.g.getWorldPosition(_p);const q=_p.clone().project(camera);if(q.x<-0.5)L.push(i+":"+q.x.toFixed(2)+","+q.y.toFixed(2)+",z"+q.z.toFixed(3)+",d"+_p.distanceTo(camera.position).toFixed(1))});console.log("DBGF",t.toFixed(3),L.join(" "),GL.length)}
   if (moon.visible || MOON) { camera.getWorldDirection(_d); const r = _d.clone().cross(V3(0, 1, 0)).normalize(); moon.visible = true; moon.position.copy(camera.position).addScaledVector(_d, 1100).addScaledVector(r, -260).add(V3(0, 420, 0)); }
   for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z) < 1.4) k.g.visible = false;
 }
