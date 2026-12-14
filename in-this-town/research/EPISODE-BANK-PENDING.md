@@ -45,3 +45,8 @@
 - File: episodes/ep26-monday-reflection/ep26-monday-reflection.mp4 (56.9 s, B2 voice)
 - Caption: What if your reflection went to school for you on Mondays?
 - Hashtags: #InThisWorld #Mirror #School #Twins #StoryTime
+
+## ep27 Snowball Mail (Ready to post, review 8.5/10, dog ball snap fixed and checked by hand)
+- File: episodes/ep27-snowball-mail/ep27-snowball-mail.mp4 (56.7 s, B2 voice)
+- Caption: What if every snowball came with a message you had to read?
+- Hashtags: #InThisWorld #SnowDay #Snowball #StoryTime
