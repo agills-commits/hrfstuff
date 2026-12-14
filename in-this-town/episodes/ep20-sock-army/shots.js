@@ -87,8 +87,10 @@ const clock = new THREE.Group(); scene.add(clock); const clkH = new THREE.Group(
   function bed(x, blank) { box(1.6, 0.12, 2.5, '#8a5a34', x, 0.56, -2.6, B); for (const dx of [-0.7, 0.7]) for (const dz of [-1.15, 1.15]) box(0.1, 0.55, 0.1, '#5b3a1e', x + dx, 0.28, -2.6 + dz, B);
     box(1.5, 0.2, 2.4, '#ffffff', x, 0.72, -2.6, B); box(1.52, 0.1, 1.5, blank, x, 0.85, -2.2, B); box(1.6, 1.0, 0.12, '#8a5a34', x, 1.1, -3.9, B); box(0.9, 0.14, 0.45, '#f4f1e8', x, 0.89, -3.5, B); }
   bed(-4.2, '#3a86ff'); bed(4.2, '#ff8fab');
-  box(0.9, 0.9, 0.9, '#c9a56a', -6.2, 0.45, 2.8, B); box(0.7, 0.04, 0.7, '#4a3a22', -6.2, 0.9, 2.8, B);          /* empty hamper */
-  for (const [dx, dz, r] of [[0.3, 0.3, 0.8], [0.2, 0.35, 2.4], [0.35, 0.15, 1.6]]) { const w = box(0.5, 0.01, 0.015, '#f2f2f2', -6.2 + dx - 0.22, 0.93, 2.8 + dz - 0.3, B, sh); w.rotation.y = r; }
+  { const hx = -6.2, hz = 2.8, o = '#c9a56a', inn = '#7a6038';   /* hollow hamper: four walls, a floor, darker inside, strands across one inner corner */
+    box(0.9, 0.06, 0.9, inn, hx, 0.08, hz, B, { sharp: true });
+    for (const [w, d, x, z] of [[0.9, 0.06, 0, -0.42], [0.9, 0.06, 0, 0.42], [0.06, 0.9, -0.42, 0], [0.06, 0.9, 0.42, 0]]) { box(w, 0.9, d, o, hx + x, 0.45, hz + z, B, { sharp: true }); box(w > d ? w - 0.1 : 0.02, 0.84, w > d ? 0.02 : d - 0.1, inn, hx + x * 0.86, 0.47, hz + z * 0.86, B, { sharp: true }); }
+    const C = [hx + 0.4, 0.9, hz - 0.4]; for (const [ex, ez] of [[0.4, -0.05], [0.4, 0.15], [0.4, 0.35], [0.25, -0.4], [0.05, -0.4], [-0.15, -0.4], [0.15, 0.1]]) { const p = [hx + ex, 0.9, hz + ez], dx = p[0] - C[0], dz = p[2] - C[2], len = Math.hypot(dx, dz), m = box(0.012, 0.012, len, '#f5f5f5', (p[0] + C[0]) / 2, 0.9, (p[2] + C[2]) / 2, B, { sharp: true }); m.rotation.y = Math.atan2(dx, dz); } }
   box(0.7, 0.6, 0.5, '#8a5a34', 0.2, 0.3, -4.6, B); box(0.5, 0.5, 0.4, '#b5855a', 6.2, 0.25, -4.5, B); box(0.5, 0.5, 0.4, '#b5855a', -6.3, 0.25, -4.5, B); }
 
 // ============ props: sock model, cat, baskets ============
@@ -136,6 +138,14 @@ function makeCat() {
 const cat = makeCat();
 function makeBasket() { const g = new THREE.Group(); box(0.62, 0.3, 0.46, '#c9a56a', 0, 0.0, 0.0, g); box(0.66, 0.04, 0.5, '#8a5a34', 0, 0.16, 0, g); for (let i = 0; i < 4; i++) box(0.17, 0.12, 0.2, SOCKCOL[i][0], -0.22 + i * 0.15, 0.2, 0, g); return g; }
 const basket = makeBasket();
+/* hold a sock by placing it in world terms: world offset from the hand, world rotation (euler), scale */
+const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v1 = new THREE.Vector3();
+function holdSockW(c, side, off, eul, sc) { const hand = side === 'R' ? c.handR : c.handL; c.hold(heldSock, side); heldSock.visible = true; heldSock.scale.setScalar(sc); c.g.updateMatrixWorld(true);
+  hand.getWorldPosition(_v1); _v1.add(V(off)); hand.worldToLocal(_v1); heldSock.position.copy(_v1);
+  hand.getWorldQuaternion(_q1); _q2.setFromEuler(new THREE.Euler(eul[0], eul[1], eul[2])); heldSock.quaternion.copy(_q1.invert()).multiply(_q2); }
+/* Sam's fist with the sock lying across it: legs out past the thumb, face to the lens; k = leg growth, kick = leg swing */
+function samSock(k, kick) { sam.armR.rotation.set(-2.0, 0, 0.35); holdSockW(sam, 'R', [0.1, 0.16, 0.08], [0, 0, Math.PI / 2], 0.72); const u = heldSock.userData; legGrow(heldSock, k * 1.5); u.body.position.y = 0;
+  for (const l of u.legs) l.position.y = 0.17; u.legA.rotation.set(0, 0, kick); u.legB.rotation.set(0, 0, -kick); }
 /* clothesline: pegs + hanging clean socks (flat, simple) */
 { box(0.04, 0.04, 8, '#8a8a8a', 0, 2.3, 0, line); for (const z of [-4, 4]) box(0.1, 2.3, 0.1, '#5b3a1e', 0, 1.15, z, line);
   for (let i = 0; i < 8; i++) { const c = SOCKCOL[i % 10]; box(0.05, 0.62, 0.3, c[0], 0, 1.97, -3.4 + i * 0.95, line); box(0.1, 0.22, 0.3, c[0], 0, 1.76, -3.3 + i * 0.95, line); box(0.07, 0.08, 0.32, c[1], 0, 2.2, -3.4 + i * 0.95, line); } }
@@ -219,14 +229,14 @@ const SHOTS = [
     sockAt(oldSock2, 2.5 - d, 0.02, 3.5, -0.7, S0 * 1.1, (t - 7.45) * 2.6 + 1, 0.4); smell(8.5, oldSock, { size: 0.8, color: '#c9b36a' }); } },
   // 7. bedroom: "I'm Sam, and my big brother Jake has never washed a sock."
   { s: 10.36, e: 12.34, f(lt, u, t) { room('bed'); lightBed(1.1); camW([1.6, 1.7, 4.1], [1.2, 1.7, 3.7], [-1.5, 1.6, -1.0], [-1.5, 1.6, -1.0], u, 52);
-    place(sam, 0.1, 0.02, 0.4, -0.35, SAM); sam.setExpr('happy'); sam.armR.rotation.z = lt > 0.15 && lt < 1.0 ? 2.5 + Math.sin(t * 12) * 0.3 : 0.15; sam.headG.rotation.z = Math.sin(t * 2) * 0.05;
+    if (t < 11.0) FOCUS = V([BX + 0.1, 1.6, 0.4]); place(sam, 0.1, 0.02, 0.4, -0.35, SAM); sam.setExpr('happy'); sam.armR.rotation.z = lt > 0.15 && lt < 1.0 ? 2.5 + Math.sin(t * 12) * 0.3 : 0.15; sam.headG.rotation.z = Math.sin(t * 2) * 0.05;
     place(jake, -3.2, 0.57, -1.9, Math.PI / 2 + 0.2, JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr(lt > 1.4 ? 'smug' : 'deadpan'); crossArms(jake); } },
   // 8. close on Jake: never washed
   { s: 12.34, e: 13.69, f(lt, u, t) { room('bed'); lightBed(1.1); camW([-0.4, 1.9, 0.2], [-0.9, 1.9, -0.2], [-3.45, 2.0, -1.85], [-3.45, 2.0, -1.85], u, 40);
     place(jake, -3.4, 0.57, -1.9, Math.PI / 2 + 0.5, JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr('smug'); crossArms(jake); jake.headG.rotation.z = Math.sin(t * 2.2) * 0.05 + 0.04; jake.headG.rotation.y = -0.2 * ease(lt);
     smell(12.8, jake, { size: 1.0, dur: 1.5 }); } },
   // 9. "Not once, in his whole life": the clean empty hamper, then up to Jake
-  { s: 13.69, e: 15.58, f(lt, u, t) { room('bed'); lightBed(1.1); const k = ease(tw(1.27, 1.67, lt)); camW([-4.6, 2.0, 4.0], [-1.0, 1.9, 0.8], [-6.2, 0.4, 2.8], [-3.45, 2.0, -1.9], k, 50);
+  { s: 13.69, e: 15.58, f(lt, u, t) { room('bed'); lightBed(1.1); const k = ease(tw(1.11, 1.51, lt)); camW([-4.6, 2.0, 4.0], [-1.0, 1.9, 0.8], [-6.2, 0.4, 2.8], [-3.45, 2.0, -1.9], k, 50);
     place(jake, -3.4, 0.57, -1.9, Math.PI / 2 + lerp(0.9, 0.3, k), JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr('smug'); crossArms(jake); jake.headG.rotation.y = Math.sin(t * 2) * 0.1; } },
   // 10. "Under his bed, I counted forty socks": the pile under the bed, Sam counting
   { s: 15.58, e: 17.92, f(lt, u, t) { room('bed'); lightBed(1.2); camW([1.2, 1.0, 1.6], [0.8, 1.05, 1.3], [-3.0, -0.1, -2.3], [-3.0, -0.05, -2.3], u, 56);
@@ -311,7 +321,7 @@ const SHOTS = [
     basket.visible = true; jake.hold(basket, 'R'); basket.position.set(0, -0.05, 0.12); basket.rotation.set(0, 0, 0); jake.armR.rotation.set(-1.2, 0, -0.1); jake.armL.rotation.set(-0.5, 0, 0.1); } },
   { s: 50.3, e: 51.26, f(lt, u, t) { room('house', [0, 4]); lightHouse(1.3, 0, 3.6, 3); line.visible = true; ppos(line, 0.5, 0, 6.6, Math.PI / 2);
     camW([1.8, 1.4, 1.2], [1.4, 1.45, 1.4], [0.5, 1.5, 5.2], [0.5, 1.5, 5.2], u, 46);
-    place(jake, 0.5, 0.02, 5.3, Math.PI, JK); jake.setExpr('happy'); jake.armR.rotation.set(-2.7, 0, 0.1); jake.armL.rotation.set(-0.3, 0, -0.2); jake.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.1, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); jake.headG.rotation.z = Math.sin(t * 5) * 0.06;
+    place(jake, 0.5, 0.02, 5.3, Math.PI, JK); jake.setExpr('happy'); jake.armR.rotation.set(-2.7, 0, 0.1); jake.armL.rotation.set(-0.3, 0, -0.2); holdSockW(jake, 'R', [0, -0.29, 0], [0, Math.PI, 0], 0.4); jake.headG.rotation.z = Math.sin(t * 5) * 0.06;
     fx.sparkles(50.6, heldSock, { size: 0.6, color: '#ffffff', n: 12, life: 0.9 }); } },
   // 30. "And me?" Sam to camera
   { s: 51.26, e: 52.4, f(lt, u, t) { room('bed'); lightBed(1.2); camW([4.4, 1.55, 2.2], [4.1, 1.58, 1.9], [4.0, 1.5, -0.4], [4.0, 1.5, -0.4], u, 36);
@@ -322,15 +332,13 @@ const SHOTS = [
     place(sam, 3.0, 0.02, -1.0, Math.PI / 2 + 0.2, SAM); sit(sam); sam.hips.position.y = 0.2; sam.setExpr('nervous'); sam.armR.rotation.set(-1.2, 0, -0.2); sam.headG.rotation.x = 0.4; } },
   // 32. "I checked, and it's mine." Sam holds it up
   { s: 54.65, e: 56.0, f(lt, u, t) { room('bed'); lightBed(1.2); camW([5.2, 1.5, 3.1], [5.0, 1.5, 2.7], [4.25, 1.55, 0.6], [4.25, 1.55, 0.6], u, 40);
-    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr(lt > 0.7 ? 'nervous' : 'happy'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.29, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); legGrow(heldSock, 0); sam.headG.rotation.x = 0.2; } },
-  // 33. "...it's starting to wiggle": close on the sock sprouting legs
+    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr(lt > 0.7 ? 'nervous' : 'happy'); samSock(0.35, 0); sam.headG.rotation.x = 0.2; } },
+  // 33. "...it's starting to wiggle": the legs kick in clear air
   { s: 56.0, e: 57.5, f(lt, u, t) { room('bed'); lightBed(1.2); camW([5.2, 1.5, 3.1], [5.0, 1.5, 2.7], [4.25, 1.55, 0.6], [4.25, 1.55, 0.6], u, 40);
-    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.29, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5);
-    const g = easeOutBack(tw(56.6, 57.0, t), 2.0); legGrow(heldSock, g); heldSock.userData.legA.rotation.x = Math.sin(t * 22) * 0.7 * tw(56.9, 57.1, t); heldSock.userData.legB.rotation.x = -Math.sin(t * 22) * 0.7 * tw(56.9, 57.1, t); heldSock.rotation.z = Math.sin(t * 20) * 0.12 * tw(57.0, 57.2, t);
-    sam.headG.rotation.x = 0.15; smell(56.8, heldSock, { size: 0.55, dur: 1.0 }); } },
+    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); const g = easeOutBack(tw(56.5, 56.9, t), 2.0); samSock(0.35 + 0.65 * g, Math.sin(t * 24) * 0.9 * tw(56.9, 57.0, t)); sam.headG.rotation.x = 0.15; } },
   // 34. loop tail: the room whites out, then lands on the hook (a sock marching at the lens)
   { s: 57.5, e: END, f(lt, u, t) { const hk = t - END;
-    if (lt < 0.3) { room('bed'); lightBed(1.2); camW([5.0, 1.5, 2.7], [4.8, 1.6, 2.4], [4.25, 1.55, 0.6], [4.25, 1.8, 0.6], ease(lt / 0.3), 40); place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.29, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); legGrow(heldSock, 1); heldSock.userData.legA.rotation.x = Math.sin(t * 22) * 0.7; heldSock.userData.legB.rotation.x = -Math.sin(t * 22) * 0.7; FLASH = ease(lt / 0.3); }
+    if (lt < 0.3) { room('bed'); lightBed(1.2); camW([5.0, 1.5, 2.7], [4.8, 1.6, 2.4], [4.25, 1.55, 0.6], [4.25, 1.8, 0.6], ease(lt / 0.3), 40); place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); samSock(1, Math.sin(t * 24) * 0.9); FLASH = ease(lt / 0.3); }
     else { hookScene(hk, END); const r = ease(tw(0.3, 0.62, lt)); camW([HOOK_CAM[0][0], HOOK_CAM[0][1] + 0.9 * (1 - r), HOOK_CAM[0][2] + 1.2 * (1 - r)], HOOK_CAM[0], [0.5, 0.15 + 0.5 * (1 - r), 1.2], [0.5, 0.15 + 0.5 * (1 - r), 1.2], 0, 48); FLASH = 1 - ease(tw(0.3, 0.62, lt)); } } },
 ];
 

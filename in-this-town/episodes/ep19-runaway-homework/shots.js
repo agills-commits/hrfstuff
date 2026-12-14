@@ -398,7 +398,7 @@ const SHOTS = [
     const zr = LT(t, 33.4, 34.2); place(zoe, -4.6, SWK, lerp(37.5, 32.0, ease(zr)), Math.PI, KID); chase(zoe, t * 13); zoe.setExpr('strain'); if (zr >= 1) { zoe.hips.rotation.x = 0.3; zoe.armL.rotation.x = zoe.armR.rotation.x = -0.3; }
     FX.impact(33.85, [-5.0, SWK + 0.02, 30.4], { kind: 'dust', size: 0.7 }); } },
   // 25. "It was shaking, crumpled into a ball." (Zoe blocks the bookcase corner)
-  { s: 34.3, e: 37.47, f(lt, u, t) { setTOD('interior', V([LX, 0, LZ])); show(libR); libR.userData.chairs.forEach(c => c.visible = false); cam([LX - 0.3, 1.1, LZ - 2.0], [LX - 0.4, 1.1, LZ - 1.8], [LX - 1.8, 1.0, LZ + 2.9], [LX - 1.8, 1.0, LZ + 2.9], u, 42);
+  { s: 34.3, e: 37.47, f(lt, u, t) { setTOD('interior', V([LX, 0, LZ])); show(libR); libR.userData.chairs.forEach(c => c.visible = false); libR.userData.pack.visible = false; cam([LX - 0.3, 1.1, LZ - 2.0], [LX - 0.4, 1.1, LZ - 1.8], [LX - 2.0, 1.0, LZ + 2.9], [LX - 2.0, 1.0, LZ + 2.9], u, 42);
     const cr = sm(36.05, 36.6, t); paperAt(hero, LX - 2.55, 0.08, LZ + 3.0, Math.atan2(2.6, -2.7)); hero.setExpr('scared'); pShake(hero, t, 0.5 + 0.9 * LT(t, 35.3, 36.2)); hero.crumple(cr * 0.9); hero.pivot.position.y = hero.base - 0.05 * cr;
     place(zoe, LX - 1.1, 0.08, LZ + 2.7, 2.66, KID); zoe.setExpr(t > 35.3 ? 'nervous' : 'strain'); zoe.armL.rotation.z = -1.3; zoe.armR.rotation.z = 1.3; zoe.armL.rotation.x = zoe.armR.rotation.x = -0.2; zoe.headG.rotation.z = Math.sin(t * 3) * 0.05; } },
   // 26. "I said, 'I'm sorry,'"
