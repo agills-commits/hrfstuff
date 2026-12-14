@@ -52,3 +52,14 @@ Sound words in [brackets] ([Click.] [Phew.]) are sfx only (click 18.85, phew 43.
 - Thought bubbles and similar camera-facing props must be positioned after the final camera (do it in afterShot), and narrow 9:16 frames only fit a bubble above the head, not far beside it.
 - Narrow horizontal view: at fov 46 only about 0.5 x distance metres fit across the frame, so a 6 m panel needs 12+ m of distance; check Owen-and-sign wide shots by numbers before rendering.
 - Interior sets built off-town need a floor, ceiling and the makeInterior rectangle at least as big as the camera's position range (the camera outside the rectangle shows the town ground).
+
+## Fix round 1 (Opus review)
+- HI at 39.74 and MOM at 40.26 (new words.json); sparkles and audio moved to match. Last line now ends 60.12, END stays 60.87.
+- Car roof sign: posts are measured onto the roof (Box/raycast under each post), arrow board tilted 25 degrees tip-down at Owen, the bulb string lies on the roof.
+- 49.4 camera moved to x -3.6 aiming x -5.2 (Owen's arm no longer cut). 21b tilt capped at look y 2.0 (face stays above the caption).
+- Loop: last shot starts at END - 0.7; 22b ramps FLASH over its last 0.15 s, so the cut lands under white and fades into the hook.
+- Mom walks to x -8.0 and vanishes at -7.8 inside the dark doorway.
+- 21.9 "street stopped": medium shot from Owen's side across to five frozen neighbours (Grandma, Grant, dentist, two walkers) staring up, GASP! above them.
+- PIZZA shot: camera locked, HANDHELD off; Owen's panels use coarser bulbs (gs 14).
+- CLICK! moved to 20.08 above the panel (audio click 20.05); Owen hidden in the 16.26 wide and the car-arrival shot (camera moved 1 m); Owen's house tinted blue.
+- New lessons: a sign longer than a car's flat roof needs posts at the flat part and an overhang; measure the roof, don't guess a height. Run stills and `check` one at a time (parallel runs get killed for memory).

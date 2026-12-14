@@ -4,8 +4,18 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'engine')
 from audiolib import *
 
 D = os.path.dirname(os.path.abspath(__file__))
-END = 59.55
+END = 59.6
 T = Track(END)
+
+
+def _sh(t):
+    if 7.2 <= t < 33.17: return t + 0.17
+    if 37.32 <= t < 46.05: return t + 0.15
+    return t
+
+
+_place = T.place
+T.place = lambda x, t, g=1.0: _place(x, _sh(t), g)
 r = np.random.RandomState(19)
 
 
@@ -47,9 +57,9 @@ def patter(t0, dur, rate=11, g=0.3):
 
 
 T.place(whoosh(0.6, 400, 3500), 1.5, 0.45); patter(0.0, 3.1, 11, 0.25)
-T.place(whoosh(0.5, 300, 3500), 3.56, 0.6); patter(3.3, 1.0, 18, 0.25)
-patter(4.4, 1.2, 4, 0.3)
-for k in range(3): T.place(pop(), 5.9 + k * 0.5, 0.35)
+T.place(whoosh(0.5, 300, 3500), 3.70, 0.6); patter(3.4, 1.0, 18, 0.25)
+patter(4.6, 1.2, 4, 0.3)
+for k in range(3): T.place(pop(), 6.0 + k * 0.5, 0.35)
 T.place(horn(0.3, 400), 8.95, 0.6); T.place(horn(0.25, 500), 9.2, 0.5)
 T.place(chime(1760, 0.5), 11.98, 0.3); T.place(chime(1760, 0.5), 12.28, 0.3); T.place(chime(1760, 0.5), 12.58, 0.3)
 T.place(pop(), 13.94, 0.7); T.place(rip(), 14.7, 0.7); T.place(whoosh(0.5, 300, 2500), 15.7, 0.35)
@@ -60,20 +70,20 @@ for t in (21.5, 21.75, 21.95): T.place(quack(), t, 0.45)
 T.place(whoosh(0.7, 3000, 400), 23.8, 0.45); T.place(thud(0.3, 100), 24.32, 0.5)
 T.place(trombone(300, 200, 0.5), 24.2, 0.0)
 for k in range(10): T.place(clap(), 25.0 + k * 0.15, 0.3); T.place(clap(), 26.5 + k * 0.17, 0.3)
-patter(28.3, 1.2, 11, 0.25); T.place(whoosh(0.35, 500, 4000), 29.92, 0.6)
-T.place(gasp(0.4), 30.0, 0.25); T.place(whoosh(0.8, 300, 4000), 32.0, 0.6); patter(32.0, 1.1, 20, 0.3)
-patter(33.4, 1.0, 12, 0.25); T.place(thud(0.3, 90), 34.15, 0.5); T.place(rumble(1.0), 36.0, 0.25)
+patter(28.3, 1.2, 11, 0.25); T.place(whoosh(0.3, 500, 4000), 29.8, 0.3)
+T.place(gasp(0.4), 30.3, 0.3); T.place(whoosh(0.8, 300, 4000), 32.0, 0.6); patter(32.0, 1.1, 20, 0.3)
+patter(33.3, 0.7, 12, 0.25); T.place(thud(0.3, 90), 33.9, 0.5); T.place(rumble(1.0), 36.0, 0.25)
 T.place(whoosh(0.4, 300, 2500), 41.2, 0.4); T.place(thud(0.2, 120), 42.25, 0.5)
 T.place(scribble(1.8), 43.3, 0.5)
-T.place(chime(1568, 1.0), 46.32, 0.5); T.place(bells(0.5), 46.35, 0.4)
+T.place(chime(1568, 1.0), 46.47, 0.5); T.place(bells(0.5), 46.5, 0.4)
 T.place(gasp(0.6), 49.06, 0.75); T.place(pop(), 50.7, 0.7); T.place(whoosh(0.5, 300, 2500), 51.1, 0.35)
 T.place(thud(0.6, 55), 51.7, 0.9); T.place(rumble(1.5), 51.7, 0.4); patter(51.9, 1.8, 30, 0.2)
 patter(53.8, 1.3, 12, 0.25)
 T.place(whoosh(0.7, 300, 4000), 58.2, 0.6); T.place(whoosh(0.7, 400, 3500), 58.8, 0.6)
-T.theme(0.0, 28.3, gain=0.9)
-T.theme(28.3, 33.2, gain=0.85, melody=False)
-T.tense(33.2, 40.7, root=48, bpm=116)
-T.theme(40.7, 48.4, gain=0.8, melody=False)
+T.theme(0.0, 28.4, gain=0.9)
+T.theme(28.4, 33.2, gain=0.85, melody=False)
+T.tense(33.2, 40.85, root=48, bpm=116)
+T.theme(40.85, 48.4, gain=0.8, melody=False)
 T.tense(48.4, 53.7, root=50, bpm=120)
 T.theme(53.7, END, gain=1.0)
 T.write(D)

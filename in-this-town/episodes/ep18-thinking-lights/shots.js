@@ -327,7 +327,7 @@ const SHOTS = [
   // 13. Mom's car pulls into the driveway
   { s: 32.85, e: 35.06, f(lt, u, t) { night(-3, 98); lit(-2, 3.2, 88, 24); streetSigns(t);
     let x, z, ry; if (lt < 1.2) { x = -1.8; z = lerp(124, 98, ease(lt / 1.2)); ry = Math.PI; } else { const q = ease((lt - 1.2) / 0.9); x = lerp(-1.8, CARX, q); z = lerp(98, 89.9, q); ry = lerp(Math.PI, Math.PI * 1.5, q); }
-    carAt(x, z, ry); owenStand(-3.0, 86.0, 0.25, t, 'shock'); owen.armL.rotation.z = -0.4; owen.armR.rotation.z = 0.4;
+    carAt(x, z, ry); /* Owen is at his door, out of this shot */
     cam([-1.9, 1.25, 78.0], [-2.1, 1.3, 78.6], [-1.6, 1.3, 100], [-2.8, 1.3, 96], u, 46); } },
   // 14a. "I tried so hard not to think": Owen eyes shut, fists
   { s: 35.06, e: 36.7, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'strain'); owen.headG.rotation.z = Math.sin(t * 26) * 0.05; owen.armL.rotation.z = -0.35; owen.armR.rotation.z = 0.35; carAt(CARX, 89.9, Math.PI * 1.5);
