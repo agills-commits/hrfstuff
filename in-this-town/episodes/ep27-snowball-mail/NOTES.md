@@ -21,3 +21,17 @@ END = 56.66. Status: built (shots.js = concatenation of part1..8 .js, kept as so
 - Side views hide faces: turn the body 3/4 to the camera (face2 helper) and the head with headG.rotation.y toward the lens; head turn sign is opposite to the body turn.
 - Pop-up words anchored on a character sit over the head where a flying hat / face joke is: anchor them at a point beside it with side = -1.
 - Loop tail: keep HANDHELD 0 in the hook half and map hook time to t - (END - 1 frame) so the last frame equals frame 0.
+
+## Fix round 1
+check 56.66: PROPS OK, FACES OK after the last edit.
+1. 37.5-39.04 approach: aerial chase CM([5,17,58]->[3,12,34], look [0,2,-2], fov 36); house and blue door stay centred while the ball rolls in.
+2. 40.55-42.55 porch: camera [-16,3.5,1.0], look [0,1,-1.8], fov 54; roof now flies to +x (away from the lens). House front cannot show from the side, the porch collapse is above the caption band.
+3. 49.1-50.62 face hit: pulled back to [-15,1.6,7.6], fov 44, no punch; SPLAT beside Finn's head on the far side from Kai.
+4. Hook: SPLAT moved to the gap above Grandpa's fist and Finn (Wv(-0.25,1.6,16.0)); HK z shifted to 16.1 (tail reuses HK, last frame matches).
+5. Dog: ball now lands 0.85 m ahead, head dips, ball glides into the mouth 28.40-28.65; SORRY tag lowered to y 1.3.
+6. BONK moved up beside the flying hat (open side).
+7. PUNCH is now [40.85] only (18.0 removed).
+8. Snow: episode-side. fx.update is wrapped at the end of part3.js; after it fills the pools every dot within 3 m of the camera is zeroed. Labels use renderOrder 999 and depthTest off (drawn over snow). No engine/ edit.
+9. Giant sorry: camera [-12.5,1.2,7.5], look [-4.5,1.55,3.6], fov 46; Kai head ~48% down; giant tag scaled 0.6 and lowered so it fits the top third (gLabel now takes size and y offset).
+Nice-to-have done: ME TOO tag now shows from 52.12. Not done: 33.12 aim shift, Kai packing motion.
+New lessons: wrapping fx.update in the episode is a legal way to post-process fx pools; with a side-on camera the house front never shows, plan the camera for the joke object, not the house.
