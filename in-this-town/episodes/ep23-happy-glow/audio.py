@@ -108,7 +108,7 @@ T.place(zap(0.4, True), 47.54, 0.45); T.place(sparkle(88), 47.55, 0.7); T.place(
 T.place(crowd_cheer(1.8), 48.7, 0.6); T.place(clap(), 48.8, 0.4); T.place(clap(), 49.0, 0.3)
 for i in range(9): T.place(chime(note(84 + [0, 4, 7, 12, 7, 4, 0, 9, 5][i]), 0.5), 50.2 + i * 0.22, 0.28)
 T.place(sparkle(91), 55.2, 0.7); T.place(bells(0.6), 55.2, 0.5)
-T.place(whoosh(0.5, 400, 4000), 56.0, 0.6)                      # loop rise
+T.place(whoosh(0.5, 400, 4000), 55.94, 0.6)                      # loop rise
 
 # --- music: channel theme; tense under the blackout
 T.theme(0.0, 25.6, gain=0.9)

@@ -54,7 +54,7 @@ function env(focus, o = {}) {
 }
 const snowGround = newSet(); { const m = box(46, 0.5, 130, '#f3f7ff', 0, 0.09, 82, snowGround, { sharp: true }); m.material.roughness = 1; m.castShadow = false;
   for (let i = 0; i < 26; i++) { const r = rng(i + 3); const s = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), mat('#f6f9ff', { roughness: 1 })); s.scale.set(0.6 + r() * 1.2, 0.18 + r() * 0.2, 0.8 + r() * 1.8); s.position.set((r() - 0.5) * 14, 0.34, 28 + r() * 100); snowGround.add(s); } }
-const lawn = newSet(); { const m = box(70, 0.04, 70, '#6fae5a', K[0], 0.005, K[2] + 8, lawn, { sharp: true }); m.castShadow = false; m.material.map = noiseTex('#6fae5a', ['#79b866', '#62a24f', '#82c06c'], 128, 14, 4); m.material.needsUpdate = true; }
+const lawn = newSet(); let lawnW; { const m = box(70, 0.04, 70, '#6fae5a', K[0], 0.005, K[2] + 8, lawn, { sharp: true }); m.castShadow = false; m.material.map = noiseTex('#6fae5a', ['#79b866', '#62a24f', '#82c06c'], 128, 14, 4); m.material.needsUpdate = true; lawnW = box(70, 0.02, 70, '#f6f9ff', K[0], 0.04, K[2] + 8, lawn, { sharp: true }); lawnW.castShadow = false; lawnW.material.transparent = true; lawnW.material.opacity = 0; }
 
 // ---------- the mayor's house (kitchen inside, front wall z +4, window left, door right) ----------
 const house = newSet();
@@ -145,6 +145,7 @@ const mathPaper = (() => { const g = new THREE.Group(); const s = sign(['MATH', 
 /* a thermometer-sun for the heatwave */
 const bigSun = new THREE.Group(); { const d = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffd23f, fog: false })); bigSun.add(d); const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 10, 64, 64, 64); r.addColorStop(0, 'rgba(255,230,120,0.9)'); r.addColorStop(1, 'rgba(255,200,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })(), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, opacity: 0.8 })); gl.scale.set(3.2, 3.2, 1); bigSun.add(gl); scene.add(bigSun); bigSun.visible = false; specials.push(bigSun); }
 /* a gray storm cloud bank */
+function stormPos(c, k) { const i = c.userData.i; c.position.set(kx((i - 4.5) * 5.5), 12.5 + (i % 3) * 1.3, kz(-12 + (i % 2) * 5)); c.scale.set(3.6 * k + 0.001, 1.6 * k + 0.001, 2.6 * k + 0.001); c.visible = k > 0.01; }
 const storm = newSet(); for (let i = 0; i < 10; i++) { const r = rng(i + 400); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 + r() * 1.6, 2), new THREE.MeshStandardMaterial({ color: '#c3c8d2', emissive: '#6d7380', emissiveIntensity: 0.7, roughness: 1 })); c.scale.set(1.6, 0.8, 1.2); c.position.set(kx((r() - 0.5) * 22), 11 + r() * 3, kz(4 + (r() - 0.5) * 18)); c.userData.i = i; storm.add(c); }
 const dog = (() => { const col = '#b5651d', ear = '#7a4410'; const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
   box(0.5, 0.42, 0.95, col, 0, 0.62, 0, body); const head = new THREE.Group(); head.position.set(0, 0.92, 0.5); body.add(head); box(0.4, 0.36, 0.4, col, 0, 0, 0, head); box(0.22, 0.17, 0.24, '#f3e6d0', 0, -0.07, 0.26, head); box(0.07, 0.06, 0.05, '#222', 0, 0, 0.39, head);
@@ -173,13 +174,13 @@ const snowHat = (() => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.34,
 // ---------- frame reset and per-frame lights ----------
 function frameReset(t) {
   FLASH = 0; HANDHELD = clamp(t / 0.4) * clamp((END - 0.045 - t) / 0.4);
-  dogReset(); for (const c of caps) c.visible = false; miaScarf.visible = false; mayorScarf.visible = false; snowHat.visible = false; bib.visible = false; doorAt(0);
+  dogReset(); lawnW.material.opacity = 0; for (const c of caps) c.visible = false; miaScarf.visible = false; mayorScarf.visible = false; snowHat.visible = false; bib.visible = false; doorAt(0);
   for (const o of [carton, cartonH, cartonT, bowlHeld, letter, coneH, coneS, coneStand, mathPaper, bigSun, spoon]) o.visible = false;
   for (const g of snowmen) g.visible = false; sled.visible = false; for (const b of balls) b.visible = false; for (const m of mounds) m.visible = false; for (const c of [...carsC, ...carsS]) c.visible = false; for (const s of strands) s.visible = false;
 }
 function afterShot(t) { moon.visible = false; sunDisk.visible = false;
   for (const k of chars) if (k.g.visible && k.g.position.distanceTo(camera.position) < 1.3) k.g.visible = false;
-  if (bigSun.visible) { const d = new THREE.Vector3(); camera.getWorldDirection(d); d.y = 0; d.normalize(); bigSun.position.copy(camera.position).addScaledVector(d, 60).add(new THREE.Vector3(16, 2, 0)); bigSun.scale.setScalar(5.2); } }
+  if (bigSun.visible) { const d = new THREE.Vector3(); camera.getWorldDirection(d); d.y = 0; d.normalize(); bigSun.position.copy(camera.position).addScaledVector(d, 60).add(new THREE.Vector3(8, 9, 0)); bigSun.scale.setScalar(5.2); } }
 
 // ---------- reusable scenes ----------
 const MZ = 50, MX = 0.5; /* mayor's table on Main Street */
@@ -208,10 +209,10 @@ const SHOTS = [
       mc([0.5, 1.65, 50.5], [0.5, 1.65, 50.5], u, 44);
       for (const [x, z, s0] of [[-1.5, 46, 0], [2.5, 46, 1], [0.5, 44, 2], [-1.6, 53.5, 3], [2.6, 53.0, 4], [0.5, 56.5, 5]]) fx.weather('smoke', { center: [x, 0.1, z], color: '#eef0f4', size: 1.6, height: 2.6, density: 2.0 * k + 0.1, wind: [0.4, 0.1], from: 3.55, seed: s0 }); } },
   // 4. "Hot sauce means a heatwave." (sauce 4.98, heatwave 5.66)
-  { s: 4.78, e: 6.41, f(lt, u, t) { env([0, 0, 50], { heat: true }); streetTable([sauce, bowls.oat], 0); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr(t < 5.55 ? 'eat' : 'shock'); spoonUp(mayor, t * 6, true, '#d62828'); show(bigSun);
+  { s: 4.78, e: 6.41, f(lt, u, t) { env([0, 0, 50], { heat: true }); streetTable([sauce, bowls.oat], 0); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr(t < 5.55 ? 'eat' : 'strain'); spoonUp(mayor, t * 6, true, '#d62828'); show(bigSun);
       mc([0.3, 1.6, 50.3], [0.3, 1.6, 50.3], u, 46);
-      place(mia, -1.2, 0, 51.6, 0.5, KID); mia.setExpr('nervous'); mia.armR.rotation.z = 0.5 + Math.sin(t * 14) * 0.5; mia.armR.rotation.x = -0.9; mia.headG.rotation.x = 0.2; /* fanning herself */
-      fx.weather('embers', { density: 0.5, color: '#ff8a1a' }); fx.sound(5.66, 'SIZZLE!', V([-1.2, 2.6, 50.5]), { size: 0.8, source: 'center' }); fx.sparkles(5.66, V([2.0, 2.4, 50.5]), { size: 0.7, color: '#ffb347' }); } },
+      place(mia, -0.9, 0, 50.9, 0.4, KID); mia.setExpr('nervous'); mia.armR.rotation.z = 0.5 + Math.sin(t * 14) * 0.5; mia.armR.rotation.x = -0.9; mia.headG.rotation.x = 0.2; /* fanning herself */
+      fx.weather('embers', { density: 0.5, color: '#ff8a1a' }); for (const [x, z, sd] of [[-1.0, 55, 11], [1.8, 53.5, 12]]) fx.weather('smoke', { center: [x, 0.1, z], color: '#fff3e0', size: 0.9, height: 2.6, density: 0.35, wind: [0.1, 0], seed: sd }); fx.sound(5.66, 'SIZZLE!', V([-0.3, 3.0, 50.5]), { size: 0.8, source: 'center' }); fx.sparkles(5.66, V([2.0, 2.4, 50.5]), { size: 0.7, color: '#ffb347' }); } },
   // 5. "Pancakes mean syrup rain." (syrup 7.04, rain 7.36)
   { s: 6.41, e: 8.06, f(lt, u, t) { env([0, 0, 50], { gray: 0.3 }); show(puddle); streetTable([pancakes], 0); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr('happy'); spoonUp(mayor, t * 6, true, '#7a3a0c');
       mc([0.5, 1.8, 50.3], [0.5, 1.8, 50.3], u, 46);
@@ -234,7 +235,7 @@ const SHOTS = [
       C([-0.2, 2.0, 61.2], [-0.2, 2.0, 60.6], [-0.2, 1.72, 52.5], [-0.2, 1.72, 52.5], u, 46); FOCUS = V([-0.2, 2.35, 52.4]); } },
   // 10. "I need a snow day." (snow 13.86, day 14.12) Mia wishes upward, a flurry starts
   { s: 13.45, e: 14.76, f(lt, u, t) { env([0, 0, 50]); place(mia, 0.0, 0, 52.0, 0.0, KID); mia.setExpr(t < 13.8 ? 'nervous' : 'happy'); const k = easeOutBack(LT(t, 13.6, 14.0)); mia.armL.rotation.set(-0.3, 0, -0.5 - 1.6 * k); mia.armR.rotation.set(-0.3, 0, 0.5 + 1.6 * k); lookUp(mia, 0.5);
-      cf([0.5, 1.3, 57.6], [0.2, 1.3, 57.0], [0.0, 1.6, 52.0], [0.0, 1.6, 52.0], u, 46, 0.45); fx.weather('snow', { density: 0.7 * sm(13.8, 14.3, t) + 0.01 }); fx.sparkles(14.12, V([0.0, 3.0, 52.0]), { size: 0.7, color: '#cfe8ff' }); } },
+      cf([0.5, 1.7, 57.6], [0.2, 1.7, 57.0], [0.0, 1.6, 52.0], [0.0, 1.6, 52.0], u, 46, 0.45); fx.weather('snow', { density: 0.7 * sm(13.8, 14.3, t) + 0.01 }); fx.sparkles(14.12, V([0.0, 3.0, 52.0]), { size: 0.7, color: '#cfe8ff' }); } },
   // 11. "And snow only falls, when the mayor eats ice cream." snow over the street
   { s: 14.76, e: 16.6, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround); tableAt(MX, SNY, MZ, 0, bowls.ice); sitAt(mayor, MX, SNY, MZ, 0); mayor.setExpr('eat'); spoonUp(mayor, t * 5, true, '#fff8e6'); mayorCap.visible = true; mayorScarf.visible = true; snowmanAt(0, -3.0, 47, 1.0, 0.4);
       mc([0.5, 2.1, 50.3], [0.5, 2.1, 50.3], u, 46); fx.weather('snow', { density: 1.2, wind: [1.2, 0.2] }); } },
@@ -242,24 +243,25 @@ const SHOTS = [
   { s: 16.6, e: 17.61, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround); tableAt(MX, SNY, MZ, 0, bowls.ice); sitAt(mayor, MX, SNY, MZ, 0); mayor.setExpr('smile'); mayorCap.visible = true; mayorScarf.visible = true; show(carton); carton.position.set(MX + 0.55, SNY + 1.04, MZ + 0.95); carton.rotation.y = 0; carton.scale.setScalar(1.0);
       mc([0.6, 1.95, 50.9], [0.6, 1.95, 50.9], u, 46, 0.3); FOCUS = V([MX + 0.55, SNY + 1.3, MZ + 0.95]); fx.weather('snow', { density: 0.9, wind: [1.2, 0.2] }); fx.sparkles(16.94, V([MX + 1.1, SNY + 1.9, MZ + 0.95]), { size: 0.5, color: '#ffffff' }); } },
   // 13. "But the mayor hates ice cream." (hates 18.08)
-  { s: 17.61, e: 19.33, f(lt, u, t) { env([0, 0, 50]); tableAt(MX, 0, MZ, 0, bowls.ice); show(carton); carton.position.set(MX + 0.55, 1.04, MZ + 0.95); carton.rotation.y = 0.2; sitAt(mayor, MX, 0, MZ, 0); const h = easeOutBack(LT(t, 17.95, 18.25)); mayor.setExpr(t < 17.95 ? 'deadpan' : 'strain'); mayor.headG.rotation.y = -0.5 * h; mayor.headG.rotation.z = 0.12 * h; mayor.armL.rotation.set(-1.4, 0, 0.5 * h); mayor.armR.rotation.set(-1.4, 0, -0.5 * h); mayor.hips.rotation.y = -0.2 * h;
+  { s: 17.61, e: 19.33, f(lt, u, t) { env([0, 0, 50]); tableAt(MX, 0, MZ, 0, bowls.oat); show(carton); carton.position.set(MX + 0.55, 1.04, MZ + 0.95); carton.rotation.y = 0.2; sitAt(mayor, MX, 0, MZ, 0); const h = easeOutBack(LT(t, 17.95, 18.25)); mayor.setExpr(t < 17.95 ? 'deadpan' : 'strain'); mayor.headG.rotation.y = -0.5 * h; mayor.headG.rotation.z = 0.12 * h; mayor.armL.rotation.set(-1.4, 0, 0.5 * h); mayor.armR.rotation.set(-1.4, 0, -0.5 * h); mayor.hips.rotation.y = -0.2 * h;
       mc([0.5, 1.8, 50.3], [0.5, 1.8, 50.3], u, 46); fx.pop(18.08, 'BLECH!', V([-0.9, 2.9, 50.4]), { size: 0.8 }); } },
   // 14. "I wrote him a letter." Mia holds the letter out to the mayor (letter 19.92)
-  { s: 19.33, e: 20.46, f(lt, u, t) { env([0, 0, 50]); tableAt(MX, 0, MZ, 0, bowls.ice); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr('smile'); mayor.headG.rotation.y = -0.7; mayor.armR.rotation.set(-0.5, 0, -0.2);
+  { s: 19.33, e: 20.46, f(lt, u, t) { env([0, 0, 50]); tableAt(MX, 0, MZ, 0, bowls.oat); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr('deadpan'); mayor.headG.rotation.y = -0.7; mayor.armR.rotation.set(-0.5, 0, -0.2);
       place(mia, -0.95, 0, 50.5, PI / 2, KID); mia.setExpr('smile'); const k = easeOutBack(LT(t, 19.4, 19.95)); mia.armL.rotation.set(-1.35 * k, 0, 0.0); mia.hold(letter, 'L'); letter.visible = true; letter.position.set(0, -0.12, 0.05); letter.rotation.set(0, PI / 2, 0); mia.headG.rotation.y = -0.2;
       cf([-0.2, 2.7, 55.6], [-0.2, 2.6, 55.0], [-0.2, 1.7, 50.3], [-0.2, 1.7, 50.3], u, 46, 0.36); } },
   // 15. "He used it as a napkin." the letter becomes a bib, he wipes his mouth (napkin 21.26)
-  { s: 20.46, e: 22.03, f(lt, u, t) { env([0, 0, 50]); tableAt(MX, 0, MZ, 0, bowls.ice); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr(t < 21.1 ? 'eat' : 'happy'); const w = sinc(t, 21.2, 21.95);
-      if (t < 21.0) { mayor.hold(letter, 'R'); letter.visible = true; letter.position.set(0, -0.18, 0.05); letter.rotation.set(0, 0, 0); mayor.armR.rotation.set(lerp(-1.2, -1.9, sm(20.5, 21.0, t)), 0, -0.2); } else { bib.visible = true; mayor.armR.rotation.set(lerp(-1.4, -2.1, w), 0, lerp(-0.2, -0.5, w)); }
+  { s: 20.46, e: 22.03, f(lt, u, t) { env([0, 0, 50]); tableAt(MX, 0, MZ, 0, bowls.oat); sitAt(mayor, MX, 0, MZ, 0); mayor.setExpr(t < 21.1 ? 'eat' : 'happy'); const w = sinc(t, 21.2, 21.95);
+      if (t < 21.0) { mayor.hold(letter, 'R'); letter.visible = true; letter.position.set(0, -0.18, 0.05); letter.rotation.set(0, 0, 0); mayor.armR.rotation.set(lerp(-1.2, -1.9, sm(20.5, 21.0, t)), 0, -0.2); } else { bib.visible = true; bib.position.set(0, 0.62, 0.27); mayor.armR.rotation.set(lerp(-1.4, -2.1, w), 0, lerp(-0.2, -0.5, w)); }
       mayor.armL.rotation.set(-1.3, 0, 0.3); mc([0.5, 1.75, 50.4], [0.5, 1.75, 50.4], u, 46); fx.sparkles(21.26, V([1.2, 1.9, 50.9]), { size: 0.4, color: '#ffffff' }); } },
   // 16. "I left a cone on his doorstep." (cone 22.52, doorstep 23.00)
   { s: 22.03, e: 23.74, f(lt, u, t) { const sx = kx(2.5); env([sx, 0, kz(5)], { tod: 'morning' }); show(lawn, house); const lean = sm(22.5, 22.9, t) * (1 - sm(23.0, 23.35, t)); place(mia, sx - 0.55, 0, lerp(kz(8.2), kz(6.0), ease(LT(t, 22.03, 22.7))), PI, KID);
       mia.setExpr('smile'); if (t < 22.7) walk(mia, t * 8, 0.5); mia.hips.rotation.x = 0.45 * lean; coneS.visible = t > 23.0; coneS.position.set(sx + 0.05, 0.72, kz(5.15)); coneStand.visible = t > 23.0; coneStand.position.set(sx + 0.05, 0.2, kz(5.15)); coneH.visible = t <= 23.0; mia.hold(coneH, 'L'); coneH.position.set(0, -0.1, 0.05); coneH.rotation.set(0, 0, 0); coneH.scale.setScalar(1.5); coneS.scale.setScalar(1.5);
       mia.armL.rotation.set(lerp(-0.4, -1.5, sm(22.3, 22.9, t)), 0, 0.0); cf([sx + 3.8, 1.7, kz(11.6)], [sx + 3.2, 1.6, kz(10.8)], [sx - 0.3, 1.3, kz(5.8)], [sx - 0.3, 1.3, kz(5.8)], u, 44, 0.36); fx.sparkles(23.0, V([sx + 0.05, 1.2, kz(5.15)]), { size: 0.4, color: '#ffe0ec' }); } },
   // 17. "His dog ate it." (dog 23.84, ate 24.16)
-  { s: 23.74, e: 24.85, f(lt, u, t) { const sx = kx(2.5), cz = kz(5.15); env([sx, 0, kz(5)], { tod: 'morning' }); show(lawn, house); const eat = sm(24.0, 24.5, t); dogAt(sx - 1.5 + 1.05 * sm(23.74, 24.05, t), 0.2, cz, PI / 2, 1.1);
-      dog.head.rotation.x = 0.55 * sm(23.95, 24.2, t) + Math.sin(t * 30) * 0.12 * eat; dog.tail.rotation.y = Math.sin(t * 20) * 0.6; coneStand.visible = true; coneStand.position.set(sx + 0.05, 0.2, cz); coneS.visible = t < 24.45; coneS.position.set(sx + 0.05, 0.72, cz); coneS.scale.setScalar(1 - 0.7 * eat); coneS.rotation.z = 0.15 * eat;
-      cf([sx + 3.4, 1.3, kz(11.0)], [sx + 2.8, 1.2, kz(10.4)], [sx - 0.2, 0.95, kz(5.4)], [sx - 0.2, 0.95, kz(5.4)], u, 44, 0.42); fx.sound(24.62, 'CHOMP!', V([sx - 0.6, 2.1, cz]), { size: 0.8 }); } },
+  { s: 23.74, e: 24.85, f(lt, u, t) { const sx = kx(2.5), cz = kz(5.15); env([sx, 0, kz(5)], { tod: 'morning' }); show(lawn, house); const eat = sm(24.0, 24.5, t); dogAt(sx - 1.5 + 0.7 * sm(23.74, 24.05, t), 0.2, cz, PI / 2, 1.1);
+      dog.head.rotation.x = 0.9 * sm(23.85, 24.1, t) + Math.sin(t * 30) * 0.08 * eat; dog.tail.rotation.y = Math.sin(t * 20) * 0.6; coneStand.visible = true; coneStand.position.set(sx + 0.05, 0.2, cz); const cs = t < 24.3 ? 1 : t < 24.5 ? 0.7 : t < 24.62 ? 0.4 : 0; coneS.visible = cs > 0; coneS.scale.setScalar(1.5 * cs); coneS.rotation.set(0, 0, 0);
+      if (t < 24.16) coneS.position.set(sx + 0.05, 0.72, cz); else { dog.head.rotation.x = 0.9 + Math.sin(t * 30) * 0.08; dog.g.updateMatrixWorld(true); const sp = dog.head.localToWorld(V([0, -0.1, 0.42])); coneS.position.copy(sp); coneS.rotation.z = 1.2; }
+      cf([sx + 3.4, 1.3, kz(11.0)], [sx + 2.8, 1.2, kz(10.4)], [sx - 0.2, 0.95, kz(5.4)], [sx - 0.2, 0.95, kz(5.4)], u, 44, 0.42); fx.sound(24.62, 'CHOMP!', V([sx - 0.6, 2.1, cz]), { size: 1.0 }); } },
   // 18. "Then at dawn, I snuck into the mayor's kitchen." dawn, Mia tiptoes to the front door
   { s: 24.85, e: 26.55, f(lt, u, t) { env([kx(2.5), 0, kz(5)], { tod: 'morning' }); show(lawn, house); skyMat.uniforms.top.value.set('#6a5aa8'); skyMat.uniforms.bot.value.set('#ffb48a'); scene.fog.color.set('#ffd2b0'); hemi.intensity *= 0.9; const k = LT(t, 24.85, 26.4); const x = lerp(kx(7.0), kx(3.2), ease(k)); place(mia, x, 0, kz(6.0), PI + 0.5 * (1 - k), KID); mia.setExpr('smug'); walk(mia, t * 5, 0.3); mia.hips.rotation.x = 0.1;
       cf([kx(5.0), 1.8, kz(15.0)], [kx(3.4), 1.7, kz(14.0)], [kx(4.2), 1.35, kz(6.0)], [kx(2.6), 1.35, kz(6.0)], u, 50, 0.42); } },
@@ -269,11 +271,11 @@ const SHOTS = [
   // 20. "I swapped his oatmeal for vanilla." (oatmeal 28.20, vanilla 28.82)
   { s: 27.6, e: 29.53, f(lt, u, t) { env([kx(0), 0, kz(0)], { tod: 'morning' }); show(lawn, house); tableAt(kx(-1.2), 0, kz(2.4), PI); place(mia, kx(-1.2), 0, kz(2.4), PI, KID);
       const lift = easeOutBack(LT(t, 27.9, 28.3)); const down = sm(28.4, 28.7, t); const up2 = easeOutBack(LT(t, 28.6, 28.95));
-      mia.setExpr(t < 28.5 ? 'smug' : 'grin'); mia.hold(bowlHeld, 'R'); bowlHeld.visible = t < 28.72; bowlHeld.position.set(0, -0.1, 0.05); bowlHeld.rotation.set(0, 0, 0); mia.armR.rotation.set(lerp(-1.35, -1.8, lift) + 1.0 * down, 0, 0.2);
+      mia.setExpr(t < 28.5 ? 'smug' : 'grin'); mia.hold(bowlHeld, 'R'); bowlHeld.visible = t < 28.72; bowlHeld.position.set(0, -0.1, 0.05); bowlHeld.rotation.set(0, 0, 0); mia.armR.rotation.set(lerp(-1.35, -1.8, lift) + 1.0 * down, 0, 0.2); bowlHeld.rotation.x = -mia.armR.rotation.x + 0.6;
       cartonH.visible = t > 28.5; mia.hold(cartonH, 'L'); cartonH.position.set(0, -0.26, 0.05); cartonH.scale.setScalar(0.8); mia.armL.rotation.set(lerp(-1.2, -2.0, up2), 0, -0.15); cartonH.rotation.set(-mia.armL.rotation.x, 0, 0);
       cf([kx(-1.2), 1.8, kz(-2.8)], [kx(-1.2), 1.75, kz(-2.4)], [kx(-1.2), 1.55, kz(2.4)], [kx(-1.2), 1.55, kz(2.4)], u, 42, 0.4); FOCUS = V([kx(-1.2), 1.45, kz(2.4)]); fx.sparkles(28.82, V([kx(-0.7), 2.1, kz(2.4)]), { size: 0.4, color: '#fff4c0' }); } },
   // 21. "Half the town was watching, through the window." faces peek in (watching 30.24)
-  { s: 29.53, e: 31.2, f(lt, u, t) { env([kx(-1.8), 0, kz(2)], { tod: 'morning' }); show(lawn, house); const xs = [-2.6, -1.8, -1.0, -2.2, -1.4]; const cs = [ben, zoe, crowd[0], crowd[1], crowd[2]];
+  { s: 29.53, e: 31.2, f(lt, u, t) { env([kx(-1.8), 0, kz(2)], { tod: 'morning' }); show(lawn, house); const xs = [-2.6, -1.8, -1.0, -2.2, -1.4, -2.9, -0.7]; const cs = [ben, zoe, crowd[0], crowd[1], crowd[2], crowd[4], crowd[5]];
       cs.forEach((c, i) => { place(c, kx(xs[i]), 0, kz(i < 3 ? 5.3 : 5.9), PI + (i - 2) * 0.12, i < 3 ? 1 : 0.85); c.setExpr(i % 2 ? 'nervous' : 'shock'); c.headG.rotation.x = 0.05; });
       cf([kx(-1.8), 1.9, kz(-1.8)], [kx(-1.8), 1.85, kz(-1.2)], [kx(-1.8), 1.8, kz(5.3)], [kx(-1.8), 1.8, kz(5.3)], u, 48, 0.4); FOCUS = V([kx(-1.8), 1.8, kz(5.2)]); } },
   // 22. "...window." outside wide: neighbours flank the window, the mayor sits inside
@@ -284,43 +286,43 @@ const SHOTS = [
   { s: 31.95, e: 33.84, f(lt, u, t) { env([kx(-1.8), 0, kz(-1)], { tod: 'morning' }); show(lawn, house); tableAt(kx(-1.8), 0, kz(-1.8), 0, bowls.ice); show(carton); carton.position.set(kx(-1.2), 1.04, kz(-1.8) + 0.95); carton.rotation.y = 0.2; sitAt(mayor, kx(-1.8), 0, kz(-1.8), 0); const bite = LT(t, 32.1, 32.55); spoonUp(mayor, 0, true, '#fff8e6'); mayor.armR.rotation.x = lerp(-1.15, -1.95, easeOutBack(bite)); spoon.getObjectByName('load').visible = t < 32.55;
       mayor.setExpr(t < 32.6 ? 'eat' : t < 33.1 ? 'nervous' : 'deadpan'); cf([kx(-1.0), 2.6, kz(3.4)], [kx(-1.3), 2.5, kz(3.0)], [kx(-1.8), 1.75, kz(-1.8)], [kx(-1.8), 1.75, kz(-1.8)], u, 42, 0.34); } },
   // 24. "Outside, the sky turned gray." (gray 35.12) the sky and the storm clouds are the subject, the crowd looks up
-  { s: 33.84, e: 35.82, f(lt, u, t) { const g = sm(34.2, 35.2, t); env([kx(0), 0, kz(6)], { tod: 'morning', gray: g }); show(lawn, house, storm); storm.children.forEach(c => { const k = sm(34.0 + c.userData.i * 0.08, 35.0 + c.userData.i * 0.06, t); c.scale.set(2.2 * k + 0.001, 1.0 * k + 0.001, 1.6 * k + 0.001); c.position.y = 8.5 + (c.userData.i % 3); c.visible = k > 0.01; });
-      [ben, zoe, crowd[0], crowd[1], crowd[2]].forEach((c, i) => { place(c, kx(-2.0 + i * 1.1), 0, kz(7.4 + (i % 2) * 0.8), 0, i < 3 ? 1 : 0.85); c.setExpr('shock'); lookUp(c, 0.55); });
-      C([kx(0.4), 1.4, kz(16.0)], [kx(0.4), 1.4, kz(15.0)], [kx(0.0), 6.2, kz(6.0)], [kx(0.0), 6.6, kz(6.0)], u, 62); } },
+  { s: 33.84, e: 35.82, f(lt, u, t) { const g = sm(34.2, 35.2, t); env([kx(0), 0, kz(6)], { tod: 'morning', gray: g }); show(lawn, house, storm); storm.children.forEach(c => stormPos(c, sm(34.0 + c.userData.i * 0.08, 35.0 + c.userData.i * 0.06, t)));
+      [ben, zoe, crowd[0], crowd[1], crowd[2]].forEach((c, i) => { place(c, kx(-1.6 + i * 0.9), 0, kz(7.4 + (i % 2) * 0.5), 0, i < 3 ? 1 : 0.85); c.setExpr('shock'); lookUp(c, 0.4); });
+      C([kx(0.4), 0.7, kz(13.8)], [kx(0.4), 0.7, kz(13.2)], [kx(0.0), 1.9, kz(7.4)], [kx(0.0), 1.9, kz(7.4)], u, 50); } },
   // 25. "He took another bite, and smiled." (bite 36.42, smiled 37.14)
   { s: 35.82, e: 37.95, f(lt, u, t) { env([kx(-1.8), 0, kz(-1)], { tod: 'morning', gray: 1 }); show(lawn, house); tableAt(kx(-1.8), 0, kz(-1.8), 0, bowls.ice); sitAt(mayor, kx(-1.8), 0, kz(-1.8), 0); spoonUp(mayor, 0, true, '#fff8e6'); const bite = LT(t, 36.0, 36.45); mayor.armR.rotation.x = lerp(-1.15, -1.95, easeOutBack(bite)); spoon.getObjectByName('load').visible = t < 36.45;
       mayor.setExpr(t < 36.5 ? 'eat' : t < 37.1 ? 'smile' : 'happy'); cf([kx(-1.0), 2.6, kz(3.4)], [kx(-1.3), 2.5, kz(3.0)], [kx(-1.8), 1.75, kz(-1.8)], [kx(-1.8), 1.75, kz(-1.8)], u, 42, 0.34); fx.sparkles(37.14, V([kx(-1.1), 2.6, kz(-1.5)]), { size: 0.7, color: '#dff1ff' }); fx.stars(37.14, V([kx(-1.1), 2.6, kz(-1.5)]), { size: 0.5, color: '#bfe3ff' }); } },
   // 26. "Snow fell so fast," a wall of snow over the house and crowd (fast 38.70)
-  { s: 37.95, e: 39.28, f(lt, u, t) { env([kx(0), 0, kz(6)], { tod: 'morning', gray: 1 }); show(lawn, house, storm); storm.children.forEach(c => { c.scale.set(2.2, 1.0, 1.6); c.position.y = 8.5 + (c.userData.i % 3); }); [ben, zoe, crowd[0], crowd[1], crowd[2]].forEach((c, i) => { place(c, kx(-2.0 + i * 1.1), 0, kz(7.6 + (i % 2) * 0.8), 0.15 * (i - 2), i < 3 ? 1 : 0.85); c.setExpr('happy'); armsUp(c, t + i, 1.1); c.g.position.y += Math.abs(Math.sin(t * 7 + i)) * 0.12; });
-      cf([kx(0.4), 1.8, kz(16.4)], [kx(0.4), 1.8, kz(15.6)], [kx(0.0), 1.9, kz(7.8)], [kx(0.0), 1.9, kz(7.8)], u, 56, 0.45); fx.weather('snow', { density: 2.6, wind: [8, 1.5], from: 37.9 }); fx.pop(37.92, 'WHOOSH!', V([kx(2.6), 4.6, kz(7.6)]), { size: 1.0 }); } },
+  { s: 37.95, e: 39.28, f(lt, u, t) { env([kx(0), 0, kz(6)], { tod: 'morning', gray: 1 }); show(lawn, house, storm); storm.children.forEach(c => stormPos(c, 1)); lawnW.material.opacity = sm(38.0, 39.0, t); [ben, zoe, crowd[0], crowd[1], crowd[2]].forEach((c, i) => { place(c, kx(-2.0 + i * 1.1), 0, kz(7.6 + (i % 2) * 0.8), 0.15 * (i - 2), i < 3 ? 1 : 0.85); c.setExpr('happy'); armsUp(c, t + i, 1.1); c.g.position.y += Math.abs(Math.sin(t * 7 + i)) * 0.12; });
+      cf([kx(0.4), 1.8, kz(16.4)], [kx(0.4), 1.8, kz(15.6)], [kx(0.0), 1.9, kz(7.8)], [kx(0.0), 1.9, kz(7.8)], u, 56, 0.45); fx.weather('snow', { density: 4.0, wind: [8, 1.5], from: 37.9 }); fx.pop(37.92, 'WHOOSH!', V([kx(2.6), 4.6, kz(7.6)]), { size: 1.0 }); } },
   // 27. "...the whole town vanished." whiteout on Main Street (vanished 39.80)
   { s: 39.28, e: 40.67, f(lt, u, t) { const k = sm(39.3, 40.2, t); env([0, 0, 48], { snow: true, fog: [lerp(30, 1.0, k), lerp(120, 13, k)], fogColor: '#f0f4fb' }); show(snowGround, drifts); [ben, zoe].forEach((c, i) => { place(c, -1.0 + i * 1.6, SNY, 47.5 + i, 0.3, 0.85); c.setExpr('happy'); armsUp(c, t + i, 1.1); c.g.position.y += Math.abs(Math.sin(t * 7 + i)) * 0.1; });
       C([0.4, 6.2, 60.5], [0.4, 5.6, 58.5], [0.0, 3.2, 40.0], [0.0, 3.2, 40.0], u, 46); fx.weather('snow', { density: 2.4, wind: [3, 0.5] }); } },
   // 28. "Snowmen," snowmen line the street (snowmen 40.70)
-  { s: 40.67, e: 41.4, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -1.4, 48.0, 1.15, 0.3); snowmanAt(1, 1.4, 46.2, 1.0, -0.3); snowmanAt(2, -3.8, 44.0, 0.9, 0.5); snowmanAt(3, 3.8, 41.5, 1.0, -0.5);
+  { s: 40.67, e: 41.12, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -1.4, 48.0, 1.15, 0.3); snowmanAt(1, 1.4, 46.2, 1.0, -0.3); snowmanAt(2, -3.8, 44.0, 0.9, 0.5); snowmanAt(3, 3.8, 41.5, 1.0, -0.5);
       place(ben, -0.1, SNY, 50.0, 0.5, 0.85); ben.setExpr('happy'); ben.armL.rotation.z = -2.4 + Math.sin(t * 10) * 0.3; place(zoe, 2.2, SNY, 48.4, -0.5, 0.85); zoe.setExpr('grin'); zoe.armR.rotation.z = 2.4;
       C([0.4, 1.9, 58.4], [0.7, 1.9, 57.6], [0.2, 1.8, 47.0], [0.2, 1.8, 47.0], u, 48); fx.weather('snow', { density: 1.2, wind: [1.5, 0.2] }); } },
   // 29. "sleds," a sled shoots across the street (sleds 41.12)
-  { s: 41.4, e: 41.9, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -3.3, 45.0, 1.1, 0.3); const k = LT(t, 41.35, 41.9); const x = lerp(2.5, -2.5, k); sled.visible = true; sled.position.set(x, SNY, 49.0); sled.rotation.y = -PI / 2;
+  { s: 41.12, e: 41.9, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -3.3, 45.0, 1.1, 0.3); const k = LT(t, 41.12, 41.9); const x = lerp(1.4, -1.4, k); sled.visible = true; sled.position.set(x, SNY, 49.0); sled.rotation.y = -PI / 2;
       place(zoe, x, SNY + 0.12, 49.0, -PI / 2, 0.85); sit(zoe); zoe.g.position.y = SNY; zoe.hips.position.y = 0.45; zoe.setExpr('yell'); zoe.armL.rotation.set(-1.0, 0, -0.5); zoe.armR.rotation.set(-1.0, 0, 0.5);
       cam([0.0, 1.0, 56.2], [0.0, 1.0, 56.2], [0.0, 0.75, 49.0], [0.0, 0.75, 49.0], 0, 52); fx.weather('snow', { density: 1.0, wind: [1.5, 0.2] }); fx.speedLines(41.45, null, { dur: 0.5, n: 24, seed: 5 }); fx.pop(41.55, 'WHEE!', V([0.0, 2.6, 49.0]), { size: 0.9 }); } },
   // 30. "and a snowball fight in the street." (snowball 41.94, fight 42.32, street 42.96)
   { s: 41.9, e: 43.47, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -3.0, 44.5, 1.1, 0.3); snowmanAt(1, 3.2, 43.0, 1.0, -0.4);
-      place(ben, -1.1, SNY, 49.5, PI / 2, 0.85); ben.setExpr('grin'); place(zoe, 1.2, SNY, 49.0, -PI / 2, 0.85); zoe.setExpr('grin'); place(mia, 0.2, SNY, 51.6, -PI / 2, KID); mia.setExpr('happy');
+      place(ben, -1.1, SNY, 49.5, 0.9, 0.85); ben.setExpr(t > 43.15 ? 'shock' : 'grin'); place(zoe, 1.2, SNY, 49.0, -0.9, 0.85); zoe.setExpr(t > 42.45 ? 'shock' : 'grin'); place(mia, 0.2, SNY, 51.6, -0.4, KID); mia.setExpr('happy');
       const th = (c, t0) => { c.armR.rotation.z = lerp(2.9, 1.0, easeOutBack(LT(t, t0, t0 + 0.35))); }; th(ben, 42.1); th(zoe, 42.9); th(mia, 42.5); ben.armL.rotation.z = -0.4; zoe.armL.rotation.z = -0.4;
-      [[42.0, -0.6, 1.5, 49.5, 0.8, 1.7, 49.2], [42.7, 0.7, 1.5, 49.1, -0.8, 1.7, 49.4], [42.4, 0.7, 1.3, 51.6, -0.5, 1.6, 50.6]].forEach(([t0, x0, y0, z0, x1, y1, z1], i) => { const k = (t - t0) / 0.45; const b = balls[i]; if (k > 0 && k < 1) { b.visible = true; b.position.set(lerp(x0, x1, k), SNY + lerp(y0, y1, k) + Math.sin(k * PI) * 0.4, lerp(z0, z1, k)); } });
-      fx.impact(42.45, [0.9, SNY + 1.5, 49.2], { kind: 'dust', size: 0.5, color: '#ffffff' }); fx.impact(43.15, [-0.9, SNY + 1.5, 49.4], { kind: 'dust', size: 0.5, color: '#ffffff' });
+      [[42.0, -0.7, 1.5, 49.5, 1.1, 1.5, 49.0], [42.7, 0.9, 1.5, 49.1, -0.95, 1.5, 49.5], [42.4, 0.4, 1.3, 51.4, -0.5, 1.6, 50.6]].forEach(([t0, x0, y0, z0, x1, y1, z1], i) => { const k = (t - t0) / 0.45; const b = balls[i]; b.scale.setScalar(2); if (k > 0 && k < 1) { b.visible = true; b.position.set(lerp(x0, x1, k), SNY + lerp(y0, y1, k) + Math.sin(k * PI) * 0.4, lerp(z0, z1, k)); } });
+      fx.impact(42.45, [1.1, SNY + 1.3, 49.1], { kind: 'dust', size: 0.7, color: '#ffffff' }); fx.impact(43.15, [-0.95, SNY + 1.3, 49.6], { kind: 'dust', size: 0.7, color: '#ffffff' }); if (t > 42.45) { zoe.hips.rotation.z = 0.25 * Math.exp(-(t - 42.45) * 5); zoe.hips.rotation.x = -0.15 * Math.exp(-(t - 42.45) * 5); } if (t > 43.15) { ben.hips.rotation.z = -0.25 * Math.exp(-(t - 43.15) * 5); ben.hips.rotation.x = -0.15 * Math.exp(-(t - 43.15) * 5); }
       cf([0.2, 2.2, 57.4], [0.1, 2.3, 58.4], [0.0, 1.9, 50.0], [0.0, 1.9, 50.0], u, 48, 0.42); fx.weather('snow', { density: 1.2, wind: [1.5, 0.2] }); } },
   // 31. "No school," SCHOOL CLOSED (school 43.68)
   { s: 43.47, e: 44.5, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts, schoolSign); schoolSign.position.set(0.0, SNY - 0.04, 52.0); schoolSign.rotation.y = 0; schoolSign.scale.set(1, 1.15, 1); [mia, ben, zoe].forEach((c, i) => { place(c, -0.95 + i * 0.95, SNY, 54.0 + (i % 2) * 0.4, 0.05 * (i - 1), 0.85); c.setExpr('happy'); armsUp(c, t + i, 1.1); c.g.position.y += Math.abs(Math.sin(t * 7 + i * 1.6)) * 0.12; });
       mia.g.scale.setScalar(KID); C([0.0, 2.2, 61.6], [0.0, 2.2, 61.0], [0.0, 2.0, 53.0], [0.0, 2.0, 53.0], u, 46); FOCUS = V([0, 3.0, 52]); fx.weather('snow', { density: 1.0, wind: [1.5, 0.2] }); } },
   // 32. "and no test." the MATH TEST paper bursts into confetti (test 44.56)
-  { s: 44.5, e: 45.33, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); place(mia, 0.0, SNY, 50.0, 0.0, KID); mia.setExpr(t < 44.95 ? 'smug' : 'happy'); const up = easeOutBack(LT(t, 44.35, 44.7)); mia.armR.rotation.set(0, 0, lerp(0.3, 2.6, up)); mia.armL.rotation.set(0, 0, lerp(-0.3, -2.6, up)); mia.g.position.y += 0.2 * sinc(t, 44.95, 45.33);
-      mia.hold(mathPaper, 'R'); mathPaper.visible = t < 44.95; mathPaper.position.set(0.0, -0.1, 0.06); mathPaper.rotation.set(0, 0, 0);
-      cf([0.2, 2.0, 56.4], [0.1, 2.0, 55.6], [0.0, 1.84, 50.0], [0.0, 1.84, 50.0], u, 44, 0.42); fx.weather('confetti', { density: 1.0, colors: ['#ffffff', '#e8eeff', '#fff4c0'], from: 44.95, to: 46.2 }); fx.sparkles(44.95, V([0.45, 2.6, 50.0]), { size: 0.6, color: '#ffffff' }); fx.pop(44.95, 'RIP!', V([-1.0, 2.8, 50.0]), { size: 0.7 }); fx.weather('snow', { density: 0.8 }); } },
+  { s: 44.5, e: 45.33, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); place(mia, 0.0, SNY, 50.0, 0.0, KID); mia.setExpr(t < 45.12 ? 'smug' : 'happy'); const up = easeOutBack(LT(t, 44.35, 44.7)); mia.armR.rotation.set(0, 0, lerp(0.3, 2.6, up)); mia.armL.rotation.set(0, 0, lerp(-0.3, -2.6, up)); mia.g.position.y += 0.2 * sinc(t, 45.12, 45.33);
+      mia.hold(mathPaper, 'R'); mathPaper.visible = t < 45.12; mathPaper.scale.setScalar(1.8); mathPaper.position.set(0.0, 0.1, 0.08); mathPaper.rotation.set(0, 0, -mia.armR.rotation.z);
+      cf([0.2, 2.0, 56.4], [0.1, 2.0, 55.6], [0.0, 1.84, 50.0], [0.0, 1.84, 50.0], u, 44, 0.42); fx.weather('confetti', { density: 1.0, colors: ['#ffffff', '#e8eeff', '#fff4c0'], from: 45.12, to: 46.2 }); fx.sparkles(45.12, V([0.45, 2.6, 50.0]), { size: 0.6, color: '#ffffff' }); fx.pop(45.12, 'RIP!', V([-1.0, 2.8, 50.0]), { size: 0.7 }); fx.weather('snow', { density: 0.8 }); } },
   // 33. "The mayor loved it so much," (loved 45.62)
   { s: 45.33, e: 47.4, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -3.2, 46.0, 1.1, 0.4); snowmanAt(1, 3.4, 43.0, 1.0, -0.4); place(mayor, 0.3, SNY, 50.0, 0.0, 1); mayor.setExpr('happy'); mayorCap.visible = true; mayorScarf.visible = true; armsUp(mayor, t, 1.0); mayor.armL.rotation.z = -2.5 + Math.sin(t * 8) * 0.25; mayor.g.position.y += Math.abs(Math.sin(t * 5)) * 0.14; mayor.headG.rotation.z = Math.sin(t * 5) * 0.08;
-      mayor.hold(coneH, 'R'); coneH.visible = true; coneH.position.set(0, -0.12, 0.05); coneH.rotation.set(0, 0, 0); coneH.scale.setScalar(1.4);
+      mayor.hold(coneH, 'R'); coneH.visible = true; coneH.position.set(0, -0.25, 0.05); coneH.rotation.set(0, 0, -mayor.armR.rotation.z); coneH.scale.setScalar(1.4);
       cf([0.8, 2.9, 57.0], [0.6, 2.9, 56.0], [0.3, 2.2, 50.0], [0.3, 2.2, 50.0], u, 46, 0.4); fx.weather('snow', { density: 1.3, wind: [1.5, 0.2] }); fx.sparkles(45.9, V([0.3, 3.4, 50.0]), { size: 0.9, color: '#ffffff' }); } },
   // 34. "he had ice cream every morning." more cartons pile up (every 47.48, morning 47.86)
   { s: 47.4, e: 48.55, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); tableAt(MX, SNY, MZ, 0, bowls.ice); sitAt(mayor, MX, SNY, MZ, 0); mayor.setExpr('eat'); spoonUp(mayor, t * 8, true, '#fff8e6'); mayorCap.visible = true; mayorScarf.visible = true;
@@ -341,6 +343,6 @@ const SHOTS = [
       place(mia, -0.45, SNY, 50.7, 0.35, KID); mia.setExpr('nervous'); crossArms(mia); miaScarf.visible = true; miaCap.visible = true; snowmanAt(0, -3.2, 46.5, 1.1, 0.4);
       const p0 = [1.6, 3.2, 56.4]; const p1 = HOOKP(0); cf(p0, p1, [0.1, 2.1, 50.0], [0.1, 2.1, 50.0], u, 44, 0.38); fx.weather('snow', { density: 1.2, wind: [3 + 4 * h, 0.5] }); fx.sparkles(54.26, V([MX + 1.0, SNY + 2.9, MZ]), { size: 0.5, color: '#ffe0a0' }); } },
   // 39. loop tail: flash up, then land exactly on the hook
-  { s: 54.9, e: END, f(lt, u, t) { const hk = t - END; hookScene(0); const p = HOOKP(0), k = 1 - ease(clamp(lt / 0.5)); cf([p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [0.1, 2.1, 50], [0.1, 2.1, 50], 0, 44, 0.38);
+  { s: 54.9, e: END, f(lt, u, t) { const hk = t - END; hookScene(0); const p = HOOKP(0), k = 0; cf([p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [0.1, 2.1, 50], [0.1, 2.1, 50], 0, 44, 0.38);
       FLASH = lt < 0.25 ? lt / 0.25 : lt < 0.5 ? 1 - (lt - 0.25) / 0.25 : 0; fx.weather('snow', { density: 1.4, wind: [7, 0.5], to: END - 0.3 }); } },
 ];

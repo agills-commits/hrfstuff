@@ -46,7 +46,7 @@ function applyGlow() {
     e.p = _p.clone();
     if (i < HALOS.length) { const h = HALOS[i]; _d.copy(camera.position).sub(_p).normalize(); h.position.copy(_p).addScaledVector(_d, -0.35 * s); h.quaternion.copy(camera.quaternion); h.scale.setScalar(e.size * s * (0.9 + 0.1 * e.k)); h.material.color.copy(_c); h.material.opacity = 0.2 * e.k; h.visible = true; }
   });
-  const near = live.slice().sort((a, b) => a.p.distanceTo(camera.position) - b.p.distanceTo(camera.position)).slice(0, 3);
+  const near = live.filter(e => !e.noLight).sort((a, b) => a.p.distanceTo(camera.position) - b.p.distanceTo(camera.position)).slice(0, 3);
   near.forEach((e, i) => { const l = GLIGHTS[i]; const s = e.c.headG ? e.c.g.scale.x : 0.8; l.color.set(e.col); l.position.copy(e.p).add(V3(0, 0.3, 0)).addScaledVector(_d.copy(camera.position).sub(e.p).normalize(), 1.2); l.intensity = 7 * e.k * e.li * s; });
 }
 const discoCol = t => '#' + new THREE.Color().setHSL((t * 0.9) % 1, 1, 0.62).getHexString();
@@ -119,10 +119,9 @@ const specials = [stage, bannerBee, bannerParty, partyLights, tramp, dogG, lampO
 function frameReset() { FLASH = 0; MOON = false; GL.length = 0; for (const l of GLIGHTS) l.intensity = 0; goldL.intensity = 0; fill.intensity = 0; for (const m of dogMats) m.emissiveIntensity = 0; gFace.visible = true; moon.visible = false; }
 function afterShot(t) {
   for (const h of partyLights.children) if (h.userData.billboard) h.quaternion.copy(camera.quaternion);
-  /* cull glow on crowd members that stand just off-screen (their bloom bled in as a 1-frame white blob at 2.25) */
-  camera.updateMatrixWorld(); for (let i = GL.length - 1; i >= 0; i--) { const e = GL[i]; if (!e.c.headG || !crowd.includes(e.c)) continue; e.c.g.getWorldPosition(_p); _p.y += 0.9; const q = _p.project(camera); if (q.z > 1 || Math.abs(q.x) > 1.12) { GL.splice(i, 1); if (e.c.gl) { e.c.gl.back.opacity = 0; } } }
+  /* cull glow on crowd members that stand just off-screen (a point light hopping onto the edge crowd member made a 1-frame bloom blob at 2.25) */
+  camera.updateMatrixWorld(); for (let i = GL.length - 1; i >= 0; i--) { const e = GL[i]; if (!e.c.headG || !crowd.includes(e.c)) continue; e.c.g.getWorldPosition(_p); _p.y += 0.9; const q = _p.project(camera); if (q.z > 1 || Math.abs(q.x) > 1.12) GL.splice(i, 1); else if (Math.abs(q.x) > 0.8) e.noLight = true; /* edge-of-frame lights blow out under bloom */ }
   applyGlow(); gFace.visible = !(t >= 34.34 && t < 39.28);
-  if(t>2.1&&t<2.4){camera.updateMatrixWorld();const L=[];crowd.forEach((k,i)=>{if(!k.g.visible)return;k.g.getWorldPosition(_p);const q=_p.clone().project(camera);if(q.x<-0.5)L.push(i+":"+q.x.toFixed(2)+","+q.y.toFixed(2)+",z"+q.z.toFixed(3)+",d"+_p.distanceTo(camera.position).toFixed(1))});console.log("DBGF",t.toFixed(3),L.join(" "),GL.length)}
   if (moon.visible || MOON) { camera.getWorldDirection(_d); const r = _d.clone().cross(V3(0, 1, 0)).normalize(); moon.visible = true; moon.position.copy(camera.position).addScaledVector(_d, 1100).addScaledVector(r, -260).add(V3(0, 420, 0)); }
   for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z) < 1.4) k.g.visible = false;
 }
@@ -158,12 +157,13 @@ function lineup(t, off) {
 const HOOK_CAM = [[13.2, 1.5, 0.0], [12.9, 1.5, 0.0], [5, 1.05, 0.0], [5, 1.05, 0.0]];
 
 // ===== the shots =====
+const NRX = -1.45, KLX = -1.4; /* arm swings for the cookie handover (tuned by stills) */
 const PUNCH = [2.65, 5.54, 9.64, 42.18];
 const SHOTS = [
   // 1. HOOK 0-1.5: the glowing line-up, Noah dark
   { s: 0, e: 1.5, f(lt, u, t) { lineup(t, 0); cam(...HOOK_CAM, u, 52); FOCUS = V3(5, 1.5, 0.5); } },
   // 2. "everyone glows when they're happy": a crowd of glowing townsfolk
-  { s: 1.5, e: 2.65, f(lt, u, t) { dusk(6, 0); crowdAt(ptsN, t); crowdGlow(ptsN.map(a => a[0]), t, sm(1.5, 2.1, t)); lit(10, 3, 0, 12);
+  { s: 1.5, e: 2.65, f(lt, u, t) { dusk(6, 0); crowdAt(ptsN, t); crowd[5].g.visible = false; /* edge-of-frame extra: its glow bloomed into a white blob at 2.25 */ crowdGlow(ptsN.map(a => a[0]), t, sm(1.5, 2.1, t)); lit(10, 3, 0, 12);
     for (const [x, z, c] of [[7.0, 0.2, 'ff8fd0']]) fx.sparkles(1.9, [x, 2.2, z], { size: 0.8, color: '#' + c, n: 12 });
     cam([17.0, 3.2, 3.5], [16.0, 4.4, 2.0], [5.5, 1.3, 0], [5.5, 1.3, 0], u, 50); FOCUS = V3(7, 1.5, 0); } },
   // 3. "The baker glows orange."
@@ -331,18 +331,23 @@ const SHOTS = [
   { s: 53.4, e: 54.06, f(lt, u, t) { dusk(8, 0); onGround(noah, 6.4, 0.0, FACE, t, 'happy', KIDS); noah.armL.rotation.x = -0.9; noah.armR.rotation.x = -0.9; noah.headG.rotation.x = 0.35; fx.weather('confetti', { density: 0.5 }); lit(9.6, 2.6, 0.4, 12);
     cam([9.6, 1.2, 0.3], [9.2, 1.2, 0.2], [6.4, 1.1, 0.0], [6.4, 1.1, 0.0], u, 38); FOCUS = V3(6.4, 1.3, 0); } },
   // 26. "I glow when I make someone else happy." Noah passes the kid a cookie at 55.12; both glow
-  { s: 54.06, e: 55.6, f(lt, u, t) { dusk(8, 0); onGround(noah, 6.4, -0.2, 0.55, t, 'happy', KIDS); onGround(kid, 6.7, 1.0, PI - 0.5, t, t > 55.0 ? 'grin' : 'smile', 0.85);
-    noah.armR.rotation.x = -1.2; noah.armR.rotation.z = 0.0; kid.armL.rotation.x = -1.2;
-    if (t < 55.12) { noah.hold(cookie, 'R'); cookie.position.set(0, 0, 0.08); } else { kid.hold(cookie, 'L'); cookie.position.set(0, 0, 0.08); noah.armR.rotation.x = -0.5; }
+  { s: 54.06, e: 55.94, f(lt, u, t) { dusk(8, 0);
+    const ap = ease(clamp((t - 54.7) / 0.3));           /* step in + reach: 54.7 to 55.0 */
+    onGround(noah, lerp(6.4, 6.55, ap), lerp(-0.2, 0.05, ap), lerp(0.55, 0.3, ap), t, 'happy', KIDS);
+    onGround(kid, lerp(6.7, 6.65, ap), lerp(1.0, 0.85, ap), PI - 0.5, t, t > 55.0 ? 'grin' : 'smile', 0.85);
+    const drop = ease(clamp((t - 55.12) / 0.2));         /* Noah lowers his arm after the handover */
+    noah.armR.rotation.z = 0.35 * ap * (t < 55.12 ? 1 : 1 - drop); noah.armR.rotation.x = t < 55.12 ? lerp(-1.2, NRX, ap) : lerp(NRX, -0.3, drop);
+    kid.armL.rotation.x = lerp(-0.25, KLX, ap); kid.armL.rotation.z = 0;
+    if (t < 55.12) { noah.hold(cookie, 'R'); cookie.position.set(0, 0, 0.08); } else { kid.hold(cookie, 'L'); cookie.position.set(0, 0, 0.08); }
     cookie.visible = true; cookie.rotation.set(0, 0, 0); cookie.scale.setScalar(1.6);
     glow(kid, '#7aff9c', sm(55.12, 55.45, t) * pulse(t), { size: 2.8, li: 0.7 }); glow(noah, '#ffcc33', sm(55.2, 55.55, t) * pulse(t), { size: 4.0, li: 1.1, solid: '#ffcf3a' });
     if (t > 55.2) fx.sparkles(55.2, [6.4, 2.5, -0.2], { size: 0.9, color: '#ffd25a', n: 20 }); lit(9.0, 2.6, -1.0, 10);
     cam([10.8, 1.3, 0.4], [10.7, 1.3, 0.4], [6.55, 1.2, 0.4], [6.55, 1.2, 0.4], u, 42); FOCUS = V3(6.55, 1.3, 0.4); } },
-  // 27. loop: rise, white-out, land exactly on the hook
-  { s: 55.6, e: END, f(lt, u, t) { const hk = t - END; lineup(hk, END);
-    const A = HOOK_CAM, ez = 1 - ease((lt - 0.4) / 0.4);
-    if (lt < 0.4) { FLASH = ease((lt - 0.12) / 0.28); const r = ease(lt / 0.4); cam([A[0][0], A[0][1] + 0, A[0][2]], [A[0][0] - 0.3, A[0][1] + 2.0, A[0][2] + 1.2], A[2], [5, 2.2, 0], r, 52); }
-    else { FLASH = 1 - ease((lt - 0.4) / 0.3); cam([A[0][0] - 0.3 * ez, A[0][1] + 2.0 * ez, A[0][2] + 1.2 * ez], A[0], [5, 2.2 * ez + A[2][1] * (1 - ez), 0], A[2], 0, 52); }
+  // 27. loop tail (0.70 s): white flash up over 0.22 s / down over 0.25 s from the first frame, rise, then hold the hook camera
+  { s: 55.94, e: END, f(lt, u, t) { const hk = t - END; lineup(hk, END);
+    const A = HOOK_CAM, ez = lt < 0.47 ? 1 - ease(lt / 0.47) : 0;
+    FLASH = lt < 0.22 ? 0.25 + 0.75 * ease(lt / 0.22) : Math.max(0, 1 - ease((lt - 0.22) / 0.25));
+    cam([A[0][0] - 0.3 * ez, A[0][1] + 2.0 * ez, A[0][2] + 1.2 * ez], A[0], [5, 2.2 * ez + A[2][1] * (1 - ez), 0], A[2], 0, 52);
     FOCUS = V3(5, 1.5, 0.5); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }

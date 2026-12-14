@@ -73,7 +73,7 @@ T.place(wind(1.4), 0.1, 0.3)
 T.place(rumble(1.1), 3.9, 0.12)                                  # fog rolls in (soft)
 T.place(wind(0.9), 4.05, 0.1)
 T.place(sizzle(1.1), 5.55, 0.45); T.place(whoosh(0.8, 300, 2500), 5.6, 0.2)
-patter(7.1, 0.95, 16, 0.14)                                       # syrup rain
+patter(7.4, 0.75, 16, 0.10)                                       # syrup rain
 T.place(squelch(0.5), 8.74, 0.6); T.place(squelch(0.4), 9.05, 0.35)
 T.place(thud(0.3, 70), 8.45, 0.3)                                 # car jerk
 T.place(wind(1.2), 10.1, 0.45); T.place(whoosh(1.0, 200, 2200), 10.1, 0.25)
@@ -102,7 +102,7 @@ T.place(whoosh(0.5, 400, 3500), 41.3, 0.35); T.place(boop := whoosh(0.3, 600, 20
 for t in (42.45, 43.15): T.place(poof(), t, 0.3)
 for t in (42.2, 42.9): T.place(whoosh(0.25, 800, 2500), t, 0.12)
 T.place(chime(1568, 0.6), 43.8, 0.15)
-T.place(rip(0.45), 44.95, 0.5); T.place(clap(), 45.05, 0.2)
+T.place(rip(0.45), 45.12, 0.5); T.place(clap(), 45.20, 0.2)
 T.place(chime(1760, 0.8), 45.9, 0.15)
 T.place(bells(0.4), 47.5, 0.12); T.place(bells(0.4, 2300), 47.88, 0.12)
 T.place(wind(1.2), 50.4, 0.15)
