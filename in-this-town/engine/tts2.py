@@ -121,7 +121,9 @@ def speak_line(k, line, st):
                         piece = (carry + ' ' + piece).strip() if carry else piece.strip()
                         if len(re.sub(r'[^\w ]', '', piece).split()) < 2: carry = piece; continue
                         carry = ''; pieces.append(piece)
-                    if carry: pieces.append(carry)
+                    if carry:                            # a trailing 1-word piece joins the one before it
+                        if pieces: pieces[-1] = pieces[-1] + ' ' + carry
+                        else: pieces.append(carry)
                     for piece in pieces:
                         if piece: chunks.append((piece, mood))
                 else: chunks.append((sub.strip(), mood))

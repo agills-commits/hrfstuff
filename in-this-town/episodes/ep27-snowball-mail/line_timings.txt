@@ -1,0 +1,22 @@
+start  len   line
+ 0.00  4.07  In this town, every snowball carries a message, and whoever it hits has to read it.
+ 4.27  3.42  Grandpa's snowballs say wear a hat. The mayor's say vote for me.
+ 7.89  1.72  My little sister's just say hi.
+ 9.81  3.84  I'm Finn, and yesterday, I said something mean to my best friend Kai.
+13.85  2.08  Today, I made a snowball that said sorry.
+16.13  1.44  I threw it as hard as I could.
+17.77  0.99  It hit the mailman.
+18.96  2.70  He read it, and said, "Apology accepted?"
+21.86  2.40  I threw another. It knocked off the mayor's hat.
+24.46  2.54  He read it, and said, "Vote for me anyway."
+27.21  1.90  Another one hit a dog, who ate it.
+29.31  3.59  Pretty soon, the whole town had my sorry. Everyone except Kai.
+33.10  2.89  Then I built the biggest snowball ever, taller than my house.
+36.19  2.65  I rolled it down the hill, right to Kai's front door.
+39.04  1.62  The whole street came out to watch.
+40.86  1.59  It knocked his whole porch over.
+42.65  3.19  Kai came out, covered in snow, and read the giant sorry.
+46.03  2.86  He didn't say a word. He just made a tiny snowball.
+49.10  1.32  It hit me right in the face.
+50.62  1.30  It said, me too.
+52.12  3.74  In this town, every snowball carries a message, and that one was the best.

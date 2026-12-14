@@ -1,0 +1,25 @@
+start  len   line
+ 0.00  2.85  In this town, pets grow as big as the love you give them.
+ 3.05  2.14  Miss Lee's goldfish is the size of a car.
+ 5.39  1.96  The firehouse dog is as big as a bus.
+ 7.55  2.57  Grumpy Mister Fox has a cat, the size of a bean.
+10.32  2.27  I'm Eli, and I got a hamster named Peanut.
+12.79  1.39  I love Peanut so much.
+14.37  2.06  On day one, he was the size of a cat.
+16.63  1.96  On day two, the size of a pony.
+18.80  2.21  On day three, he couldn't fit through the door.
+21.20  2.63  Mom said, "Eli, you have to love him a little less."
+24.03  1.55  I tried, I really did.
+25.78  1.45  I pretended he was boring.
+27.44  2.38  He gave me a tiny hug, and grew another foot.
+30.02  2.64  The mayor came to measure him, with a really tall ladder.
+32.86  2.70  Then I heard sirens. A truck was stuck in the river.
+35.76  2.33  Peanut ran out the door. Well, through the wall.
+38.29  2.30  He scooped up the truck, like a sunflower seed.
+40.79  2.38  The whole town cheered. Everyone loved him.
+43.37  1.44  And he grew, and grew.
+45.01  2.42  He needed a bigger house, and then a whole field.
+47.63  1.61  Now Peanut is as big as a hill.
+49.44  1.89  Turns out, Peanut thinks I'm his pet.
+51.52  1.33  And he loves me so much.
+53.05  2.07  This morning, I couldn't fit through the door.

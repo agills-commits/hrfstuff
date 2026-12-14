@@ -1,0 +1,23 @@
+start  len   line
+ 0.00  2.71  In this town, every kid has a monster under the bed.
+ 2.91  4.15  My best friend's monster eats her broccoli. My neighbor's monster does his homework.
+ 7.26  2.31  I'm Tess, and my monster is named Gus.
+ 9.77  2.52  He's purple, and huge, and he's scared of me.
+12.49  3.61  When I sneeze, he hides. When I laugh, he hides even more.
+16.31  1.66  Tomorrow is Gus's scare exam.
+18.17  2.41  If he fails, he has to leave my room forever.
+20.78  1.44  That night, we practiced.
+22.42  1.48  His roar sounded like a kitten.
+24.10  1.78  His claws got stuck in my blanket.
+26.09  2.17  His scary face made my little sister giggle.
+28.45  3.58  Then the judge showed up, a giant green monster, with a clipboard.
+32.24  2.90  Gus was shaking. His first try made the judge yawn.
+35.34  1.48  The judge picked up his pencil.
+37.02  2.47  I whispered, "Gus, pretend I'm the scary one."
+39.69  2.44  I jumped out of bed, with my scariest face.
+42.33  2.35  Gus screamed so loud, the windows rattled.
+44.88  3.04  The judge fell right over. He'd never heard a roar like that.
+48.12  2.19  Gus passed, with the top score in town.
+50.51  2.44  Now he sleeps under my bed, with a gold medal.
+53.14  1.17  He's still scared of me.
+54.51  3.32  Every kid has a monster, but Gus has the scariest kid in town.

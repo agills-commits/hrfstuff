@@ -1,0 +1,24 @@
+start  len   line
+ 0.00  3.30  In this town, the weather is whatever the mayor eats for breakfast.
+ 3.50  2.72  Oatmeal means fog. Hot sauce means a heatwave.
+ 6.42  2.91  Pancakes mean syrup rain. Every car gets sticky.
+ 9.53  1.11  And beans mean wind.
+10.84  2.42  I'm Mia, and tomorrow is the big math test.
+13.46  1.11  I need a snow day.
+14.77  2.65  And snow only falls, when the mayor eats ice cream.
+17.62  1.52  But the mayor hates ice cream.
+19.34  2.50  I wrote him a letter. He used it as a napkin.
+22.04  2.59  I left a cone on his doorstep. His dog ate it.
+24.82  2.58  Then at dawn, I snuck into the mayor's kitchen.
+27.60  1.75  I swapped his oatmeal for vanilla.
+29.55  2.21  Half the town was watching, through the window.
+31.96  1.88  He took one bite, and frowned.
+34.04  1.59  Outside, the sky turned gray.
+35.83  1.94  He took another bite, and smiled.
+37.96  2.51  Snow fell so fast, the whole town vanished.
+40.68  2.59  Snowmen, sleds, and a snowball fight in the street.
+43.47  1.66  No school, and no test.
+45.33  3.02  The mayor loved it so much, he had ice cream every morning.
+48.55  2.60  That was three weeks ago. We're still snowed in.
+51.35  1.71  And the math test is still tomorrow.
+53.26  1.59  Tomorrow, the mayor wants beans.

@@ -1,0 +1,23 @@
+start  len   line
+ 0.00  2.93  In this town, if you don't do your homework, it runs away.
+ 3.13  3.87  Math sheets sprint. Book reports waddle. Spelling lists just hop.
+ 7.20  1.99  My cousin's poem took a bus to the beach.
+ 9.39  3.33  I'm Zoe, and I forgot my science report, for three days.
+12.92  1.57  This morning, it had legs.
+14.69  2.08  It jumped off my desk, and out the window.
+16.97  2.66  I chased it past the bakery, where it stole a donut.
+19.83  2.06  Past the park, where it hid with the ducks.
+22.09  2.56  Past the fire station, where it slid down the pole.
+24.85  3.24  Half the town cheered for me. The other half cheered for the report.
+28.30  2.08  I tried a butterfly net. It ducked.
+30.58  2.39  I yelled, "Stop!" It ran faster.
+33.17  1.86  Finally, I cornered it in the library.
+35.23  1.89  It was shaking, all crumpled up.
+37.32  3.18  I said, "I'm sorry, I'll finish you, I promise."
+40.70  2.26  It climbed into my backpack, all by itself.
+43.17  2.53  I wrote the whole report, at the library table.
+45.90  2.35  I got an A. My first one, ever.
+48.45  2.99  Then my teacher gasped. Her stack of grading had legs too.
+51.64  1.92  Forty papers, running out the door.
+53.75  2.15  Turns out, teachers have homework too.
+56.11  2.64  And in this town, if you don't do it, it runs.
