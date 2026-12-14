@@ -18,7 +18,7 @@ for (const o of town.children) { if (o.isGroup || o.isMesh || o.isObject3D) { co
 const snowCapMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x6a7aa8, emissiveIntensity: 0.4 });
 for (const h of streetHouses) { const cap = new THREE.Mesh(new THREE.BoxGeometry(6.3, 0.22, 6.3), snowCapMat); cap.position.set(0, 6.29, 0); h.add(cap); }
 { const r = rng(31); for (let i = 0; i < 46; i++) { const side = i % 2 ? 1 : -1, z = 28 + r() * 104; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), snowCapMat); m.scale.set(0.55 + r() * 0.5, 0.3 + r() * 0.35, 0.8 + r() * 1.2); m.position.set(side * (3.3 + r() * 0.5), 0.12, z); town.add(m); } }
-{ const oh = streetHouses[10]; oh.userData.model.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(1.0, 0.7, 1.0); } }); }
+{ const oh = streetHouses[10]; oh.userData.model.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(0.5, 0.7, 2.2); } }); }
 // string lights along every street house roofline (cheap instanced bulbs)
 { const N = streetHouses.length * 15; const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), N); mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); const d = new THREE.Object3D(), cols = ['#ff4d4d', '#ffd23f', '#4dd0e1', '#7cff6b', '#ff8fd0'];
   let k = 0; for (const h of streetHouses) { const side = h.position.x > 0 ? 1 : -1; for (let i = 0; i < 15; i++) { d.position.set(side * 7.62, 6.05 - 0.12 * Math.abs(Math.sin(i * 0.9)), h.position.z - 3.0 + i * 0.43); d.updateMatrix(); mesh.setMatrixAt(k, d.matrix); mesh.setColorAt(k, new THREE.Color(cols[(i + k) % 5])); k++; } }
@@ -108,15 +108,15 @@ function arrowTex(kind) {
   if (withWord) { const mk = document.createElement('canvas'); mk.width = W_; mk.height = H_; const mg = mk.getContext('2d'); mg.fillStyle = '#fff'; mg.textAlign = 'center'; mg.textBaseline = 'middle'; mg.font = "900 150px Inter, 'DejaVu Sans', sans-serif";
     const tw = mg.measureText('PUPPY').width, k = Math.min(1, (kind === 'arrow' ? 0.6 : 0.84) * W_ / tw); mg.font = "900 " + Math.floor(150 * k) + "px Inter, 'DejaVu Sans', sans-serif"; mg.fillText('PUPPY', (kind === 'arrow' ? 0.36 : 0.5) * W_, 0.52 * H_); SIGN_TEXT.push('PUPPY');
     const id = mg.getImageData(0, 0, W_, H_).data; for (let y = 50; y < H_ - 45; y += 8) for (let x = 36; x < (kind === 'arrow' ? 0.68 : 0.95) * W_; x += 8) { let a = 0; for (const [dx, dy] of [[0, 0], [-2, -2], [2, 2], [-2, 2], [2, -2]]) a += id[((y + dy) * W_ + x + dx) * 4 + 3]; if (a > 255 * 3) bulb(x, y, '#ffe066', 3.3); } }
-  else { const r = rng(4); for (let i = 0; i < 22; i++) { const x = 50 + i * 33, y = H_ * 0.5 + Math.sin(i * 0.9) * 40; bulb(x, y, bc[i % 5], 13); } }
+  else { const r = rng(4); for (let i = 0; i < 22; i++) { const x = 50 + i * 33, y = H_ * 0.84 + Math.sin(i * 0.9) * 30; bulb(x, y, bc[i % 5], 13); } }
   const mkT = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   return { map: mkT(cv), em: mkT(em), gl: mkT(gl) };
 }
 function carSign(kind, w = 2.3) {
-  const T = arrowTex(kind), h = w * 0.4, g = new THREE.Group(), base = kind === 'string' ? 0.05 : kind === 'arrow' ? 0.45 : 0.3, tilt = kind === 'arrow' ? -0.44 : 0;
+  const T = arrowTex(kind), h = w * 0.4, g = new THREE.Group(), base = kind === 'string' ? 0.0 : kind === 'arrow' ? 0.1 : 0.3, tilt = kind === 'arrow' ? -0.44 : 0;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: T.map, emissiveMap: T.em, emissive: 0xffffff, emissiveIntensity: 1.9, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, roughness: 0.7 })); face.position.y = h / 2 + base; face.rotation.z = tilt; g.add(face);
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T.gl, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0.85 })); halo.position.set(0, h / 2 + base, 0.01); halo.rotation.z = tilt; g.add(halo);
-  if (kind !== 'string') { for (const x of [-0.32, 0.32]) box(0.07, base + 0.04, 0.07, '#2a2a30', x, (base + 0.04) / 2 - 0.02, 0, g); }
+  if (kind !== 'string') { for (const x of [-0.32, 0.32]) { const top = kind === 'arrow' ? base + 0.22 - 0.426 * x : base; box(0.07, top + 0.04, 0.07, '#2a2a30', x, (top - 0.04) / 2, 0, g); } }
   box(0.9, 0.05, 0.12, '#2a2a30', 0, 0.0, 0, g);
   g.visible = false; scene.add(g); return g;
 }
@@ -327,7 +327,7 @@ const SHOTS = [
   // 13. Mom's car pulls into the driveway
   { s: 32.85, e: 35.06, f(lt, u, t) { night(-3, 98); lit(-2, 3.2, 88, 24); streetSigns(t);
     let x, z, ry; if (lt < 1.2) { x = -1.8; z = lerp(124, 98, ease(lt / 1.2)); ry = Math.PI; } else { const q = ease((lt - 1.2) / 0.9); x = lerp(-1.8, CARX, q); z = lerp(98, 89.9, q); ry = lerp(Math.PI, Math.PI * 1.5, q); }
-    carAt(x, z, ry); owenStand(-3.5, 86.0, 0.25, t, 'shock'); owen.armL.rotation.z = -0.4; owen.armR.rotation.z = 0.4;
+    carAt(x, z, ry); owenStand(-3.0, 86.0, 0.25, t, 'shock'); owen.armL.rotation.z = -0.4; owen.armR.rotation.z = 0.4;
     cam([-1.9, 1.25, 78.0], [-2.1, 1.3, 78.6], [-1.6, 1.3, 100], [-2.8, 1.3, 96], u, 46); } },
   // 14a. "I tried so hard not to think": Owen eyes shut, fists
   { s: 35.06, e: 36.7, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'strain'); owen.headG.rotation.z = Math.sin(t * 26) * 0.05; owen.armL.rotation.z = -0.35; owen.armR.rotation.z = 0.35; carAt(CARX, 89.9, Math.PI * 1.5);
