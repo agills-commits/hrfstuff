@@ -61,9 +61,11 @@ function tie(c, col) { box(0.12, 0.5, 0.03, col, 0, 0.52, 0.22, c.hips); }
 tie(mGuy, '#d62839'); tie(boss, '#f2b705'); sales.forEach(c => tie(c, '#d62839'));
 // Sam's pumpkin goo hat, Dev's halo
 const goo = new THREE.Group(); sam.headG.add(goo);
-{ const gm = mat('#ff9a2e', { roughness: 0.35 }); const b = new THREE.Mesh(new THREE.SphereGeometry(0.36, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), gm); b.scale.y = 0.55; b.position.y = 0.3; goo.add(b);
-  for (const [x, z, l] of [[0.22, 0.2, 0.22], [-0.25, 0.12, 0.3], [0.05, 0.27, 0.16]]) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, l, 4, 8), gm); d.position.set(x, 0.3 - l / 2, z); goo.add(d); }
-  for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat('#fff1c9')); s.scale.set(1, 0.5, 0.6); s.position.set(-0.2 + i * 0.1, 0.42, (i % 2) * 0.1 - 0.05); goo.add(s); } }
+{ const gm = mat('#ff9a2e', { roughness: 0.35 }); gm.side = THREE.DoubleSide; /* closed goo dome sitting ON the hair cap, brim above the face; drips down the sides and back, none through the face */
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), gm); b.scale.set(1, 0.62, 0.95); b.position.y = 0.22; goo.add(b);
+  const lid = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20), gm); lid.rotation.x = Math.PI / 2; lid.scale.set(1, 0.95, 1); lid.position.y = 0.221; goo.add(lid);
+  for (const [x, z, l] of [[0.37, -0.05, 0.2], [-0.37, 0.06, 0.26], [0.12, -0.35, 0.18], [-0.15, -0.34, 0.1], [0.14, 0.37, 0.03]]) { const d = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, l, 4, 8), gm); d.position.set(x, 0.23 - l / 2, z); goo.add(d); }
+  for (let i = 0; i < 5; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), mat('#fff1c9')); s.scale.set(1, 0.5, 0.6); s.position.set(-0.2 + i * 0.1, 0.455 - Math.abs(-0.2 + i * 0.1) * 0.3, (i % 2) * 0.1 - 0.05); goo.add(s); } }
 const halo = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.04, 8, 30), new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xffc000, emissiveIntensity: 0.9 })); halo.rotation.x = Math.PI / 2; halo.position.y = 0.72; dev.headG.add(halo);
 
 // the magnified mayor: a copy clipped to the lens cone, so it only shows through the glass
@@ -307,7 +309,7 @@ const SHOTS = [
     place(aide, 6.95, 0.03, -4.72, Math.PI, 0.9); aide.setExpr('deadpan'); aide.armR.rotation.set(-1.0, 0, 0.12); aide.armL.rotation.z = -0.1;
     aide.hold(magnifier, 'R'); const lc = holdMagnifier(new V3(6.0, 1.52, -5.3), new V3(0, 0, 1));
     [[8.2, -2.6], [8.9, -3.9], [3.4, -6.8], [9.4, -5.2]].forEach(([x, z], i) => { const c = crowd[20 + i]; place(c, x, 0.03, z, faceTo(x, z, 6, -6), 0.85); c.setExpr(i % 2 ? 'smile' : 'happy'); });
-    fx.sound(10.95, 'SCREEE!', V([6.0, 1.7, -5.95]), { size: 0.7, color: '#c8f7ff', color2: '#1f6fb8', text: '#0b3c6b' });
+    fx.sound(10.95, 'SCREEE!', V([6.0, 2.05, -5.95]), { size: 0.7, color: '#c8f7ff', color2: '#1f6fb8', text: '#0b3c6b' });
     fx.sparkles(11.86, V([6.0, 1.52, -5.3]), { size: 0.6, color: '#ffffff', n: 16 }); fx.flash(11.86, V([6.0, 1.52, -5.3]), { size: 0.6 });
     if (lt < 1.9) { LENS = null; cam([3.4, 1.2, -1.6], [3.0, 1.45, -2.0], [6.0, 1.2, -5.6], [6.0, 1.35, -5.6], lt / 1.9, 40); }
     else { mayorImg.g.visible = true; const k = 0.78; place(mayorImg, lc.x, lc.y - 1.9 * k, lc.z - 0.32, 0, k); mayorImg.setExpr(Math.floor(t * 7) % 2 ? 'yell' : 'smile'); mayorImg.armR.rotation.set(-0.4, 0, 0.9 + Math.sin(t * 5) * 0.4);
