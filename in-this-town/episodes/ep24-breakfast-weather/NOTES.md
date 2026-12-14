@@ -26,3 +26,11 @@ END = 55.65. Status: shots.js + audio.py built, sfx.wav and music.wav generated 
 ## Fix round 1 (Opus review 5.5/10)
 1 cone counter-rotated by the arm angle, gripped mid-cone (scoops up). 2 MATH TEST paper counter-rotated, scaled 1.8, upright. 3 shots 13-15 use the oatmeal bowl (mayor deadpan in 14). 4 napkin bib moved to the collar (y 0.62, z 0.27). 5 RIP/clap, paper hide, confetti and Mia's switch moved to 45.12 (audio.py re-run). 6 dog stops at sx-0.8, head down 0.9, cone attached to the snout from 24.16, shrinks on the chomps, CHOMP size 1.0. 7 gray-sky shot: low camera [0.4,0.7,13.5], storm clouds far behind the house (y 12.5+), faces near 50%. 8 sun at (8,9,0) offset, Mia moved in, mayor 'strain', low rising steam. 9 sled cut starts 41.12, x 1.4 to -1.4. 10 fight kids 3/4, Mia face visible, balls 2x, chest puffs with recoil; lawn lerps white 38 to 39, snow density 4. 11 oatmeal bowl tilted to the camera. 12 loop tail holds the hook camera under the flash (offset dropped; last frame still equals frame 0). Nice-to-haves: Mia bun camera +0.4, syrup patter from 7.40 and quieter, two more window faces.
 New lesson: a prop held by a raised or flipped arm needs rotation counter to the arm angle (z for raised arms, x for forward arms) or it hangs upside down.
+
+## Fix round 2
+- Loop tail: holds the BEANS close-up (shot 38 at u=1, same camera as the hook) until the flash peak (55.15), then swaps to the hook scene under the white. No visible cut; last frame vs frame 0 mean diff 0.0.
+- MATH TEST paper raised in the counter-rotated hand frame (y -0.32) so the fist no longer covers "TE" at 44.56.
+- VANILLA carton origin moved to the hand (0, 0.06, 0.02); bottom sits inside the fist at 28.9 and 29.4.
+- Mayor's cone origin at the hand (0, 0, 0.05); attached from the start of the shot (45.35, 45.5).
+- Audio: rumble at 34.6 gain 0.22 -> 0.12; music ducked 6 dB over 53.29-53.9 with 80 ms ramps.
+- Lesson: when a tail must hide a camera/pose change, keep the previous shot running until the flash peak instead of switching on the first flash frame.

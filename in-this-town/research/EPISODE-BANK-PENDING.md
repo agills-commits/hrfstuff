@@ -20,3 +20,8 @@
 - File: episodes/ep21-scared-monster/ep21-scared-monster.mp4 (58.6 s, B2 voice)
 - Caption: What if the monster under your bed was scared of you?
 - Hashtags: #InThisWorld #MonsterUnderTheBed #Siblings #StoryTime
+
+## ep23 Happy Glow: Ready to post (Dec 14, review PASS 8/10 after 2 fix rounds)
+- File: episodes/ep23-happy-glow/ep23-happy-glow.mp4 (56.6 s, B2 voice)
+- Caption: What if everyone could see when you were happy?
+- Hashtags: #InThisWorld #Kindness #Grandma #StoryTime

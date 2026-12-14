@@ -91,7 +91,7 @@ T.place(chime(1760, 0.5), 28.85, 0.14); T.place(bells(0.4), 28.9, 0.12)
 T.place(thud(0.2, 100), 28.55, 0.3)                                # swap thunk
 # ---- the bite ----
 T.place(chomp(), 32.5, 0.3)
-T.place(rumble(1.2), 34.6, 0.22)                                  # gray sky rumble
+T.place(rumble(1.2), 34.6, 0.12)                                  # gray sky rumble
 T.place(chomp(), 36.45, 0.3)
 T.place(chime(1760, 0.8), 37.15, 0.18); T.place(bells(0.5, 2400), 37.2, 0.16)
 T.place(whoosh(0.5, 200, 3200), 37.5, 0.4); T.place(wind(1.4), 37.95, 0.22)   # [Whoosh.]: swell in the gap, duck under the voice
@@ -112,4 +112,8 @@ T.place(whoosh(0.7, 300, 3500), 54.85, 0.5); T.place(wind(0.8), 55.0, 0.25)   # 
 T.theme(0.0, 34.0, gain=0.9)
 T.theme(34.0, 37.9, gain=0.5, melody=False)
 T.theme(37.9, END, gain=1.0)
+# duck music ~6 dB under the narration at 53.29-53.9 (short ramps)
+_a, _b = int(53.29 * SR), int(53.9 * SR); _r = int(0.08 * SR)
+_g = np.ones(_b - _a) * 0.5; _g[:_r] = np.linspace(1, 0.5, _r); _g[-_r:] = np.linspace(0.5, 1, _r)
+T.music[_a:_b] *= _g
 T.write(D)

@@ -272,7 +272,7 @@ const SHOTS = [
   { s: 27.6, e: 29.53, f(lt, u, t) { env([kx(0), 0, kz(0)], { tod: 'morning' }); show(lawn, house); tableAt(kx(-1.2), 0, kz(2.4), PI); place(mia, kx(-1.2), 0, kz(2.4), PI, KID);
       const lift = easeOutBack(LT(t, 27.9, 28.3)); const down = sm(28.4, 28.7, t); const up2 = easeOutBack(LT(t, 28.6, 28.95));
       mia.setExpr(t < 28.5 ? 'smug' : 'grin'); mia.hold(bowlHeld, 'R'); bowlHeld.visible = t < 28.72; bowlHeld.position.set(0, -0.1, 0.05); bowlHeld.rotation.set(0, 0, 0); mia.armR.rotation.set(lerp(-1.35, -1.8, lift) + 1.0 * down, 0, 0.2); bowlHeld.rotation.x = -mia.armR.rotation.x + 0.6;
-      cartonH.visible = t > 28.5; mia.hold(cartonH, 'L'); cartonH.position.set(0, -0.26, 0.05); cartonH.scale.setScalar(0.8); mia.armL.rotation.set(lerp(-1.2, -2.0, up2), 0, -0.15); cartonH.rotation.set(-mia.armL.rotation.x, 0, 0);
+      cartonH.visible = t > 28.5; mia.hold(cartonH, 'L'); cartonH.position.set(0, 0.06, 0.02); cartonH.scale.setScalar(0.8); mia.armL.rotation.set(lerp(-1.2, -2.0, up2), 0, -0.15); cartonH.rotation.set(-mia.armL.rotation.x, 0, 0);
       cf([kx(-1.2), 1.8, kz(-2.8)], [kx(-1.2), 1.75, kz(-2.4)], [kx(-1.2), 1.55, kz(2.4)], [kx(-1.2), 1.55, kz(2.4)], u, 42, 0.4); FOCUS = V([kx(-1.2), 1.45, kz(2.4)]); fx.sparkles(28.82, V([kx(-0.7), 2.1, kz(2.4)]), { size: 0.4, color: '#fff4c0' }); } },
   // 21. "Half the town was watching, through the window." faces peek in (watching 30.24)
   { s: 29.53, e: 31.2, f(lt, u, t) { env([kx(-1.8), 0, kz(2)], { tod: 'morning' }); show(lawn, house); const xs = [-2.6, -1.8, -1.0, -2.2, -1.4, -2.9, -0.7]; const cs = [ben, zoe, crowd[0], crowd[1], crowd[2], crowd[4], crowd[5]];
@@ -318,11 +318,11 @@ const SHOTS = [
       mia.g.scale.setScalar(KID); C([0.0, 2.2, 61.6], [0.0, 2.2, 61.0], [0.0, 2.0, 53.0], [0.0, 2.0, 53.0], u, 46); FOCUS = V([0, 3.0, 52]); fx.weather('snow', { density: 1.0, wind: [1.5, 0.2] }); } },
   // 32. "and no test." the MATH TEST paper bursts into confetti (test 44.56)
   { s: 44.5, e: 45.33, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); place(mia, 0.0, SNY, 50.0, 0.0, KID); mia.setExpr(t < 45.12 ? 'smug' : 'happy'); const up = easeOutBack(LT(t, 44.35, 44.7)); mia.armR.rotation.set(0, 0, lerp(0.3, 2.6, up)); mia.armL.rotation.set(0, 0, lerp(-0.3, -2.6, up)); mia.g.position.y += 0.2 * sinc(t, 45.12, 45.33);
-      mia.hold(mathPaper, 'R'); mathPaper.visible = t < 45.12; mathPaper.scale.setScalar(1.8); mathPaper.position.set(0.0, 0.1, 0.08); mathPaper.rotation.set(0, 0, -mia.armR.rotation.z);
+      mia.hold(mathPaper, 'R'); mathPaper.visible = t < 45.12; mathPaper.scale.setScalar(1.8); mathPaper.position.set(0.0, -0.26, 0.08); mathPaper.rotation.set(0, 0, -mia.armR.rotation.z);
       cf([0.2, 2.0, 56.4], [0.1, 2.0, 55.6], [0.0, 1.84, 50.0], [0.0, 1.84, 50.0], u, 44, 0.42); fx.weather('confetti', { density: 1.0, colors: ['#ffffff', '#e8eeff', '#fff4c0'], from: 45.12, to: 46.2 }); fx.sparkles(45.12, V([0.45, 2.6, 50.0]), { size: 0.6, color: '#ffffff' }); fx.pop(45.12, 'RIP!', V([-1.0, 2.8, 50.0]), { size: 0.7 }); fx.weather('snow', { density: 0.8 }); } },
   // 33. "The mayor loved it so much," (loved 45.62)
   { s: 45.33, e: 47.4, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); snowmanAt(0, -3.2, 46.0, 1.1, 0.4); snowmanAt(1, 3.4, 43.0, 1.0, -0.4); place(mayor, 0.3, SNY, 50.0, 0.0, 1); mayor.setExpr('happy'); mayorCap.visible = true; mayorScarf.visible = true; armsUp(mayor, t, 1.0); mayor.armL.rotation.z = -2.5 + Math.sin(t * 8) * 0.25; mayor.g.position.y += Math.abs(Math.sin(t * 5)) * 0.14; mayor.headG.rotation.z = Math.sin(t * 5) * 0.08;
-      mayor.hold(coneH, 'R'); coneH.visible = true; coneH.position.set(0, -0.25, 0.05); coneH.rotation.set(0, 0, -mayor.armR.rotation.z); coneH.scale.setScalar(1.4);
+      mayor.hold(coneH, 'R'); coneH.visible = true; coneH.position.set(0, 0, 0.05); coneH.rotation.set(0, 0, -mayor.armR.rotation.z); coneH.scale.setScalar(1.4);
       cf([0.8, 2.9, 57.0], [0.6, 2.9, 56.0], [0.3, 2.2, 50.0], [0.3, 2.2, 50.0], u, 46, 0.4); fx.weather('snow', { density: 1.3, wind: [1.5, 0.2] }); fx.sparkles(45.9, V([0.3, 3.4, 50.0]), { size: 0.9, color: '#ffffff' }); } },
   // 34. "he had ice cream every morning." more cartons pile up (every 47.48, morning 47.86)
   { s: 47.4, e: 48.55, f(lt, u, t) { env([0, 0, 50], { snow: true }); show(snowGround, drifts); tableAt(MX, SNY, MZ, 0, bowls.ice); sitAt(mayor, MX, SNY, MZ, 0); mayor.setExpr('eat'); spoonUp(mayor, t * 8, true, '#fff8e6'); mayorCap.visible = true; mayorScarf.visible = true;
@@ -343,6 +343,6 @@ const SHOTS = [
       place(mia, -0.45, SNY, 50.7, 0.35, KID); mia.setExpr('nervous'); crossArms(mia); miaScarf.visible = true; miaCap.visible = true; snowmanAt(0, -3.2, 46.5, 1.1, 0.4);
       const p0 = [1.6, 3.2, 56.4]; const p1 = HOOKP(0); cf(p0, p1, [0.1, 2.1, 50.0], [0.1, 2.1, 50.0], u, 44, 0.38); fx.weather('snow', { density: 1.2, wind: [3 + 4 * h, 0.5] }); fx.sparkles(54.26, V([MX + 1.0, SNY + 2.9, MZ]), { size: 0.5, color: '#ffe0a0' }); } },
   // 39. loop tail: flash up, then land exactly on the hook
-  { s: 54.9, e: END, f(lt, u, t) { const hk = t - END; hookScene(0); const p = HOOKP(0), k = 0; cf([p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [0.1, 2.1, 50], [0.1, 2.1, 50], 0, 44, 0.38);
+  { s: 54.9, e: END, f(lt, u, t) { const hk = t - END; if (t < 55.15) { SHOTS[37].f(1, 1, 54.899); } else hookScene(0); const p = HOOKP(0), k = 0; cf([p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [p[0] + 0.5 * k, p[1] + 1.0 * k, p[2] + 0.8 * k], [0.1, 2.1, 50], [0.1, 2.1, 50], 0, 44, 0.38);
       FLASH = lt < 0.25 ? lt / 0.25 : lt < 0.5 ? 1 - (lt - 0.25) / 0.25 : 0; fx.weather('snow', { density: 1.4, wind: [7, 0.5], to: END - 0.3 }); } },
 ];
