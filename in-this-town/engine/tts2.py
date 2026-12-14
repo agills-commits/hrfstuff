@@ -55,11 +55,16 @@ def emphasise(ph, idx):
 
 
 def trim(x, pad=0.03, tail=0.06):
+    """Cut edge silence. The start uses a low threshold so soft first sounds (s, f, h) are kept: a 0.012 threshold
+    clipped the S of "stinky" (ep20 review, Dec 14 2026). Returns (audio, extra) where extra is how much earlier
+    this start is than the old cut, so the caller can take it out of the pause before and keep timings unchanged."""
     e = np.convolve(np.abs(x), np.ones(240) / 240, 'same')
-    on = np.where(e > 0.012)[0]
-    if not len(on): return x
+    loud = np.where(e > 0.012)[0]
+    if not len(loud): return x, 0
+    soft = np.where(e > 0.0025)[0]
     p = int(SR * pad)
-    return x[max(0, on[0] - p):on[-1] + int(SR * tail)]
+    start, old = max(0, soft[0] - p), max(0, loud[0] - p)
+    return x[start:loud[-1] + int(SR * tail)], (old - start)
 
 
 _ASR = []
@@ -130,7 +135,7 @@ def speak_line(k, line, st):
     for i in range(len(chunks) - 1):
         c, m = chunks[i]
         if c != 'BEAT' and chunks[i + 1][0] == 'BEAT' and not re.search(r'[.!?…,"”]$', c): chunks[i] = (c + ',', m)
-    out, text = [], []
+    out, text, lead0 = [], [], [0]
     sp, bp, ep, _ = st['pause']
     for c, mood in chunks:
         if c == 'BEAT':
@@ -149,7 +154,11 @@ def speak_line(k, line, st):
         if re.match(r'^[sS]o\b', plain): ph = re.sub(r'^\S+', 'sˈoʊ', ph)   # Kokoro hears a line-opening "So" as "Though"
         a, _ = k.create(ph, voice=voice_of(k), speed=speed, is_phonemes=True)
         a = pitch_shift(a, pit) * gain
-        if st.get('tight'): a = trim(a)
+        if st.get('tight'):
+            a, extra = trim(a)
+            if out and not out[-1].any():                    # take the recovered lead out of the pause before
+                out[-1] = out[-1][:max(0, len(out[-1]) - extra)]
+            elif not out: lead0[0] = extra
         if st['emph'] == 'audio' and '*' in c:
             a, n = lean(a, ' '.join(re.findall(r'\*([^*]+)\*', c)).split())
             if not n: print('  (could not find the stressed word in:', plain, ')')
@@ -159,6 +168,7 @@ def speak_line(k, line, st):
         else: gap = sp
         out.append(np.zeros(int(SR * gap), np.float32))
     if out and not out[-1].any(): out.pop()
+    speak_line.lead0 = lead0[0]
     return (np.concatenate(out) if out else np.zeros(1, np.float32)), re.sub(r'\s+', ' ', ' '.join(text))
 
 
@@ -183,6 +193,9 @@ def main():
     for raw in open(f'{ep}/script.txt'):
         if not re.sub(r'\[[^\]]*\]', '', raw).strip(): continue
         a, txt = speak_line(k, raw.strip(), st)
+        L = getattr(speak_line, 'lead0', 0)
+        if L and out and not out[-1].any():                  # first phrase of the line: shorten the line gap
+            cut = min(L, len(out[-1])); out[-1] = out[-1][:len(out[-1]) - cut]; t -= cut / SR
         rows.append((t, len(a) / SR, txt)); out += [a, np.zeros(int(SR * st['pause'][3]), np.float32)]; t += len(a) / SR + st['pause'][3]
     kid = eq(np.concatenate(out)); kid = np.clip(kid * min(1.0, 0.95 / max(1e-6, np.abs(kid).max())), -1, 1)
     sf.write(f'{ep}/voiceover_kid.wav', kid, SR); sf.write(f'{ep}/voiceover_adult.wav', kid, SR)

@@ -76,7 +76,7 @@ const dumbbell = new THREE.Group(); scene.add(dumbbell);
 const clock = new THREE.Group(); scene.add(clock); const clkH = new THREE.Group(), clkM = new THREE.Group();
 { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 28), mat('#ffffff')); f.rotation.x = Math.PI / 2; clock.add(f); const rm = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 8, 28), mat('#d62839')); clock.add(rm);
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; box(0.04, i % 3 ? 0.06 : 0.1, 0.02, '#222', Math.sin(a) * 0.4, Math.cos(a) * 0.4, 0.04, clock).rotation.z = -a; }
-  clock.add(clkH); clock.add(clkM); box(0.035, 0.26, 0.02, '#222', 0, 0.13, 0.05, clkH); box(0.025, 0.38, 0.02, '#222', 0, 0.19, 0.07, clkM); }
+  box(0.12, 2.05, 0.1, '#5b3a1e', 0, -1.05, -0.08, clock); box(0.6, 0.06, 0.6, '#5b3a1e', 0, -2.08, -0.08, clock); clock.add(clkH); clock.add(clkM); box(0.035, 0.26, 0.02, '#222', 0, 0.13, 0.05, clkH); box(0.025, 0.38, 0.02, '#222', 0, 0.19, 0.07, clkM); }
 
 // ============ the bedroom: two beds, hamper, window ============
 { const B = bedroom, sh = { sharp: true };
@@ -153,9 +153,9 @@ const JK = 1.12, SAM = 0.86;
 // ============ helpers ============
 function frameReset(t) { HANDHELD = Math.min(1, t / 0.5, (END - t) / 0.5); if (HANDHELD < 0) HANDHELD = 0; DOF = 1;
   for (const s of SOCKS.concat(specialSocks)) sockReset(s); heldSock.visible = false; sockReset(heldSock);
-  foam.visible = false; line.visible = false; lamp.visible = false; lamp.rotation.set(0, 0, 0); washer.visible = false; wLid.rotation.x = 0; washer.rotation.set(0, 0, 0); washer.position.set(KX + 4, 0, -7.3); cat.visible = false;
+  foam.visible = false; line.visible = false; lamp.visible = false; lamp.rotation.set(0, 0, 0); washer.visible = false; wLid.rotation.x = 0; washer.rotation.set(0, 0, 0); washer.position.set(KX + 4, 0, -7.3); washer.scale.setScalar(0.75); cat.visible = false;
   bowl.visible = false; basket.visible = false; gymBag.visible = false; dumbbell.visible = false; clock.visible = false; for (const tr of treats) tr.visible = true;
-  jakeSock(false); FLASH = 0; houseLight.intensity = 0; bedLight.intensity = 0; }
+  jakeSock(false); FLASH = 0; houseLight.intensity = 0; bedLight.intensity = 0; bedLight.color.set(0xffe2b0); }
 let FLASH = 0;
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
 function afterShot() { /* nothing in the sky: interior only */ }
@@ -168,13 +168,13 @@ const tw = (a, b, x) => clamp((x - a) / (b - a));
 function wobble(c, t, a = 0.04) { c.headG.rotation.z = Math.sin(t * 2.3) * a; c.armL.rotation.z = -0.1 + Math.sin(t * 1.7) * 0.03; c.armR.rotation.z = 0.1 - Math.sin(t * 1.9) * 0.03; }
 
 /* the washer's sock hops (lid opening point in room-local coordinates) */
-const LID_L = [4, 0.88, -7.22];
+const LID_L = [4, 0.68, -7.24];
 
 /* queue: sock i stands at z = -5.6 + 0.62 i facing the washer (rotation PI) */
 const QZ = i => -5.55 + 0.62 * i, QX = 4;
 
 // ===== squish / sound schedule (audio.py reads this block so picture and sound always match) =====
-const SFX = /*SFX*/{ "squish": 20.12, "crash": 24.55, "meow": 27.0, "boom": 41.24, "rumble": 38.45, "hops": [34.95, 35.3, 35.65, 36.0, 36.35, 36.9, 37.45] }/*SFX*/;
+const SFX = /*SFX*/{ "squish": 20.12, "crash": 24.55, "meow": 27.35, "boom": 41.24, "rumble": 38.45, "hops": [34.95, 35.3, 35.65, 36.0, 36.35, 36.9, 37.45] }/*SFX*/;
 
 // ================= the hook (also the loop tail): a sock marching straight at you =================
 const HOOK_CAM = [[1.0, 0.5, 4.3], [0.6, 0.3, 3.9]];
@@ -186,7 +186,7 @@ function hookScene(hk, off) {
 }
 
 // ================= SHOTS =================
-const PUNCH = [6.2, 24.6, 41.3];
+const PUNCH = [24.6, 41.3];
 const SHOTS = [
   // 1. HOOK: stinky sock marching right at the camera on its tiny legs
   { s: 0, e: 1.5, f(lt, u, t) { camW(HOOK_CAM[0], HOOK_CAM[1], [0.5, 0.15, 1.2], [0.5, 0.15, 1.5], u, 48); hookScene(t, 0); } },
@@ -205,9 +205,9 @@ const SHOTS = [
     smell(4.8, plainSock, { size: 0.7 }); } },
   // 5. "Dad's gym socks take an hour": clock spins, legs spring out
   { s: 5.9, e: 7.45, f(lt, u, t) { room('house', [-1, 3]); lightHouse(1.1, 0, 3.6, 3); gymBag.visible = true; dumbbell.visible = true; clock.visible = true;
-    ppos(gymBag, 2.4, 0.02, 3.4, -0.5); ppos(dumbbell, 0.1, 0.02, 3.2, 0.5); ppos(clock, 0.9, 2.2, 7.9, Math.PI);
+    ppos(gymBag, 2.4, 0.02, 3.4, -0.5); ppos(dumbbell, 0.1, 0.02, 3.2, 0.5); ppos(clock, 1.15, 2.1, 1.6, 0);
     clkM.rotation.z = -(t - 5.9) * 22; clkH.rotation.z = -(t - 5.9) * 1.8;
-    camW([1.9, 0.9, 6.2], [1.6, 0.95, 5.9], [1.15, 0.5, 3.0], [1.15, 0.6, 3.0], u, 50);
+    camW([1.9, 0.9, 6.9], [1.6, 0.95, 6.6], [1.15, 0.7, 3.0], [1.15, 0.8, 3.0], u, 50);
     const g = easeOutBack(tw(6.15, 6.5, t), 2.4); sockAt(gymL, 0.6, 0.02, 3.0, 0.3, S0 * 1.25); sockAt(gymR, 1.7, 0.02, 3.2, -0.3, S0 * 1.25);
     legGrow(gymL, g); legGrow(gymR, g); if (t > 6.5) { gymL.userData.legA.rotation.x = Math.sin(t * 14) * 0.5; gymL.userData.legB.rotation.x = -Math.sin(t * 14) * 0.5; gymR.userData.legA.rotation.x = -Math.sin(t * 14) * 0.5; gymR.userData.legB.rotation.x = Math.sin(t * 14) * 0.5; }
     gymL.position.y += Math.max(0, Math.sin(clamp((t - 6.15) / 0.4) * Math.PI)) * 0.35; gymR.position.y += Math.max(0, Math.sin(clamp((t - 6.2) / 0.4) * Math.PI)) * 0.35;
@@ -218,16 +218,16 @@ const SHOTS = [
     const d = (t - 7.45) * 0.28; sockAt(oldSock, 1.2 - d, 0.02, 3.4, -0.65, S0 * 1.2, (t - 7.45) * 3.0, 0.45); oldSock.userData.body.rotation.z = 0.08 + Math.sin((t - 7.45) * 3.0) * 0.04;
     sockAt(oldSock2, 2.5 - d, 0.02, 3.5, -0.7, S0 * 1.1, (t - 7.45) * 2.6 + 1, 0.4); smell(8.5, oldSock, { size: 0.8, color: '#c9b36a' }); } },
   // 7. bedroom: "I'm Sam, and my big brother Jake has never washed a sock."
-  { s: 10.36, e: 12.34, f(lt, u, t) { room('bed'); lightBed(1.1); camW([1.4, 1.7, 3.6], [1.0, 1.7, 3.2], [-0.6, 1.6, -0.6], [-0.9, 1.6, -0.6], u, 44);
-    place(sam, -0.2, 0.02, 0.4, -0.35, SAM); sam.setExpr('happy'); sam.armR.rotation.z = lt > 0.15 && lt < 1.0 ? 2.5 + Math.sin(t * 12) * 0.3 : 0.15; sam.headG.rotation.z = Math.sin(t * 2) * 0.05;
+  { s: 10.36, e: 12.34, f(lt, u, t) { room('bed'); lightBed(1.1); camW([1.6, 1.7, 4.1], [1.2, 1.7, 3.7], [-1.5, 1.6, -1.0], [-1.5, 1.6, -1.0], u, 52);
+    place(sam, 0.1, 0.02, 0.4, -0.35, SAM); sam.setExpr('happy'); sam.armR.rotation.z = lt > 0.15 && lt < 1.0 ? 2.5 + Math.sin(t * 12) * 0.3 : 0.15; sam.headG.rotation.z = Math.sin(t * 2) * 0.05;
     place(jake, -3.2, 0.57, -1.9, Math.PI / 2 + 0.2, JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr(lt > 1.4 ? 'smug' : 'deadpan'); crossArms(jake); } },
   // 8. close on Jake: never washed
-  { s: 12.34, e: 13.69, f(lt, u, t) { room('bed'); lightBed(1.1); camW([-0.4, 1.7, 0.2], [-0.9, 1.65, -0.2], [-3.2, 1.55, -1.9], [-3.3, 1.55, -1.9], u, 38);
+  { s: 12.34, e: 13.69, f(lt, u, t) { room('bed'); lightBed(1.1); camW([-0.4, 1.9, 0.2], [-0.9, 1.9, -0.2], [-3.45, 2.0, -1.85], [-3.45, 2.0, -1.85], u, 40);
     place(jake, -3.4, 0.57, -1.9, Math.PI / 2 + 0.5, JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr('smug'); crossArms(jake); jake.headG.rotation.z = Math.sin(t * 2.2) * 0.05 + 0.04; jake.headG.rotation.y = -0.2 * ease(lt);
     smell(12.8, jake, { size: 1.0, dur: 1.5 }); } },
   // 9. "Not once, in his whole life": the clean empty hamper, then up to Jake
-  { s: 13.69, e: 15.58, f(lt, u, t) { room('bed'); lightBed(1.1); const k = ease(tw(0.9, 1.7, lt)); camW([-2.4, 1.2, 3.0], [-0.8, 1.6, 0.8], [-6.2, 0.8, 2.8], [-3.4, 1.6, -1.9], k, 50);
-    place(jake, -3.4, 0.57, -1.9, Math.PI / 2 + 0.9, JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr('smug'); crossArms(jake); jake.headG.rotation.y = Math.sin(t * 2) * 0.1; } },
+  { s: 13.69, e: 15.58, f(lt, u, t) { room('bed'); lightBed(1.1); const k = ease(tw(1.27, 1.67, lt)); camW([-4.6, 2.0, 4.0], [-1.0, 1.9, 0.8], [-6.2, 0.4, 2.8], [-3.45, 2.0, -1.9], k, 50);
+    place(jake, -3.4, 0.57, -1.9, Math.PI / 2 + lerp(0.9, 0.3, k), JK); sit(jake); jake.hips.position.y = 0.45; jake.setExpr('smug'); crossArms(jake); jake.headG.rotation.y = Math.sin(t * 2) * 0.1; } },
   // 10. "Under his bed, I counted forty socks": the pile under the bed, Sam counting
   { s: 15.58, e: 17.92, f(lt, u, t) { room('bed'); lightBed(1.2); camW([1.2, 1.0, 1.6], [0.8, 1.05, 1.3], [-3.0, -0.1, -2.3], [-3.0, -0.05, -2.3], u, 56);
     const pop = easeOutBack(tw(16.8, 17.2, t), 2.4);
@@ -235,7 +235,7 @@ const SHOTS = [
     smell(16.2, SOCKS[3], { size: 0.8 }); smell(16.6, SOCKS[20], { size: 0.8 });
     place(sam, -1.7, 0.02, -2.6, -Math.PI / 2 + 0.2, SAM); sit(sam); sam.hips.position.y = 0.2; sam.setExpr(lt > 1.0 ? 'shock' : 'nervous'); sam.armR.rotation.set(-1.0, 0, 0); sam.headG.rotation.x = 0.3; } },
   // 11. "Last night, I heard something in the hallway" part 1: Sam sits up in the dark
-  { s: 17.92, e: 19.3, f(lt, u, t) { room('bed'); lightBed(0.5); dim(0.6); camW([1.6, 1.6, -0.6], [1.9, 1.6, -0.9], [4.2, 1.35, -2.9], [4.3, 1.4, -2.9], u, 42);
+  { s: 17.92, e: 19.3, f(lt, u, t) { room('bed'); lightBed(0.9); bedLight.color.set(0x6f8cff); dim(0.85); camW([1.6, 1.6, -0.6], [1.9, 1.6, -0.9], [4.2, 1.35, -2.9], [4.3, 1.4, -2.9], u, 42);
     place(sam, 4.2, 0.62, -2.9, -Math.PI / 2 + 0.25, SAM); sam.hips.position.y = 0.55; sit(sam); sam.legL.rotation.x = -1.5; sam.legR.rotation.x = -1.5; sam.setExpr(lt > 0.8 ? 'nervous' : 'sleep'); sam.headG.rotation.y = lerp(0, 0.6, ease(tw(0.7, 1.1, lt))); sam.headG.rotation.x = 0.1; sam.armL.rotation.set(-0.5, 0, -0.2); sam.armR.rotation.set(-0.5, 0, 0.2); } },
   // 12. the dark landing: a sock appears in Jake's doorway, [squish]
   { s: 19.3, e: 20.34, f(lt, u, t) { room('house', [-8, -4]); lightHouse(0.7, -8, 4.0, -5); dim(0.55); camW([-4.8, 3.4, -2.2], [-5.4, 3.3, -3.0], [-8.2, 2.9, -7.0], [-8.4, 2.8, -7.4], u, 46);
@@ -268,7 +268,7 @@ const SHOTS = [
   { s: 30.2, e: 31.23, f(lt, u, t) { room('house', [4, 0]); lightHouse(1.2, 4, 3.6, 0); washer.visible = true; camW([6.6, 1.7, 7.2], [6.0, 1.6, 6.4], [4.0, 0.0, -1.0], [4.0, 0.0, -3.5], u, 50); queue(t, 1);
     fx.weather('confetti', { density: 0.5 }); } },
   // 19. "But the washer was tiny": a close-up that makes the washer look small next to the socks
-  { s: 31.23, e: 32.62, f(lt, u, t) { room('house', [4, -6]); lightHouse(1.1, 4, 3.6, -4); washer.visible = true; camW([6.2, 1.1, -3.7], [5.6, 1.2, -4.4], [4.0, 0.2, -6.8], [4.1, 0.25, -6.9], u, 48); queue(t, 0, true); } },
+  { s: 31.23, e: 32.62, f(lt, u, t) { room('house', [4, -6]); lightHouse(1.1, 4, 3.6, -4); washer.visible = true; camW([5.4, 0.6, -2.4], [5.2, 0.6, -2.8], [4.0, 0.4, -6.6], [4.0, 0.4, -6.6], u, 48); queue(t, 0, true); } },
   // 20. "...the line went all the way to the door": pan along the whole line to the front door
   { s: 32.62, e: 34.65, f(lt, u, t) { room('house', [4, 0]); lightHouse(1.1, 4, 3.6, 0); washer.visible = true; const k = ease(tw(0, 1.9, lt)); camW([6.4, 1.6, -5.0], [6.6, 2.6, 2.6], [4.0, 0.0, -3.0], [4.0, 0.6, 7.2], k, lerp(50, 52, k)); queue(t, 0, true); } },
   // 21. "They squeezed in, one by one": socks hop into the lid
@@ -301,7 +301,7 @@ const SHOTS = [
     camW([-5.6, 1.5, 3.6], [-6.0, 1.6, 3.0], [-8.5, 2.2, -3.2], [-8.6, 1.5, -1.6], u, 52);
     place(jake, SX, stairY(z), z, 0, JK); jakeSock(true); walk(jake, d * 14, 0.4); jake.setExpr('deadpan'); jake.headG.rotation.x = 0.1; jake.armL.rotation.z = -0.1; jake.armR.rotation.z = 0.1; } },
   // 28. "...Just one." close on the foot with the one sock
-  { s: 47.3, e: 48.97, f(lt, u, t) { room('house', [-7, 0]); lightHouse(1.2, -5, 3.6, 0); washer.visible = true; foamK(1); camW([-7.0, 0.4, 1.6], [-7.6, 0.45, 1.3], [-8.7, -0.1, -0.2], [-8.7, -0.1, -0.2], u, 42);
+  { s: 47.3, e: 48.97, f(lt, u, t) { room('house', [-7, 0]); lightHouse(1.2, -5, 3.6, 0); washer.visible = true; foamK(1); camW([-7.0, 0.4, 1.6], [-7.6, 0.45, 1.3], [-8.85, -0.1, -0.2], [-8.85, -0.1, -0.2], u, 42);
     place(jake, SX, 0.02, -0.2, 0.2, JK); jakeSock(true); jake.setExpr('nervous'); jake.legL.rotation.x = 0.0; jake.legR.rotation.x = 0.0; jake.legR.rotation.z = 0.0; jake.headG.rotation.x = 0.25; jake.armL.rotation.z = -0.1; jake.armR.rotation.z = 0.1;
     jake.hips.rotation.z = Math.sin(t * 3) * 0.02; fx.sparkles(47.55, W3([SX - 0.19 * JK, 0.45, -0.2]), { size: 0.5, color: '#ffffff', n: 8, life: 0.7 }); } },
   // 29. "Now Jake does laundry every Saturday": Jake carries the basket, then pegs a clean sock on the line
@@ -309,10 +309,10 @@ const SHOTS = [
     camW([3.4, 1.35, 6.6], [3.1, 1.4, 6.2], [2.2, 1.2, -0.5], [2.2, 1.25, 0.5], u, 50);
     const z = lerp(-1.6, 1.4, ease(tw(0, 1.3, lt))); place(jake, 2.2, 0.02, z, 0, JK); walk(jake, (t - 48.97) * 7, 0.35); jake.setExpr('happy');
     basket.visible = true; jake.hold(basket, 'R'); basket.position.set(0, -0.05, 0.12); basket.rotation.set(0, 0, 0); jake.armR.rotation.set(-1.2, 0, -0.1); jake.armL.rotation.set(-0.5, 0, 0.1); } },
-  { s: 50.3, e: 51.26, f(lt, u, t) { room('house', [0, 4]); lightHouse(1.3, 0, 3.6, 3); line.visible = true; ppos(line, 0.5, 0, 4.7, Math.PI / 2);
+  { s: 50.3, e: 51.26, f(lt, u, t) { room('house', [0, 4]); lightHouse(1.3, 0, 3.6, 3); line.visible = true; ppos(line, 0.5, 0, 6.6, Math.PI / 2);
     camW([1.8, 1.4, 1.2], [1.4, 1.45, 1.4], [0.5, 1.5, 5.2], [0.5, 1.5, 5.2], u, 46);
     place(jake, 0.5, 0.02, 5.3, Math.PI, JK); jake.setExpr('happy'); jake.armR.rotation.set(-2.7, 0, 0.1); jake.armL.rotation.set(-0.3, 0, -0.2); jake.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.1, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); jake.headG.rotation.z = Math.sin(t * 5) * 0.06;
-    fx.sparkles(50.6, W3([0.5, 2.2, 4.8]), { size: 0.8, color: '#ffffff', n: 12, life: 0.9 }); } },
+    fx.sparkles(50.6, heldSock, { size: 0.6, color: '#ffffff', n: 12, life: 0.9 }); } },
   // 30. "And me?" Sam to camera
   { s: 51.26, e: 52.4, f(lt, u, t) { room('bed'); lightBed(1.2); camW([4.4, 1.55, 2.2], [4.1, 1.58, 1.9], [4.0, 1.5, -0.4], [4.0, 1.5, -0.4], u, 36);
     place(sam, 4.0, 0.02, -0.4, 0.0, SAM); sam.setExpr('smug'); sam.headG.rotation.z = lerp(0, 0.18, ease(tw(0, 0.5, lt))); sam.armL.rotation.z = -0.1; sam.armR.rotation.z = 0.1; } },
@@ -321,17 +321,17 @@ const SHOTS = [
     sockLie(tinySock, 4.4, -2.6, 0.7, 0, S0 * 0.62); smell(52.9, tinySock, { size: 0.6 });
     place(sam, 3.0, 0.02, -1.0, Math.PI / 2 + 0.2, SAM); sit(sam); sam.hips.position.y = 0.2; sam.setExpr('nervous'); sam.armR.rotation.set(-1.2, 0, -0.2); sam.headG.rotation.x = 0.4; } },
   // 32. "I checked, and it's mine." Sam holds it up
-  { s: 54.65, e: 56.0, f(lt, u, t) { room('bed'); lightBed(1.2); camW([5.0, 1.4, 2.7], [4.9, 1.4, 2.5], [4.4, 1.2, 0.9], [4.4, 1.2, 0.9], u, 40);
-    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr(lt > 0.7 ? 'nervous' : 'happy'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.2, 0.06); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); legGrow(heldSock, 0); sam.headG.rotation.x = 0.2; } },
+  { s: 54.65, e: 56.0, f(lt, u, t) { room('bed'); lightBed(1.2); camW([5.2, 1.5, 3.1], [5.0, 1.5, 2.7], [4.25, 1.55, 0.6], [4.25, 1.55, 0.6], u, 40);
+    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr(lt > 0.7 ? 'nervous' : 'happy'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.29, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); legGrow(heldSock, 0); sam.headG.rotation.x = 0.2; } },
   // 33. "...it's starting to wiggle": close on the sock sprouting legs
-  { s: 56.0, e: 57.5, f(lt, u, t) { room('bed'); lightBed(1.2); camW([4.9, 1.35, 2.5], [4.75, 1.3, 2.0], [4.46, 1.2, 0.92], [4.46, 1.2, 0.92], u, 34);
-    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.2, 0.06); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5);
+  { s: 56.0, e: 57.5, f(lt, u, t) { room('bed'); lightBed(1.2); camW([5.2, 1.5, 3.1], [5.0, 1.5, 2.7], [4.25, 1.55, 0.6], [4.25, 1.55, 0.6], u, 40);
+    place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.29, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5);
     const g = easeOutBack(tw(56.6, 57.0, t), 2.0); legGrow(heldSock, g); heldSock.userData.legA.rotation.x = Math.sin(t * 22) * 0.7 * tw(56.9, 57.1, t); heldSock.userData.legB.rotation.x = -Math.sin(t * 22) * 0.7 * tw(56.9, 57.1, t); heldSock.rotation.z = Math.sin(t * 20) * 0.12 * tw(57.0, 57.2, t);
     sam.headG.rotation.x = 0.15; smell(56.8, heldSock, { size: 0.55, dur: 1.0 }); } },
   // 34. loop tail: the room whites out, then lands on the hook (a sock marching at the lens)
   { s: 57.5, e: END, f(lt, u, t) { const hk = t - END;
-    if (lt < 0.3) { room('bed'); lightBed(1.2); camW([4.75, 1.3, 2.0], [4.6, 1.5, 1.7], [4.46, 1.2, 0.92], [4.46, 1.5, 0.92], ease(lt / 0.3), 34); place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.2, 0.06); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); legGrow(heldSock, 1); heldSock.userData.legA.rotation.x = Math.sin(t * 22) * 0.7; heldSock.userData.legB.rotation.x = -Math.sin(t * 22) * 0.7; FLASH = ease(lt / 0.3); }
-    else { hookScene(hk, END); const r = ease(tw(0.3, END - 57.5, lt)); camW([HOOK_CAM[0][0], HOOK_CAM[0][1] + 0.9 * (1 - r), HOOK_CAM[0][2] + 1.2 * (1 - r)], HOOK_CAM[0], [0.45, 0.25 + 0.5 * (1 - r), 1.0], [0.45, 0.25, 1.0], 0, 48); FLASH = 1 - ease(tw(0.3, 0.62, lt)); } } },
+    if (lt < 0.3) { room('bed'); lightBed(1.2); camW([5.0, 1.5, 2.7], [4.8, 1.6, 2.4], [4.25, 1.55, 0.6], [4.25, 1.8, 0.6], ease(lt / 0.3), 40); place(sam, 4.0, 0.02, 0.3, 0.0, SAM); sam.setExpr('shock'); sam.armR.rotation.set(-1.3, 0, 0.2); sam.hold(heldSock, 'R'); heldSock.visible = true; heldSock.position.set(0, 0.29, 0.0); heldSock.rotation.set(0, 0, 0); heldSock.scale.setScalar(0.5); legGrow(heldSock, 1); heldSock.userData.legA.rotation.x = Math.sin(t * 22) * 0.7; heldSock.userData.legB.rotation.x = -Math.sin(t * 22) * 0.7; FLASH = ease(lt / 0.3); }
+    else { hookScene(hk, END); const r = ease(tw(0.3, 0.62, lt)); camW([HOOK_CAM[0][0], HOOK_CAM[0][1] + 0.9 * (1 - r), HOOK_CAM[0][2] + 1.2 * (1 - r)], HOOK_CAM[0], [0.5, 0.15 + 0.5 * (1 - r), 1.2], [0.5, 0.15 + 0.5 * (1 - r), 1.2], 0, 48); FLASH = 1 - ease(tw(0.3, 0.62, lt)); } } },
 ];
 
 /* the army on the stairs: pair j (two rows of ten) starts out of Jake's doorway at 20.0 + 0.4 j */

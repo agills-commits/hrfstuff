@@ -87,7 +87,7 @@ T.place(boing(380, 0.45), 6.2, 0.5); T.place(pop(), 6.15, 0.4)
 t = 7.8
 while t < 10.3: T.place(pat(900), t, 0.3); T.place(tick(), t + 0.4, 0.35); t += 0.8
 # bedroom beats
-T.place(coo(), 11.2, 0.0); T.place(trombone(200, 150, 0.7), 13.2, 0.18)
+T.place(trombone(200, 150, 0.7), 13.2, 0.18)
 T.place(pop(), 16.9, 0.5); T.place(sparkle(79), 17.0, 0.18)
 # the hallway squish
 T.place(squish(0.4), SFX['squish'], 0.95); T.place(squish(0.3), SFX['squish'] + 0.12, 0.45)
@@ -110,7 +110,11 @@ T.place(rumble(1.8), 37.95, 0.7)
 t = 38.3
 while t < 39.7: T.place(crash(0.15), t, 0.12); t += 0.14
 T.place(fizz(1.5), 39.75, 0.55); T.place(whoosh(0.6, 200, 2200), 40.3, 0.3)
-T.place(rumble(1.0), SFX['boom'], 0.9); T.place(kick(), SFX['boom'], 0.9); T.place(crash(0.9), SFX['boom'], 0.5); T.place(whoosh(1.0, 300, 3000), 41.3, 0.5)
+def duck(x, t0=0.06, g=0.4):
+    x = x.copy(); x[int(t0 * SR):] *= g; return x   # about -8 dB after the first hit so "Soap" (41.27) stays clear
+
+
+T.place(duck(rumble(1.0)), SFX['boom'], 0.9); T.place(duck(kick()), SFX['boom'], 0.9); T.place(duck(crash(0.9)), SFX['boom'], 0.5); T.place(whoosh(1.0, 300, 3000), 41.3, 0.2)
 # Mom freezes, Jake's last sock, clean laundry
 T.place(gasp := norm(bp(r.randn(int(SR * 0.5)), 600, 3200) * np.sin(np.linspace(0, np.pi, int(SR * 0.5))) ** 1.5, 0.6), 43.9, 0.5)
 T.place(chime(1760, 0.8), 44.46, 0.4)

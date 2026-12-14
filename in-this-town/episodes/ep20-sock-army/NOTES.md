@@ -52,3 +52,12 @@ Smell (fx.smell) is used for real stink only; squish/crash/boom/rumble/meow are 
 - Models face +z at rotation.y = 0: a camera looking down -z sees faces at ry 0 and backs at ry PI; check before placing.
 - A character sitting on a floor or bed needs hips.position.y lowered after sit() (0.2 on the floor, 0.45 on a bed edge with g.y = surface - 0.2).
 - Stair walking: ease the y between steps with a short ramp (about 20% of the tread) so feet stay on the treads.
+
+## Fix round 1 (Opus review)
+- Loop tail look now ends exactly on the hook look [0.5,0.15,1.2]; r eases to 1 by lt 0.62.
+- Clock now stands on a pole at (1.15, 2.1, 1.6) behind the gym socks, camera pulled back to z 6.9; 6.2 removed from PUNCH.
+- Washer scaled to 75% for the whole episode (LID_L updated); "tiny" shot reframed low and wide with the queue beside it.
+- Hamper shot holds high over the hamper until 14.96, then a 0.4 s pan to Jake's face; Jake shots 7 and 8 reframed.
+- Saturday shot: clothesline moved behind Jake, sparkles on the sock in his hand.
+- Ending: sock raised to y 0.29 over the fist (0.55 would fail the 0.3 prop check), camera pulled back; legs kick in clear air.
+- Audio: MEOW at 27.35; BOOM ducked about 8 dB after 41.30. "Last night" got a blue fill; Jake-foot look shifted 0.15 toward the sock.
