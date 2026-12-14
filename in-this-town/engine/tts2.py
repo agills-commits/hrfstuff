@@ -1,0 +1,108 @@
+"""Directed narrator voice (same pilot voice: Kokoro am_puck, pitched up 1.19), with acting markup.
+python engine/tts2.py <episode_dir> [style]      style: paced | directed | storyteller (default directed)
+Writes voiceover_adult.wav, voiceover_kid.wav and line_timings.txt like tts.py, so words.py and audio.py work unchanged.
+
+Markup in script.txt (all optional; plain lines still work):
+  {mood}     at the start of a sentence: calm, big, excited, proud, gossip, deadpan, bright, worried, whisper, shout
+  *word*     emphasis: stressed and stretched a little
+  |          a beat (short pause), e.g. before a punchline
+  ...        a longer, suspenseful pause
+  [Hic.]     sound words: never spoken (sound effects in audio.py)
+Each sentence is spoken as its own chunk with its own speed, pitch and loudness, so lines get real ups and downs
+and the gaps between sentences are controlled, instead of one flat run at a single speed."""
+import sys, re, subprocess, tempfile, os, numpy as np, soundfile as sf
+from kokoro_onnx import Kokoro
+
+M = os.environ.get('KOKORO_DIR', '/tmp/claude-0/s/244224449225/scratchpad/tts/')
+VOICE, PITCH, SR = 'am_puck', 1.19, 24000
+# mood -> (speed multiplier, pitch multiplier, gain)
+MOODS = {'calm': (1.0, 1.0, 1.0), 'big': (0.96, 1.04, 1.1), 'excited': (1.1, 1.05, 1.08), 'proud': (0.98, 1.02, 1.05),
+         'gossip': (1.04, 1.03, 0.95), 'deadpan': (0.93, 0.97, 0.95), 'bright': (1.06, 1.06, 1.05), 'worried': (0.95, 0.99, 0.9),
+         'whisper': (0.9, 0.98, 0.7), 'shout': (1.08, 1.07, 1.2)}
+# style -> base speed, how far moods are pushed (0 = ignore), pauses (sentence, beat, ellipsis, line), emphasis on/off
+STYLES = {'paced': dict(speed=1.1, push=0.0, pause=(0.24, 0.24, 0.4, 0.3), emph=False),
+          'directed': dict(speed=1.1, push=1.0, pause=(0.22, 0.26, 0.42, 0.3), emph=True),
+          'storyteller': dict(speed=1.08, push=1.8, pause=(0.26, 0.34, 0.55, 0.34), emph=True)}
+VOW = set('aeiouæɑɒɔəɚɛɜɪʊʌɐɨʉᵻ')
+
+
+def emphasise(ph, idx):
+    """ph: phoneme string for a sentence; idx: set of word indexes to stress and stretch."""
+    words = ph.split(' ')
+    for i in idx:
+        if i >= len(words): continue
+        w = words[i]
+        if 'ˈ' not in w: w = 'ˈ' + w.lstrip('ˌ')
+        j = w.index('ˈ') + 1
+        while j < len(w) and w[j] not in VOW: j += 1
+        while j < len(w) and w[j] in VOW: j += 1
+        if j < len(w) + 1 and 'ː' not in w[:j + 1]: w = w[:j] + 'ː' + w[j:]
+        words[i] = w
+    return ' '.join(words)
+
+
+def pitch_shift(x, p):
+    with tempfile.TemporaryDirectory() as d:
+        sf.write(f'{d}/a.wav', x, SR)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', f'asetrate={SR}*{p},aresample={SR},atempo={1/p}', f'{d}/b.wav'], check=True)
+        return sf.read(f'{d}/b.wav')[0].astype(np.float32)
+
+
+def speak_line(k, line, st):
+    """Returns (adult-voice samples at kid pitch, plain text of the line)."""
+    line = re.sub(r'\[[^\]]*\]', '', line)
+    parts = re.split(r'(\|)', line)                              # explicit beats
+    chunks, mood = [], 'calm'
+    for part in parts:
+        if part == '|': chunks.append(('BEAT', None)); continue
+        for sent in re.findall(r'[^.!?…]+(?:\.\.\.|[.!?…]+["”]?)?', part):
+            s = sent.strip()
+            if not s: continue
+            m = re.match(r'\{(\w+)\}\s*', s)
+            if m: mood = m.group(1); s = s[m.end():]
+            for sub in re.split(r'\s*\{(\w+)\}\s*', s):        # a mood can also change mid-sentence
+                if sub in MOODS: mood = sub; continue
+                if sub.strip(): chunks.append((sub.strip(), mood))
+    for i in range(len(chunks) - 1):
+        c, m = chunks[i]
+        if c != 'BEAT' and chunks[i + 1][0] == 'BEAT' and not re.search(r'[.!?…,"”]$', c): chunks[i] = (c + ',', m)
+    out, text = [], []
+    sp, bp, ep, _ = st['pause']
+    for c, mood in chunks:
+        if c == 'BEAT': out.append(np.zeros(int(SR * bp), np.float32)); continue
+        plain = c.replace('*', '')
+        text.append(plain.rstrip(',') if c.endswith(',') and not c.replace('*','').rstrip(',').endswith(',') else plain)
+        ms, mp, mg = MOODS.get(mood, MOODS['calm'])
+        push = st['push']
+        speed = st['speed'] * (1 + (ms - 1) * push); pit = PITCH * (1 + (mp - 1) * push); gain = 1 + (mg - 1) * push
+        if plain.rstrip('"” ').endswith('!'): speed *= 1 + 0.04 * max(push, 0.5); pit *= 1 + 0.02 * max(push, 0.5)
+        ph = k.tokenizer.phonemize(plain, 'en-us')
+        if st['emph'] and '*' in c:
+            idx = {i for i, w in enumerate(c.split()) if w.startswith('*') or w.strip('"“(').startswith('*')}
+            if len(ph.split(' ')) == len(plain.split()): ph = emphasise(ph, idx)
+        if re.match(r'^[sS]o\b', plain): ph = re.sub(r'^\S+', 'sˈoʊ', ph)   # Kokoro hears a line-opening "So" as "Though"
+        a, _ = k.create(ph, voice=VOICE, speed=speed, is_phonemes=True)
+        a = pitch_shift(a, pit) * gain
+        out.append(a.astype(np.float32))
+        out.append(np.zeros(int(SR * (ep if c.endswith('...') or c.endswith('…') else (0.04 if c.endswith(',') else sp))), np.float32))
+    if out and not out[-1].any(): out.pop()
+    return (np.concatenate(out) if out else np.zeros(1, np.float32)), ' '.join(text)
+
+
+def main():
+    ep = sys.argv[1]; st = STYLES[sys.argv[2] if len(sys.argv) > 2 else 'directed']
+    k = Kokoro(M + 'kokoro-v1.0.onnx', M + 'voices-v1.0.bin')
+    out, rows, t = [], [], 0.0
+    for raw in open(f'{ep}/script.txt'):
+        if not re.sub(r'\[[^\]]*\]', '', raw).strip(): continue
+        a, txt = speak_line(k, raw.strip(), st)
+        rows.append((t, len(a) / SR, txt)); out += [a, np.zeros(int(SR * st['pause'][3]), np.float32)]; t += len(a) / SR + st['pause'][3]
+    kid = np.clip(np.concatenate(out), -1, 1)
+    sf.write(f'{ep}/voiceover_kid.wav', kid, SR); sf.write(f'{ep}/voiceover_adult.wav', kid, SR)
+    with open(f'{ep}/line_timings.txt', 'w') as f:
+        f.write('start  len   line\n' + '\n'.join(f'{a:5.2f}  {b:4.2f}  {c}' for a, b, c in rows) + '\n')
+    print('duration', round(t, 2))
+
+
+if __name__ == '__main__':
+    main()
