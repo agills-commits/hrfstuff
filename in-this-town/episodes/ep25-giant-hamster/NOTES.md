@@ -24,3 +24,15 @@ END = 55.93. Status: built; `render.js check 55.93` prints PROPS OK and FACES OK
 - A huge arm or paw aimed at a small character: compute with a reach helper (worldToLocal, YXZ euler) and keep the camera out of the arm's path.
 - Pop-up and loop: a pop with t0 near END stays in the last frame; put them before the tail.
 - Put fx t0 for hits in narration gaps (CRUNCH, BOING moved after the stressed word).
+
+## Fix round 1
+All 10 must-fixes addressed (check 55.93 re-run after the last edit; see status below).
+1. Hook/ending door: camera HOOKP [9,2.7,43.6] -> HOOKL [-7.6,2.7,38.6] fov 68; Eli wedged in the doorway (x -7.25, scale 2.1, z-squash 1.75, arms out to the jambs); Peanut moved back to (-4.6,0,36.6) so both eyes and ears are in frame. Door frame thickened; clearLot(3) so the camera is not inside a house. Loop frame still matches frame 0.
+2. Paw shots 49.44-53.05: Peanut cheated to s 11 at (6,0,-5.5), arms z-stretched 2x so arm 1 reaches Eli's head; camera (6,2,19) fov 60, Eli face ~50%, Peanut eyes ~15-20%.
+3. Audio: rumble shortened to end by 0.7; sfx ducked -12 dB at 0.85-1.35 and 38.6-39.0 (50 ms ramps); audio.py re-run.
+4. Scoop: truck placed in front of the snout (z 63.6, y 2.3) with both paws on it; SPLASH! moved to the upper-left sky at 38.35.
+5. Seed: truck scale 0.5, sideways at mouth height held by both paws; camera lowered so eyes sit ~35%.
+6/7-10. Cheer: truck hidden, paws up; camera pulled back to z 34, y 1.5, crowd spread 0.6 (kids' faces ~48%). "Everyone": camera z 36, fans wider. Run cutaway: camera moved to z 33.5 with a temporary floor/wall extension (`ext` set) so no grass shows; look point follows Peanut. Pony: Peanut x1.4, fov 60. "I tried"/"boring": camera moved 0.8 m back/aside. BOING! anchored lower-left, off his face.
+Not done: SQUEAK!/WEE-OO!/THUD! placement tweaks, firefighter edge crop at 34.3, goldfish colour.
+
+New lessons: in a camera looking -z, screen-right is +x (arms[0] is local -x, so on a yaw-0 hamster seen from the front it is on screen-LEFT). A cutaway that removes a wall needs a floor extension or the camera sees grass past the room. Peanut's face centre is ~0.55 of his height; chin ~0.32.
