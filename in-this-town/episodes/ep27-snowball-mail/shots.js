@@ -165,9 +165,9 @@ function afterShot(t) {
 { const _fu = fx.update, _m = new THREE.Matrix4(), _q = new THREE.Vector3(); let DOTM = null;
   fx.update = function (t) { _fu.call(fx, t);
     if (!DOTM) DOTM = scene.children.filter((o) => o.isInstancedMesh && o.material && o.material.alphaTest === 0.4 && o.geometry.type === 'PlaneGeometry');
-    camera.updateMatrixWorld(); const cp = camera.position;
+    camera.updateMatrixWorld(); const cp = camera.position; const cull = Math.min(8, cp.distanceTo(look) + 0.5), c2 = cull * cull, foc = (H / 2) / Math.tan(camera.fov * Math.PI / 360);
     for (const m of DOTM) { if (!m.visible) continue; let ch = false; const a = m.instanceMatrix.array;
-      for (let i = 0; i < m.count; i++) { const o = i * 16; const dx = a[o + 12] - cp.x, dy = a[o + 13] - cp.y, dz = a[o + 14] - cp.z; if (dx * dx + dy * dy + dz * dz < 9) { for (let k = 0; k < 12; k++) a[o + k] = 0; ch = true; } }
+      for (let i = 0; i < m.count; i++) { const o = i * 16; const dx = a[o + 12] - cp.x, dy = a[o + 13] - cp.y, dz = a[o + 14] - cp.z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 < c2) { for (let k = 0; k < 12; k++) a[o + k] = 0; ch = true; } else { const sx = Math.hypot(a[o], a[o + 1], a[o + 2]), px = sx * foc / Math.sqrt(d2); if (px > 16) { const f = 16 / px; for (let k = 0; k < 11; k++) if (k !== 3 && k !== 7) a[o + k] *= f; ch = true; } } }
       if (ch) m.instanceMatrix.needsUpdate = true; } }; }
 
 // ===================== staging helpers =====================
@@ -280,7 +280,7 @@ const SHOTS3 = [
   { s: 27.21, e: 29.3, f(lt, u, t) { snowDay([0, 0, 16.6]); wind(); const dz = 16.6, ry = -1.7; dogAt(dog, 0, 0, dz, ry, 1); const du = dog.userData; dogIdle(dog, t, 1);
       const dir = [Math.sin(ry), Math.cos(ry)], HIT = 27.82; const F = [dir[0] * 0.85, 0.14, dz + dir[1] * 0.85];
       if (t < HIT) { flyBall([-0.3, 1.5, 12.8], [0, 0.65, 16.3], (t - 27.45) / (HIT - 27.45), 0.3); du.head.rotation.x = -0.1 * Math.sin(t * 3); }
-      else if (t < 28.65) { const a = t - HIT; const k = clamp(a / 0.3); const p = [lerp(0, F[0], k), 0.65 * (1 - k) + 0.14 * k + 0.25 * Math.sin(k * Math.PI), lerp(16.3, F[2], k)]; if (t >= 28.4) { dog.updateMatrixWorld(true); const q = du.head.localToWorld(new THREE.Vector3(0, 0.02, 0.42)); const w = ease(LT(t, 28.4, 28.65)); p[0] = lerp(p[0], q.x - OX, w); p[1] = lerp(p[1], q.y, w); p[2] = lerp(p[2], q.z, w); } flyBall(p, p, 0, 0, 0.15);
+      else if (t < 28.65) { const a = t - HIT; const k = clamp(a / 0.3); const p = [lerp(0, F[0], k), 0.65 * (1 - k) + 0.14 * k + 0.25 * Math.sin(k * Math.PI), lerp(16.3, F[2], k)]; if (t >= 28.4) { dog.updateMatrixWorld(true); const q = du.head.localToWorld(new THREE.Vector3(0, 0.02, 0.42)); const w = ease(LT(t, 28.4, 28.65)); p[0] = lerp(F[0], q.x - OX, w); p[1] = lerp(F[1], q.y, w); p[2] = lerp(F[2], q.z, w); } flyBall(p, p, 0, 0, 0.15);
         du.head.rotation.x = 0.55 * ease(LT(t, 28.0, 28.4)) + 0.3 * Math.sin(clamp(LT(t, 28.35, 28.65)) * Math.PI); du.head.rotation.y = 0.0; }
       else { const a = t - 28.62; du.head.rotation.x = 0.55 + 0.1 * Math.sin(a * 24); du.tongue.visible = a > 0.5; if (a > 0.4) du.head.rotation.x = 0.1 + 0.08 * Math.sin(a * 16); du.piv.rotation.x = 0; const e = clamp(a / 0.3); du.tongue.visible = a > 0.45 && Math.sin(a * 22) > -0.2;
         if (a < 0.4) { dog.updateMatrixWorld(true); const q = du.head.localToWorld(new THREE.Vector3(0, 0.02, 0.42)); const b = ballFree(q.x - OX, q.y, q.z, 0.15 * (1 - ease(a / 0.35))); } }
@@ -299,7 +299,7 @@ const SHOTS3 = [
       [[3.0, 15.6], [3.6, 17.6], [4.3, 16.6], [3.3, 14.6], [5.0, 18.4], [4.6, 15.2]].forEach(([x, z], i) => { const c = crowd[12 + i]; place(c, x, 0, z, face2(x, z, x, z, -4.4, 16.2, 1), 0.85); c.setExpr(i % 2 ? 'grin' : 'happy'); snowOn(c, i % 2 === 0, 3); c.armR.rotation.z = 0.4 + Math.sin(t * 5 + i) * 0.2; idle(c, t, 0.8, i); });
       CM([-4.4, 1.45, 16.0], [-4.1, 1.45, 16.1], [0, 1.2, 17.0], [0, 1.2, 17.0], u, 40); } },
 ];
-function gLabel(t, k, gs = 0.82, dy = 0.7) { /* the giant SORRY hangs on the side of the ball that faces the camera */ gBall.getWorldPosition(_wp); _cp.copy(camera.position).sub(_wp); _cp.y = 0; _cp.normalize(); const x = _wp.x - OX + _cp.x * (GR + 0.15), z = _wp.z + _cp.z * (GR + 0.15); lbl('GSORRY', 0, x, _wp.y + dy, z, gs, k); }
+function gLabel(t, k, gs = 0.82, dy = 0.7, dz = 0) { /* the giant SORRY hangs on the side of the ball that faces the camera */ gBall.getWorldPosition(_wp); _cp.copy(camera.position).sub(_wp); _cp.y = 0; _cp.normalize(); const x = _wp.x - OX + _cp.x * (GR + 0.15), z = _wp.z + _cp.z * (GR + 0.15) + dz; lbl('GSORRY', 0, x, _wp.y + dy, z, gs, k); }
 const SHOTS4 = [
   /* 18. Then I built the biggest snowball ever 33.1-34.95 */
   { s: 33.1, e: 34.95, f(lt, u, t) { const fz = lerp(80.0, 84.6, ease(LT(t, 33.1, 34.9))); snowDay([0, 9, fz]); wind(); const r = 0.45 + 1.95 * ease(LT(t, 33.2, 34.8)); const bz = fz + 0.55 + r;
@@ -334,7 +334,7 @@ const SHOTS5 = [
   /* 25. and read the giant sorry 44.5-46.03 */
   { s: 44.5, e: 46.03, f(lt, u, t) { giantAt(t); snowDay([-3, 0, 4]); wind(); porchAt(t); place(kai, -6.3, 0, 3.6, face2(-6.3, 3.6, -2.5, 2.2, -16, 8, 0.55), KID); kai.setExpr('deadpan'); snowOn(kai, true, 5); kai.headG.rotation.x = -0.3 * ease(LT(t, 44.5, 44.9)); idle(kai, t, 0.4);
       place(finn, -5.0, 0, 9.6, face2(-5.0, 9.6, -6.3, 3.6, -16, 8, 0.4), KID); finn.setExpr('nervous'); idle(finn, t, 0.6, 3);
-      CM([-12.5, 1.2, 7.5], [-12, 1.3, 7.2], [-4.5, 1.55, 3.6], [-4.5, 1.55, 3.6], u, 46); gLabel(t, LT(t, 44.45, 44.8), 0.6, 0.3); } },
+      CM([-12.5, 1.2, 7.5], [-12.5, 1.2, 7.5], [-4.5, 1.55, 3.6], [-4.5, 1.55, 3.6], u, 46); gLabel(t, LT(t, 44.45, 44.8), 0.56, 0.3, -0.3); } },
   /* 26. He didn't say a word. He just made a tiny snowball 46.03-49.1 */
   { s: 46.03, e: 49.1, f(lt, u, t) { giantAt(t); snowDay([-4.5, 0, 6]); wind(); const up = ease(LT(t, 47.5, 48.1)); place(kai, -4.5, 0, 6.4, face2(-4.5, 6.4, -4.5, 8.4, -9, 5.5, 0.62), KID); kai.setExpr('deadpan'); snowOn(kai, true, 4);
       kai.armL.rotation.x = -0.55 * Math.sin(Math.min(1, LT(t, 47.2, 47.8)) * Math.PI) - 0.3 * up; kai.armR.rotation.x = -0.5 * Math.sin(Math.min(1, LT(t, 47.2, 47.8)) * Math.PI) - 1.6 * up; kai.armR.rotation.z = -0.15 * up; kai.hips.rotation.x = 0.2 * Math.sin(Math.min(1, LT(t, 47.2, 47.8)) * Math.PI); idle(kai, t, 0.4);

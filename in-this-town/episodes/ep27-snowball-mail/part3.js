@@ -60,7 +60,7 @@ function afterShot(t) {
 { const _fu = fx.update, _m = new THREE.Matrix4(), _q = new THREE.Vector3(); let DOTM = null;
   fx.update = function (t) { _fu.call(fx, t);
     if (!DOTM) DOTM = scene.children.filter((o) => o.isInstancedMesh && o.material && o.material.alphaTest === 0.4 && o.geometry.type === 'PlaneGeometry');
-    camera.updateMatrixWorld(); const cp = camera.position;
+    camera.updateMatrixWorld(); const cp = camera.position; const cull = Math.min(8, cp.distanceTo(look) + 0.5), c2 = cull * cull, foc = (H / 2) / Math.tan(camera.fov * Math.PI / 360);
     for (const m of DOTM) { if (!m.visible) continue; let ch = false; const a = m.instanceMatrix.array;
-      for (let i = 0; i < m.count; i++) { const o = i * 16; const dx = a[o + 12] - cp.x, dy = a[o + 13] - cp.y, dz = a[o + 14] - cp.z; if (dx * dx + dy * dy + dz * dz < 9) { for (let k = 0; k < 12; k++) a[o + k] = 0; ch = true; } }
+      for (let i = 0; i < m.count; i++) { const o = i * 16; const dx = a[o + 12] - cp.x, dy = a[o + 13] - cp.y, dz = a[o + 14] - cp.z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 < c2) { for (let k = 0; k < 12; k++) a[o + k] = 0; ch = true; } else { const sx = Math.hypot(a[o], a[o + 1], a[o + 2]), px = sx * foc / Math.sqrt(d2); if (px > 16) { const f = 16 / px; for (let k = 0; k < 11; k++) if (k !== 3 && k !== 7) a[o + k] *= f; ch = true; } } }
       if (ch) m.instanceMatrix.needsUpdate = true; } }; }

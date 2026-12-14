@@ -1,4 +1,4 @@
-function gLabel(t, k, gs = 0.82, dy = 0.7) { /* the giant SORRY hangs on the side of the ball that faces the camera */ gBall.getWorldPosition(_wp); _cp.copy(camera.position).sub(_wp); _cp.y = 0; _cp.normalize(); const x = _wp.x - OX + _cp.x * (GR + 0.15), z = _wp.z + _cp.z * (GR + 0.15); lbl('GSORRY', 0, x, _wp.y + dy, z, gs, k); }
+function gLabel(t, k, gs = 0.82, dy = 0.7, dz = 0) { /* the giant SORRY hangs on the side of the ball that faces the camera */ gBall.getWorldPosition(_wp); _cp.copy(camera.position).sub(_wp); _cp.y = 0; _cp.normalize(); const x = _wp.x - OX + _cp.x * (GR + 0.15), z = _wp.z + _cp.z * (GR + 0.15) + dz; lbl('GSORRY', 0, x, _wp.y + dy, z, gs, k); }
 const SHOTS4 = [
   /* 18. Then I built the biggest snowball ever 33.1-34.95 */
   { s: 33.1, e: 34.95, f(lt, u, t) { const fz = lerp(80.0, 84.6, ease(LT(t, 33.1, 34.9))); snowDay([0, 9, fz]); wind(); const r = 0.45 + 1.95 * ease(LT(t, 33.2, 34.8)); const bz = fz + 0.55 + r;

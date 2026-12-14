@@ -35,3 +35,10 @@ check 56.66: PROPS OK, FACES OK after the last edit.
 9. Giant sorry: camera [-12.5,1.2,7.5], look [-4.5,1.55,3.6], fov 46; Kai head ~48% down; giant tag scaled 0.6 and lowered so it fits the top third (gLabel now takes size and y offset).
 Nice-to-have done: ME TOO tag now shows from 52.12. Not done: 33.12 aim shift, Kai packing motion.
 New lessons: wrapping fx.update in the episode is a legal way to post-process fx pools; with a side-on camera the house front never shows, plan the camera for the joke object, not the house.
+
+## Fix round 2
+check 56.66: PROPS OK, FACES OK after the last edit.
+1. Snow wrapper (part3.js): dots nearer than min(8, look distance + 0.5) are zeroed; remaining dots are scaled so none exceeds 16 px on screen (focal from fov and H).
+2. Giant SORRY: camera now static (no drift), tag scale 0.56, shifted 0.3 m toward centre (gLabel got a dz arg). Board spans about 96-648 px the whole shot; Kai's face stays about 48% down.
+Extra: dog ball now travels a straight eased path from its landing spot to the mouth over 28.40-28.65.
+Lesson: screen-right when looking along +x is +z; check the sign of a shift with a still before trusting it.

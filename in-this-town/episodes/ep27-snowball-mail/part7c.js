@@ -11,7 +11,7 @@ const SHOTS5 = [
   /* 25. and read the giant sorry 44.5-46.03 */
   { s: 44.5, e: 46.03, f(lt, u, t) { giantAt(t); snowDay([-3, 0, 4]); wind(); porchAt(t); place(kai, -6.3, 0, 3.6, face2(-6.3, 3.6, -2.5, 2.2, -16, 8, 0.55), KID); kai.setExpr('deadpan'); snowOn(kai, true, 5); kai.headG.rotation.x = -0.3 * ease(LT(t, 44.5, 44.9)); idle(kai, t, 0.4);
       place(finn, -5.0, 0, 9.6, face2(-5.0, 9.6, -6.3, 3.6, -16, 8, 0.4), KID); finn.setExpr('nervous'); idle(finn, t, 0.6, 3);
-      CM([-12.5, 1.2, 7.5], [-12, 1.3, 7.2], [-4.5, 1.55, 3.6], [-4.5, 1.55, 3.6], u, 46); gLabel(t, LT(t, 44.45, 44.8), 0.6, 0.3); } },
+      CM([-12.5, 1.2, 7.5], [-12.5, 1.2, 7.5], [-4.5, 1.55, 3.6], [-4.5, 1.55, 3.6], u, 46); gLabel(t, LT(t, 44.45, 44.8), 0.56, 0.3, -0.3); } },
   /* 26. He didn't say a word. He just made a tiny snowball 46.03-49.1 */
   { s: 46.03, e: 49.1, f(lt, u, t) { giantAt(t); snowDay([-4.5, 0, 6]); wind(); const up = ease(LT(t, 47.5, 48.1)); place(kai, -4.5, 0, 6.4, face2(-4.5, 6.4, -4.5, 8.4, -9, 5.5, 0.62), KID); kai.setExpr('deadpan'); snowOn(kai, true, 4);
       kai.armL.rotation.x = -0.55 * Math.sin(Math.min(1, LT(t, 47.2, 47.8)) * Math.PI) - 0.3 * up; kai.armR.rotation.x = -0.5 * Math.sin(Math.min(1, LT(t, 47.2, 47.8)) * Math.PI) - 1.6 * up; kai.armR.rotation.z = -0.15 * up; kai.hips.rotation.x = 0.2 * Math.sin(Math.min(1, LT(t, 47.2, 47.8)) * Math.PI); idle(kai, t, 0.4);
