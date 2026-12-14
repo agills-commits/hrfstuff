@@ -171,9 +171,9 @@ const SHOTS = [
   { s: 1.5, e: 2.91, f(lt, u, t) { setRoom('A'); camW([-2.5, 0.75, 0.9], [-1.8, 0.8, 3.0], [-2.5, 0.25, -3.0], [-2.4, 0.35, -3.3], u, 50);
     bedSit(tess, -1.6, t); tess.setExpr('smile'); prone(gus, -3.0, -2.72); gus.setExpr('nervous'); gus.headG.rotation.y = 0.3 * Math.sin(t * 2.4); } },
   // 3. "My best friend's monster eats her broccoli": Mia in bed, Pip munching a giant broccoli
-  { s: 2.91, e: 5.2, f(lt, u, t) { setRoom('B'); camW([-0.2, 1.4, 1.6], [-0.6, 1.4, 1.2], [-2.7, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 46);
+  { s: 2.91, e: 5.2, f(lt, u, t) { setRoom('B'); camW([-1.0, 1.5, 3.2], [-1.2, 1.5, 3.0], [-2.8, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 50);
     place(mia, -3.5, 0.87, -4.3, 0, MS); sit(mia); mia.hips.position.y = 0.2; mia.setExpr('happy'); mia.headG.rotation.z = Math.sin(t * 2) * 0.05; mia.armR.rotation.z = 0.15;
-    place(pip, -1.9, 0.02, -2.6, 0.4, 0.95); pip.setExpr('eat'); pip.armR.rotation.x = -2.1 + Math.sin(t * 7) * 0.35; pip.armL.rotation.z = -0.15; holdP(pip, broc, 'R', 0, 0, 0, 0, 0, 0); pip.headG.rotation.z = Math.sin(t * 7) * 0.05; } },
+    place(pip, -2.2, 0.02, -2.4, 0.1, 0.95); pip.setExpr('eat'); pip.armR.rotation.x = -2.1 + Math.sin(t * 7) * 0.35; pip.armL.rotation.z = -0.15; holdP(pip, broc, 'R', 0, 0, 0, 0, 0, 0); pip.headG.rotation.z = Math.sin(t * 7) * 0.05; } },
   // 4. "My neighbor's monster does his homework": Bo at the desk with his pencil
   { s: 5.2, e: 7.26, f(lt, u, t) { setRoom('B'); camW([3.0, 1.55, -0.9], [3.2, 1.5, -1.3], [3.2, 1.45, -4.1], [3.2, 1.4, -4.1], u, 44);
     place(bo, 3.2, 0.55, -4.45, 0, 0.9); sit(bo); bo.hips.position.y = 0.2; bo.setExpr('deadpan'); bo.armR.rotation.x = -1.15 + Math.sin(t * 6) * 0.08; bo.armL.rotation.x = -1.1; bo.headG.rotation.x = 0.2; holdP(bo, pencilB, 'R', 0, 0, 0, -0.5, 0, 0); } },
@@ -252,9 +252,9 @@ const SHOTS = [
   { s: 35.34, e: 37.02, f(lt, u, t) { setRoom('A'); camW([1.4, 2.5, 4.6], [1.6, 2.5, 4.4], [2.3, 2.6, -1.3], [2.4, 2.6, -1.3], u, 56);
     place(judge, 2.9, 0.02, -1.3, -0.5, JSC); judge.setExpr('smug'); clipUp(judge, -1.7); const p = ease(tw(35.7, 36.1, t)); judge.armR.rotation.set(-1.5 * p, 0, 0.4 * (1 - p) + 0.25); if (p > 0.02) holdP(judge, pencilJ, 'R', 0, 0, 0, -0.5, 0, 0); judge.headG.rotation.x = 0.1; } },
   // 21. "I whispered, 'Gus, pretend I'm the scary one.'"
-  { s: 37.02, e: 39.69, f(lt, u, t) { setRoom('A'); camW([0.0, 1.6, 4.2], [0.0, 1.5, 3.9], [0.1, 1.2, -1.0], [0.1, 1.2, -1.0], u, 50);
-    tessStand(-0.5, -0.9, 0.9, t, 'smile'); tess.armR.rotation.set(-2.5, 0, -0.6); tess.headG.rotation.y = 0.3;
-    place(gus, 0.7, 0.02, -1.0, -0.9, GS); gus.setExpr(t > 38.75 ? 'shock' : 'nervous'); sit(gus); gus.hips.position.y = 0.2; gus.headG.rotation.z = Math.sin(t * 2) * 0.05; shake(gus, t, 0.006); } },
+  { s: 37.02, e: 39.69, f(lt, u, t) { setRoom('A'); camW([0.4, 1.6, 4.2], [0.4, 1.5, 3.9], [0.4, 1.2, -1.0], [0.4, 1.2, -1.0], u, 50);
+    tessStand(-0.2, -0.9, 0.9, t, 'smile'); tess.armR.rotation.set(-2.5, 0, -0.6); tess.headG.rotation.y = 0.3;
+    place(gus, 1.0, 0.02, -1.0, -0.9, GS); gus.setExpr(t > 38.75 ? 'shock' : 'nervous'); sit(gus); gus.hips.position.y = 0.2; gus.headG.rotation.z = Math.sin(t * 2) * 0.05; shake(gus, t, 0.006); } },
   // 22. "I jumped out of bed, with my scariest face": Tess leaps off the bed, lands, scary face
   { s: 39.69, e: 42.33, f(lt, u, t) { setRoom('A'); camW([-0.6, 1.3, 3.2], [-0.4, 1.3, 2.8], [-1.3, 1.3, -1.6], [-1.1, 1.2, -1.5], u, 50);
     const j = tw(SFX.jump, SFX.land, t); const arc = Math.sin(j * Math.PI);
@@ -264,31 +264,31 @@ const SHOTS = [
     gusStand(1.6, -0.4, -0.5, t, 'nervous', GS); if (t > 41.4) gus.setExpr('shock'); gus.armL.rotation.z = -0.4; gus.armR.rotation.z = 0.4;
     fx.impact(SFX.land, [AX - 1.3, 0.03, -1.7], { kind: 'land', size: 0.9 }); } },
   // 23. "[Roar.] Gus screamed so loud": Tess roars, Gus lets out a huge roar
-  { s: 42.33, e: 43.55, f(lt, u, t) { setRoom('A'); camW([0.1, 1.9, 4.6], [0.1, 1.9, 4.3], [0.1, 1.7, -1.0], [0.1, 1.7, -1.0], u, 52);
-    place(tess, -0.6, 0.02, -0.6, 0.7, TS); tess.setExpr('yell'); tess.armL.rotation.set(-0.5, 0, -2.2); tess.armR.rotation.set(-0.5, 0, 2.2);
-    const r = ease(tw(SFX.groar - 0.1, SFX.groar + 0.2, t)); place(gus, 0.8, 0.02, -1.3, -0.3, GS); gus.setExpr(r > 0.5 ? 'yell' : 'shock'); gus.headG.rotation.x = -0.4 * r; gus.armL.rotation.z = -2.5 * r; gus.armR.rotation.z = 2.5 * r; gus.hips.rotation.x = -0.18 * r; shake(gus, t, 0.012 * r);
+  { s: 42.33, e: 43.55, f(lt, u, t) { setRoom('A'); camW([0.3, 1.9, 4.6], [0.3, 1.9, 4.3], [0.3, 1.7, -1.0], [0.3, 1.7, -1.0], u, 52);
+    place(tess, -0.4, 0.02, -0.6, 0.7, TS); tess.setExpr('yell'); tess.armL.rotation.set(-0.5, 0, -2.2); tess.armR.rotation.set(-0.5, 0, 2.2);
+    const r = ease(tw(SFX.groar - 0.1, SFX.groar + 0.2, t)); place(gus, 1.0, 0.02, -1.3, -0.3, GS); gus.setExpr(r > 0.5 ? 'yell' : 'shock'); gus.headG.rotation.x = -0.4 * r; gus.armL.rotation.z = -2.5 * r; gus.armR.rotation.z = 2.5 * r; gus.hips.rotation.x = -0.18 * r; shake(gus, t, 0.012 * r);
     fx.sound(SFX.troar, 'ROAR!', tess, { size: 0.55 }); fx.sound(SFX.groar, 'ROAR!', gus, { size: 0.9, source: 'mouth' }); fx.shake(SFX.groar, 0.3, 1.0); } },
   // 24. "the windows rattled"
   { s: 43.55, e: 44.88, f(lt, u, t) { setRoom('A'); camW([1.2, 2.5, 2.2], [0.9, 2.5, 1.8], [0.9, 2.55, -4.8], [0.9, 2.55, -4.8], u, 34);
     const r = Math.exp(-Math.max(0, t - SFX.rattle) * 1.2); winG.rotation.z = Math.sin(t * 55) * 0.03 * r; winG.position.x += Math.sin(t * 47) * 0.02 * r; winG.position.y += Math.sin(t * 61) * 0.015 * r;
     fx.pop(SFX.rattle, 'RATTLE!', V([AX + 0.9, 2.55, -4.9]), { size: 0.8 }); fx.shake(SFX.rattle, 0.2, 1.0); } },
   // 25. "The judge fell right over.": the judge topples backward
-  { s: 44.88, e: 46.4, f(lt, u, t) { setRoom('A'); camW([3.9, 1.6, 4.7], [4.0, 1.6, 4.6], [4.2, 1.3, -1.0], [4.3, 1.2, -1.0], u, 62);
-    const k = ease(tw(SFX.fall, SFX.floor, t)); place(judge, 2.9, 0.02 + 0.3 * JSC * k * k, -1.0, -Math.PI / 2, JSC); judge.g.rotation.x = -(Math.PI / 2) * k * k; judge.setExpr(k > 0.05 ? 'shock' : 'deadpan'); clipUp(judge, -1.5 + 1.0 * k); judge.armR.rotation.z = 0.3 + 1.5 * k;
+  { s: 44.88, e: 46.4, f(lt, u, t) { setRoom('A'); camW([3.9, 1.6, 4.7], [4.0, 1.6, 4.6], [4.0, 1.3, -1.0], [4.1, 1.2, -1.0], u, 64);
+    const k = ease(tw(SFX.fall, SFX.floor, t)); place(judge, 3.0, 0.02 + 0.3 * JSC * k * k, -1.0, -Math.PI / 2, JSC); judge.g.rotation.x = -(Math.PI / 2) * k * k; judge.setExpr(k > 0.05 ? 'shock' : 'deadpan'); clipUp(judge, -1.5 + 1.0 * k); judge.armR.rotation.z = 0.3 + 1.5 * k;
     if (t > SFX.floor) { judge.armL.rotation.z = -0.4; }
     gusStand(-0.7, -0.2, -0.3, t, 'shock', GS);
     fx.impact(SFX.floor, [AX + 5.6, 0.03, -1.0], { kind: 'land', size: 1.8, shake: 0.4 }); fx.pop(SFX.floor + 0.05, 'THUD!', V([AX + 5.4, 1.0, -1.0]), { size: 0.9 }); } },
   // 26. "He'd never heard a roar like that.": dazed on the floor, stars, then he sits up
-  { s: 46.4, e: 48.12, f(lt, u, t) { setRoom('A'); camW([3.9, 1.6, 4.7], [4.0, 1.6, 4.6], [4.3, 1.0, -1.0], [4.3, 1.0, -1.0], u, 62);
-    const up = ease(tw(47.3, 48.0, t)); place(judge, 2.9, 0.02 + 0.3 * JSC * (1 - up) * (1 - up), -1.0, -Math.PI / 2, JSC); judge.g.rotation.x = -(Math.PI / 2) * (1 - up) * (1 - up); judge.setExpr('shock'); clipUp(judge, -1.5 + 1.0 * (1 - up)); judge.armR.rotation.z = 0.3 + 1.5 * (1 - up); judge.headG.rotation.z = Math.sin(t * 5) * 0.1;
+  { s: 46.4, e: 48.12, f(lt, u, t) { setRoom('A'); camW([3.9, 1.6, 4.7], [4.0, 1.6, 4.6], [4.1, 1.0, -1.0], [4.1, 1.0, -1.0], u, 64);
+    const up = ease(tw(47.3, 48.0, t)); place(judge, 3.0, 0.02 + 0.3 * JSC * (1 - up) * (1 - up), -1.0, -Math.PI / 2, JSC); judge.g.rotation.x = -(Math.PI / 2) * (1 - up) * (1 - up); judge.setExpr('shock'); clipUp(judge, -1.5 + 1.0 * (1 - up)); judge.armR.rotation.z = 0.3 + 1.5 * (1 - up); judge.headG.rotation.z = Math.sin(t * 5) * 0.1;
     fx.stars(46.5, V([AX + 5.4, 1.2, -1.0]), { size: 0.7, color: '#ffe066', n: 6 }); fx.stars(47.0, V([AX + 5.4, 1.2, -1.0]), { size: 0.7, color: '#ffe066', n: 6 }); } },
   // 27. "Gus passed, with the top score in town": PASS card, confetti, Gus cheering
-  { s: 48.12, e: 50.51, f(lt, u, t) { setRoom('A'); camW([0.8, 1.9, 4.7], [0.7, 1.9, 4.5], [0.8, 1.9, -1.4], [0.8, 1.9, -1.4], u, 62);
-    place(judge, 1.6, 0.02, -1.7, -0.2, JSC); judge.setExpr('happy'); holdP(judge, clip, 'L', 0, 0, 0, 0.2, 0, 0); judge.armL.rotation.set(-0.4, 0, -0.4); judge.armR.rotation.x = -1.3; holdP(judge, card, 'R', 0, 0, 0, -Math.PI / 2 + 1.3, 0, 0);
-    const hop = Math.abs(Math.sin(t * 8)) * 0.18; place(gus, -0.3, 0.02 + hop, -1.3, 0.3, GS); gus.setExpr('happy'); armsUp(gus, t, 0.6);
+  { s: 48.12, e: 50.51, f(lt, u, t) { setRoom('A'); camW([0.8, 1.9, 4.7], [0.8, 1.9, 4.5], [0.8, 1.9, -1.8], [0.8, 1.9, -1.8], u, 62);
+    place(judge, 1.5, 0.02, -2.2, -0.2, JSC); judge.setExpr('happy'); holdP(judge, clip, 'L', 0, 0, 0, 0.2, 0, 0); judge.armL.rotation.set(-0.4, 0, -0.4); judge.armR.rotation.x = -1.3; holdP(judge, card, 'R', 0, 0, 0, -Math.PI / 2 + 1.3, 0, 0);
+    const hop = Math.abs(Math.sin(t * 8)) * 0.18; place(gus, -0.4, 0.02 + hop, -1.6, 0.3, GS); gus.setExpr('happy'); armsUp(gus, t, 0.6);
     fx.weather('confetti', { density: 0.9 }); fx.sparkles(SFX.pass, V([AX + 2.4, 2.7, -1.2]), { size: 0.9, color: '#ffe066', n: 14 }); } },
   // 28. "Now he sleeps under my bed, with a gold medal": Gus asleep on his side, medal on his chest
-  { s: 50.51, e: 53.14, f(lt, u, t) { setRoom('A', 1.1); camW([-2.4, 0.7, 1.4], [-2.4, 0.75, 1.0], [-2.5, 0.5, -3.1], [-2.5, 0.5, -3.1], u, 40);
+  { s: 50.51, e: 53.14, f(lt, u, t) { setRoom('A', 1.1); camW([-3.0, 0.75, 2.8], [-3.0, 0.8, 2.5], [-3.1, 0.45, -3.1], [-3.1, 0.45, -3.1], u, 48);
     sideSleep(gus, -4.1, -3.95); gus.setExpr('sleep'); gus.headG.rotation.z += Math.sin(t * 1.5) * 0.04; showMedal(); bedSit(tess, -1.0, t); tess.setExpr('sleep');
     fx.sparkles(SFX.medal, V([AX - 2.55, 0.62, -3.5]), { size: 0.6, color: '#ffe066', n: 10 }); fx.pop(51.2, 'ZZZ', gus, { size: 0.6 }); } },
   // 29. "He's still scared of me.": Tess peeks over the edge, Gus squeaks
@@ -297,9 +297,9 @@ const SHOTS = [
     bedSit(tess, -2.9, t); tess.hips.rotation.x = 0.9 * ease(tw(53.2, 53.7, t)); tess.setExpr('grin');
     fx.sound(SFX.eek, 'EEK!', gus, { size: 0.6 }); } },
   // 30. "Every kid has a monster...": back to Mia and Pip
-  { s: 54.51, e: 55.9, f(lt, u, t) { setRoom('B'); camW([-0.2, 1.4, 1.6], [-0.6, 1.4, 1.2], [-2.7, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 46);
+  { s: 54.51, e: 55.9, f(lt, u, t) { setRoom('B'); camW([-1.0, 1.5, 3.2], [-1.2, 1.5, 3.0], [-2.8, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 50);
     place(mia, -3.5, 0.87, -4.3, 0, MS); sit(mia); mia.hips.position.y = 0.2; mia.setExpr('happy'); mia.armR.rotation.z = 0.15;
-    place(pip, -1.9, 0.02, -2.6, 0.4, 0.95); pip.setExpr('happy'); pip.armR.rotation.x = -2.2; pip.armL.rotation.z = -0.15; holdP(pip, broc, 'R', 0, 0, 0, 0, 0, 0); } },
+    place(pip, -2.2, 0.02, -2.4, 0.1, 0.95); pip.setExpr('happy'); pip.armR.rotation.x = -2.2; pip.armL.rotation.z = -0.15; holdP(pip, broc, 'R', 0, 0, 0, 0, 0, 0); } },
   // 31. "...but Gus has the scariest kid in town.": Tess's hero pose, Gus behind her
   { s: 55.9, e: 57.78, f(lt, u, t) { finalPose(t, lt); camW([0.2, 0.75, 4.6], [0.2, 0.85, 4.3], [0.3, 1.6, -1.0], [0.3, 1.7, -1.0], u, 56); } },
   // 32. loop tail: flash up, then land on the hook
