@@ -164,12 +164,12 @@ function hookScene(hk) {
 }
 
 // ================= SHOTS =================
-const PUNCH = [13.2, 29.1, 42.6, 45.5, 48.2];
+const PUNCH = [13.2, 29.1, 42.6, 45.5];
 const SHOTS = [
   // 1. HOOK: a huge purple monster peeking out from under the bed
   { s: 0, e: 1.5, f(lt, u, t) { hookScene(t); } },
   // 2. "...every kid has a monster under the bed": pull back, Tess swings her legs, Gus peeks beneath
-  { s: 1.5, e: 2.91, f(lt, u, t) { setRoom('A'); camW([-2.5, 0.75, 0.9], [-1.8, 0.8, 3.0], [-2.5, 0.25, -3.0], [-2.4, 0.35, -3.3], u, 50);
+  { s: 1.5, e: 2.91, f(lt, u, t) { setRoom('A'); camW([-2.5, 0.75, 0.9], [-1.8, 0.8, 3.0], [-2.5, 0.62, -3.0], [-2.4, 0.67, -3.3], u, 50);
     bedSit(tess, -1.6, t); tess.setExpr('smile'); prone(gus, -3.0, -2.72); gus.setExpr('nervous'); gus.headG.rotation.y = 0.3 * Math.sin(t * 2.4); } },
   // 3. "My best friend's monster eats her broccoli": Mia in bed, Pip munching a giant broccoli
   { s: 2.91, e: 5.2, f(lt, u, t) { setRoom('B'); camW([-1.0, 1.5, 3.2], [-1.2, 1.5, 3.0], [-2.8, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 50);
@@ -278,7 +278,7 @@ const SHOTS = [
   // 25. "The judge fell right over.": faces us, topples backward
   { s: 44.88, e: 46.4, f(lt, u, t) { setRoom('A'); camW([4.4, 3.8, 4.7], [4.4, 3.8, 4.7], [4.4, 0.9, -1.4], [4.4, 0.9, -1.4], u, 62);
     const k = ease(tw(SFX.fall, SFX.floor, t)); place(judge, 4.4, 0.02 + 0.3 * JSC * k * k, -1.0, 0, JSC); judge.g.rotation.x = -(Math.PI / 2) * k * k; judge.setExpr(k > 0.05 ? 'shock' : 'deadpan'); clipUp(judge, -0.5 + 0.5 * k); judge.armR.rotation.z = 0.3 + 1.5 * k;
-    fx.impact(SFX.floor, [AX + 4.4, 0.03, -3.7], { kind: 'land', size: 1.8, shake: 0.4 }); fx.pop(SFX.floor + 0.05, 'THUD!', V([AX + 4.4, 0.8, -3.6]), { size: 0.9 }); } },
+    fx.impact(SFX.floor, [AX + 4.4, 0.03, -3.7], { kind: 'land', size: 1.8, shake: 0.4 }); fx.pop(SFX.floor + 0.05, 'THUD!', V([AX + 5.5, 0.25, -2.6]), { size: 0.9 }); } },
   // 26. "He'd never heard a roar like that.": dazed on the floor, stars, then he gets up
   { s: 46.4, e: 48.12, f(lt, u, t) { setRoom('A'); camW([4.4, 3.8, 4.7], [4.4, 3.8, 4.7], [4.4, 0.9, -1.4], [4.4, 0.9, -1.4], u, 62);
     const up = ease(tw(47.3, 48.0, t)); place(judge, 4.4, 0.02 + 0.3 * JSC * (1 - up) * (1 - up), -1.0, 0, JSC); judge.g.rotation.x = -(Math.PI / 2) * (1 - up) * (1 - up); judge.setExpr('shock'); clipUp(judge, -0.5 + 0.5 * (1 - up)); judge.armR.rotation.z = 0.3 + 1.5 * (1 - up); judge.headG.rotation.z = Math.sin(t * 5) * 0.1;
@@ -295,7 +295,7 @@ const SHOTS = [
   // 29. "He's still scared of me.": Tess peeks over the edge, Gus squeaks
   { s: 53.14, e: 54.51, f(lt, u, t) { setRoom('A', 1.1); camW([-2.0, 1.1, 2.4], [-2.0, 1.1, 2.4], [-2.6, 0.4, -3.1], [-2.6, 0.4, -3.1], u, 50);
     prone(gus, -2.6, -2.75); gus.setExpr('shock'); gus.armL.rotation.set(2.6, 0, 0.5); gus.armR.rotation.set(2.6, 0, -0.5); showMedal(); shake(gus, t, 0.006);
-    bedSit(tess, -2.9, t); tess.hips.rotation.x = 1.35 * ease(tw(53.2, 53.7, t)); tess.setExpr('grin');
+    bedSit(tess, -2.9, t); tess.hips.rotation.x = 0.7 * ease(tw(53.2, 53.7, t)); tess.headG.rotation.x = -0.4 * ease(tw(53.2, 53.7, t)); tess.setExpr('grin');
     fx.sound(SFX.eek, 'EEK!', gus, { size: 0.6, source: 'head' }); } },
   // 30. "Every kid has a monster...": back to Mia and Pip
   { s: 54.51, e: 55.9, f(lt, u, t) { setRoom('B'); camW([-1.0, 1.5, 3.2], [-1.2, 1.5, 3.0], [-2.8, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 50);
@@ -309,5 +309,5 @@ const SHOTS = [
     else { hookScene(hk); FLASH = 1 - ease(tw(0.3, 0.6, lt)); } } },
 ];
 function finalPose(t, lt) { setRoom('A', 1.1);
-  place(tess, -0.6, 0.02 + Math.abs(Math.sin(t * 6)) * 0.03, -0.4, 0.1, TS); tess.setExpr('yell'); tess.armL.rotation.set(-0.5, 0, -2.2); tess.armR.rotation.set(-0.5, 0, 1.6); tess.headG.rotation.z = Math.sin(t * 3) * 0.05;
+  place(tess, -0.6, 0.02 + Math.abs(Math.sin(t * 6)) * 0.03, -0.4, 0.1, TS); tess.setExpr('yell'); tess.armL.rotation.set(-0.5, 0, -2.2); tess.armR.rotation.set(-0.5, 0, 2.2); tess.headG.rotation.z = Math.sin(t * 3) * 0.05;
   place(gus, 0.6, 0.02, -1.6, -0.2, GS); gus.setExpr('happy'); gus.armR.rotation.set(0, 0, 0.6); gus.armL.rotation.z = -0.2; showMedal(); idle(gus, t, 0.05); }
