@@ -35,6 +35,7 @@ Quick web research on what kids' Roblox/Lego animation and "In my town / In this
 - Merge its NOTES.md "New lessons" into engine/LESSONS.md (short, deduplicated).
 - Episode Bank: add a row (Stage "Ready to post") and a section with the script, production note, caption and hashtags.
 - Send the mp4 to the owner with: a caption (a short hook question, no emojis), 3 to 5 hashtags always including #InThisWorld, and 5 ranked next-episode ideas.
+- Format for copying on a phone: each video's caption and hashtags go together in their own code block (one line: caption, then hashtags), one block per video. Never put captions in a table.
 - Writing style for anything the owner reads: no lone em dashes.
 
 ## 6. End of run
