@@ -14,7 +14,7 @@ const mHat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CylinderGeo
 scene.add(mHat); mHat.visible = false; specials.push(mHat);
 /* snow blobs that stick to a character after a hit */
 function addSnow(c) { const g = new THREE.Group(); const mk = (r, sx, sy, sz, x, y, z, par) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), pileMat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
-  c.snowBody = []; c.snowHead = []; c.snowFace = mk(0.13, 1.1, 0.95, 0.45, 0.13, -0.06, 0.29, c.headG); c.snowFace.visible = false;
+  c.snowBody = []; c.snowHead = []; c.snowFace = mk(0.1, 1.1, 0.9, 0.45, 0.15, -0.1, 0.29, c.headG); c.snowFace.visible = false;
   c.snowBody.push(mk(0.2, 1.2, 0.5, 0.5, 0.0, 0.62, 0.23, c.hips), mk(0.15, 1, 0.6, 0.5, -0.22, 0.34, 0.23, c.hips), mk(0.2, 1.3, 0.5, 1.1, -0.44, 0.88, 0, c.hips), mk(0.2, 1.3, 0.5, 1.1, 0.44, 0.88, 0, c.hips), mk(0.16, 1, 0.6, 0.8, 0.0, 0.88, -0.22, c.hips));
   c.snowHead.push(mk(0.22, 1.2, 0.45, 1.05, 0, 0.34, -0.04, c.headG), mk(0.12, 1, 0.6, 1, 0.2, 0.3, 0.1, c.headG)); for (const m of [...c.snowBody, ...c.snowHead]) m.visible = false; }
 for (const c of [finn, kai, grandpa, sister, mailman, mayor]) addSnow(c); for (let i = 0; i < 40; i++) addSnow(crowd[i]);

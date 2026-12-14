@@ -13,10 +13,10 @@ const SHOTS4 = [
       const gone = ease(LT(t, 36.45, 37.2)); finn.hips.rotation.x = 0.35 * (1 - gone) + 0.5 * gone; finn.armL.rotation.x = -1.4 * (1 - gone * 0.6); finn.armR.rotation.x = -1.4 * (1 - gone * 0.6); finn.setExpr('yell');
       const zc = z + 2.0 - 6.5 * ease(LT(t, 36.45, 37.3)), yb = hillY(z) + GR; CM([32, yb + 3, zc], [32, yb + 3, zc], [0, yb - 1.4, zc], [0, yb - 1.4, zc], 0, 50); } },
   /* 21. right to Kai's front door 37.5-39.04 */
-  { s: 37.5, e: 39.04, f(lt, u, t) { giantAt(t); snowDay([0, 0, 24]); wind(); porchAt(0); HSE[0].visible = HSE[1].visible = false; CM([-26, 14, 46], [-16, 6.5, 17], [0, 6.5, 44], [0, 3.0, 4], u, 50); } },
+  { s: 37.5, e: 39.04, f(lt, u, t) { giantAt(t); snowDay([0, 0, 24]); wind(); porchAt(0); HSE[0].visible = HSE[1].visible = false; CM([-34, 8, 24], [-34, 6, 14], [0, 5.5, 38], [0, 3.5, 3], u, 52); } },
   /* 22. The whole street came out to watch 39.04-40.55 */
-  { s: 39.04, e: 40.55, f(lt, u, t) { giantAt(t); snowDay([0, 0, 18]); wind(); porchAt(0); HSE[0].visible = HSE[1].visible = false;
-      for (let i = 0; i < 16; i++) { const c = crowd[i]; const side = i % 2 ? 1 : -1; const z = 14 + Math.floor(i / 2) * 1.5 + (i % 3) * 0.4, x = side * (4.9 + (i % 3) * 0.5); place(c, x, 0, z, -side * (Math.PI / 2 - 0.5 + (i % 3) * 0.1), 0.9); cheerP(c, t, i); }
-      CM([0, 2.2, 36], [0, 2.2, 35], [0, -0.3, 16], [0, -0.3, 16], u, 60); } },
+  { s: 39.04, e: 40.55, f(lt, u, t) { snowDay([6, 0, 20]); wind(); HSE[0].visible = false;
+      for (let i = 0; i < 13; i++) { const c = crowd[i]; const z = 16.6 + i * 0.62 + (i % 2) * 0.1, x = 5.4 + (i % 3) * 0.7; place(c, x, 0, z, -Math.PI / 2 + (i % 3 - 1) * 0.3 - 0.35, 0.9); cheerP(c, t, i); }
+      CM([-6.5, 1.6, 20], [-6.0, 1.6, 20.5], [6, 0.7, 20.2], [6, 0.7, 20.5], u, 50); } },
 ];
 function cheerP(c, t, i) { c.setExpr(['happy', 'grin', 'shock'][i % 3]); c.armL.rotation.z = -2.5 + Math.sin(t * 9 + i) * 0.3; c.armR.rotation.z = (i % 2 ? 2.5 : 0.3) + Math.sin(t * 9 + i * 2) * 0.3; c.g.position.y += Math.abs(Math.sin(t * 6 + i * 1.7)) * 0.1; c.headG.rotation.z = Math.sin(t * 3 + i) * 0.1; }

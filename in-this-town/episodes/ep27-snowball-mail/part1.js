@@ -35,7 +35,7 @@ function house(x, z, ry, kind, y = 0) { const h = makeHouse(0, kind); h.position
 house(-13, 14, Math.PI / 2, 0); house(13, 14, -Math.PI / 2, 3);
 const kaiHouse = house(0, -6, 0, 3);
 const finnHouse = house(-8.5, 88, Math.PI / 2, 0, 9);
-{ const r = rng(27); const kinds = ['tree_pine', 'tree_pine', 'tree_oak', 'tree_pine']; for (let i = 0; i < 70; i++) { let x = (r() < 0.5 ? -1 : 1) * (19 + r() * 50), z = -20 + r() * 150; if (z > 74 && Math.abs(x) < 24) continue;
+{ const r = rng(27); const kinds = ['tree_pine', 'tree_pine', 'tree_oak', 'tree_pine']; for (let i = 0; i < 70; i++) { let x = (r() < 0.5 ? -1 : 1) * (19 + r() * 50), z = -20 + r() * 150; if (z > 74 && Math.abs(x) < 24) continue; if (Math.abs(x) > 19 && Math.abs(x) < 42 && z < 62) continue; if (Math.abs(x) < 45 && z > 62 && z < 110 && x > 15) continue;
   const tr = inst(kinds[i % 4], 4.2 + r() * 2.4); tr.position.set(x + OX, hillY(z) - 0.1, z); tr.rotation.y = r() * 6; scene.add(tr); } }
 /* snow piles by the houses and in the street */
 const pileMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x8899bb, emissiveIntensity: 0.22 });

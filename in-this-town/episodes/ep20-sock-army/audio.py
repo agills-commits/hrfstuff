@@ -134,4 +134,8 @@ T.tense(37.9, 41.2, root=48, bpm=124)
 T.theme(41.24, 43.1, gain=0.7, melody=False, drums=False)
 T.tense(43.1, 45.26, root=46, bpm=112)
 T.theme(45.26, END, gain=0.9)
+# duck all sfx 12 dB under "the washer shook, and rumbled" so the words stay clear
+_g = np.ones(T.N); _a, _b = int(38.15 * SR), int(39.3 * SR); _r = int(0.06 * SR)
+_g[_a:_b] = 0.25; _g[_a - _r:_a] = np.linspace(1, 0.25, _r); _g[_b:_b + _r] = np.linspace(0.25, 1, _r)
+T.sfx *= _g
 T.write(D)

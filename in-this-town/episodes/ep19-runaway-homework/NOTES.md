@@ -21,3 +21,11 @@ END = 59.6 (fix round 1: re-timed to the re-voiced lines via RETIME table + FX t
 - Reworked: A shot (sheet held by corner, upright), stack shot, library door shot, ducked, cornered (Zoe blocks corner), promise, backpack (straps/pocket/flap), calendar X row 2, poem/bus, donut, legs. PUNCH removed from sign shots.
 - New lesson: when lines are re-voiced, keep shot code in old times and shift with a per-shot wrapper plus an fx proxy rather than editing every t0.
 - New lesson: check cameras against table/furniture footprints in set rooms (a camera inside the table or pack blocks the frame).
+
+## Fix round 2 (last)
+- Shot 17 (fire station): wide FIRE STATION shot only until real 23.5, then a medium shot (camera 5.8 m away, tracks the report down the pole, report scaled 1.4 and gripping the pole with its arm, pole base about 50% down at the landing). ZIP! anchored left of/above the platform. Zoe stays out of frame until about 24.4. Report lands and runs sideways (toward screen-left) instead of at the camera.
+- Shot 28 (backpack): the black top handle moved to the back edge (z +0.17); camera pulled back and lowered (2.4 m, fov 50, look y 0.78) so SCIENCE REPORT is never cut; the sink stops at y 0.2 so the face stays clear.
+- audio.py: patter at 51.9 gain 0.07, thud 0.35 s at 0.5, rumble cut to 0.2 s at gain 0.15 (ends before 51.90); sfx about 8 dB under the voice over 51.67-53.14.
+- Extras: POP! (50.7) moved up/left off the stack's face, RIP! (14.7) moved left, LIBRARY shot tilted up for headroom, WHOOSH! (58.2) raised off Zoe and the teacher.
+- check 59.6: PROPS OK, FACES OK. Loop and END untouched. Not full-rendered.
+- New lesson: a cut inside a RETIME-wrapped shot uses the old (code) time; convert real time minus the shift. Frame height at 46 deg fov is roughly 0.6 x distance (measure with a still, do not trust the formula).

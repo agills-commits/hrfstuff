@@ -32,8 +32,8 @@ function porchAt(t) { const tau = t - TC; for (const p of porchParts) { p.visibl
   if (tau <= 0) return;
   const e = ease(tau / 0.5), er = easeOutBack(tau / 0.9, 1.1);
   /* roof: blasted up and over to the left, lands on its side */
-  { const tt = Math.min(tau, 1.15); const x = -4.6 * (1 - Math.exp(-tt * 2.6)); const y0 = 2.75 + 7.0 * tt - 0.5 * 20 * tt * tt; const y = Math.max(y0, 0.55 + 0.35 * Math.abs(Math.cos(tt * 4)) * Math.max(0, 1.15 - tt));
-    porch.roof.position.set(OX + x, tau < 1.15 ? y : 0.55, KZ + 1.5 - 0.7 * e); porch.roof.rotation.z = 0.5 * Math.min(1, tau / 1.1) + (tau < 1.1 ? 2.4 * tau : 0); porch.roof.rotation.z = tau < 1.1 ? 2.6 * tau * (1 - tau / 1.6) : 0.52; }
+  { const tt = Math.min(tau, 1.15); const x = -8.6 * (1 - Math.exp(-tt * 2.2)); const y0 = 2.75 + 7.0 * tt - 0.5 * 20 * tt * tt; const y = Math.max(y0, 0.55 + 0.35 * Math.abs(Math.cos(tt * 4)) * Math.max(0, 1.15 - tt));
+    porch.roof.position.set(OX + x * 0.78, tau < 1.15 ? y : 0.55, KZ + 1.5 - 2.4 * e); porch.roof.rotation.z = 0.5 * Math.min(1, tau / 1.1) + (tau < 1.1 ? 2.4 * tau : 0); porch.roof.rotation.z = tau < 1.1 ? 2.6 * tau * (1 - tau / 1.6) : 0.52 * 0.2; }
   /* posts topple outward */
   porch.pl.rotation.z = 1.5 * easeIn(tau / 0.8) * (tau < 0.8 ? 1 : 1) + (tau > 0.8 ? 0.04 * settle(tau - 0.8, 14, 6) : 0); porch.pr.rotation.z = -1.5 * easeIn((tau - 0.1) / 0.8) + (tau > 0.9 ? 0.04 * settle(tau - 0.9, 14, 6) : 0);
   porch.pl.position.x -= 0.5 * e; porch.pr.position.x += 0.5 * e;
