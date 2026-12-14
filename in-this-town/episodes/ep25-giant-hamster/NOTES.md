@@ -36,3 +36,11 @@ All 10 must-fixes addressed (check 55.93 re-run after the last edit; see status 
 Not done: SQUEAK!/WEE-OO!/THUD! placement tweaks, firefighter edge crop at 34.3, goldfish colour.
 
 New lessons: in a camera looking -z, screen-right is +x (arms[0] is local -x, so on a yaw-0 hamster seen from the front it is on screen-LEFT). A cutaway that removes a wall needs a floor extension or the camera sees grass past the room. Peanut's face centre is ~0.55 of his height; chin ~0.32.
+
+## Fix round 2
+1. Door: bright white trim (posts + lintel, protruding) with dark opening; Eli narrowed (scale.x 1.5) so both posts show beside him; camera HOOKP [4.7,2.2,42] -> HOOKL [-7.6,1.5,40] fov 55 puts the door at ~38-59% down; Peanut s 3.4 at (-5.6,0,37.6), hugging paws moved off the doorway (z 39.5-39.7); clouds hidden in doorHook (restored in frameReset). Frame 0 and 55.93 match.
+2. "pets": the cause was the music hit at ~1.0 s. audio.py now ducks T.music -24 dB over 0.75-1.20 (40 ms ramps), plus the earlier sfx ducks. Re-run.
+3. "Everyone loved him": crowd spacing widened (x = side*(1.6 + pair*1.9)) so paws no longer clip heads; checked at 42.5.
+4. Pat: new reachTip() stretches arm z until the pad tip lands at Eli's head top (+0.05, bobbing 0.15); PAT PAT anchored beside his head. Checked at 50.2, 51.0, 52.5.
+Not done: turning Peanut toward the camera in the scoop.
+New lessons: use a measured helper (getWorldPosition / localToWorld) to land a paw; the music, not sfx, can mask a word - duck T.music; thin dark door frames vanish against beige walls, use white trim.

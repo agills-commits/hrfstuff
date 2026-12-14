@@ -153,7 +153,7 @@ const HX = -7.8, DZ = 41, DW = 1.6, DH = 2.7;
 const home = new THREE.Group(); town.add(home);
 const wallR = box(0.3, 6, 4.2, '#f4e3c3', HX, 3, 43.9, home, { sharp: true });
 { box(0.3, 6, 4.2, '#f4e3c3', HX, 3, 38.1, home, { sharp: true }); box(0.3, 6 - DH, DW + 0.2, '#f4e3c3', HX, DH + (6 - DH) / 2, DZ, home, { sharp: true });
-  box(0.36, DH, 0.3, '#5a3418', HX, DH / 2, DZ - DW / 2 - 0.1, home, { sharp: true }); box(0.36, DH, 0.3, '#5a3418', HX, DH / 2, DZ + DW / 2 + 0.1, home, { sharp: true }); box(0.36, 0.3, DW + 0.7, '#5a3418', HX, DH + 0.1, DZ, home, { sharp: true }); box(0.1, DH, DW, '#24140a', HX - 0.2, DH / 2, DZ, home, { sharp: true });
+  box(0.4, DH + 0.3, 0.5, '#ffffff', HX, (DH + 0.3) / 2, DZ - DW / 2 - 0.25, home, { sharp: true }); box(0.4, DH + 0.3, 0.5, '#ffffff', HX, (DH + 0.3) / 2, DZ + DW / 2 + 0.25, home, { sharp: true }); box(0.4, 0.35, DW + 1.0, '#ffffff', HX, DH + 0.15, DZ, home, { sharp: true }); box(0.1, DH, DW, '#24140a', HX - 0.2, DH / 2, DZ, home, { sharp: true });
   box(0.3, 0.4, 5, '#8a5a34', HX + 0.0, 0.2, 38.0, home, { sharp: true }).visible = false;
   for (const z of [38.1, 44.0]) { box(0.36, 1.3, 1.5, '#9fdcff', HX + 0.03, 3.9, z, home, { sharp: true }); box(0.4, 0.14, 1.7, '#ffffff', HX + 0.03, 3.2, z, home, { sharp: true }); }
   box(7.1, 0.12, 10.2, '#c9a77c', -11.2, 0.06, 41, home, { sharp: true }); box(0.3, 6, 10.3, '#efe0c0', -14.5, 3, 41, home, { sharp: true });
@@ -181,7 +181,7 @@ const field = newSet(); { for (let i = -6; i <= 6; i++) { box(0.3, 2.2, 0.3, '#8
 field.position.set(0, 0, 200);
 for (const o of home.children) if (o.position.y > 5.5) o.castShadow = false;
 // ===================== frame reset / camera guard =====================
-function frameReset(t) { FLASH = 0; HANDHELD = clamp(t / 0.4) * clamp((END - t) / 0.4); wallR.visible = true; wallS.visible = true; wallN.visible = true; }
+function frameReset(t) { FLASH = 0; for (const c of clouds) c.visible = true; HANDHELD = clamp(t / 0.4) * clamp((END - t) / 0.4); wallR.visible = true; wallS.visible = true; wallN.visible = true; }
 function afterShot(t) { moon.visible = false; sunDisk.visible = false;
   for (const k of crowd) if (k.g.visible && k.g.position.distanceTo(camera.position) < 1.3) k.g.visible = false;
   for (const o of [sedan, tank, truck, bus, ladder]) if (o.visible && o.position.distanceTo(camera.position) < 1.3) o.visible = false; }
@@ -196,15 +196,19 @@ function peekIn(h, t, s = 2.4, out = 0.7) { hamAt(h, HX + 0.15 - 0.74 * s + out,
 /* point one of Peanut's arms at a world position (the paw ends up there if the arm is long enough) */
 const _rv = new THREE.Vector3();
 function reach(h, i, T, droop = 0) { h.g.updateMatrixWorld(true); _rv.set(T[0], T[1], T[2]); h.g.worldToLocal(_rv); const p = h.arms[i].position; const dx = _rv.x - p.x, dy = _rv.y - p.y, dz = _rv.z - p.z; h.arms[i].rotation.order = 'YXZ'; h.arms[i].rotation.set(Math.atan2(-dy, Math.hypot(dx, dz)) + droop, Math.atan2(dx, dz), 0); }
-const HOOKP = [9.0, 2.7, 43.6], HOOKL = [-7.6, 2.7, 38.6], HOOKF = 68;
+const HOOKP = [4.7, 2.2, 42.0], HOOKL = [-7.6, 1.5, 40.0], HOOKF = 55;
 /* the hook / last shot: grown Eli is wedged in his own doorway while huge Peanut hugs him. hk = time since the hook began. */
 function doorHook(hk) {
-  env(-6, 38);
-  place(eli, -7.25, SWK, DZ, Math.PI / 2, 2.1); eli.g.scale.z = 1.75; eli.setExpr('nervous');
+  env(-6, 38); for (const c of clouds) c.visible = false;
+  place(eli, -7.25, SWK, DZ, Math.PI / 2, 2.1); eli.g.scale.z = 1.75; eli.g.scale.x = 1.5; eli.setExpr('nervous');
   eli.armL.rotation.set(-0.5, 0, -1.25 - 0.04 * Math.sin(hk * 6)); eli.armR.rotation.set(-0.5, 0, 1.25 + 0.04 * Math.sin(hk * 6)); eli.headG.rotation.z = 0.1; eli.hips.rotation.z = 0.03 * Math.sin(hk * 5);
-  hamAt(peanut, -4.6, 0, 36.6, 0.9, 5); hamIdle(peanut, hk, { noBlink: true }); peanut.head.rotation.x = 0.1;
-  reach(peanut, 0, [-6.2, 2.8, 40.6]); reach(peanut, 1, [-6.4, 3.4, 39.4]);
+  hamAt(peanut, -5.6, 0, 37.6, 0.8, 3.4); hamIdle(peanut, hk, { noBlink: true }); peanut.head.rotation.x = 0.1;
+  reach(peanut, 0, [-6.6, 1.8, 39.7]); reach(peanut, 1, [-6.8, 2.5, 39.5]);
 }
+/* reach, then stretch the arm until the paw tip really lands on T */
+const _bx = new THREE.Box3(), _tp = new THREE.Vector3(), _sp = new THREE.Vector3();
+function reachTip(h, i, T) { const a = h.arms[i]; a.scale.z = 1; for (let k = 0; k < 5; k++) { reach(h, i, T); h.g.updateMatrixWorld(true); a.getWorldPosition(_sp); _tp.set(0, -0.1, 0.5); a.localToWorld(_tp); const want = Math.hypot(T[0] - _sp.x, T[1] - _sp.y, T[2] - _sp.z), have = _tp.distanceTo(_sp); a.scale.z *= want / have; } reach(h, i, T); }
+const headTop = (c) => { c.g.updateMatrixWorld(true); _bx.setFromObject(c.headG); return _bx.max.y; };
 /* the cheering crowd in the street */
 function cheerCrowd(t, list, x0, z0, faceX, faceZ, spread = 1.0) { list.forEach((i, n) => { const k = crowd[i], side = n % 2 ? 1 : -1, row = n >> 1; pf(k, x0 + side * (1.6 + row * 1.2) * spread, RDY, z0 - (row % 2) * 0.8, 1.0, faceX, faceZ); k.setExpr(n % 3 ? 'happy' : 'grin'); armsUp(k, t + n, 1.1); k.g.position.y += Math.abs(Math.sin(t * 7 + n * 1.9)) * 0.1; }); }
 
@@ -330,7 +334,7 @@ const SHOTS = [
   // 22. "Everyone loved him."
   { s: 42.16, e: 43.37, f(lt, u, t) { env(0, 52); cam([0.5, 1.5, 36.0], [0.3, 1.5, 36.5], [0.0, 1.8, 52.5], [0.0, 1.8, 52.5], u, 46);
       hamAt(peanut, 0, RDY, 53.0, Math.PI, S(t)); hamIdle(peanut, t, { noBlink: true }); peanut.arms[0].rotation.set(0.1, 0.2, 0); peanut.arms[1].rotation.set(0.1, -0.2, 0); peanut.head.rotation.z = 0.1; peanut.head.rotation.x = 0.1;
-      for (let i = 0; i < 6; i++) { const k = crowd[i], side = i % 2 ? 1 : -1; pf(k, side * (1.6 + (i >> 1) * 0.9), RDY, 49.6 - (i >> 1) * 0.5, 1.0, 0.5, 36); k.setExpr('happy'); k.armL.rotation.set(-1.4, 0, -0.3); k.armR.rotation.set(-1.4, 0, 0.3); k.g.position.y += Math.abs(Math.sin(t * 6 + i)) * 0.05; }
+      for (let i = 0; i < 6; i++) { const k = crowd[i], side = i % 2 ? 1 : -1; pf(k, side * (1.6 + (i >> 1) * 1.9), RDY, 49.6 - (i >> 1) * 0.5, 1.0, 0.5, 36); k.setExpr('happy'); k.armL.rotation.set(-1.4, 0, -0.3); k.armR.rotation.set(-1.4, 0, 0.3); k.g.position.y += Math.abs(Math.sin(t * 6 + i)) * 0.05; }
       fx.sparkles(42.5, V([-1.0, 3.4, 52]), { size: 1.0, color: '#ff8fb3' }); fx.sparkles(42.85, V([1.0, 3.6, 52]), { size: 1.0, color: '#ffb3c8' }); fx.sparkles(43.1, V([0, 4.2, 52]), { size: 1.0, color: '#ff8fb3' }); } },
   // 23. "And he grew, and grew."
   { s: 43.37, e: 44.99, f(lt, u, t) { env(0, 50); cam([0.0, 4.0, 27.0], [0.0, 4.6, 25.0], [0.0, 4.0, 46], [0.0, 6.0, 46], u, 52);
@@ -350,13 +354,15 @@ const SHOTS = [
       fx.shake(47.7, 0.4, 0.8); fx.pop(47.75, 'THUD!', V([8.0, 3.0, 7.5]), { size: 0.9 }); } },
   // 27. "Turns out, Peanut thinks I'm his pet." (a huge paw pats Eli's head)
   { s: 49.44, e: 51.53, f(lt, u, t) { env(6, 8); cam([6.0, 2.0, 19.0], [6.0, 2.05, 18.6], [6.0, 1.7, 8.0], [6.0, 1.7, 8.0], u, 60);
-      hamAt(peanut, 6.0, 0, -5.5, 0, 11); hamIdle(peanut, t); peanut.arms[0].scale.z = 2.0; peanut.arms[1].scale.z = 2.0; const pat = Math.max(0, Math.sin(t * 5.5)); reach(peanut, 1, [6.0, 2.9 - 0.9 * pat, 8.4]); reach(peanut, 0, [2.0, 0.8, 5.0]);
-      pf(eli, 6.0, GP, 8.0, KID, 6.0, 19.0); eli.setExpr(t < 50.4 ? 'nervous' : 'smug'); eli.headG.rotation.x = 0.25 * pat; eli.hips.scale.y = 1 - 0.06 * pat; eli.armL.rotation.z = -0.15; eli.armR.rotation.z = 0.15;
-      fx.pop(50.7, 'PAT PAT', V([9.5, 3.4, 8.0]), { size: 0.7 }); } },
+      hamAt(peanut, 6.0, 0, -5.5, 0, 11); hamIdle(peanut, t); const pat = Math.max(0, Math.sin(t * 5.5));
+      pf(eli, 6.0, GP, 8.0, KID, 6.0, 19.0); eli.setExpr(t < 50.4 ? 'nervous' : 'smug'); eli.headG.rotation.x = 0.12 * pat; eli.hips.scale.y = 1 - 0.04 * pat; eli.armL.rotation.z = -0.15; eli.armR.rotation.z = 0.15;
+      const top = headTop(eli); reachTip(peanut, 1, [6.0, top + 0.05 + 0.15 * (1 - pat), 8.0]); peanut.arms[0].scale.z = 2.0; reach(peanut, 0, [2.0, 0.8, 5.0]);
+      fx.pop(50.7, 'PAT PAT', V([7.6, top + 0.35, 8.0]), { size: 0.6 }); } },
   // 28. "And he loves me so much." (the paw cuddles him; hearts; Eli grows)
   { s: 51.53, e: 53.05, f(lt, u, t) { env(6, 8); cam([6.0, 2.0, 19.0], [6.0, 2.05, 18.6], [6.0, 1.7, 8.0], [6.0, 1.95, 8.0], u, 60);
-      hamAt(peanut, 6.0, 0, -5.5, 0, 11); hamIdle(peanut, t); peanut.arms[0].scale.z = 2.0; peanut.arms[1].scale.z = 2.0; reach(peanut, 1, [6.0, 2.6 + 0.4 * sm(52.2, 53.0, t), 8.0]); reach(peanut, 0, [2.0, 0.8, 5.0]);
+      hamAt(peanut, 6.0, 0, -5.5, 0, 11); hamIdle(peanut, t);
       const g = lerp(KID, 1.1, sm(52.2, 53.0, t)); pf(eli, 6.0, GP, 8.0, g, 6.0, 19.0); eli.setExpr('happy'); eli.armL.rotation.z = -0.5; eli.armR.rotation.z = 0.5; eli.headG.rotation.z = 0.12;
+      const top = headTop(eli); reachTip(peanut, 1, [6.0, top + 0.05 + 0.1 * (1 + Math.sin(t * 5.5)) / 2, 8.0]); peanut.arms[0].scale.z = 2.0; reach(peanut, 0, [2.0, 0.8, 5.0]);
       fx.sparkles(51.9, V([4.0, 3.4, 8.4]), { size: 0.8, color: '#ff8fb3' }); fx.sparkles(52.3, V([8.0, 3.6, 8.4]), { size: 0.8, color: '#ffb3c8' }); fx.sparkles(52.7, V([6.0, 4.4, 8.4]), { size: 0.8, color: '#ff8fb3' }); } },
   // 29. "This morning, I couldn't fit through the door." (same set-up as the hook)
   { s: 53.05, e: 55.13, f(lt, u, t) { const hk = t - 53.05 + 0.0; doorHook(hk); cam(HOOKP, HOOKP, HOOKL, HOOKL, 0, HOOKF); DOF = 0.5; fx.pop(53.6, 'SQUISH!', V([-6.6, 6.4, 39.2]), { size: 0.9 }); } },
