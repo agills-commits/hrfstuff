@@ -240,7 +240,7 @@ const SHOTS = [
   { s: 0, e: 1.5, f(lt, u, t) { hookScene(t, 0); cam(...HOOK_CAM, u, 46); FOCUS = V3(7.4, 3.2, HZ.grandma); } },
   // 2. "In this town, your Christmas lights spell out exactly what you're thinking." rise over the street, all the signs glowing
   { s: 1.5, e: 3.56, f(lt, u, t) { night(3, 74); streetSigns(0); lit(0, 3.5, 66, 24);
-    place(grant, 5.4, SWK, HZ.grant, -Math.PI / 2); grant.setExpr('smile'); sway(grant, t); place(dentist, 5.4, SWK, HZ.dentist, -Math.PI / 2, 1.05); dentist.setExpr('smile'); sway(dentist, t);
+    place(dentist, 5.4, SWK, HZ.dentist, -Math.PI / 2, 1.05); dentist.setExpr('smile'); sway(dentist, t);
     cam([-5.2, 1.9, 62.5], [-5.0, 3.2, 60.5], [7.3, 3.6, 77.0], [7.3, 3.9, 79.5], u, 58); FOCUS = V3(7.3, 4.0, 72); } },
   // 3a. Grandma Park close
   { s: 3.56, e: 4.28, f(lt, u, t) { night(3, HZ.grandma); lit(1.5, 2.8, HZ.grandma - 2.2, 18); place(grandma, 5.4, SWK, HZ.grandma, -Math.PI / 2, 0.97); grandma.setExpr('happy'); grandmaHold(t); grandma.headG.rotation.y = Math.sin(t * 3) * 0.08;
