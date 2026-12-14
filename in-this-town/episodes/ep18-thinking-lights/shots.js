@@ -18,6 +18,7 @@ for (const o of town.children) { if (o.isGroup || o.isMesh || o.isObject3D) { co
 const snowCapMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x6a7aa8, emissiveIntensity: 0.4 });
 for (const h of streetHouses) { const cap = new THREE.Mesh(new THREE.BoxGeometry(6.3, 0.22, 6.3), snowCapMat); cap.position.set(0, 6.29, 0); h.add(cap); }
 { const r = rng(31); for (let i = 0; i < 46; i++) { const side = i % 2 ? 1 : -1, z = 28 + r() * 104; const m = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), snowCapMat); m.scale.set(0.55 + r() * 0.5, 0.3 + r() * 0.35, 0.8 + r() * 1.2); m.position.set(side * (3.3 + r() * 0.5), 0.12, z); town.add(m); } }
+{ const oh = streetHouses[10]; oh.userData.model.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.setRGB(1.0, 0.7, 1.0); } }); }
 // string lights along every street house roofline (cheap instanced bulbs)
 { const N = streetHouses.length * 15; const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), N); mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); const d = new THREE.Object3D(), cols = ['#ff4d4d', '#ffd23f', '#4dd0e1', '#7cff6b', '#ff8fd0'];
   let k = 0; for (const h of streetHouses) { const side = h.position.x > 0 ? 1 : -1; for (let i = 0; i < 15; i++) { d.position.set(side * 7.62, 6.05 - 0.12 * Math.abs(Math.sin(i * 0.9)), h.position.z - 3.0 + i * 0.43); d.updateMatrix(); mesh.setMatrixAt(k, d.matrix); mesh.setColorAt(k, new THREE.Color(cols[(i + k) % 5])); k++; } }
@@ -74,20 +75,20 @@ const OW = 6.2, OH = 3.5, OCY = 4.3;
 const oSign = {
   idle: mount(bulbSign(null, OW, OH, { random: 5, ppm: 190, gs: 9 }), -1, HZ.owen, OCY),
   off: mount(bulbSign(null, OW, OH, { random: 9, ppm: 190, gs: 9, on: false, halo: 0 }), -1, HZ.owen, OCY),
-  snow: mount(bulbSign(['SNOW GLOBE'], OW, OH, { ppm: 190, gs: 9, color: '#ffe066', stretch: 1.9 }), -1, HZ.owen, OCY),
-  pizza: mount(bulbSign(['PIZZA'], OW, OH, { ppm: 190, gs: 9, colors: ['#ff6a3d', '#ffd23f', '#ff6a3d'], stretch: 1.9 }), -1, HZ.owen, OCY),
-  dino: mount(bulbSign(['DINOSAURS'], OW, OH, { ppm: 190, gs: 9, color: '#7cff6b', stretch: 2.2 }), -1, HZ.owen, OCY),
-  socks: mount(bulbSign(['SOCKS'], OW, OH, { ppm: 190, gs: 9, colors: ['#ff4d6d', '#ffffff', '#ff4d6d'], stretch: 1.9 }), -1, HZ.owen, OCY),
-  hw: mount(bulbSign(['HOMEWORK'], OW, OH, { ppm: 190, gs: 9, color: '#9ad1ff', stretch: 2.2 }), -1, HZ.owen, OCY),
-  hi: mount(bulbSign(['HI'], OW, OH, { ppm: 190, gs: 9, color: '#ff8fd0', stretch: 1.6 }), -1, HZ.owen, OCY),
-  himom: mount(bulbSign(['HI MOM'], OW, OH, { ppm: 190, gs: 9, colors: ['#ff8fd0', '#ffffff', '#ff8fd0'], stretch: 2.0 }), -1, HZ.owen, OCY),
-  puppy: mount(bulbSign(['PUPPY'], OW, OH, { ppm: 190, gs: 9, colors: ['#ffc42e', '#ffa51f', '#ffc42e'], stretch: 1.75, glow: 1.5, halo: 0.45 }), -1, HZ.owen, OCY),
+  snow: mount(bulbSign(['SNOW GLOBE'], OW, OH, { ppm: 190, gs: 14, color: '#ffe066', stretch: 1.9 }), -1, HZ.owen, OCY),
+  pizza: mount(bulbSign(['PIZZA'], OW, OH, { ppm: 190, gs: 14, colors: ['#ff6a3d', '#ffd23f', '#ff6a3d'], stretch: 1.9 }), -1, HZ.owen, OCY),
+  dino: mount(bulbSign(['DINOSAURS'], OW, OH, { ppm: 190, gs: 14, color: '#7cff6b', stretch: 2.2 }), -1, HZ.owen, OCY),
+  socks: mount(bulbSign(['SOCKS'], OW, OH, { ppm: 190, gs: 14, colors: ['#ff4d6d', '#ffffff', '#ff4d6d'], stretch: 1.9 }), -1, HZ.owen, OCY),
+  hw: mount(bulbSign(['HOMEWORK'], OW, OH, { ppm: 190, gs: 14, color: '#9ad1ff', stretch: 2.2 }), -1, HZ.owen, OCY),
+  hi: mount(bulbSign(['HI'], OW, OH, { ppm: 190, gs: 14, color: '#ff8fd0', stretch: 1.6 }), -1, HZ.owen, OCY),
+  himom: mount(bulbSign(['HI MOM'], OW, OH, { ppm: 190, gs: 14, colors: ['#ff8fd0', '#ffffff', '#ff8fd0'], stretch: 2.0 }), -1, HZ.owen, OCY),
+  puppy: mount(bulbSign(['PUPPY'], OW, OH, { ppm: 190, gs: 14, colors: ['#ffc42e', '#ffa51f', '#ffc42e'], stretch: 1.75, glow: 1.5, halo: 0.45 }), -1, HZ.owen, OCY),
 };
 function ownerState(t) {
   if (t < 20.08) return 'idle'; if (t < 26.7) return 'snow'; if (t < 29.14) return 'pizza'; if (t < 30.12) return 'dino'; if (t < 30.76) return 'socks'; if (t < 31.6) return 'hw';
   if (t < 32.12) return 'idle'; if (t < 32.5) return 'snow'; if (t < 37.14) return 'idle'; if (t < 38.7) return 'off';
-  if (t < 39.72) return Math.floor((t - 38.7) / 0.17) % 2 ? 'idle' : 'off';
-  if (t < 40.41) return 'hi'; if (t < 43.2) return 'himom'; if (t < 53.17) return 'idle';
+  if (t < 39.74) return Math.floor((t - 38.7) / 0.17) % 2 ? 'idle' : 'off';
+  if (t < 40.26) return 'hi'; if (t < 43.2) return 'himom'; if (t < 53.17) return 'idle';
   if (t < 54.86) return Math.floor((t - 53.17) / 0.14) % 2 ? 'idle' : 'off';
   return 'puppy';
 }
@@ -112,11 +113,11 @@ function arrowTex(kind) {
   return { map: mkT(cv), em: mkT(em), gl: mkT(gl) };
 }
 function carSign(kind, w = 2.3) {
-  const T = arrowTex(kind), h = w * 0.4, g = new THREE.Group();
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: T.map, emissiveMap: T.em, emissive: 0xffffff, emissiveIntensity: 1.9, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, roughness: 0.7 })); face.position.y = h / 2 + 0.3; g.add(face);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T.gl, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0.85 })); halo.position.set(0, h / 2 + 0.3, 0.01); g.add(halo);
-  for (const x of [-w * 0.3, w * 0.25]) box(0.07, 0.34, 0.07, '#2a2a30', x, 0.15, 0, g);
-  box(w * 0.8, 0.06, 0.12, '#2a2a30', -w * 0.04, 0.03, 0, g);
+  const T = arrowTex(kind), h = w * 0.4, g = new THREE.Group(), base = kind === 'string' ? 0.05 : kind === 'arrow' ? 0.45 : 0.3, tilt = kind === 'arrow' ? -0.44 : 0;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: T.map, emissiveMap: T.em, emissive: 0xffffff, emissiveIntensity: 1.9, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, roughness: 0.7 })); face.position.y = h / 2 + base; face.rotation.z = tilt; g.add(face);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T.gl, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0.85 })); halo.position.set(0, h / 2 + base, 0.01); halo.rotation.z = tilt; g.add(halo);
+  if (kind !== 'string') { for (const x of [-0.32, 0.32]) box(0.07, base + 0.04, 0.07, '#2a2a30', x, (base + 0.04) / 2 - 0.02, 0, g); }
+  box(0.9, 0.05, 0.12, '#2a2a30', 0, 0.0, 0, g);
   g.visible = false; scene.add(g); return g;
 }
 const carSigns = { string: carSign('string', 1.6), word: carSign('rect', 2.0), arrow: carSign('arrow', 2.4) };
@@ -200,12 +201,15 @@ const car = inst('sedan', 1.6); scene.add(car); car.visible = false;
 { for (const s of [-0.6, 0.6]) { const hl = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff4c0 })); hl.position.set(s, 0.6, 2.02); hl.userData.hl = true; car.add(hl); const gl = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), new THREE.MeshBasicMaterial({ map: HALO, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffe9a0 })); gl.position.set(s, 0.6, 2.1); gl.userData.hl = true; car.add(gl); } }
 function carAt(x, z, ry) { car.visible = true; car.position.set(x, 0.1, z); car.rotation.y = ry; }
 const carRoofY = 2.08;
-function carSignAt(which) { for (const k in carSigns) carSigns[k].visible = k === which; const s = carSigns[which]; if (!s) return; car.updateMatrixWorld(true); s.position.set(car.position.x + 0.2, car.position.y + carRoofY - 0.3, car.position.z); s.rotation.y = Math.PI; }
+function carSignAt(which) { for (const k in carSigns) carSigns[k].visible = k === which; const s = carSigns[which]; if (!s) return; car.updateMatrixWorld(true);
+  /* roof top under both posts (measured), so the sign sits on the car roof */
+  let ry = 9; for (const dx of [-0.32, 0.32]) { raycaster.set(V3(car.position.x + 0.2 - dx, 10, car.position.z), V3(0, -1, 0)); const hh = raycaster.intersectObject(car, true)[0]; if (hh) ry = Math.min(ry, hh.point.y); } if (ry > 8) ry = car.position.y + carRoofY;
+  s.position.set(car.position.x + 0.2, ry, car.position.z); s.rotation.y = Math.PI; }
 
 const fill = new THREE.PointLight(0xffe2b0, 0, 24, 1.3); scene.add(fill);
 const specials = [...Object.values(oSign), sCookies, sNap, sCandy, bubble, plateFall, ...crumbs, closet, car, ...Object.values(carSigns)];
 
-function frameReset() { FLASH = 0; BUB = null; fill.intensity = 0; closetLight.intensity = 0; for (const h of car.children) if (h.userData.hl) h.visible = true; }
+function frameReset() { HANDHELD = 1; FLASH = 0; BUB = null; fill.intensity = 0; closetLight.intensity = 0; for (const h of car.children) if (h.userData.hl) h.visible = true; }
 function afterShot() { if (BUB) { doBubble(...BUB); BUB = null; } moon.position.copy(camera.position).add(V([-380, 460, -1050])); for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z) < 1.6) k.g.visible = false; }
 function lit(x, y, z, i = 22) { fill.position.set(x, y, z); fill.intensity = i; }
 function night(fx0, fz) { setTOD('night', V3(fx0, 0, fz)); hemi.intensity = 1.5; hemi.color.set(0xa8b8f0); fx.weather('snow', { density: 0.6 }); }
@@ -282,22 +286,21 @@ const SHOTS = [
   { s: 15.36, e: 16.26, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'nervous'); 
     cam([-2.4, 1.45, HZ.owen - 2.3], [-2.7, 1.45, HZ.owen - 1.9], [-5.4, 1.4, HZ.owen], [-5.4, 1.4, HZ.owen], u, 36); } },
   // 8b. "My house has the biggest lights on the whole street": wide on Owen's house, bulbs everywhere
-  { s: 16.26, e: 18.77, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 22); streetSigns(t); owenStand(-5.3, HZ.owen - 1.0, 0.4, t, 'smug');
+  { s: 16.26, e: 18.77, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 22); streetSigns(t);
     cam([3.6, 1.5, HZ.owen - 6.0], [4.3, 1.55, HZ.owen - 6.5], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 2.2, HZ.owen], u, 54); FOCUS = V3(-7.4, 3.8, HZ.owen); } },
   // 9a. [Click.] Owen walks home
   { s: 18.77, e: 20.08, f(lt, u, t) { night(-4, HZ.owen); lit(0, 3, HZ.owen - 6, 20); const z = lerp(HZ.owen - 7.8, HZ.owen - 4.1, ease(lt / 1.3)); place(owen, -4.7, SWK, z, 0, KIDS); walk(owen, lt * 9, 0.5); owen.setExpr('smile');
-    fx.sound(18.85, 'CLICK!', owen, { source: 'center', size: 0.7 });
     cam([-2.2, 1.3, 71.0], [-2.4, 1.3, 73.6], [-4.6, 1.2, 77.5], [-4.6, 1.2, 80.5], u, 46); } },
   // 9b. the lights light up: SNOW GLOBE (wide, Owen at the bottom)
   { s: 20.08, e: 21.9, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 24); streetSigns(t); owenStand(-5.3, HZ.owen - 1.0, 0.4, t, lt > 0.5 ? 'shock' : 'smile'); if (lt > 0.5) { const k = easeOutBack(clamp((lt - 0.5) / 0.25), 2.5); owen.armL.rotation.z = -1.0 * k; owen.armR.rotation.z = 1.0 * k; }
-    fx.sparkles(20.1, [-7.2, 6.6, HZ.owen - 1.2], { size: 1.0, color: '#ffe066', n: 18 }); fx.sparkles(20.25, [-7.2, 6.6, HZ.owen + 1.4], { size: 1.0, color: '#ffffff', n: 18 }); fx.flash(20.1, [-7.0, 6.8, HZ.owen], { size: 1.0, color: '#ffe9a0' });
+    fx.sound(20.08, 'CLICK!', V3(-7.3, 6.6, HZ.owen), { source: 'center', size: 0.8 }); fx.sparkles(20.1, [-7.2, 6.6, HZ.owen - 1.2], { size: 1.0, color: '#ffe066', n: 18 }); fx.sparkles(20.25, [-7.2, 6.6, HZ.owen + 1.4], { size: 1.0, color: '#ffffff', n: 18 }); fx.flash(20.1, [-7.0, 6.8, HZ.owen], { size: 1.0, color: '#ffe9a0' });
     cam([3.6, 1.5, HZ.owen - 6.0], [4.3, 1.55, HZ.owen - 6.5], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 2.2, HZ.owen], u, 54); FOCUS = V3(-7.4, 3.8, HZ.owen); } },
-  // 10a. "The whole street stopped." crowd frozen, staring at Owen's house
-  { s: 21.9, e: 23.38, f(lt, u, t) { night(0, 74); lit(0, 3.2, 66, 24); streetSigns(t);
-    watchers([[5.2, 70, 0], [4.7, 73.5, 1], [5.6, 77, 2], [-5.0, 71, 3], [-4.6, 75, 4], [-5.2, 79, 6], [4.9, 67, 7], [-4.8, 67, 8]], t); place(grant, 5.3, SWK, HZ.grant + 2.4, faceTo(grant, -11, HZ.owen), 1); grant.setExpr('shock'); grant.armL.rotation.z = -0.9; grant.armR.rotation.z = 0.9;
-    place(dentist, 5.1, SWK, 81.0, faceTo(dentist, -11, HZ.owen), 1.05); dentist.setExpr('shock');
-    fx.pop(22.15, 'GASP!', crowd[2], { size: 0.9 });
-    cam([0.4, 2.1, 58.0], [0.1, 2.2, 59.6], [0, 2.3, 78], [0, 2.3, 80], u, 62); } },
+  // 10a. "The whole street stopped." neighbours frozen on the far sidewalk, staring up at the glowing panel (camera on Owen's side)
+  { s: 21.9, e: 23.38, f(lt, u, t) { night(3, 79.4); lit(-3.0, 3.2, 79.4, 26); const gz = [[grandma, 77.6], [grant, 78.7], [dentist, 79.8], [crowd[1], 80.7], [crowd[2], 81.5]];
+    gz.forEach(([c, z], i) => { place(c, 5.0 + (i % 2) * 0.5, SWK, z, -Math.PI / 2 + (i - 2) * 0.06, c === dentist ? 1.05 : c === grandma ? 0.97 : 1); c.setExpr('shock'); c.headG.rotation.x = -0.3; c.armL.rotation.z = -0.5 - (i % 3) * 0.15; c.armR.rotation.z = 0.5 + ((i + 1) % 3) * 0.15; if (i % 2) walk(c, 1.1 + i, 0.45); });
+    grandmaHold(t); grandma.armL.rotation.z = -0.5; place(crowd[3], 4.6, SWK, 76.8, -Math.PI / 2, 1); crowd[3].setExpr('shock'); crowd[3].headG.rotation.x = -0.3;
+    fx.pop(22.15, 'GASP!', V3(5.2, 3.6, 79.4), { size: 0.9 });
+    cam([-3.8, 1.3, 79.4], [-3.9, 1.3, 79.2], [5.2, 1.6, 79.4], [5.2, 1.6, 79.4], u, 50); } },
   // 10b. Grandma Park drops her cookies
   { s: 23.38, e: 25.08, f(lt, u, t) { night(3, HZ.grandma); lit(1.5, 2.8, HZ.grandma - 2.4, 20); place(grandma, 5.4, SWK, HZ.grandma, -Math.PI / 2 - 0.3, 0.97); grandma.setExpr(t < DROP ? 'nervous' : 'shock');
     if (t < DROP - 0.05) grandmaHold(t); else { grandma.armR.rotation.x = -1.25 + 1.0 * easeOutBack(clamp((t - DROP + 0.05) / 0.3)); grandma.armL.rotation.z = -0.9; grandma.armR.rotation.z = 0.9 * easeOutBack(clamp((t - DROP) / 0.3)); }
@@ -310,7 +313,7 @@ const SHOTS = [
   // 11b. "The lights spelled PIZZA."
   { s: 26.95, e: 28.62, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 24); streetSigns(t); owenStand(-5.3, HZ.owen - 1.0, 0.4, t, 'nervous'); owen.headG.rotation.z = Math.sin(t * 20) * 0.04;
     fx.sparkles(26.75, [-7.2, 6.6, HZ.owen], { size: 1.0, color: '#ff8a3d', n: 18 });
-    cam([3.6, 1.5, HZ.owen - 6.0], [4.3, 1.55, HZ.owen - 6.5], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 2.2, HZ.owen], u, 54); FOCUS = V3(-7.4, 3.8, HZ.owen); } },
+    cam([3.6, 1.5, HZ.owen - 6.0], [3.6, 1.5, HZ.owen - 6.0], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 1.9, HZ.owen - 0.2], u, 54); HANDHELD = 0; FOCUS = V3(-7.4, 3.8, HZ.owen); } },
   // 12a. "I thought about dinosaurs, and socks, and homework."
   { s: 28.62, e: 29.9, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'strain'); owen.headG.rotation.z = Math.sin(t * 20) * 0.04; 
     if (t > 29.14) showBubble(owen, 'dino', 0.4, 1, 0.12);
@@ -325,7 +328,7 @@ const SHOTS = [
   { s: 32.85, e: 35.06, f(lt, u, t) { night(-3, 98); lit(-2, 3.2, 88, 24); streetSigns(t);
     let x, z, ry; if (lt < 1.2) { x = -1.8; z = lerp(124, 98, ease(lt / 1.2)); ry = Math.PI; } else { const q = ease((lt - 1.2) / 0.9); x = lerp(-1.8, CARX, q); z = lerp(98, 89.9, q); ry = lerp(Math.PI, Math.PI * 1.5, q); }
     carAt(x, z, ry); owenStand(-3.5, 86.0, 0.25, t, 'shock'); owen.armL.rotation.z = -0.4; owen.armR.rotation.z = 0.4;
-    cam([-2.9, 1.25, 78.0], [-3.1, 1.3, 78.6], [-1.6, 1.3, 100], [-2.8, 1.3, 96], u, 46); } },
+    cam([-1.9, 1.25, 78.0], [-2.1, 1.3, 78.6], [-1.6, 1.3, 100], [-2.8, 1.3, 96], u, 46); } },
   // 14a. "I tried so hard not to think": Owen eyes shut, fists
   { s: 35.06, e: 36.7, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'strain'); owen.headG.rotation.z = Math.sin(t * 26) * 0.05; owen.armL.rotation.z = -0.35; owen.armR.rotation.z = 0.35; carAt(CARX, 89.9, Math.PI * 1.5);
     cam([-2.6, 1.5, HZ.owen - 2.6], [-2.8, 1.5, HZ.owen - 2.2], [-5.4, 1.4, HZ.owen], [-5.4, 1.4, HZ.owen], u, 40); } },
@@ -338,13 +341,13 @@ const SHOTS = [
     cam([5.4, 1.5, 81.5], [5.9, 1.55, 82.0], [-7.2, 2.3, 85.1], [-7.2, 2.3, 85.1], u, 60); FOCUS = V3(-7.4, 3.4, 85); } },
   // 15b. "and spelled HI MOM"
   { s: 39.72, e: 41.07, f(lt, u, t) { night(-3, 87); lit(1.5, 3.0, 82, 24); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); place(mom, -5.0, SWK, 86.9, 1.57, 1); mom.setExpr('happy'); mom.headG.rotation.x = -0.25; owenStand(-5.4, HZ.owen - 1.6, 1.57, t, 'smile');
-    fx.sparkles(39.72, [-7.2, 6.3, 87.0], { size: 0.9, color: '#ff8fd0', n: 12 }); fx.sparkles(40.41, [-7.2, 6.3, 83.0], { size: 0.9, color: '#ffffff', n: 12 });
+    fx.sparkles(39.74, [-7.2, 6.3, 87.0], { size: 0.9, color: '#ff8fd0', n: 12 }); fx.sparkles(40.26, [-7.2, 6.3, 83.0], { size: 0.9, color: '#ffffff', n: 12 });
     cam([5.4, 1.5, 81.5], [5.9, 1.55, 82.0], [-7.2, 2.3, 85.1], [-7.2, 2.3, 85.1], u, 60); FOCUS = V3(-7.4, 3.4, 85); } },
   // 16a. "She smiled" (Mom close)
   { s: 41.07, e: 41.9, f(lt, u, t) { night(-5, 87); lit(-1.2, 2.6, 85, 18); carAt(CARX, 89.9, Math.PI * 1.5); place(mom, -5.3, SWK, 87.6, 2.2, 1); mom.setExpr('happy'); mom.headG.rotation.z = Math.sin(t * 2) * 0.05; owenStand(-5.6, HZ.owen - 1.4, Math.PI / 2 - 0.1, t, 'smile');
     cam([-2.2, 1.7, 83.9], [-2.4, 1.7, 84.3], [-5.3, 1.65, 87.6], [-5.3, 1.65, 87.6], u, 38); } },
   // 16b. "and walked inside" (Mom walks to the front door and goes in)
-  { s: 41.9, e: 43.14, f(lt, u, t) { night(-3, 86); lit(1.5, 3.0, 82, 22); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); const k = ease(clamp(lt / 1.1)); const x = lerp(-5.0, -7.3, k), z = lerp(86.9, 86.7, k); place(mom, x, SWK, z, -Math.PI / 2 - 0.15, 1); mom.setExpr('smile'); walk(mom, lt * 8, 0.5); if (x < -7.0) mom.g.visible = false;
+  { s: 41.9, e: 43.14, f(lt, u, t) { night(-3, 86); lit(1.5, 3.0, 82, 22); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); const k = ease(clamp(lt / 1.1)); const x = lerp(-5.0, -8.0, k), z = lerp(86.9, 86.7, k); place(mom, x, SWK, z, -Math.PI / 2 - 0.15, 1); mom.setExpr('smile'); walk(mom, lt * 8, 0.5); if (x < -7.8) mom.g.visible = false;
     owenStand(-5.4, HZ.owen - 2.6, 1.9, t, 'smile');
     cam([5.6, 1.5, 80.0], [5.4, 1.5, 81.0], [-7.2, 2.2, 85.2], [-7.2, 2.2, 85.2], u, 60); } },
   // 17a. "I'd done it." relief ([Phew.])
@@ -366,7 +369,7 @@ const SHOTS = [
   // 19b. "with an arrow pointing at me. PUPPY." the arrow points at Owen
   { s: 49.4, e: 50.5, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('arrow'); fx.sparkles(49.45, [CARX + 0.2, 3.3, 89.9], { size: 0.5, color: '#ffffff', n: 10 });
     place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr(t > 50.2 ? 'shock' : 'nervous'); owen.armL.rotation.z = -0.3; owen.armR.rotation.z = 0.3; sway(owen, t);
-    cam([-3.0, 1.2, 77.0], [-3.4, 1.3, 79.0], [-4.6, 1.7, 89.9], [-4.8, 1.8, 89.9], u, 46); FOCUS = V3(-5.0, 2.2, 89.9); } },
+    cam([-3.6, 1.2, 77.0], [-3.8, 1.3, 79.0], [-5.2, 1.7, 89.9], [-5.4, 1.8, 89.9], u, 46); FOCUS = V3(-5.0, 2.2, 89.9); } },
   // 19c. Owen's gulp
   { s: 50.5, e: 51.31, f(lt, u, t) { night(-5, 89); lit(-3.5, 2.6, 86, 20); place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr('shock'); owen.headG.rotation.z = Math.sin(t * 25) * 0.04; carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('arrow');
     cam([-4.4, 1.5, 85.2], [-4.6, 1.5, 85.6], [-6.8, 1.45, 89.9], [-6.8, 1.45, 89.9], u, 36); } },
@@ -379,19 +382,17 @@ const SHOTS = [
   // 21b. "My lights just spelled PUPPY," huge
   { s: 54.6, e: 56.59, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 26); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); owenStand(-5.3, HZ.owen - 1.0, 0.4, t, 'shock'); owen.armL.rotation.z = -1.0; owen.armR.rotation.z = 1.0;
     fx.sparkles(54.86, [-7.2, 6.6, HZ.owen - 1.4], { size: 1.0, color: '#ffe066', n: 22 }); fx.sparkles(55.0, [-7.2, 6.6, HZ.owen + 1.4], { size: 1.0, color: '#ffffff', n: 22 }); fx.flash(54.86, [-7.0, 6.9, HZ.owen], { size: 1.2, color: '#ffe9a0' }); fx.pop(55.0, 'WOOF!', V3(-7.3, 6.4, HZ.owen + 2.2), { size: 0.9 });
-    cam([3.6, 1.5, HZ.owen - 6.0], [4.2, 1.55, HZ.owen - 6.2], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 3.4, HZ.owen], easeInOutBack(clamp((lt - 1.0) / 0.9), 1.0), 58); FOCUS = V3(-7.4, 4.0, HZ.owen); } },
+    cam([3.6, 1.5, HZ.owen - 6.0], [4.2, 1.55, HZ.owen - 6.2], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 2.0, HZ.owen], ease(clamp((lt - 0.8) / 1.1)), 58); FOCUS = V3(-7.4, 4.0, HZ.owen); } },
   // 22a. "In this town, your lights spell what you're thinking,"
   { s: 56.59, e: 59.0, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 20); owenStand(-5.4, HZ.owen, 2.25, t, 'smile'); carAt(CARX, 89.9, Math.PI * 1.5);
     cam([-2.2, 1.45, HZ.owen - 3.0], [-2.7, 1.45, HZ.owen - 2.5], [-5.4, 1.4, HZ.owen], [-5.4, 1.4, HZ.owen], u, 38); } },
   // 22b. "and I'm thinking puppy." sheepish grin, puppy in the thought bubble
-  { s: 59.0, e: 60.52, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 20); owenStand(-5.4, HZ.owen, 2.25, t, 'grin'); owen.headG.rotation.z = Math.sin(t * 3) * 0.06; carAt(CARX, 89.9, Math.PI * 1.5);
+  { s: 59.0, e: END - 0.7, f(lt, u, t) { FLASH = ease((t - (END - 0.85)) / 0.15); night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 20); owenStand(-5.4, HZ.owen, 2.25, t, 'grin'); owen.headG.rotation.z = Math.sin(t * 3) * 0.06; carAt(CARX, 89.9, Math.PI * 1.5);
     showBubble(owen, 'pup', 0.42 * easeOutBack(clamp((t - 59.4) / 0.3), 2.5) + 0.0001, 1, 0.12);
     cam([-2.6, 1.45, HZ.owen - 2.8], [-2.9, 1.45, HZ.owen - 2.4], [-5.4, 1.4, HZ.owen], [-5.4, 1.4, HZ.owen], u, 36); } },
   // 23. loop: rise, white-out, land exactly on the hook
-  { s: 60.52, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk, END);
-    const A = HOOK_CAM, ez = 1 - ease((lt - 0.4) / 0.4);
-    if (lt < 0.4) { FLASH = ease((lt - 0.12) / 0.28); const r = ease(lt / 0.4); cam([A[0][0], A[0][1] + 0.0, A[0][2]], [A[0][0] - 0.3, A[0][1] + 2.0, A[0][2] + 1.2], A[2], [7.4, 3.8, HZ.grandma], r, 46); }
-    else { FLASH = 1 - ease((lt - 0.4) / 0.3); cam([A[0][0] - 0.3 * ez, A[0][1] + 2.0 * ez, A[0][2] + 1.2 * ez], A[0], [7.4, 3.8 * ez + A[2][1] * (1 - ez), HZ.grandma], A[2], 0, 46); }
-    FOCUS = V3(7.4, 3.2, HZ.grandma); } },
+  { s: END - 0.7, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk, END);
+    const A = HOOK_CAM, k = 1 - ease(lt / 0.7); FLASH = lt < 0.15 ? 1 : 1 - ease((lt - 0.15) / 0.45);
+    cam([A[0][0] - 0.3 * k, A[0][1] + 2.0 * k, A[0][2] + 1.2 * k], A[0], [7.4, 3.8 * k + A[2][1] * (1 - k), HZ.grandma], A[2], 0, 46); FOCUS = V3(7.4, 3.2, HZ.grandma); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
