@@ -114,14 +114,14 @@ T.place(scribble(0.4), 8.74, 0.6); T.place(chime(1760, 0.6), 9.8, 0.25)
 # perfect reflection, hand up, test
 T.place(chime(1568, 0.8), 12.16, 0.35); T.place(bells(0.4), 12.2, 0.3)
 T.place(whoosh(0.4, 300, 2500), 13.1, 0.3)
-T.place(click(900), 15.3, 0.9); T.place(thud(0.3, 90), 15.3, 0.6); T.place(chime(1760, 0.6), 15.4, 0.3)
+T.place(click(900), 15.3, 0.5); T.place(thud(0.3, 90), 15.3, 0.3); T.place(chime(1760, 0.6), 15.4, 0.3)
 for k in range(8): T.place(clap(), 17.3 + k * 0.1, 0.22)
 T.place(bells(0.6), 17.3, 0.3)
 # swap
 T.place(trombone(330, 200, 0.6), 21.0, 0.3)
 T.place(whoosh(0.7, 300, 3000), 23.5, 0.35); T.place(chime(1760, 0.7), 23.78, 0.35); T.place(pop(), 23.8, 0.7)
 # wrong answers
-T.place(buzzer(), 28.4, 0.45); T.place(buzzer(), 30.1, 0.45)
+T.place(buzzer(), 28.62, 0.3); T.place(buzzer(), 30.35, 0.3)
 T.place(whoosh(0.4, 3000, 500), 31.4, 0.3); T.place(pop(), 31.4, 0.6)
 # alarm
 t = 35.05
@@ -134,6 +134,6 @@ for k in range(8): T.place(clap(), 45.4 + k * 0.1, 0.22)
 # home: tapping foot, envy
 for t in (48.4, 48.9, 49.4): T.place(thud(0.1, 140), t, 0.3)
 T.place(whoosh(0.6, 200, 1500), 51.0, 0.25); T.place(trombone(400, 150, 0.7), 51.16, 0.35); T.place(pop(), 51.16, 0.6)
-T.place(thud(0.3, 90), 54.8, 0.5); T.place(chime(1760, 0.6), 54.8, 0.3)
+T.place(thud(0.3, 90), 54.8, 0.3); T.place(chime(1760, 0.6), 54.8, 0.3)
 T.place(whoosh(0.6, 3000, 300), 56.15, 0.3)
 T.write(D)
