@@ -1,0 +1,6 @@
+start  len   line
+ 0.00  2.87  In this town, every hiccup teleports you somewhere random.
+ 3.07  2.45  Our weather lady hiccupped... on live TV.
+ 5.72  3.61  She finished the forecast from a volcano. "Hot, with a chance of lava."
+ 9.54  6.75  I'm Max. In five minutes, I dance my first solo at the school talent show. Six weeks of practice. Four hundred sequins.
+16.48  3.22  Then, backstage... I felt it. A hiccup was coming.

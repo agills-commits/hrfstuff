@@ -15,6 +15,11 @@ from kokoro_onnx import Kokoro
 
 M = os.environ.get('KOKORO_DIR', '/tmp/claude-0/s/244224449225/scratchpad/tts/')
 VOICE, PITCH, SR = 'am_puck', 1.19, 24000
+# Voice override for tests: TTS_VOICE=am_fenrir or a blend like am_puck+am_fenrir (equal mix), TTS_PITCH=1.12.
+# TTS_SHIFT=rubberband (default, clean) or asetrate (the old shifter, which sounds a little fuzzy).
+VOICE = os.environ.get('TTS_VOICE', VOICE); PITCH = float(os.environ.get('TTS_PITCH', PITCH))
+SHIFT = os.environ.get('TTS_SHIFT', 'rubberband')
+EQ = os.environ.get('TTS_EQ', 'highpass=f=75,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=250:t=q:w=1:g=-1.5')
 # mood -> (speed multiplier, pitch multiplier, gain)
 MOODS = {'calm': (1.0, 1.0, 1.0), 'big': (0.96, 1.04, 1.1), 'excited': (1.1, 1.05, 1.08), 'proud': (0.98, 1.02, 1.05),
          'gossip': (1.04, 1.03, 0.95), 'deadpan': (0.93, 0.97, 0.95), 'bright': (1.06, 1.06, 1.05), 'worried': (0.95, 0.99, 0.9),
@@ -82,7 +87,9 @@ def lean(x, words, gain=1.32, pitch=1.06, slow=1.12):
 def pitch_shift(x, p, tempo=1.0):
     with tempfile.TemporaryDirectory() as d:
         sf.write(f'{d}/a.wav', x, SR)
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', f'asetrate={SR}*{p},aresample={SR},atempo={tempo/p}', f'{d}/b.wav'], check=True)
+        af = (f'rubberband=pitch={p}:tempo={tempo}:pitchq=quality:transients=smooth:detector=soft' if SHIFT == 'rubberband'
+              else f'asetrate={SR}*{p},aresample={SR},atempo={tempo/p}')
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', af, f'{d}/b.wav'], check=True)
         return sf.read(f'{d}/b.wav')[0].astype(np.float32)
 
 
@@ -126,7 +133,7 @@ def speak_line(k, line, st):
             idx = {i for i, w in enumerate(c.split()) if w.startswith('*') or w.strip('"“(').startswith('*')}
             if len(ph.split(' ')) == len(plain.split()): ph = emphasise(ph, idx)
         if re.match(r'^[sS]o\b', plain): ph = re.sub(r'^\S+', 'sˈoʊ', ph)   # Kokoro hears a line-opening "So" as "Though"
-        a, _ = k.create(ph, voice=VOICE, speed=speed, is_phonemes=True)
+        a, _ = k.create(ph, voice=voice_of(k), speed=speed, is_phonemes=True)
         a = pitch_shift(a, pit) * gain
         if st.get('tight'): a = trim(a)
         if st['emph'] == 'audio' and '*' in c:
@@ -141,6 +148,19 @@ def speak_line(k, line, st):
     return (np.concatenate(out) if out else np.zeros(1, np.float32)), re.sub(r'\s+', ' ', ' '.join(text))
 
 
+def voice_of(k):
+    if '+' not in VOICE: return VOICE
+    return np.mean([k.get_voice_style(v) for v in VOICE.split('+')], axis=0).astype(np.float32)
+
+
+def eq(x):
+    if not EQ: return x
+    with tempfile.TemporaryDirectory() as d:
+        sf.write(f'{d}/a.wav', x, SR)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', EQ, f'{d}/b.wav'], check=True)
+        return sf.read(f'{d}/b.wav')[0].astype(np.float32)
+
+
 def main():
     ep = sys.argv[1]; st = STYLES[sys.argv[2] if len(sys.argv) > 2 else 'directed']
     k = Kokoro(M + 'kokoro-v1.0.onnx', M + 'voices-v1.0.bin')
@@ -149,7 +169,7 @@ def main():
         if not re.sub(r'\[[^\]]*\]', '', raw).strip(): continue
         a, txt = speak_line(k, raw.strip(), st)
         rows.append((t, len(a) / SR, txt)); out += [a, np.zeros(int(SR * st['pause'][3]), np.float32)]; t += len(a) / SR + st['pause'][3]
-    kid = np.clip(np.concatenate(out), -1, 1)
+    kid = eq(np.concatenate(out)); kid = np.clip(kid * min(1.0, 0.95 / max(1e-6, np.abs(kid).max())), -1, 1)
     sf.write(f'{ep}/voiceover_kid.wav', kid, SR); sf.write(f'{ep}/voiceover_adult.wav', kid, SR)
     with open(f'{ep}/line_timings.txt', 'w') as f:
         f.write('start  len   line\n' + '\n'.join(f'{a:5.2f}  {b:4.2f}  {c}' for a, b, c in rows) + '\n')
