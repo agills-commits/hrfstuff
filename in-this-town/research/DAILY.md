@@ -12,14 +12,15 @@ Quick web research on what kids' Roblox/Lego animation and "In my town / In this
 
 ## 2. Ten ideas, ten scripts
 - Pick 10 original "In this town, <absurd rule>" ideas. Mix: everyday made weird, gross-out (kid-safe), spooky, holiday or seasonal, big spectacle, and at least one from research/formats.md when it fits. The first time a "moving town" idea is picked, build the reusable kit described there.
-- One kid narrator, one clear goal, rising stakes, a payoff twist, last frame loops to the first. Hook in second 1, rule by about 3 s. 55 to 68 s (about 200 to 230 words with this voice).
+- One kid narrator, one clear goal, rising stakes, a payoff twist, last frame loops to the first. Hook in second 1, rule by about 3 s. 55 to 68 s (about 170 to 200 words with this voice: it pauses at every comma and full stop).
 - Sound words are sound effects: write them in brackets as their own sentence, [Hic.], [Achoo.]. The voice never says them.
 - Do not start a line with "So" (the voice says "Though").
+- Stress: mark exactly ONE word per sentence with stars, the word a storyteller would lean on: `She finished the forecast from a *volcano*.` A number can be two words (`*Four hundred* sequins.`). Do not use the old {mood} tags or | beats; pacing comes from commas and full stops, so put a comma wherever a short breath belongs.
 - Script review: an Opus sub-agent grades all 10 against the checklist in the Episode Bank and returns fixes; revise once.
 
 ## 3. Build (Sonnet sub-agents, model "sonnet")
 - One Sonnet builder per episode (run up to 3 at a time). Each gets: the script, engine/BUILD.md, engine/LESSONS.md, a nearby finished episode to copy patterns from (episodes/ep07-squeaky-shoes-sonnet, ep04-shrinking-lies, ep06-sneeze-gravity), and these rules:
-  - Voice: `python3 engine/tts.py episodes/<ep>` with defaults only (the pilot voice: am_puck, pitch 1.19), then `python3 engine/words.py episodes/<ep>`. END = voice length plus about 0.5 s.
+  - Voice: run `engine/get_voice.sh` once per container (downloads the voice model), then `python3 engine/tts2.py episodes/<ep>` with defaults only (the channel voice the owner picked on Dec 14, 2026: am_fenrir + am_eric blend, steady pacing, stressed *words*), then `python3 engine/words.py episodes/<ep>`. END = voice length plus about 0.5 s. Never use the old engine/tts.py voice (am_puck) for new episodes.
   - Effects: use engine/fx.js for every pop-up word, teleport, impact and particle. Sounds get sound ripples plus a pop-up word, never a coloured cloud.
   - Music: Track.theme (the channel's original theme), tense() for suspense. Sound effects from audiolib.
   - Every sign spelled right and fully in frame; no named face in the caption band (58 to 72% down); nobody clips through furniture; no floating characters or props.

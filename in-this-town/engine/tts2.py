@@ -1,5 +1,6 @@
-"""Directed narrator voice (same pilot voice: Kokoro am_puck, pitched up 1.19), with acting markup.
-python engine/tts2.py <episode_dir> [style]      style: paced | directed | storyteller (default directed)
+"""Channel narrator voice (chosen by the owner Dec 14, 2026: sample "B2" = Kokoro am_fenrir + am_eric blend, no pitch shift,
+steady pacing matched to their reference, one stressed *word* per sentence).
+Setup once per container: engine/get_voice.sh   then   python engine/tts2.py <episode_dir> [style]   (default steady)
 Writes voiceover_adult.wav, voiceover_kid.wav and line_timings.txt like tts.py, so words.py and audio.py work unchanged.
 
 Markup in script.txt (all optional; plain lines still work):
@@ -13,8 +14,11 @@ and the gaps between sentences are controlled, instead of one flat run at a sing
 import sys, re, subprocess, tempfile, os, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 
-M = os.environ.get('KOKORO_DIR', '/tmp/claude-0/s/244224449225/scratchpad/tts/')
-VOICE, PITCH, SR = 'am_puck', 1.19, 24000
+M = os.environ.get('KOKORO_DIR', '/tmp/kokoro/')
+if not os.path.exists(M + 'kokoro-v1.0.onnx'):
+    for alt in ['/tmp/claude-0/s/244224449225/scratchpad/tts/']:
+        if os.path.exists(alt + 'kokoro-v1.0.onnx'): M = alt
+VOICE, PITCH, SR = 'am_fenrir+am_eric', 1.0, 24000      # the old pilot voice was am_puck at pitch 1.19
 # Voice override for tests: TTS_VOICE=am_fenrir or a blend like am_puck+am_fenrir (equal mix), TTS_PITCH=1.12.
 # TTS_SHIFT=rubberband (default, clean) or asetrate (the old shifter, which sounds a little fuzzy).
 VOICE = os.environ.get('TTS_VOICE', VOICE); PITCH = float(os.environ.get('TTS_PITCH', PITCH))
@@ -31,7 +35,7 @@ STYLES = {'paced': dict(speed=1.1, push=0.0, pause=(0.24, 0.24, 0.4, 0.3), emph=
           # steady: matched to the reference storytime cadence the user picked (measured 2026-12-14): even speed,
           # a short pause at EVERY comma and full stop (median 0.34 s as measured by word gaps, max about 0.7), no extra beats, phrases of about 5 words
           # spoken at about 4.1 words a second. Chunks are trimmed tight so Kokoro's own edge silence does not add up.
-          'steady': dict(speed=1.06, push=0.0, pause=(0.16, 0.16, 0.34, 0.2), comma=0.08, emph='audio', tight=True, beats=False)}
+          'steady': dict(speed=1.14, push=0.0, pause=(0.16, 0.16, 0.34, 0.2), comma=0.08, emph='audio', tight=True, beats=False)}
 VOW = set('aeiouæɑɒɔəɚɛɜɪʊʌɐɨʉᵻ')
 
 
@@ -72,6 +76,8 @@ def lean(x, words, gain=1.32, pitch=1.06, slow=1.12):
     want = {norm(w) for w in words}
     nums = {'one','two','three','four','five','six','seven','eight','nine','ten','hundred','thousand','million','twenty','fifty'}
     spans = [(w.start, w.end) for w in got if norm(w.word) in want or (want & nums and re.search(r'\d', w.word))]
+    if not spans:                                # misheard ("felt" as "fell"): match on the first 3 letters
+        spans = [(w.start, w.end) for w in got if len(norm(w.word)) > 2 and any(norm(w.word)[:3] == x[:3] for x in want)]
     for st_, en_ in reversed(spans):
         i, j = max(0, int((st_ - 0.02) * SR)), min(len(x), int((en_ + 0.03) * SR))
         seg = pitch_shift(x[i:j], pitch, tempo=1 / slow) * gain
@@ -168,7 +174,7 @@ def eq(x):
 
 
 def main():
-    ep = sys.argv[1]; st = dict(STYLES[sys.argv[2] if len(sys.argv) > 2 else 'directed'])
+    ep = sys.argv[1]; st = dict(STYLES[sys.argv[2] if len(sys.argv) > 2 else 'steady'])
     if os.environ.get('TTS_SPEED'): st['speed'] = float(os.environ['TTS_SPEED'])
     k = Kokoro(M + 'kokoro-v1.0.onnx', M + 'voices-v1.0.bin')
     out, rows, t = [], [], 0.0
