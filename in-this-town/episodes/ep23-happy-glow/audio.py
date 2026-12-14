@@ -79,7 +79,7 @@ def powerdown(dur=0.9):
 T.place(sparkle(86), 0.1, 0.3); T.place(sparkle(88), 1.9, 0.4)
 T.place(sparkle(84), 3.38, 0.5); T.place(sparkle(91), 4.92, 0.5)
 for i in range(9): T.place(chime(note(84 + [0, 4, 7, 12, 7, 4, 0, 9, 5][i]), 0.5), 6.1 + i * 0.22, 0.28)
-T.place(bark(430, 0.2, 1.0), 9.45, 0.5); T.place(bark(470, 0.2, 1.1), 9.68, 0.5); T.place(sparkle(89), 9.4, 0.35)
+T.place(bark(430, 0.2, 1.0), 9.45, 0.5); T.place(bark(470, 0.2, 1.1), 9.68, 0.5); T.place(sparkle(89), 9.5, 0.35)
 T.place(sparkle(82), 9.96, 0.45)
 # --- Noah tries and fails
 T.place(zap(0.2, False), 12.98, 0.35); T.place(zap(0.2, False), 16.44, 0.3)
@@ -116,4 +116,12 @@ T.theme(25.6, 28.5, gain=1.0)
 T.tense(28.5, 36.5, root=45, bpm=112)
 T.theme(36.5, 41.5, gain=0.6, melody=False, drums=False)
 T.theme(41.5, END, gain=1.0)
+
+# duck music (-18 dB) and sfx (-12 dB) under the dog punchline word "walk" (9.06-9.4), 50 ms ramps
+def duck(buf, t0, t1, db, ramp=0.05):
+    g = np.ones(len(buf)); n = len(buf); lo = 10 ** (-db / 20.0)
+    a, b, c, d = [int(x * SR) for x in (t0 - ramp, t0, t1, t1 + ramp)]
+    g[b:c] = lo; g[a:b] = np.linspace(1, lo, b - a); g[c:d] = np.linspace(lo, 1, d - c)
+    buf *= g
+duck(T.music, 9.0, 9.5, 18); duck(T.sfx, 9.0, 9.5, 12)
 T.write(D)
