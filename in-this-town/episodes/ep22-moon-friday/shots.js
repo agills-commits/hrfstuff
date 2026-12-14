@@ -59,8 +59,9 @@ const BASEQ = new THREE.Quaternion().setFromAxisAngle(V([0, 0, 1]), Math.PI / 2)
 /* o: expr, roll [hx, hz, dist], face [x,y,z] (default: the camera), glow 0..1.5, sq [sx, sy, sz] */
 function moon3(x, y, z, o = {}) {
   moonG.visible = true; moonG.position.set(x, y, z); const sq = o.sq || [1, 1, 1]; moonG.scale.set(sq[0], sq[1], sq[2]);
-  const gl = o.glow === undefined ? 1 : o.glow; moonBody.material.emissiveIntensity = 0.12 + 0.52 * clamp(gl, 0, 1.2); moonHalo.material.opacity = 0.2 * clamp(gl, 0, 1.2);
-  moonHalo.scale.setScalar(clamp(camera.position.distanceTo(moonG.position) * 1.0, 3.2, 8)); moonLight.position.set(x, y + 0.3, z); moonLight.intensity = (o.light === undefined ? 48 : o.light) * gl;
+  const gl = o.glow === undefined ? 1 : o.glow; const dcam = camera.position.distanceTo(moonG.position), nr = clamp((dcam - 3.0) / 9.0); /* close range: calmer glow so nothing blows out */
+  moonBody.material.emissiveIntensity = Math.min(0.6, 0.12 + 0.52 * clamp(gl, 0, 1.2) * (0.55 + 0.45 * nr)); moonHalo.material.opacity = 0.2 * clamp(gl, 0, 1.2) * (0.15 + 0.85 * nr);
+  moonHalo.scale.setScalar(clamp(dcam * 1.0, 3.2, 8) * (0.5 + 0.5 * nr)); moonLight.position.set(x, y + 0.3, z); moonLight.intensity = (o.light === undefined ? 48 : o.light) * gl * (0.4 + 0.6 * nr);
   if (o.roll) { _ax.set(o.roll[1], 0, -o.roll[0]); _q.setFromAxisAngle(_ax, o.roll[2] / MR); moonBody.quaternion.copy(_q).multiply(BASEQ); } else moonBody.quaternion.copy(BASEQ);
   moonFaceMat.map = moonFaceTex(o.expr || 'happy'); moonG.updateMatrixWorld(true);
   const f = o.face; if (f) moonFace.lookAt(f[0], f[1], f[2]); else moonFace.lookAt(camera.position.x, camera.position.y, camera.position.z);

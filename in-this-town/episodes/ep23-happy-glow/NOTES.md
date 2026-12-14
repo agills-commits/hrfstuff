@@ -23,3 +23,7 @@ Glow system lives in shots.js: outline shells (back-face additive) + faint body 
 - Put the stage so a camera can stand 9-13 m back (stage beyond the plaza edge, camera between fountain and stage) and raise the stage cameras to ~3 m so heads of the stage cast sit near 45-50%, not in the caption band.
 - Hug/handover scenes read best from a side-on camera perpendicular to the line between the two characters; a camera along the line makes them overlap.
 - Keep podiums and props out of crawl paths and out of the side-camera sightline (a podium at the camera side blocked Grandma).
+
+## Fix round 1 (done)
+Grandma's face glasses hidden 34.34-39.28 (set in afterShot) and the fall starts at her face; whiteout 45.7-47.9 toned (goldL 70-120, hemi 0.45, flash 0.05, aimed at Noah, front crowd hidden); crawl camera tracks Noah and glasses show; 18b banner hidden; cookie handoff at 55.12 from a profile camera; dog barks moved to 9.45/9.68 (gain 0.5), sparkle 9.4, dog glow lowered; blackout darker (hemi 0.36, sun 1.2, lit 7); 15b both faces in frame; 19a is a 3/4 close-up of Grandma with a big HA HA!; hook pushed in 2 m with softer baker/Grandma glow; power-down and zap sfx -25%; confetti capped below the banner (top 3.6). Check: PROPS OK, FACES OK. Skipped nice-to-haves: warm rim on baker/mailman, bigger fizzle.
+Extra lesson: afterShot gets the time argument only if declared `afterShot(t)`; a podium beside the action ends up in side-camera sightlines, put it on the far side of the stage.

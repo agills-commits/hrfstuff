@@ -106,7 +106,7 @@ const SX = 16.2;
 { box(4.2, ST, 8.4, '#8a6a45', SX, ST / 2, 0, stage, { sharp: true }); box(4.24, 0.06, 8.44, '#a07a50', SX, ST + 0.0, 0, stage, { sharp: true });
   for (const z of [-2.2, 2.2]) box(0.1, 5.4, 0.1, '#ffffff', SX + 1.9, 3.3, z, stage);
   box(0.1, 0.12, 5.0, '#ffffff', SX + 1.9, 6.0, 0, stage);
-  /* podium */ box(0.45, 1.0, 0.7, '#5a3a22', SX - 1.85, ST + 0.5, 2.6, stage); box(0.04, 0.3, 0.04, '#aaaaaa', SX - 1.85, ST + 1.15, 2.6, stage); box(0.1, 0.1, 0.1, '#222', SX - 1.9, ST + 1.32, 2.6, stage); }
+  /* podium */ box(0.45, 1.0, 0.7, '#5a3a22', SX - 1.85, ST + 0.5, 2.3, stage); box(0.04, 0.3, 0.04, '#aaaaaa', SX - 1.85, ST + 1.15, 2.3, stage); box(0.1, 0.1, 0.1, '#222', SX - 1.9, ST + 1.32, 2.3, stage); }
 function bannerMake(txt, bg) { const g = new THREE.Group(); const s = sign([txt], 4.0, 0.95, { w: 1280, h: 304, bg, fg: '#ffffff', size: 190 }); s.rotation.y = STAGEF; s.position.set(SX + 1.84, 4.55, 0); g.add(s); box(0.06, 1.05, 4.1, '#ffffff', SX + 1.88, 4.55, 0, g, { sharp: true }); g.visible = false; scene.add(g); return g; }
 const bannerBee = bannerMake('SPELLING BEE', '#ff4d6d'), bannerParty = bannerMake('TOWN PARTY', '#ffb000');
 // string lights over the stage (party only)
@@ -213,12 +213,12 @@ const SHOTS = [
     for (const a of [18.8, 19.1, 19.4]) fx.stars(a, [5 + w * 0.15, 2.0, 0], { size: 0.5, color: '#ffe066', n: 5 }); lit(8, 2.4, 0.4, 12);
     cam([8.2, 1.2, 0.5], [8.0, 1.2, 0.3], [5, 1.25, 0], [5, 1.25, 0], u, 40); FOCUS = V3(5, 1.45, 0); } },
   // 11a. "I won the spelling bee." stage wide, banner fully in frame
-  { s: 19.72, e: 21.08, f(lt, u, t) { dusk(14, 0); stageOn('bee'); onStage(noah, SX - 1.0, 2.6, STAGEF, t, 'happy', KIDS); noah.hold(trophy, 'R'); noah.armR.rotation.x = -0.4; noah.armR.rotation.z = 0.3 + 0.5 * sm(20.1, 20.4, t); trophy.rotation.set(0, 0, 0); trophy.position.set(0, -0.1, 0.05); if (t > 20.4) { noah.armR.rotation.z = 2.3; noah.armR.rotation.x = 0; trophy.position.set(0, 0, 0); }
+  { s: 19.72, e: 21.08, f(lt, u, t) { dusk(14, 0); stageOn('bee'); onStage(noah, SX - 1.0, 2.3, STAGEF, t, 'happy', KIDS); noah.hold(trophy, 'R'); noah.armR.rotation.x = -0.4; noah.armR.rotation.z = 0.3 + 0.5 * sm(20.1, 20.4, t); trophy.rotation.set(0, 0, 0); trophy.position.set(0, -0.1, 0.05); if (t > 20.4) { noah.armR.rotation.z = 2.3; noah.armR.rotation.x = 0; trophy.position.set(0, 0, 0); }
     const ab = [[0, 12.6, -3.4], [1, 12.0, 3.0], [2, 13.2, 4.2], [3, 12.8, -4.6]]; crowdAt(ab, t); crowdGlow([0, 1, 2, 3], t, 1); fx.sparkles(20.4, [SX - 0.9, 2.6, 0], { size: 0.9, color: '#ffe066', n: 14 }); lit(9, 3, 0, 14);
-    cam([7.0, 3.0, 1.2], [7.4, 3.2, 1.2], [SX + 1, 2.0, 1.2], [SX + 1, 2.0, 1.2], u, 52); FOCUS = V3(SX + 1, 3.2, 0); } },
+    cam([5.5, 3.0, 0.9], [5.9, 3.2, 0.9], [SX + 1, 2.0, 0.9], [SX + 1, 2.0, 0.9], u, 52); FOCUS = V3(SX + 1, 3.2, 0); } },
   // 11b. "Still dark." close-up, trophy in hand
-  { s: 21.08, e: 21.95, f(lt, u, t) { dusk(14, 0); onStage(noah, SX - 1.0, 2.6, STAGEF, t, 'deadpan', KIDS); noah.hold(trophy, 'R'); noah.armR.rotation.x = -0.9; noah.armR.rotation.z = 0.15; trophy.rotation.set(0.2, 0, 0); trophy.position.set(0, 0, 0.0); noah.headG.rotation.x = 0.1; lit(SX - 3, 3, 0.8, 14);
-    cam([SX - 4.5, 2.1, 3.1], [SX - 4.2, 2.1, 2.9], [SX - 1.0, 1.95, 2.95], [SX - 1.0, 1.95, 2.95], u, 38); FOCUS = V3(SX - 1.0, 2.1, 2.6); } },
+  { s: 21.08, e: 21.95, f(lt, u, t) { dusk(14, 0); onStage(noah, SX - 1.0, 2.3, STAGEF, t, 'deadpan', KIDS); noah.hold(trophy, 'R'); noah.armR.rotation.x = -0.9; noah.armR.rotation.z = 0.15; trophy.rotation.set(0.2, 0, 0); trophy.position.set(0, 0, 0.0); noah.headG.rotation.x = 0.1; lit(SX - 3, 3, 0.8, 14);
+    cam([SX - 4.5, 2.1, 2.8], [SX - 4.2, 2.1, 2.6], [SX - 1.0, 1.95, 2.65], [SX - 1.0, 1.95, 2.65], u, 38); FOCUS = V3(SX - 1.0, 2.1, 2.3); } },
   // 12a. "People started to whisper."
   { s: 21.95, e: 23.54, f(lt, u, t) { dusk(6, 0); aud(1, 6.3, 0.75, t, 'smile', FACE + 0.7); aud(2, 6.3, -0.55, t, 'smile', FACE - 0.7); crowd[1].armR.rotation.set(-2.0, 0, -0.5); crowd[2].armL.rotation.set(-2.0, 0, 0.5);
     onGround(noah, 3.6, -1.5, FACE, t, 'nervous', KIDS); noah.headG.rotation.x = 0.2; glow(crowd[1], PAL[0], pulse(t), { size: 2.4, li: 0.5 }); glow(crowd[2], PAL[3], pulse(t, 2), { size: 2.4, li: 0.5 }); lit(8, 2.4, 0.4, 10);
@@ -266,7 +266,7 @@ const SHOTS = [
     gFall.visible = true; gFall.position.set(SX - 1.0, ST + 0.06, 0.7); gFall.rotation.set(1.5, STAGEF, 0.3); lit(SX - 4, 3, -1.5, 7);
     cam([SX - 5.5, 1.2, -4.8], [SX - 5.5, 1.2, -1.2], [SX - 1.0, 0.9, -3.4], [SX - 1.0, 0.9, 0.2], u, 44); FOCUS = V3(SX - 1.0, 1.0, z + 0.5); } },
   // 18b. "found them," holds the glasses up
-  { s: 38.0, e: 38.6, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(noah, SX - 1.0, 0.2, STAGEF, t, 'happy', KIDS); noah.hold(gHand, 'R'); noah.armR.rotation.x = -2.2 * easeOutBack(clamp(lt / 0.3), 1.5); gHand.rotation.set(0, 0, 0); gHand.position.set(0, 0, 0);
+  { s: 38.0, e: 38.6, f(lt, u, t) { dark(14, 0); MOON = true; stageOn(null); partyLights.visible = false; onStage(noah, SX - 1.0, 0.2, STAGEF, t, 'happy', KIDS); noah.hold(gHand, 'R'); noah.armR.rotation.x = -2.2 * easeOutBack(clamp(lt / 0.3), 1.5); gHand.rotation.set(0, 0, 0); gHand.position.set(0, 0, 0);
     onStage(grandma, SX - 0.4, -0.6, STAGEF + 0.3, t, 'nervous', GRM); lit(SX - 4, 3, 1.6, 7);
     cam([SX - 4.8, 1.6, 1.4], [SX - 4.5, 1.7, 1.2], [SX - 1.0, 1.9, 0.3], [SX - 1.0, 2.1, 0.3], u, 40); FOCUS = V3(SX - 1.0, 1.9, 0.2); } },
   // 18c. "and put them on her face." Noah reaches up; the glasses land on her face at "face"
@@ -334,7 +334,7 @@ const SHOTS = [
     cookie.visible = true; cookie.rotation.set(0, 0, 0); cookie.scale.setScalar(1.6);
     glow(kid, '#7aff9c', sm(55.12, 55.45, t) * pulse(t), { size: 2.8, li: 0.7 }); glow(noah, '#ffcc33', sm(55.2, 55.55, t) * pulse(t), { size: 4.0, li: 1.1, solid: '#ffcf3a' });
     if (t > 55.2) fx.sparkles(55.2, [6.4, 2.5, -0.2], { size: 0.9, color: '#ffd25a', n: 20 }); lit(9.0, 2.6, -1.0, 10);
-    cam([9.0, 1.3, 0.4], [8.9, 1.3, 0.4], [6.55, 1.2, 0.4], [6.55, 1.2, 0.4], u, 40); FOCUS = V3(6.55, 1.3, 0.4); } },
+    cam([10.8, 1.3, 0.4], [10.7, 1.3, 0.4], [6.55, 1.2, 0.4], [6.55, 1.2, 0.4], u, 42); FOCUS = V3(6.55, 1.3, 0.4); } },
   // 27. loop: rise, white-out, land exactly on the hook
   { s: 55.6, e: END, f(lt, u, t) { const hk = t - END; lineup(hk, END);
     const A = HOOK_CAM, ez = 1 - ease((lt - 0.4) / 0.4);
