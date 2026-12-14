@@ -37,3 +37,8 @@ Every pop-up word, sound, magic, impact and weather effect comes from `engine/fx
 - Weather: `fx.weather('snow' | 'petals' | 'confetti' | 'embers', { density })` fills whatever the camera sees; 'lava' and 'smoke' (and local 'embers') take `center: [x, y, z]`. Particles never pass through the lens.
 - Bright effects glow under the Look v2 bloom at night by themselves. Check every effect beat in your stills like any other joke beat.
 
+
+## Mystery episodes (from Dec 14, 2026)
+- Music: `import mystery` in audio.py, then `mystery.pulse(T, 0, dur, reveal=R)` or `mystery.musicbox(T, 0, dur, reveal=R)` as the run plan says, where R is the reveal beat. No theme() in a mystery episode.
+- About 90 s long. Hidden places (tunnels, control rooms, old archives) get warm lamp light and deep shadows, but every named face stays lit and readable at its key word.
+- The reveal is the biggest shot in the episode: a wide or low angle that shows the scale of the hidden thing in one look, held at least 2 s before the loop tail.
