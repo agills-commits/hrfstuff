@@ -204,7 +204,7 @@ function makeLion(seed) { const g = new THREE.Group(); scene.add(g); const fur =
 }
 const lions = [makeLion(1), makeLion(2), makeLion(3)];
 // lions in a half circle facing the landing spot (LX, LZ); measured: each lion + plate spans about 1.0 x 3.0
-const LIONPOS = [[-3.4, -1.6], [-1.4, -3.4], [3.0, -2.0]];
+const LIONPOS = [[-3.4, -1.6], [-2.4, -3.6], [3.0, -2.0]];
 function lionsAt(t, opts = {}) { for (let i = 0; i < 3; i++) { const L = lions[i], [x, z] = LIONPOS[i]; L.g.visible = true; L.g.position.set(LX + x, 0, LZ + z); L.g.rotation.y = Math.atan2(-x, -z);
     L.head.rotation.set(0, 0, Math.sin(t * 1.3 + i * 2) * 0.06); L.tail.rotation.z = Math.sin(t * 2.5 + i) * 0.4; L.tongue.visible = false;
     if (opts.tilt) L.head.rotation.z = (i - 1 || 0.7) * 0.45 * opts.tilt;
@@ -324,6 +324,7 @@ const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 8), new
 function strawTo() { max.g.updateMatrixWorld(true); const a = bottle.localToWorld(new THREE.Vector3(0, 0.27, 0.08)), b = max.headG.localToWorld(new THREE.Vector3(0, -0.12, 0.33));
   const d = b.clone().sub(a), L = d.length(); straw.visible = true; straw.position.copy(a).addScaledVector(d, 0.5); straw.scale.set(1, L, 1); straw.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); }
 const sweatM = []; for (let i = 0; i < 3; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshStandardMaterial({ color: 0x8fd3ff, roughness: 0.1 })); d.scale.set(0.8, 1.3, 0.8); d.userData.noclip = true; d.visible = false; max.headG.add(d); sweatM.push(d); }
+renderer.localClippingEnabled = true; for (const f of flames) f.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.55)];
 const rocketGlow = new THREE.PointLight(0xff8a2a, 0, 25, 1.5); scene.add(rocketGlow);
 
 // ---------- hiccup acting (pose only: every visual effect below comes from fx.js) ----------
@@ -363,12 +364,15 @@ function principalInTub(t) { place(principal, TUB[0] - 0.15, 0.23, TUB[1] + 0.05
 function principalSeated(t, mode = 1, k = 1) { const s = SEATS[PSEAT]; principal.at(s[0], 0.28, s[1], Math.PI); sit(principal); principal.armL.rotation.x = principal.armR.rotation.x = -0.35; idle(principal, t, 0.5);
   if (mode === 2) { const e = ease(k); principal.at(s[0], lerp(0.28, 0.05, e), s[1] - lerp(0, 0.7, e), Math.PI); principal.legL.rotation.x = principal.legR.rotation.x = lerp(-Math.PI / 2, 0, e); principal.hips.position.y = lerp(0.45, 0.8, e); clapPose(principal, t); principal.setExpr('happy'); } }
 /* the rocket flames and the pad glow (flames are a set piece; the dust, embers, shake and lines come from fx) */
-function ignition(t, ig) { if (ig <= 0) return; rocket.position.y += 2.6 * ease(ig / 0.9); rocket.updateMatrixWorld(true); const b = new THREE.Vector3(0, 0.6, 0); rocket.localToWorld(b);
-  for (let i = 0; i < 3; i++) { const f = flames[i], h0 = 3 - i * 0.6, L = (6.5 - i * 1.4) * (0.85 + 0.15 * Math.sin(t * 43 + i * 2)) * ease(ig / 0.25); f.visible = true; f.scale.set(1.5, L / h0 + 0.001, 1.5); f.position.set(b.x, b.y - L / 2, b.z); }
+function ignition(t, ig) { if (ig <= 0) return; rocket.position.y += 6 * ease(ig / 0.85); rocket.updateMatrixWorld(true); const b = new THREE.Vector3(0, 0.6, 0); rocket.localToWorld(b);
+  for (let i = 0; i < 3; i++) { const f = flames[i], h0 = 3 - i * 0.6, L = (9 - i * 1.8) * (0.85 + 0.15 * Math.sin(t * 43 + i * 2)) * ease(ig / 0.2); f.visible = true; f.scale.set(1.8, L / h0 + 0.001, 1.8); f.position.set(b.x, b.y - L / 2, b.z); }
   rocketGlow.intensity = 60 * ease(ig / 0.2) * (0.85 + 0.15 * Math.sin(t * 37)); rocketGlow.position.set(b.x, b.y - 1.5, b.z + 1.5); }
 function bubblesAt(t) { for (let i = 0; i < bubbles.length; i++) { const b = bubbles[i]; const per = 1.3 + i * 0.27, ph = ((t + i * 0.7) % per) / per; const a = i * 2.1 + 0.4, d = 1.5 + (i % 3) * 1.4; b.visible = ph < 0.6; b.position.set(VX + Math.sin(a) * d, VTOP - 2.4, VZ + Math.cos(a) * d); b.scale.setScalar(0.2 + ph * 1.2); } }
 /* headstand helper: flip a standing character about its body centre (k 0..1), landing on the head (feet at y = 0 before, head at y = 0 after) */
 function flipUp(c, x, z, ry, s, k) { const e = easeInOutBack(clamp(k), 1.1), a = Math.PI * e, P = 1.08 * s, hop = 0.5 * s * Math.sin(Math.PI * clamp(k)); c.at(x + P * Math.sin(a) * Math.cos(ry), 0, z - P * Math.sin(a) * Math.sin(ry), ry); c.g.scale.setScalar(s); c.g.rotation.z = a; c.g.position.y = P + hop - P * Math.cos(a) + 0.02; }
+
+/* nothing may pass through or sit on the lens: hide hall and plaza crowd members near the camera */
+function cullCrowd() { for (const k of crowd) if (k.g.visible) { k.g.updateMatrixWorld(true); const d = Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z); if (d < 1.9) k.g.visible = false; } }
 
 // ---------- shots ----------
 function frameReset() {
@@ -379,7 +383,7 @@ function frameReset() {
 function afterShot(t) {
   moon.position.copy(camera.position).add(V([-380, 460, -1050])); sunDisk.position.copy(camera.position).add(V([-700, 90, -900]));
   if (ONMOON) { moon.visible = false; earth.visible = true; const d = new THREE.Vector3(0.12, 0.3, -1).normalize().multiplyScalar(300).applyQuaternion(camera.quaternion); earth.position.copy(camera.position).add(d); earth.rotation.y = 1.2; }
-  if (window.CHECKING) clipCheck(t);
+  cullCrowd(); if (window.CHECKING) clipCheck(t);
 }
 const LAMP = i => { const a = i / 8 * Math.PI * 2 + 0.2; return [Math.sin(a) * 15.6, Math.cos(a) * 15.6]; };
 /* the hall camera for stage shots: level with Max's face so the banner stays out of frame */
@@ -398,13 +402,13 @@ const SHOTS = [
     jolt(man, t - (HIC.town1.pop - 0.32)); jolt(man, t - (HIC.town2.pop - 0.32));
     fx.sound(HIC.town1.h, 'HIC!', man, { size: 0.9 }); fx.teleport(HIC.town1.pop, man, { mode: 'out', at: A }); fx.teleport(HIC.town1.pop + 0.16, man, { mode: 'in' });
     fx.sound(HIC.town2.h, 'HIC!', man, { size: 0.9 }); fx.teleport(HIC.town2.pop, man, { mode: 'out', at: LP });
-    by.at(L1[0] + 1.6, 0.03, L1[1] - 2.2, Math.PI - 0.3); by.setExpr(onPost ? 'shock' : 'smile'); by.headG.rotation.x = onPost ? -0.55 : 0; by.armR.rotation.set(0, 0, onPost ? 2.9 : 0.1);
-    cam([L1[0] - 1.8, 1.5, L1[1] + 8.4], [L1[0] - 1.5, 1.6, L1[1] + 7.8], [L1[0] - 0.2, 2.8, L1[1] - 0.8], [L1[0] - 0.1, 3.3, L1[1] - 0.8], u, 50); } },
+    by.at(L1[0] + 1.0, 0.03, L1[1] - 1.3, Math.PI - 0.3); by.setExpr(onPost ? 'shock' : 'smile'); by.headG.rotation.x = onPost ? -0.55 : 0; by.armR.rotation.set(0, 0, onPost ? 2.9 : 0.1);
+    cam([L1[0] - 1.0, 1.3, L1[1] + 6.4], [L1[0] - 0.8, 1.4, L1[1] + 5.9], [L1[0] - 0.2, 2.6, L1[1] - 0.8], [L1[0] - 0.1, 3.2, L1[1] - 0.8], u, 52); } },
   // 3. "Our weather lady hiccupped on live TV." she points at the sunny map; HIC, pop
   { s: 3.19, e: LT('weather'), f(lt, u, t) { studioSet(t); weather.setExpr('smile'); weather.armR.rotation.set(-1.45 + Math.sin(t * 3) * 0.08, 0, 0.5); weather.armL.rotation.set(-0.3, 0, -0.1); idle(weather, t);
-    const lv = studio.userData.live; lv.material.emissive.set(0xff0000); lv.material.emissiveIntensity = Math.sin(t * 6) > 0 ? 0.6 : 0.1;
+    const lv = studio.userData.live; lv.position.x = -1.55; lv.material.emissive.set(0xff0000); lv.material.emissiveIntensity = Math.sin(t * 6) > 0 ? 0.6 : 0.1;
     hicAct('weather', weather, t, { size: 0.8 }); FOCUS = V([NX - 0.6, 2.4, NZ - 3.2]);
-    cam([NX + 1.4, 1.7, NZ + 2.9], [NX + 1.1, 1.75, NZ + 2.6], [NX - 0.7, 2.3, NZ - 3.0], [NX - 0.8, 2.35, NZ - 3.0], u, 46); } },
+    cam([NX + 0.3, 1.5, NZ + 4.6], [NX + 0.1, 1.55, NZ + 4.3], [NX - 0.8, 1.7, NZ - 3.0], [NX - 0.95, 1.75, NZ - 3.0], u, 48); } },
   // 4. "She finished the forecast from a volcano." she lands on the crater rim; wide push-in
   { s: LT('weather'), e: 7.5, f(lt, u, t) { offTown('sunset', V([VX, VTOP, VZ])); lavaLight.intensity = 40;
     const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.35); weather.hold(pointer, 'R'); arrive(weather, LT('weather'), { land: [wx, VTOP + 0.05, wz], lsize: 1.1 });
@@ -417,7 +421,7 @@ const SHOTS = [
     const wx = VX + 0.4, wz = VZ + 8.15; place(weather, wx, VTOP + 0.02, wz, 0.15); weather.hold(pointer, 'R'); weather.setExpr(t > 7.7 ? 'grin' : 'smile'); weather.armR.rotation.set(-0.5, 0, 0.3); pointer.rotation.set(1.2, 0, 0);
     weather.armL.rotation.set(0, 0, -0.5 - 1.2 * ease((t - 7.9) / 0.3)); idle(weather, t, 0.6); bubblesAt(t); fx.weather('lava', { center: [VX, VTOP - 2.4, VZ], radius: 4, size: 1.3, density: 1 }); fx.weather('embers', { center: [VX, VTOP - 2.2, VZ], radius: 6, density: 1.1 });
     fx.pop(EV.lavaPop, 'BLORP!', V([wx + 1.5, VTOP + 0.9, wz - 2.6]), { size: 0.9 });
-    cam([wx + 0.75, VTOP + 1.95, wz + 3.2], [wx + 0.7, VTOP + 1.9, wz + 2.9], [wx - 0.05, VTOP + 1.15, wz - 0.3], [wx - 0.05, VTOP + 1.15, wz - 0.3], u, 42); } },
+    cam([wx + 1.9, VTOP + 1.7, wz + 3.9], [wx + 1.7, VTOP + 1.7, wz + 3.6], [wx - 0.5, VTOP + 1.25, wz - 1.0], [wx - 0.6, VTOP + 1.25, wz - 1.0], u, 44); } },
   // 6. "I'm Max." in the wings, waving, sequins glinting
   { s: 9.52, e: 10.12, f(lt, u, t) { hallSet(t, { clock: 5, fill: 8 }); place(max, ST_W[0], STAGE, ST_W[2], -0.2, KID); max.setExpr('happy'); max.armR.rotation.set(0, 0, 2.4 + Math.sin(t * 12) * 0.3); sparkle(t, 1);
     fx.sparkles(9.56, [ST_W[0], STAGE + 1.2, ST_W[2] + 0.4], { size: 0.8, n: 12 });
@@ -425,11 +429,14 @@ const SHOTS = [
   // 7. "In five minutes," insert: the hall clock, five minutes to seven
   { s: 10.12, e: 10.9, f(lt, u, t) { hallSet(t, { clock: 5, fill: 14 }); const cx = SX - 6.4, cz = SZ - 5.38; fx.pop(10.3, 'TICK!', V([cx + 1.0, 6.6, cz]), { size: 0.7 }); fx.pop(10.7, 'TOCK!', V([cx + 1.0, 5.4, cz]), { size: 0.7 });
     FOCUS = V([cx, 6.0, cz]); cam([SX - 5.6, 4.6, SZ - 0.6], [SX - 5.8, 4.8, SZ - 1.2], [cx, 5.9, cz], [cx, 6.0, cz], u, 34); } },
-  // 8. "I dance my first solo at the school talent show." the hall fills; Max steps into the spotlight and dances
-  { s: 10.9, e: 13.44, f(lt, u, t) { hallSet(t, { clock: 5, fill: 14 + Math.floor(20 * ease(lt / 1.4)) }); principalSeated(t); principal.setExpr('deadpan'); spot(ST_C[0], ST_C[2]);
-    const k = clamp((lt - 0.2) / 0.6); place(max, lerp(ST_W[0] - 1, ST_C[0], ease(k)), STAGE, lerp(ST_W[2] + 0.4, ST_C[2], ease(k)), 0, KID); max.setExpr('happy'); sparkle(t, 0.8);
-    if (lt > 0.9) { const b = Math.sin((lt - 0.9) * 7); max.armL.rotation.set(0, 0, -1.3 - 0.8 * Math.max(0, b)); max.armR.rotation.set(0, 0, 1.3 + 0.8 * Math.max(0, -b)); max.hips.rotation.z = 0.1 * b; max.hips.position.y += 0.05 * Math.abs(b); }
-    DOF = 0.25; cam([SX + 0.7, 3.5, SZ + 9.8], [SX + 0.3, 3.1, SZ + 5.4], [SX + 0.3, 3.4, SZ - 9.5], [SX + 0.2, 2.8, SZ - 8.5], u, 46); } },
+  // 8a. "In five minutes, I dance my first solo at the school talent show." the hall fills (wide, banner readable)
+  { s: 10.9, e: 12.0, f(lt, u, t) { hallSet(t, { clock: 5, fill: 14 + Math.floor(20 * ease(lt / 1.0)) }); principalSeated(t); principal.setExpr('deadpan'); spot(ST_C[0], ST_C[2]);
+    place(max, ST_C[0], STAGE, ST_C[2] + 1.6, 0, KID); max.setExpr('happy'); sparkle(t, 0.8); max.armL.rotation.set(0, 0, -0.3); max.armR.rotation.set(0, 0, 0.3); idle(max, t);
+    DOF = 0.25; cam([SX + 0.7, 4.0, SZ + 9.8], [SX + 0.5, 3.8, SZ + 7.2], [SX + 0.3, 2.4, SZ - 9.5], [SX + 0.2, 2.2, SZ - 8.0], u, 46); } },
+  // 8b. "...my first solo..." cut in: Max starts to dance in the spotlight (stage-level camera, banner out of frame)
+  { s: 12.0, e: 13.44, f(lt, u, t) { hallSet(t, { clock: 5 }); spot(ST_C[0], ST_C[2] + 1.6); place(max, ST_C[0], STAGE, ST_C[2] + 1.6, 0.1, KID); max.setExpr('grin'); sparkle(t, 1);
+    const b = Math.sin(lt * 7); max.armL.rotation.set(0, 0, -1.3 - 0.8 * Math.max(0, b)); max.armR.rotation.set(0, 0, 1.3 + 0.8 * Math.max(0, -b)); max.hips.rotation.z = 0.1 * b; max.hips.position.y += 0.05 * Math.abs(b); max.headG.rotation.z = -0.1 * b;
+    stageCam(SX + 1.6, 2.6, SZ - 2.8, ST_C[0], STAGE + 1.2, ST_C[2] + 1.6, u, 44, [SX + 0.8, 2.6, SZ - 3.0]); } },
   // 9. "Six weeks of practice." a spin in the wings
   { s: 13.44, e: 14.72, f(lt, u, t) { hallSet(t, { clock: 5 }); place(max, ST_W[0], STAGE, ST_W[2], -0.3 + easeInOutBack(clamp((lt - 0.1) / 0.8), 1.2) * Math.PI * 2, KID); sparkle(t);
     max.setExpr(lt < 0.9 ? 'happy' : 'grin'); max.armL.rotation.z = -1.4; max.armR.rotation.z = 1.4; fx.sparkles(14.45, [ST_W[0], STAGE + 1.3, ST_W[2]], { size: 0.9, n: 14 });
@@ -453,13 +460,13 @@ const SHOTS = [
   // 14. "A lion's den." Max pops onto the sand, three lions in bibs close in
   { s: LT('breath'), e: 22.16, f(lt, u, t) { denSet(); lionsAt(t); place(max, LX, 0.02, LZ, 0.15, KID); max.setExpr('shock'); max.armL.rotation.z = -1.2; max.armR.rotation.z = 1.2; arrive(max, LT('breath'), { land: [LX, 0.05, LZ] }); if (lt > 0.35) max.headG.rotation.y = 1.0 * ease((lt - 0.35) / 0.25);
     fx.pop(21.62, 'GRRR!', lions[1].head, { size: 0.9 });
-    cam([LX + 0.9, 2.2, LZ + 7.4], [LX + 0.8, 2.1, LZ + 6.9], [LX, 1.1, LZ - 1.4], [LX, 1.15, LZ - 1.4], u, 46); } },
+    cam([LX + 0.6, 1.6, LZ + 5.6], [LX + 0.5, 1.5, LZ + 5.2], [LX - 0.3, 1.0, LZ - 1.4], [LX - 0.3, 1.1, LZ - 1.4], u, 50); } },
   // 15. "At lunchtime." a lion with a bib and cutlery licks its lips
-  { s: 22.16, e: 22.68, f(lt, u, t) { denSet(); lionsAt(t, { lick: t - EV.lick }); const L = lions[0]; fx.pop(EV.lick + 0.1, 'SLURP!', L.head, { size: 0.9 });
-    const x = LX + LIONPOS[0][0], z = LZ + LIONPOS[0][1]; FOCUS = V([x, 1.6, z + 1]); cam([x + 1.5, 1.5, z + 4.2], [x + 1.2, 1.5, z + 3.9], [x, 1.55, z + 1.0], [x, 1.55, z + 1.0], u, 38); } },
+  { s: 22.16, e: 22.68, f(lt, u, t) { denSet(); lionsAt(t, { lick: t - EV.lick + 0.15 }); const L = lions[1]; fx.pop(EV.lick + 0.1, 'SLURP!', V([LX + LIONPOS[1][0] + 0.4, 2.45, LZ + LIONPOS[1][1] + 0.9]), { size: 0.8 });
+    const hx = LX + LIONPOS[1][0] + 0.4, hz = LZ + LIONPOS[1][1] + 0.9; FOCUS = V([hx, 1.4, hz]); cam([LX + 0.3, 1.3, LZ + 0.6], [LX + 0.2, 1.3, LZ + 0.3], [hx, 1.2, hz], [hx, 1.25, hz], u, 40); } },
   // 16. Max sweats between the lions
   { s: 22.68, e: 23.17, f(lt, u, t) { denSet(); lionsAt(t, { lick: t - EV.lick - 0.3 }); place(max, LX, 0.02, LZ, 0.15, KID); max.setExpr('nervous'); max.headG.rotation.y = Math.sin(lt * 9) * 0.25; max.armL.rotation.set(-0.3, 0, -0.4); max.armR.rotation.set(-0.3, 0, 0.4); sweatOnMax(t);
-    const h = headW(max); cam([h.x + 0.9, h.y - 0.1, h.z + 3.3], [h.x + 0.7, h.y - 0.1, h.z + 3.0], [h.x, h.y - 0.1, h.z], [h.x, h.y - 0.1, h.z], u, 38); } },
+    const h = headW(max); cam([h.x + 1.9, h.y - 0.1, h.z + 3.2], [h.x + 1.7, h.y - 0.1, h.z + 2.9], [h.x, h.y - 0.1, h.z], [h.x, h.y - 0.1, h.z], u, 38); } },
   // 17. "The host called, 'Max? You're on in two minutes!'" host with a mic, hand cupped to the mouth
   { s: 23.17, e: 24.64, f(lt, u, t) { hallSet(t, { clock: 2 }); hostAt(t, SX - 2.2, SZ - 7.2, 0.15); host.setExpr(lt > 0.5 ? 'grin' : 'smile'); host.headG.rotation.y = lt > 0.5 ? -0.5 : 0; host.armL.rotation.set(0, 0, lt > 0.5 ? -1.8 : -0.2); idle(host, t, 0.5); principalSeated(t);
     cam([SX - 1.2, 2.8, SZ - 3.6], [SX - 1.45, 2.8, SZ - 3.9], [SX - 2.2, 2.45, SZ - 7.2], [SX - 2.25, 2.45, SZ - 7.2], u, 40); } },
@@ -470,9 +477,9 @@ const SHOTS = [
   { s: 25.66, e: LT('water'), f(lt, u, t) { denSet(); lionsAt(t, { tilt: ease((t - 26.5) / 0.4) }); const s = KID, k = (t - 26.3) / 0.7;
     flipUp(max, LX, LZ, 0.3, s, k); max.setExpr(k < 0.1 ? 'smile' : 'eat'); max.hold(bottle, 'R'); bottle.scale.setScalar(1.8);
     if (k < 1) { max.armL.rotation.set(0, 0, -0.5); max.armR.rotation.set(-1.0, 0, 0.12); bottle.rotation.set(0, 0, 0); }
-    else { max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-1.0 + Math.sin(t * 2.2) * 0.04, 0, 0.12); bottle.rotation.set(-2.6, 0, 0); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08; strawTo(); fx.pop(27.0, 'GLUG!', V([LX + 0.1, 0.9, LZ + 0.3]), { size: 0.7 }); }
+    else { max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-1.0 + Math.sin(t * 2.2) * 0.04, 0, 0.12); bottle.rotation.set(-2.6, 0, 0); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08; if (t < HIC.water.pop) strawTo(); fx.pop(27.0, 'GLUG!', V([LX + 0.1, 0.9, LZ + 0.3]), { size: 0.7 }); }
     hicAct('water', max, t, { size: 0.7 });
-    cam([LX + 1.0, 0.7, LZ + 4.7], [LX + 0.8, 0.6, LZ + 4.4], [LX - 0.2, 0.55, LZ - 1.0], [LX - 0.2, 0.2, LZ - 1.0], u, 46); } },
+    cam([LX + 1.6, 0.8, LZ + 4.7], [LX + 1.4, 0.7, LZ + 4.4], [LX - 0.1, 0.7, LZ - 1.0], [LX - 0.1, 0.0, LZ - 1.0], u, 46); } },
   // 20. "A rocket." Max lands on the nose of a rocket
   { s: LT('water'), e: 28.38, f(lt, u, t) { padSet(t); maxOnNose(t); max.setExpr('shock'); max.armL.rotation.set(0, 0, -1.1); max.armR.rotation.set(0, 0, 1.1); arrive(max, LT('water'), { size: 1.1 });
     cam([RX + 2.0, NOSE + 1.3, RZ + 4.2], [RX + 1.85, NOSE + 1.3, RZ + 3.9], [RX, NOSE + 1.1, RZ], [RX, NOSE + 1.1, RZ], u, 44); } },
@@ -480,15 +487,15 @@ const SHOTS = [
   { s: 28.38, e: 29.55, f(lt, u, t) { padSet(t); maxOnNose(t); max.setExpr('shock'); armsUp(max, t, 1); DOF = 0.3; FOCUS = V([RX - 4.4, 6.6, RZ + 7.5]);
     cam([RX - 1.8, 4.0, RZ + 27.5], [RX - 1.9, 4.05, RZ + 27.0], [RX - 1.8, 8.6, RZ], [RX - 1.8, 8.65, RZ], u, 50); } },
   // 22. "Mission control was not expecting a passenger." two techs, the big screen, a coffee
-  { s: 29.55, e: 31.1, f(lt, u, t) { missionSet(t); techSip(t, false); cam([MX2 + 4.0, 1.9, MZ2 + 1.2], [MX2 + 3.9, 1.9, MZ2 + 0.9], [MX2 + 0.3, 2.3, MZ2 - 2.6], [MX2 + 0.5, 2.2, MZ2 - 2.6], u, 50); } },
+  { s: 29.55, e: 31.1, f(lt, u, t) { missionSet(t); techSip(t, false); cam([MX2 + 0.2, 1.7, MZ2 + 4.8], [MX2 + 0.1, 1.7, MZ2 + 4.4], [MX2, 2.3, MZ2 - 2.5], [MX2, 2.3, MZ2 - 2.5], u, 52); } },
   // 23. "...a passenger." the spit-take: coffee all over the screen
-  { s: 31.1, e: 32.3, f(lt, u, t) { missionSet(t); techSip(t, true); FOCUS = V([MX2 + 1.8, 1.9, MZ2 - 2.2]); cam([MX2 + 3.6, 1.9, MZ2 - 0.2], [MX2 + 3.4, 1.9, MZ2 - 0.4], [MX2 + 0.9, 2.0, MZ2 - 2.6], [MX2 + 1.0, 2.0, MZ2 - 2.6], u, 44); } },
+  { s: 31.1, e: 32.3, f(lt, u, t) { missionSet(t); techSip(t, true); control.userData.sign.visible = false; FOCUS = V([MX2, 1.7, MZ2 - 2.0]); cam([MX2 + 0.1, 1.65, MZ2 + 3.3], [MX2, 1.65, MZ2 + 3.0], [MX2, 1.7, MZ2 - 2.0], [MX2, 1.7, MZ2 - 2.0], u, 46); } },
   // 24. "The host was sweating." close on the host
   { s: 32.3, e: 33.52, f(lt, u, t) { hallSet(t, { clock: 0.5, restless: true }); hostAt(t); host.setExpr('nervous'); sweatDrops(t, true); host.armL.rotation.set(-2.6, 0, -0.4 + Math.sin(t * 9) * 0.15); principalSeated(t);
     cam([SX - 1.6, 2.7, SZ - 3.5], [SX - 1.9, 2.7, SZ - 3.9], [SX - 2.6, 2.4, SZ - 6.4], [SX - 2.6, 2.4, SZ - 6.4], u, 36); } },
   // 25. "'Max? Has anybody seen Max?'" the host scans the hall; the spotlight sits on an empty stage
-  { s: 33.52, e: 35.46, f(lt, u, t) { hallSet(t, { clock: 0.5, restless: true }); hostAt(t, SX - 3.4, SZ - 6.6, 0.5); host.setExpr('nervous'); sweatDrops(t, true); host.armL.rotation.set(-1.9, 0, -0.2); host.headG.rotation.y = Math.sin(lt * 2.2) * 0.8; principalSeated(t); principal.setExpr('deadpan'); spot(ST_C[0], ST_C[2]);
-    DOF = 0.3; cam([SX + 3.4, 2.7, SZ - 2.0], [SX + 2.6, 2.75, SZ - 2.6], [SX - 1.2, 2.2, SZ - 7.8], [SX - 1.4, 2.2, SZ - 7.5], u, 48); } },
+  { s: 33.52, e: 35.46, f(lt, u, t) { hallSet(t, { clock: 0.5, restless: true }); hostAt(t, SX - 1.7, SZ - 6.4, 0.3); host.setExpr('nervous'); sweatDrops(t, true); host.armL.rotation.set(-1.9, 0, -0.2); host.headG.rotation.y = Math.sin(lt * 2.2) * 0.8; principalSeated(t); principal.setExpr('deadpan'); spot(ST_C[0], ST_C[2]);
+    DOF = 0.3; cam([SX + 0.4, 2.9, SZ - 1.0], [SX + 0.3, 2.85, SZ - 1.4], [SX - 0.8, 2.3, SZ - 7.2], [SX - 0.9, 2.3, SZ - 7.2], u, 50); } },
   // 26. "Last chance." the rocket wide: T-MINUS 4, Max on the nose, a shake
   { s: 35.46, e: 36.14, f(lt, u, t) { padSet(t, 0.02); maxOnNose(t); max.setExpr('nervous'); max.armL.rotation.set(-0.6, 0, -0.4); max.armR.rotation.set(-0.6, 0, 0.4);
     DOF = 0.3; cam([RX - 1.6, 3.8, RZ + 26.5], [RX - 1.5, 3.8, RZ + 26.0], [RX - 1.8, 8.6, RZ], [RX - 1.8, 8.6, RZ], u, 50); } },
@@ -501,33 +508,33 @@ const SHOTS = [
     cam([RX - 7.2, 3.6, RZ + 16.5], [RX - 7.0, 3.7, RZ + 16.2], [RX - 3.2, 7.2, RZ + 3.0], [RX - 3.2, 7.2, RZ + 3.0], u, 40, 0.01, t); } },
   // 29. "Then the engines started." IGNITION, wide: the rocket lifts off its pad, flames, dust, shake
   { s: 38.63, e: 39.4, f(lt, u, t) { const ig = t - EV.ignite; padSet(t, 0.06 * ease(ig / 0.5)); ignition(t, ig); maxOnNose(t); scream(max, t);
-    fx.impact(EV.ignite + 0.05, [RX, 0.6, RZ], { kind: 'dust', size: 2.6 }); fx.weather('embers', { center: [RX, 1.5, RZ], radius: 4, density: 1.6, from: EV.ignite, to: 40 }); fx.shake(EV.ignite, 0.35, 0.9); fx.speedLines(EV.ignite + 0.1, null, { dur: 0.5 });
-    fx.pop(EV.ignite + 0.25, 'WHOOOSH!', V([RX - 3.5, 7.0, RZ + 2]), { size: 1.5 }); fx.pop(EV.ignite + 0.38, 'AAAAH!', max, { size: 1.0 });
-    const ly = 0.35 * rocket.position.y; DOF = 0.3; cam([RX - 1.5, 3.6, RZ + 25.5], [RX - 1.5, 3.4, RZ + 25.3], [RX - 1.8, 8.4 + ly, RZ], [RX - 1.8, 8.4 + ly, RZ], u, 50, 0.04 * ease(ig / 0.3), t); } },
+    fx.impact(EV.ignite + 0.05, [RX, 0.6, RZ], { kind: 'dust', size: 1.5 }); fx.weather('embers', { center: [RX, 1.5, RZ], radius: 4, density: 1.6, from: EV.ignite, to: 40 }); fx.shake(EV.ignite, 0.35, 0.9); fx.speedLines(EV.ignite + 0.1, null, { dur: 0.5 });
+    fx.pop(EV.ignite + 0.25, 'WHOOSH!', V([RX + 4.5, 5.0, RZ + 2]), { size: 0.9 }); fx.pop(EV.ignite + 0.38, 'AAAAH!', max, { size: 1.0 });
+    const ly = 0.6 * rocket.position.y; DOF = 0.3; cam([RX - 1.5, 3.6, RZ + 25.5], [RX - 1.5, 3.4, RZ + 25.3], [RX - 1.8, 8.4 + ly, RZ], [RX - 1.8, 8.4 + ly, RZ], u, 50, 0.04 * ease(ig / 0.3), t); } },
   // 30. Max screaming on the lifting nose, close; the scare cures nothing yet: HIC, pop
   { s: 39.4, e: LT('scare'), f(lt, u, t) { const ig = t - EV.ignite; padSet(t, 0.06); ignition(t, ig); maxOnNose(t); scream(max, t);
     max.legL.rotation.z = -0.12 - Math.abs(Math.sin(t * 20)) * 0.1; max.legR.rotation.z = 0.12 + Math.abs(Math.sin(t * 20)) * 0.1; hicAct('scare', max, t, { size: 0.7 });
     fx.weather('embers', { center: [RX, 1.5, RZ], radius: 4, density: 1.6, from: EV.ignite, to: 40 });
     const ly = rocket.position.y; cam([RX + 2.1, NOSE + 1.2 + ly, RZ + 4.4], [RX + 2.0, NOSE + 1.25 + ly, RZ + 4.2], [RX, NOSE + 1.15 + ly, RZ], [RX, NOSE + 1.15 + ly, RZ], u, 44, 0.03, t); } },
   // 31. "My principal's shower." Max lands on the bath mat, steam, the shower head; the principal is out of frame, humming
-  { s: LT('scare'), e: 41.02, f(lt, u, t) { bathSet(t); principalInTub(t); sing(t); place(max, PX - 0.9, 0.09, PZ - 0.45, 0.35, KID); arrive(max, LT('scare'), { land: [PX - 0.9, 0.1, PZ - 0.45], lsize: 0.7 }); sparkle(t, 0.4);
+  { s: LT('scare'), e: 41.02, f(lt, u, t) { bathSet(t); principalInTub(t); sing(t); place(max, PX - 0.75, 0.09, PZ - 0.45, 0.35, KID); arrive(max, LT('scare'), { land: [PX - 0.75, 0.1, PZ - 0.45], lsize: 0.7 }); sparkle(t, 0.4);
     max.setExpr(lt > 0.5 ? 'nervous' : 'shock'); if (lt > 0.4) max.headG.rotation.y = Math.sin((lt - 0.4) * 3) * 0.6; fx.weather('smoke', { center: [TUB[0], 1.2, TUB[1]], radius: 1.2, density: 0.7, color: '#ffffff' });
-    cam([PX - 1.4, 1.5, PZ + 3.6], [PX - 1.2, 1.5, PZ + 3.3], [PX - 0.8, 1.15, PZ - 1.0], [PX - 0.6, 1.2, PZ - 1.0], u, 44); } },
+    cam([PX - 1.5, 1.5, PZ + 4.0], [PX - 1.3, 1.5, PZ + 3.7], [PX - 0.8, 1.15, PZ - 1.0], [PX - 0.6, 1.2, PZ - 1.0], u, 46); } },
   // 32. "With my principal in it." the camera swings right: the principal, singing into a back brush, eyes shut
-  { s: 41.02, e: 42.36, f(lt, u, t) { bathSet(t); principalInTub(t); sing(t); place(max, PX - 0.9, 0.09, PZ - 0.45, 0.7, KID); sparkle(t, 0.4); max.setExpr('nervous'); max.headG.rotation.y = -0.2 + 0.7 * ease((lt - 0.2) / 0.5);
+  { s: 41.02, e: 42.36, f(lt, u, t) { bathSet(t); principalInTub(t); sing(t); place(max, PX - 0.75, 0.09, PZ - 0.45, 0.7, KID); sparkle(t, 0.4); max.setExpr('nervous'); max.headG.rotation.y = -0.2 + 0.7 * ease((lt - 0.2) / 0.5);
     if (t > 42.14) principal.setExpr('shock'); fx.weather('smoke', { center: [TUB[0], 1.2, TUB[1]], radius: 1.2, density: 0.7, color: '#ffffff' });
-    const k = ease((lt - 0.1) / 1.0); cam([PX - 1.0, 1.5, PZ + 3.9], [PX - 0.5, 1.5, PZ + 3.8], [PX - 0.9, 1.2, PZ - 1.0], [PX + 0.2, 1.4, PZ - 1.8], k, 44); } },
+    const k = ease((lt - 0.1) / 1.0); cam([PX - 1.1, 1.5, PZ + 4.6], [PX - 0.6, 1.5, PZ + 4.6], [PX - 0.9, 1.2, PZ - 1.0], [PX - 0.45, 1.35, PZ - 1.5], k, 46); } },
   // 33. "We both screamed." both scream, wide, lines and shake
-  { s: 42.36, e: 43.04, f(lt, u, t) { bathSet(t); principalInTub(t); scream(principal, t); principal.armR.rotation.z = 2.6; place(max, PX - 0.9, 0.09, PZ - 0.45, 0.9, KID); scream(max, t + 1); sparkle(t, 0.4);
+  { s: 42.36, e: 43.04, f(lt, u, t) { bathSet(t); principalInTub(t); scream(principal, t); principal.armR.rotation.z = 2.6; place(max, PX - 0.75, 0.09, PZ - 0.45, 0.9, KID); scream(max, t + 1); sparkle(t, 0.4);
     fx.shake(EV.scream, 0.25, 0.5); fx.speedLines(EV.scream, null, { dur: 0.5 }); fx.pop(EV.scream + 0.05, 'AAAAH!', principal, { size: 0.9, side: 1 }); fx.pop(EV.scream + 0.12, 'AAAAH!', max, { size: 0.9, side: -1 });
-    cam([PX - 0.4, 1.5, PZ + 4.4], [PX - 0.4, 1.5, PZ + 4.2], [PX - 0.3, 1.3, PZ - 1.2], [PX - 0.3, 1.3, PZ - 1.2], u, 50, 0.02, t); } },
+    cam([PX - 0.3, 1.5, PZ + 4.9], [PX - 0.3, 1.5, PZ + 4.7], [PX - 0.1, 1.3, PZ - 1.2], [PX - 0.1, 1.3, PZ - 1.2], u, 50, 0.02, t); } },
   // 34. "And the hiccups stopped." an awkward, silent beat: they stare at each other; the principal waves her brush
   { s: 43.04, e: 44.88, f(lt, u, t) { bathSet(t); principalInTub(t); principal.setExpr('deadpan'); principal.armL.rotation.set(-1.35, 0, 0.75); principal.armR.rotation.set(-1.0 + (lt > 1.1 ? Math.sin((lt - 1.1) * 9) * 0.3 : 0), 0, 0.5); principal.headG.rotation.y = -0.3 * ease(lt / 0.5); idle(principal, t, 0.3);
-    place(max, PX - 0.9, 0.09, PZ - 0.45, 0.7, KID); sparkle(t, 0.4); max.setExpr(lt < 0.4 ? 'shock' : lt < 1.1 ? 'deadpan' : 'smile'); if (lt > 1.1) { max.armR.rotation.set(0, 0, 1.3 + Math.sin((lt - 1.1) * 8) * 0.3); } max.headG.rotation.y = -0.4;
+    place(max, PX - 0.75, 0.09, PZ - 0.45, 0.7, KID); sparkle(t, 0.4); max.setExpr(lt < 0.4 ? 'shock' : lt < 1.1 ? 'deadpan' : 'smile'); if (lt > 1.1) { max.armR.rotation.set(0, 0, 1.3 + Math.sin((lt - 1.1) * 8) * 0.3); } max.headG.rotation.y = -0.4;
     fx.weather('smoke', { center: [TUB[0], 1.2, TUB[1]], radius: 1.2, density: 0.5, color: '#ffffff' });
-    cam([PX - 0.3, 1.45, PZ + 4.3], [PX - 0.3, 1.45, PZ + 3.9], [PX - 0.3, 1.25, PZ - 1.2], [PX - 0.3, 1.25, PZ - 1.2], u, 48); } },
+    cam([PX - 0.2, 1.45, PZ + 4.9], [PX - 0.2, 1.45, PZ + 4.5], [PX - 0.1, 1.25, PZ - 1.2], [PX - 0.1, 1.25, PZ - 1.2], u, 48); } },
   // 35. "For one whole second." close on Max's relief, then the twitch; HIC, pop
-  { s: 44.88, e: LT('second'), f(lt, u, t) { bathSet(t); place(max, PX - 0.9, 0.09, PZ - 0.45, 0.2, KID); sparkle(t, 0.4); const still = t < HIC.second.h - 0.5; max.setExpr(lt < 0.3 ? 'deadpan' : still ? 'happy' : 'nervous'); if (still) { max.armL.rotation.set(0, 0, -0.3); max.armR.rotation.set(0, 0, 0.3); max.headG.rotation.z = 0.12; }
+  { s: 44.88, e: LT('second'), f(lt, u, t) { bathSet(t); place(max, PX - 0.75, 0.09, PZ - 0.45, 0.2, KID); sparkle(t, 0.4); const still = t < HIC.second.h - 0.5; max.setExpr(lt < 0.3 ? 'deadpan' : still ? 'happy' : 'nervous'); if (still) { max.armL.rotation.set(0, 0, -0.3); max.armR.rotation.set(0, 0, 0.3); max.headG.rotation.z = 0.12; }
     hicAct('second', max, t, { size: 0.7 }); const h = headW(max); cam([h.x + 0.2, h.y + 0.05, h.z + 2.1], [h.x + 0.1, h.y + 0.05, h.z + 1.8], [h.x, h.y - 0.1, h.z], [h.x, h.y - 0.1, h.z], u, 38); } },
   // 36. "Center stage. Spotlight. The music started." Max lands under the spotlight
   { s: LT('second'), e: LT('left'), f(lt, u, t) { hallSet(t, { clock: 0, dim: true }); spot(ST_C[0], ST_C[2]); place(max, ST_C[0], STAGE, ST_C[2], 0, KID); arrive(max, LT('second'), { land: [ST_C[0], STAGE + 0.05, ST_C[2]] }); sparkle(t); DOF = 0.25;
@@ -543,18 +550,18 @@ const SHOTS = [
   // 39. "On top of the piano." Max lands on the piano, dancing; the beat marks
   { s: LT('piano'), e: 51.9, f(lt, u, t) { const PP = [PIANO[0], PIANO_TOP, PIANO[1] + 0.05]; danceBase(t, PP, -0.2, 'piano'); beatSparks(t, PP, 50.12, 51.9);
     fx.pop(HIC.piano.pop + 0.16, 'PLINK!', V([PP[0] - 0.5, PP[1] + 0.2, PP[2] + 0.5]), { size: 0.9 });
-    stageCam(PIANO[0] - 1.3, 2.5, SZ - 3.7, PIANO[0] - 0.1, PP[1] + 0.6, PP[2], u, 48); } },
+    stageCam(PIANO[0] - 1.6, 3.4, SZ - 6.4, PIANO[0] - 0.1, PP[1] + 0.9, PP[2], u, 46); } },
   // 40. "Every hiccup landed right on the beat." the audience bobs on the beat; Max dances on the piano
   { s: 51.9, e: 53.59, f(lt, u, t) { const PP = [PIANO[0], PIANO_TOP, PIANO[1] + 0.05]; hallSet(t, { clock: 0, dim: true, bob: true }); principalSeated(t); principal.setExpr('happy'); clapPose(principal, t, 6); spot(PP[0], PP[2]); fx.weather('confetti', { density: 0.5 });
     danceMax(t, PP, -0.2, 'piano'); beatSparks(t, PP, 50.12, 53.6);
-    stageCam(SX + 1.6, 2.7, SZ - 2.6, PIANO[0] - 0.5, PP[1] + 0.2, PP[2], u, 50, [SX + 2.4, 2.7, SZ - 2.6]); } },
+    stageCam(SX + 1.4, 3.4, SZ - 5.4, PIANO[0] - 0.3, PP[1] + 0.8, PP[2], u, 46, [SX + 2.2, 3.4, SZ - 5.4]); } },
   // 41. "The crowd went wild. They thought it was the act." reverse: the hall on its feet in confetti
   { s: 53.59, e: 55.9, f(lt, u, t) { hallSet(t, { crowd: 2, stand: lt / 0.4, clock: 0 }); principalSeated(t, 2, lt / 0.4); fx.weather('confetti', { density: 1.6 }); fx.screenFlash(EV.cheer, { alpha: 0.25 });
     place(max, ST_C[0], STAGE, ST_C[2], 0, KID); spot(ST_C[0], ST_C[2]); max.setExpr('happy'); armsUp(max, t, 1); sparkle(t); fx.pop(EV.cheer + 0.1, 'YAAAY!', V([SX - 3.0, 3.2, SZ - 1.0]), { size: 1.0 });
     cam([SX - 0.6, 4.4, SZ - 7.6], [SX - 0.6, 4.45, SZ - 7.3], [SX - 0.3, 1.4, SZ + 1.5], [SX - 0.3, 1.45, SZ + 1.5], u, 50); } },
   // 42. "Best act in school history." the host hands Max the first-place trophy
   { s: 55.9, e: 57.38, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); fx.weather('confetti', { density: 1.0 }); spot(ST_C[0] + 0.2, ST_C[2]); handOver(t); DOF = 0.3;
-    cam([SX + 0.5, 3.0, SZ - 3.0], [SX + 0.5, 3.0, SZ - 3.3], [SX + 0.35, 2.55, ST_C[2]], [SX + 0.35, 2.55, ST_C[2]], u, 46); } },
+    cam([SX + 0.9, 3.0, SZ - 2.2], [SX + 0.9, 3.0, SZ - 2.5], [SX + 0.9, 2.5, ST_C[2]], [SX + 0.9, 2.5, ST_C[2]], u, 48); } },
   // 43. "Even the principal clapped." front row, robe and all
   { s: 57.38, e: 58.54, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr('happy'); clapPose(principal, t); fx.weather('confetti', { density: 0.9 });
     const s = [SEATS[PSEAT][0], SEATS[PSEAT][1] - 0.7]; cam([s[0] - 0.4, 1.85, s[1] - 3.3], [s[0] - 0.4, 1.85, s[1] - 3.0], [s[0] + 0.05, 1.6, s[1]], [s[0] + 0.05, 1.62, s[1]], u, 44); } },
@@ -571,12 +578,12 @@ const SHOTS = [
 // ---------- helpers used by the shots above ----------
 function sweatOnMax(t) { for (let i = 0; i < 3; i++) { const d = sweatM[i]; d.visible = true; const u = (t * 1.2 + i / 3) % 1; d.position.set((i - 1) * 0.24, 0.22 - u * 0.4, 0.3); } }
 function sing(t) { principal.setExpr('happy'); principal.armR.rotation.set(-1.9, 0, 0.2 + Math.sin(t * 5) * 0.05); principal.armL.rotation.set(-0.4, 0, -0.8 + Math.sin(t * 5 + 1) * 0.3); principal.headG.rotation.z = Math.sin(t * 3) * 0.12; brush.rotation.set(0.2, 0, 0); }
-function missionSet(t) { setTOD('interior', V([MX2, 0, MZ2])); const tx = MX2 + 1.8, tz = MZ2 - 2.2; place(techie, tx, 0.05, tz, Math.atan2(MX2 - tx, MZ2 - 3.36 - tz)); place(tech2, MX2 - 0.9, 0.05, MZ2 - 2.4, Math.PI - 0.15); tech2.setExpr('smile'); tech2.armL.rotation.set(-1.2 + Math.sin(t * 14) * 0.1, 0, 0.1); tech2.armR.rotation.set(-1.2 + Math.sin(t * 14 + 2) * 0.1, 0, -0.1); idle(tech2, t, 0.5); }
+function missionSet(t) { setTOD('interior', V([MX2, 0, MZ2])); place(techie, MX2 - 0.75, 0.05, MZ2 - 2.0, 1.0); place(tech2, MX2 + 0.75, 0.05, MZ2 - 2.0, -1.0); tech2.setExpr('smile'); tech2.armL.rotation.set(-0.3, 0, -0.1); tech2.armR.rotation.set(-0.6 + Math.sin(t * 3) * 0.1, 0, 0.1); idle(tech2, t, 0.5); }
 function techSip(t, after) { techie.hold(mug, 'L'); idle(techie, t, 0.5); const sip = EV.spit; const lt = t - sip;
   if (t < sip - 0.5) { techie.setExpr('smile'); techie.armL.rotation.set(-0.6, 0, 0); }
   else if (t < sip) { techie.setExpr('eat'); techie.armL.rotation.set(-1.9, 0, 0.35); mug.rotation.set(0.9, 0, 0); }
-  else { techie.setExpr('shock'); techie.armL.rotation.set(-0.7, 0, 0); const k = ease((lt - 0.2) / 0.3); techie.armR.rotation.set(-0.3 * k, 0, 2.3 * k); techie.headG.rotation.y = 0.6 * ease((lt - 0.3) / 0.3); tech2.setExpr('shock'); tech2.headG.rotation.y = 0.9 * ease((lt - 0.2) / 0.3); }
-  fx.impact(sip + 0.12, [MX2 + 0.7, 2.0, MZ2 - 3.3], { kind: 'splat', color: '#8b5a2b', normal: [0, 0, 1], size: 1.3 }); fx.pop(sip + 0.05, 'PFFFT!', techie, { size: 0.8 }); }
+  else { techie.setExpr('shock'); techie.armL.rotation.set(-0.7, 0, 0); const k = ease((lt - 0.2) / 0.3); techie.armR.rotation.set(-0.3 * k, 0, 2.3 * k); techie.headG.rotation.y = 0.6 * ease((lt - 0.3) / 0.3); tech2.setExpr(lt < 0.8 ? 'shock' : 'deadpan'); tech2.armL.rotation.set(-0.5, 0, 0.1); }
+  fx.impact(sip + 0.14, [MX2 + 0.55, 1.35, MZ2 - 1.7], { kind: 'splat', color: '#8b5a2b', normal: [0, 0, 1], size: 0.9 }); fx.pop(sip + 0.05, 'PFFFT!', techie, { size: 0.8 }); }
 /* dance landing: Max stands on spot P facing a little to one side, spotlight on him, no host, the crowd bobs */
 function danceMax(t, P, ry, tag) { place(max, P[0], P[1], P[2], ry, KID); sparkle(t, 1.2); const la = t - HIC[tag].pop; const beat = 0.77, nb = (t - HIC.left.pop) / beat, bk = Math.abs(Math.sin(nb * Math.PI)), sd = Math.floor(nb) % 2 ? 1 : -1;
   if (la > 0.15) { max.setExpr(tag === 'piano' ? 'happy' : 'grin'); max.armL.rotation.set(0, 0, -1.2 - 1.2 * bk); max.armR.rotation.set(0, 0, 1.2 + 1.2 * (1 - bk)); max.hips.rotation.z = 0.12 * sd * bk; max.hips.position.y += 0.05 * bk; } else max.setExpr('shock'); }
@@ -584,7 +591,7 @@ function danceBase(t, P, ry, tag) { hallSet(t, { clock: 0, dim: true, bob: true 
 /* sparkles on every kick: the hiccups land on the beat */
 function beatSparks(t, P, t0, t1) { for (let b = t0 + 0.77; b < t1; b += 0.77) fx.sparkles(b, [P[0], P[1] + 1.4, P[2] + 0.2], { size: 0.8, n: 12 }); }
 /* "Best act in school history": the host holds the trophy out, Max takes it and lifts it. The trophy is in one hand at a time. */
-function handOver(t) { const lt = t - 55.9; place(max, ST_C[0] + 0.1, STAGE, ST_C[2], 0.5, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.15, ST_C[2] + 0.2, -1.3); host.setExpr('grin');
+function handOver(t) { place(max, SX + 0.4, STAGE, ST_C[2], 1.1, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.5, ST_C[2], -1.1); host.setExpr('grin'); hostMic.visible = false;
   const take = EV.trophy, k = ease((t - take) / 0.3);
-  if (t < take) { hostMic.visible = false; host.hold(trophy, 'R'); host.armR.rotation.set(-1.45, 0, -0.1); trophy.rotation.set(0, 0, 0); host.armL.rotation.set(0, 0, -0.5); max.armR.rotation.set(-1.45 * ease((t - 56.1) / 0.3), 0, 0.2); max.armL.rotation.set(0, 0, -0.4); }
-  else { host.armR.rotation.set(-0.2, 0, -0.2); host.armL.rotation.set(0, 0, -2.0 - Math.sin(t * 8) * 0.2); hostMic.visible = false; max.hold(trophy, 'R'); max.armR.rotation.set(-1.45 * (1 - k), 0, 0.2 + 2.5 * k); trophy.rotation.set(0, 0, -2.6 * k); max.armL.rotation.set(0, 0, -0.4); fx.sparkles(take + 0.25, [ST_C[0] + 0.1, STAGE + 3.0, ST_C[2]], { size: 0.8, n: 14 }); fx.pop(take + 0.15, 'TA-DA!', max, { size: 0.9 }); } }
+  if (t < take) { host.hold(trophy, 'R'); host.armR.rotation.set(-1.0, 0, -0.1); trophy.rotation.set(0.2, 0, 0); host.armL.rotation.set(0, 0, -0.5); max.armR.rotation.set(-1.0 * ease((t - 56.1) / 0.3), 0, 0.1); max.armL.rotation.set(0, 0, -0.4); }
+  else { host.armR.rotation.set(-0.2, 0, -0.2); host.armL.rotation.set(0, 0, -2.0 - Math.sin(t * 8) * 0.2); max.hold(trophy, 'R'); max.armR.rotation.set(-1.0 * (1 - k), 0, 0.1 + 2.6 * k); trophy.rotation.set(0.2 * (1 - k), 0, -2.6 * k); max.armL.rotation.set(0, 0, -0.4); fx.sparkles(take + 0.25, [ST_C[0] + 0.4, STAGE + 3.0, ST_C[2]], { size: 0.8, n: 14 }); fx.pop(take + 0.15, 'TA-DA!', max, { size: 0.9 }); } }
