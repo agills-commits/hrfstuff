@@ -22,6 +22,7 @@ Quick web research on what kids' Roblox/Lego animation and "In my town / In this
     - End on a choice or a single image, not an explanation.
     - The caption can be a debate question that invites comments, for example "Hero or villain?", still with no emojis.
     - Keep it kid-safe: mysterious and emotional, never gory or horror.
+- Mystery narrator (owner's choice Dec 14, 2026: free expressive model, young teen boy): run engine/get_expressive.sh once per container, then `/opt/cbvenv/bin/python engine/tts3.py <ep>` followed by `python3 engine/stress.py <ep>` (leans on the one *stressed* word per sentence). tts3 takes about 3 to 5 minutes for a 90 s script, so voice the 5 episodes one after another, not in parallel. Write lines the way a storyteller would say them: short sentences and "..." before a reveal line. Kokoro B2 (tts2.py) stays the fallback if tts3 fails.
 - Mystery music: use engine/mystery.py, never the bright theme(). Alternate the two styles across a run: mystery.pulse (eerie ticking build) and mystery.musicbox (dark music box). Pass reveal=<time of the reveal beat> so the hit lands on it, and keep narration clear of the hit by about 0.3 s.
 - Sound words are sound effects: write them in brackets as their own sentence, [Hic.], [Achoo.]. The voice never says them.
 - Do not start a line with "So" (the voice says "Though").
