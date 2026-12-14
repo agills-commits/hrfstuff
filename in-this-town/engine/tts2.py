@@ -90,7 +90,7 @@ def speak_line(k, line, st):
             if st.get('tight') and out and not out[-1].any(): out.pop()   # the beat replaces the comma pause
             out.append(np.zeros(int(SR * bp), np.float32)); continue
         plain = c.replace('*', '')
-        text.append(plain.rstrip(',') if c.endswith(',') and not c.replace('*','').rstrip(',').endswith(',') else plain)
+        text.append(plain if st.get('tight') else plain.rstrip(',') if c.endswith(',') and not c.replace('*','').rstrip(',').endswith(',') else plain)
         ms, mp, mg = MOODS.get(mood, MOODS['calm'])
         push = st['push']
         speed = st['speed'] * (1 + (ms - 1) * push); pit = PITCH * (1 + (mp - 1) * push); gain = 1 + (mg - 1) * push
@@ -109,7 +109,7 @@ def speak_line(k, line, st):
         else: gap = sp
         out.append(np.zeros(int(SR * gap), np.float32))
     if out and not out[-1].any(): out.pop()
-    return (np.concatenate(out) if out else np.zeros(1, np.float32)), ' '.join(text)
+    return (np.concatenate(out) if out else np.zeros(1, np.float32)), re.sub(r'\s+', ' ', ' '.join(text))
 
 
 def main():
