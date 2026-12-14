@@ -50,12 +50,12 @@ def emphasise(ph, idx):
     return ' '.join(words)
 
 
-def trim(x, pad=0.03):
+def trim(x, pad=0.03, tail=0.06):
     e = np.convolve(np.abs(x), np.ones(240) / 240, 'same')
     on = np.where(e > 0.012)[0]
     if not len(on): return x
     p = int(SR * pad)
-    return x[max(0, on[0] - p):on[-1] + p]
+    return x[max(0, on[0] - p):on[-1] + int(SR * tail)]
 
 
 _ASR = []
@@ -110,8 +110,14 @@ def speak_line(k, line, st):
                 if sub in MOODS: mood = sub; continue
                 if not sub.strip(): continue
                 if st.get('tight'):                              # also pause at every comma
-                    for piece in re.findall(r'[^,]+,?', sub):
-                        if piece.strip(): chunks.append((piece.strip(), mood))
+                    pieces, carry = [], ''
+                    for piece in re.findall(r'[^,]+,?', sub):  # a 1-word piece ("Hot,") rides with the next one
+                        piece = (carry + ' ' + piece).strip() if carry else piece.strip()
+                        if len(re.sub(r'[^\w ]', '', piece).split()) < 2: carry = piece; continue
+                        carry = ''; pieces.append(piece)
+                    if carry: pieces.append(carry)
+                    for piece in pieces:
+                        if piece: chunks.append((piece, mood))
                 else: chunks.append((sub.strip(), mood))
     for i in range(len(chunks) - 1):
         c, m = chunks[i]
@@ -162,7 +168,8 @@ def eq(x):
 
 
 def main():
-    ep = sys.argv[1]; st = STYLES[sys.argv[2] if len(sys.argv) > 2 else 'directed']
+    ep = sys.argv[1]; st = dict(STYLES[sys.argv[2] if len(sys.argv) > 2 else 'directed'])
+    if os.environ.get('TTS_SPEED'): st['speed'] = float(os.environ['TTS_SPEED'])
     k = Kokoro(M + 'kokoro-v1.0.onnx', M + 'voices-v1.0.bin')
     out, rows, t = [], [], 0.0
     for raw in open(f'{ep}/script.txt'):
