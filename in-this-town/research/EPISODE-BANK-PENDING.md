@@ -40,3 +40,8 @@
 - File: episodes/ep25-giant-hamster/ep25-giant-hamster.mp4 (55.9 s, B2 voice)
 - Caption: What if your pet grew as big as the love you gave it?
 - Hashtags: #InThisWorld #Hamster #Pets #StoryTime
+
+## ep26 Monday Reflection (Ready to post, review PASS 8.5/10 after 2 fix rounds)
+- File: episodes/ep26-monday-reflection/ep26-monday-reflection.mp4 (56.9 s, B2 voice)
+- Caption: What if your reflection went to school for you on Mondays?
+- Hashtags: #InThisWorld #Mirror #School #Twins #StoryTime
