@@ -197,7 +197,7 @@ function hookScene(hk, tt) {
 }
 
 // ===================== SHOTS =====================
-const PUNCH = [4.08, 37.98, 54.26];
+const PUNCH = [4.08, 37.98]; // 54.26 removed: it was still easing out at the 54.9 cut and snapped
 const SHOTS = [
   // 1. HOOK 0 to 1.5
   { s: 0, e: 1.5, f(lt, u, t) { hookScene(t); const p = HOOKP(t); cf(p, p, [0.1, 2.1, 50], [0.1, 2.1, 50], 0, 44, 0.38); fx.weather('snow', { density: 1.4, wind: [7, 0.5], from: 0.3 }); } },
