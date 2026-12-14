@@ -169,7 +169,7 @@ const SHOTS = [
   // 1. HOOK: a huge purple monster peeking out from under the bed
   { s: 0, e: 1.5, f(lt, u, t) { hookScene(t); } },
   // 2. "...every kid has a monster under the bed": pull back, Tess swings her legs, Gus peeks beneath
-  { s: 1.5, e: 2.91, f(lt, u, t) { setRoom('A'); camW([-2.5, 0.75, 0.9], [-1.8, 0.8, 3.0], [-2.5, 0.62, -3.0], [-2.4, 0.67, -3.3], u, 50);
+  { s: 1.5, e: 2.91, f(lt, u, t) { setRoom('A'); camW([-2.5, 0.75, 0.9], [-1.8, 0.8, 3.0], [-2.5, 0.5, -3.0], [-2.4, 0.6, -3.3], u, 50);
     bedSit(tess, -1.6, t); tess.setExpr('smile'); prone(gus, -3.0, -2.72); gus.setExpr('nervous'); gus.headG.rotation.y = 0.3 * Math.sin(t * 2.4); } },
   // 3. "My best friend's monster eats her broccoli": Mia in bed, Pip munching a giant broccoli
   { s: 2.91, e: 5.2, f(lt, u, t) { setRoom('B'); camW([-1.0, 1.5, 3.2], [-1.2, 1.5, 3.0], [-2.8, 1.1, -3.3], [-2.9, 1.1, -3.3], u, 50);

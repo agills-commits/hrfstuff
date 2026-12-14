@@ -411,8 +411,8 @@ S(51.98, 53.5, (lt, u, t) => { envT([0, 0, 40]); const W2 = [rubyR, RK[0], RK[1]
 S(53.5, 54.4, (lt, u, t) => { envT(); [rubyR, RK[0], RK[1], RK[2], zed, pip].forEach((c, i) => { toDoor(c, 15.6 - i * 1.5 + 3.0 * (t - 53.5), 36); wear(c, PACKS[(i + 2) % PACKS.length]); c.setExpr('smile'); }); EXT_CAM(u, 0.2); });
 // 43. "and mine wants Tuesdays." the green reflection holds up her sign
 S(54.4, 56.15, (lt, u, t) => { envH(); place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('strain'); tintGreen(rubyR, 1); const k = easeOutBack(LT(t, 54.95, 55.35)); rubyR.armL.rotation.z = -2.6 * k; rubyR.armR.rotation.z = 2.6 * k; rubyR.armL.rotation.x = rubyR.armR.rotation.x = -0.2 * k; rubyR.headG.rotation.z = Math.sin(t * 6) * 0.04;
-  if (k > 0.01) { tueSign.visible = true; tueSign.position.set(HX, 1.2 + 0.36 * k, -4.85); tueSign.scale.setScalar(0.75 * Math.max(0.05, k)); tueSign.rotation.set(0, 0, 0); }
-  onC(rubyR, 0, 4.4, 0.3, 44, u, { dy: 0.5, push: 0.25 }); FLASH = LT(t, 55.9, 56.15); });
+  if (k > 0.01) { tueSign.visible = true; tueSign.position.set(HX, 1.15 + 0.7 * k, -4.6); tueSign.scale.setScalar(0.62 * Math.max(0.05, k)); tueSign.rotation.set(0, 0, 0); }
+  onC(rubyR, 0, 4.6, 0.3, 46, u, { dy: 0.7, push: 0.25 }); FLASH = LT(t, 55.9, 56.15); });
 // 44. loop tail: rise, flash, land exactly on the hook camera
 S(END - 0.7, END + 1, (lt, u, t) => { const hk = t - END; hookScene(hk); const k = 1 - ease(lt / 0.5); hookCamAt(hk, 1.0 * k); FLASH = 1 - ease(lt / 0.4); });
 
