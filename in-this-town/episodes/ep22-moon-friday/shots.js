@@ -44,7 +44,7 @@ function moonFaceTex(ex) { if (MFACE[ex]) return MFACE[ex]; const c = document.c
   if (ex === 'happy') { eye(cx - dx, 25); eye(cx + dx, 25); g.fillStyle = '#7a1f1f'; g.strokeStyle = ink; g.lineWidth = 8; g.beginPath(); g.moveTo(cx - 62, cy + 40); g.quadraticCurveTo(cx, cy + 130, cx + 62, cy + 40); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff7a8a'; g.beginPath(); g.ellipse(cx, cy + 84, 28, 15, 0, 0, 7); g.fill(); }
   else if (ex === 'laugh') { arcEye(cx - dx, true); arcEye(cx + dx, true); g.fillStyle = '#7a1f1f'; g.strokeStyle = ink; g.lineWidth = 8; g.beginPath(); g.moveTo(cx - 74, cy + 30); g.quadraticCurveTo(cx, cy + 150, cx + 74, cy + 30); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff7a8a'; g.beginPath(); g.ellipse(cx, cy + 92, 34, 18, 0, 0, 7); g.fill(); }
   else if (ex === 'oops') { eye(cx - dx, 30, 6); eye(cx + dx, 30, 6); g.strokeStyle = ink; g.lineWidth = 9; g.beginPath(); for (let i = 0; i <= 8; i++) { const x = cx - 52 + i * 13, y = cy + 78 + (i % 2 ? -9 : 9); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.fillStyle = '#7fd4ff'; g.beginPath(); g.ellipse(cx + 150, cy - 70, 11, 18, 0, 0, 7); g.fill(); }
-  else if (ex === 'sad') { eye(cx - dx, 24, 0); eye(cx + dx, 24, 0); g.strokeStyle = ink; g.lineWidth = 9; g.beginPath(); g.moveTo(cx - 40, cy + 100); g.quadraticCurveTo(cx, cy + 62, cx + 40, cy + 100); g.stroke(); g.beginPath(); g.moveTo(cx - 100, cy - 70); g.lineTo(cx - 36, cy - 50); g.moveTo(cx + 100, cy - 70); g.lineTo(cx + 36, cy - 50); g.stroke(); }
+  else if (ex === 'sad') { eye(cx - dx, 24, 0); eye(cx + dx, 24, 0); g.strokeStyle = ink; g.lineWidth = 9; g.beginPath(); g.moveTo(cx - 40, cy + 100); g.quadraticCurveTo(cx, cy + 62, cx + 40, cy + 100); g.stroke(); g.beginPath(); g.moveTo(cx - 100, cy - 46); g.lineTo(cx - 36, cy - 76); g.moveTo(cx + 100, cy - 46); g.lineTo(cx + 36, cy - 76); g.stroke(); }
   else if (ex === 'wink') { arcEye(cx - dx, true); eye(cx + dx, 25); g.strokeStyle = ink; g.lineWidth = 9; g.beginPath(); g.moveTo(cx - 56, cy + 52); g.quadraticCurveTo(cx, cy + 110, cx + 56, cy + 44); g.stroke(); g.fillStyle = '#ff7a8a'; g.beginPath(); g.ellipse(cx + 34, cy + 86, 22, 14, 0.3, 0, 7); g.fill(); }
   else { eye(cx - dx, 28); eye(cx + dx, 28); g.fillStyle = '#7a1f1f'; g.strokeStyle = ink; g.lineWidth = 8; g.beginPath(); g.ellipse(cx, cy + 78, 24, 30, 0, 0, 7); g.fill(); g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return MFACE[ex] = t; }
@@ -57,8 +57,8 @@ const BASEQ = new THREE.Quaternion().setFromAxisAngle(V([0, 0, 1]), Math.PI / 2)
 /* o: expr, roll [hx, hz, dist], face [x,y,z] (default: the camera), glow 0..1.5, sq [sx, sy, sz] */
 function moon3(x, y, z, o = {}) {
   moonG.visible = true; moonG.position.set(x, y, z); const sq = o.sq || [1, 1, 1]; moonG.scale.set(sq[0], sq[1], sq[2]);
-  const gl = o.glow === undefined ? 1 : o.glow; moonBody.material.emissiveIntensity = 0.12 + 0.52 * clamp(gl, 0, 1.2); moonHalo.material.opacity = 0.26 * clamp(gl, 0, 1.2);
-  moonLight.position.set(x, y + 0.3, z); moonLight.intensity = (o.light === undefined ? 70 : o.light) * gl;
+  const gl = o.glow === undefined ? 1 : o.glow; moonBody.material.emissiveIntensity = 0.12 + 0.52 * clamp(gl, 0, 1.2); moonHalo.material.opacity = 0.2 * clamp(gl, 0, 1.2);
+  moonHalo.scale.setScalar(clamp(camera.position.distanceTo(moonG.position) * 1.0, 3.2, 8)); moonLight.position.set(x, y + 0.3, z); moonLight.intensity = (o.light === undefined ? 48 : o.light) * gl;
   if (o.roll) { _ax.set(o.roll[1], 0, -o.roll[0]); _q.setFromAxisAngle(_ax, o.roll[2] / MR); moonBody.quaternion.copy(_q).multiply(BASEQ); } else moonBody.quaternion.copy(BASEQ);
   moonFaceMat.map = moonFaceTex(o.expr || 'happy'); moonG.updateMatrixWorld(true);
   const f = o.face; if (f) moonFace.lookAt(f[0], f[1], f[2]); else moonFace.lookAt(camera.position.x, camera.position.y, camera.position.z);
@@ -74,18 +74,19 @@ const darkAt = t => sm(DKT[0], DKT[1], t) * (1 - sm(DKT[2], DKT[3], t));
 const moonGlowAt = t => t < 35.8 ? 1 : t < 37.1 ? lerp(1, 0.12, sm(35.8, 37.1, t)) : t < 48.25 ? 0.12 : 1.15;
 let CURDARK = 0;
 function nightEnv(fx_, t) { setTOD('night', V(fx_)); const d = t === undefined ? 0 : darkAt(t); CURDARK = d;
-  hemi.intensity = lerp(1.05, 0.1, d); sun.intensity = lerp(1.4, 0.06, d); winMat.emissiveIntensity = lampMat.emissiveIntensity = lerp(1.4, 0, d); camKey.intensity = lerp(1.3, 0.6, d); BLOOM = 1;
+  hemi.intensity = lerp(1.05, 0.24, d); sun.intensity = lerp(1.4, 0.1, d); winMat.emissiveIntensity = lampMat.emissiveIntensity = lerp(1.4, 0, d); camKey.intensity = lerp(1.3, 1.1, d); BLOOM = 1;
   scene.fog.color.set(d > 0.5 ? 0x090d22 : 0x18204a); return d; }
 function morningEnv(f) { setTOD('morning', V(f)); CURDARK = 0; }
 
 // ===================== flashlights (real spot lights follow the first three) =====================
 const spots = []; for (let i = 0; i < 3; i++) { const s = new THREE.SpotLight(0xfff2c8, 0, 30, 0.38, 0.5, 1.6); scene.add(s); scene.add(s.target); spots.push(s); }
 const FLP = []; for (let i = 0; i < 14; i++) { const g = new THREE.Group(); box(0.1, 0.1, 0.34, '#33363d', 0, 0, 0, g); box(0.15, 0.15, 0.1, '#2a2c33', 0, 0, 0.2, g); box(0.13, 0.13, 0.04, '#fffbe0', 0, 0, 0.26, g).material = new THREE.MeshBasicMaterial({ color: 0xfffbe0 });
-  const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 6.5, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff4c0, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beam.rotation.x = -Math.PI / 2; beam.position.z = 3.5; beam.name = 'beam'; g.add(beam); g.userData.beam = beam; FLP.push(g); }
+  const beam = new THREE.Mesh(new THREE.ConeGeometry(1.4, 6.5, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff4c0, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); beam.rotation.x = -Math.PI / 2; beam.position.z = 3.5; beam.name = 'beam'; g.add(beam); g.userData.beam = beam; FLP.push(g); }
 const FLUSE = []; /* {prop, aim, c} for this frame */
 function flashlight(c, aim, side = 'R', idx = FLUSE.length, lit = 1) { const p = FLP[idx % FLP.length]; c.hold(p, side); p.position.set(0, -0.05, 0.08); p.rotation.set(0, 0, 0); p.visible = true; p.userData.beam.visible = lit > 0; FLUSE.push({ p, aim: V(aim), lit }); return p; }
+const _fp = new THREE.Vector3();
 function placeFlashlights() { camera.updateMatrixWorld();
-  FLUSE.forEach((f, i) => { f.p.parent.updateWorldMatrix(true, false); f.p.lookAt(f.aim.x, f.aim.y, f.aim.z); f.p.updateWorldMatrix(true, false); if (i < 3 && f.lit) { const s = spots[i]; f.p.getWorldPosition(s.position); s.target.position.copy(f.aim); s.intensity = 260 * f.lit; } }); }
+  FLUSE.forEach((f, i) => { f.p.parent.updateWorldMatrix(true, false); f.p.lookAt(f.aim.x, f.aim.y, f.aim.z); f.p.updateWorldMatrix(true, false); if (i < 3 && f.lit) { const s = spots[i]; f.p.getWorldPosition(s.position); s.target.position.copy(f.aim); s.intensity = 110 * f.lit; } /* hide the beam while the camera is inside it */ const fw = V([f.aim.x - f.p.getWorldPosition(_fp).x, f.aim.y - _fp.y, f.aim.z - _fp.z]).normalize(), rc = V([camera.position.x - _fp.x, camera.position.y - _fp.y, camera.position.z - _fp.z]), dd = rc.dot(fw), pd = Math.sqrt(Math.max(0, rc.lengthSq() - dd * dd)); if (dd > -1 && dd < 7.5 && pd < 0.45 * Math.max(dd, 0) + 1.2) f.p.userData.beam.visible = false; }); }
 
 // ===================== cast =====================
 const ava = makeChar({ name: 'Ava', shirt: '#2ec4b6', sleeve: '#2ec4b6', pants: '#3d5a80', hair: '#3b2314', hairStyle: 'bun', expr: 'grin', skin: '#e0ac69', shoes: '#ffffff' });
@@ -104,7 +105,7 @@ function show(...a) { for (const g of a) g.visible = true; }
 
 /* ---- the hill (north-west of the plaza) ---- */
 const hill = newSet(); const HC = [-9, -9], HR = 9.5, HH = 4.2;
-{ const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4f9a4c', map: noiseTex('#4f9a4c', ['#58a553', '#468e45', '#62ad58'], 128, 4, 4), roughness: 0.95, emissive: 0x0a1a0a, emissiveIntensity: 0.4 })); m.scale.set(HR, HH, HR); m.position.set(HC[0], 0, HC[1]); m.receiveShadow = true; hill.add(m);
+{ const m = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#4f9a4c', map: noiseTex('#4f9a4c', ['#58a553', '#468e45', '#62ad58'], 128, 4, 4), roughness: 0.95, emissive: 0x2a5a2a, emissiveIntensity: 0.7 })); m.scale.set(HR, HH, HR); m.position.set(HC[0], 0, HC[1]); m.receiveShadow = true; hill.add(m);
   const tr = inst('tree_pine', 4); tr.position.set(HC[0] - 3.5, HH * 0.78, HC[1] - 3.0); hill.add(tr); }
 const hillY = (x, z) => { const d = Math.hypot(x - HC[0], z - HC[1]) / HR; return d >= 1 ? 0 : HH * Math.sqrt(1 - d * d); };
 
@@ -141,7 +142,7 @@ const chk = newSet(); const CKP = [];
 /* ---- bakery (right of the street, z 52) ---- */
 clearLot(5);
 const bakery = newSet();
-{ const bs = postSign(['BAKERY'], 2.6, 0.9, { w: 600, h: 210, bg: '#e8d5b0', fg: '#6a3a1a', size: 130, border: '#8a5a34' }, 3.4); scene.remove(bs); bakery.add(bs); specials.pop(); bs.position.set(7.2, SWK, 54.2); bs.rotation.y = -Math.PI / 2; bs.visible = true; bakery.userData.sign = bs;
+{ const bs = postSign(['BAKERY'], 3.4, 1.15, { w: 600, h: 203, bg: '#e8d5b0', fg: '#6a3a1a', size: 130, border: '#8a5a34' }, 4.7); scene.remove(bs); bakery.add(bs); specials.pop(); bs.position.set(7.2, SWK, 54.2); bs.rotation.y = -Math.PI / 2; bs.visible = true; bakery.userData.sign = bs;
   const shop = new THREE.Group(); shop.position.set(10.2, 0, 52); bakery.add(shop); box(3.6, 3.4, 5.2, '#e9c9a0', 0.0, 1.7, 0, shop); box(0.1, 2.0, 1.6, '#ffe7a0', -1.82, 1.7, 0, shop).material = winMat;
   box(3.8, 0.4, 5.4, '#a0522d', 0, 3.5, 0, shop);
   for (let i = 0; i < 6; i++) { const aw = box(1.4, 0.07, 0.8, i % 2 ? '#ffffff' : '#d62839', -2.3, 2.9, -2.0 + i * 0.8, shop); aw.rotation.z = 0.28; }
@@ -150,7 +151,7 @@ const bakery = newSet();
 /* ---- school (left of the street, z 74) ---- */
 clearLot(8);
 const school = newSet();
-{ const ss = postSign(['SCHOOL'], 2.6, 0.9, { w: 600, h: 210, bg: '#2f5fa8', fg: '#ffffff', size: 125, border: '#ffffff' }, 3.4); scene.remove(ss); school.add(ss); specials.pop(); ss.position.set(-7.2, SWK, 70.8); ss.rotation.y = Math.PI / 2; ss.visible = true; school.userData.sign = ss;
+{ const ss = postSign(['SCHOOL'], 3.4, 1.15, { w: 600, h: 203, bg: '#2f5fa8', fg: '#ffffff', size: 125, border: '#ffffff' }, 4.7); scene.remove(ss); school.add(ss); specials.pop(); ss.position.set(-7.2, SWK, 70.8); ss.rotation.y = Math.PI / 2; ss.visible = true; school.userData.sign = ss;
   const b = new THREE.Group(); b.position.set(-11.5, 0, 74); school.add(b); box(5, 4.4, 9, '#c0504d', 0, 2.2, 0, b); box(5.4, 0.5, 9.4, '#7a3030', 0, 4.6, 0, b); box(1.4, 2.4, 0.2, '#f1e3b8', 2.55, 1.3, 0, b); box(0.1, 1.6, 1.4, '#ffe7a0', 2.55, 3.0, -2.8, b).material = winMat; box(0.1, 1.6, 1.4, '#ffe7a0', 2.55, 3.0, 2.8, b).material = winMat;
   for (let i = 0; i < 8; i++) box(0.08, 0.7, 0.08, '#ffffff', -7.9, 0.45, 69.4 + i * 1.2, school); box(0.06, 0.08, 9, '#ffffff', -7.9, 0.7, 73.5, school); }
 
@@ -158,7 +159,7 @@ const school = newSet();
 const bridge = newSet(); const BZ = [99.5, 103.5], BH = 0.9;
 const bridgeY = z => z < 96.2 || z > 106.8 ? 0 : z < 99.2 ? BH * sm(96.2, 99.2, z) * 1 : z <= 103.8 ? BH : BH * (1 - sm(103.8, 106.8, z));
 { const wm = new THREE.MeshStandardMaterial({ color: '#4aa3df', roughness: 0.25, emissive: 0x0a2a4a, emissiveIntensity: 0.5 }); const w = new THREE.Mesh(new THREE.BoxGeometry(120, 0.12, 4.2), wm); w.position.set(0, 0.1, 101.5); bridge.add(w);
-  const wd = mat('#8a5a34'); box(14.4, 0.3, 4.8, wd, 0, BH - 0.15, 101.5, bridge, { sharp: true });
+  const wd = mat('#b98a5a', { emissive: 0x3a2410, emissiveIntensity: 0.5 }); box(14.4, 0.3, 4.8, wd, 0, BH - 0.15, 101.5, bridge, { sharp: true });
   for (const [z0, z1, dir] of [[96.2, 99.2, 1], [103.8, 106.8, -1]]) { const L = Math.hypot(3, BH); const r = box(14.4, 0.3, L, wd, 0, BH / 2 - 0.1, (z0 + z1) / 2, bridge, { sharp: true }); r.rotation.x = -dir * Math.atan2(BH, 3) * 1; r.rotation.x = Math.atan2(BH, 3) * (dir > 0 ? -1 : 1) * -1; r.rotation.x = dir > 0 ? -Math.atan2(BH, 3) : Math.atan2(BH, 3); }
   for (const s of [-1, 1]) { box(0.14, 0.9, 12.5, '#a0764a', s * 7.0, BH + 0.5, 101.5, bridge, { sharp: true }); for (let i = 0; i < 6; i++) box(0.16, 1.1, 0.16, '#6b4a2a', s * 7.0, BH + 0.4, 96.6 + i * 1.82 + 0.1, bridge); } }
 
@@ -187,8 +188,8 @@ const scoreB = newSet();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const bd = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.55), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.35 })); bd.position.set(0, 2.3, 0); scoreB.add(bd);
   for (const x of [-0.9, 0.9]) box(0.12, 2.4, 0.12, '#5b3a1e', x, 1.2, -0.1, scoreB); }
 const clip = new THREE.Group(); { box(0.5, 0.7, 0.05, '#c9a36a', 0, 0.0, 0, clip); box(0.42, 0.6, 0.02, '#ffffff', 0, 0, 0.03, clip); box(0.3, 0.04, 0.02, '#888', 0, 0.12, 0.05, clip); box(0.3, 0.04, 0.02, '#888', 0, -0.05, 0.05, clip); }
-const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), mat('#c9a36a')); scene.add(rope); rope.visible = false; specials.push(rope);
-function ropeBetween(a, b) { rope.visible = true; const d = V([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), L = d.length(); rope.scale.set(1, L, 1); rope.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); rope.quaternion.setFromUnitVectors(V([0, 1, 0]), d.normalize()); }
+const ropes = [0, 1].map(() => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), mat('#c9a36a')); scene.add(r); r.visible = false; specials.push(r); return r; });
+function ropeBetween(a, b, n = 0) { const rope = ropes[n]; rope.visible = true; const d = V([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), L = d.length(); rope.scale.set(1, L, 1); rope.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); rope.quaternion.setFromUnitVectors(V([0, 1, 0]), d.normalize()); }
 
 /* ---- Ava's front door (left house at z 85) ---- */
 const home = newSet(); const HDX = -7.72, HDZ = 85;
@@ -200,7 +201,7 @@ const wallB = newSet(); /* a plain wall for the morning shadow shots */
 // ===================== frame reset and per-frame lights =====================
 function frameReset(t) {
   FLASH = 0; HANDHELD = clamp(t / 0.4) * clamp((END - t) / 0.4); FLUSE.length = 0; for (const p of FLP) p.visible = false; for (const s of spots) s.intensity = 0; moonLight.intensity = 0; moonG.visible = false;
-  dogReset(); pinsReset(); rope.visible = false;
+  dogReset(); pinsReset(); for (const r of ropes) r.visible = false;
   for (const c of [ava, grandpa, mayor, avaSh]) c.g.visible = false;
 }
 function afterShot(t) { moon.visible = false; sunDisk.visible = false; placeFlashlights();
@@ -220,7 +221,7 @@ function hookScene(hk) {
 }
 
 // ===================== window lights on the street houses (they go dark with the town) =====================
-for (const h of streetHouses) { if (!h.visible) continue; const sx = Math.sign(h.position.x); for (const dz of [-1.5, 1.5]) { const w = box(0.06, 0.9, 0.8, '#ffe7a0', sx * 7.78, 2.1, h.position.z + dz, town); w.material = winMat; w.castShadow = false; } }
+for (const h of streetHouses) { if (!h.visible) continue; const sx = Math.sign(h.position.x); for (const [dz, wy] of [[-1.5, 2.0], [1.5, 2.0], [-1.5, 4.2], [1.5, 4.2]]) { const w = box(0.06, 1.0, 0.9, '#ffe7a0', sx * 7.78, wy, h.position.z + dz, town); w.material = winMat; w.castShadow = false; } }
 
 // ===================== shared staging =====================
 const TC = [TX, TZ];
@@ -233,11 +234,11 @@ function parkCrowd(t, face, dark, sets = 8) {
   for (let i = 0; i < Math.min(sets, A.length); i++) { const k = crowd[20 + i], [x, z] = A[i]; place(k, x, gy(x) === SWK && Math.abs(x) < 7.3 ? SWK : 0.0, z, Math.atan2(TX - x, TZ - z)); k.setExpr('nervous'); lookUp(k, 0.5); k.armR.rotation.x = -0.2; if (dark) flashlight(k, [TX, MY, TZ], 'R'); } }
 
 /* Ava's shadow lies on the pavement (flattened copy, head away from the sun); it starts dark and turns to glowing gold */
-function groundShadow(t, ax, az, wave) { const k = sm(53.3, 53.95, t); const pulse = 1 + 0.12 * Math.sin(t * 6) * k;
-  shadowMat.color.setRGB(lerp(0.07, 1.25 * pulse, k), lerp(0.08, 1.05 * pulse, k * k), lerp(0.13, 0.42, k)); const sg = avaSh; sg.g.visible = true; sg.g.position.set(ax + 0.35, SWK + 0.035, az); sg.g.rotation.order = 'YXZ'; sg.g.rotation.set(-Math.PI / 2, -Math.PI / 2, 0); sg.g.scale.set(KID * 1.5, KID * 1.5, 0.02);
+function groundShadow(t, ax, ay, az, wave) { const k = sm(53.3, 53.95, t); const pulse = 1 + 0.12 * Math.sin(t * 6) * k;
+  shadowMat.color.setRGB(lerp(0.05, 1.05 * pulse, k), lerp(0.05, 0.9 * pulse, k * k), lerp(0.08, 0.28, k)); const sg = avaSh; sg.g.visible = true; sg.g.position.set(ax + 0.35, ay + 0.04, az); sg.g.rotation.order = 'YXZ'; sg.g.rotation.set(-Math.PI / 2, -Math.PI / 2, 0); sg.g.scale.set(KID * 1.5, KID * 1.5, 0.02);
   for (const n of ['legL', 'legR', 'armL', 'armR', 'headG']) sg[n].rotation.set(0, 0, 0); sg.hips.position.y = 0.8; sg.hips.rotation.set(0, 0, 0);
   sg.armL.rotation.z = -0.25; sg.armR.rotation.z = 0.25; if (wave > 0) { sg.armR.rotation.z = 2.4 + Math.sin(t * 9) * 0.35; sg.armL.rotation.z = -0.25; sg.legL.rotation.z = -0.1; sg.legR.rotation.z = 0.1; }
-  moonLight.position.set(ax + 1.6, 1.6, az); moonLight.intensity = 22 * k; }
+  moonLight.position.set(ax + 1.6, 1.6, az); moonLight.intensity = 2 * k; }
 // ===================== SHOTS =====================
 const PUNCH = [2.45, 16.5, 32.0, 48.3];
 const SHOTS = [
@@ -253,8 +254,8 @@ const SHOTS = [
     for (let i = 0; i < 6; i++) { const k = crowd[i], x = (i % 2 ? 1 : -1) * (5 + (i >> 1) * 1.4), z = 15 + (i >> 1) * 1.2; place(k, x, GP, z, Math.PI + (i % 2 ? 0.2 : -0.2)); if (t < 2.4) { k.setExpr('shock'); lookUp(k, 0.6); k.armL.rotation.z = -0.8; k.armR.rotation.z = 0.8; } else cheer(k, t, i, 0.1); }
     dogAt(dogs[0], 2.6, GP, 14.5, Math.PI + 0.3, t * 14, t > 2.6 ? 0.9 : 0, t, 1.1); dogAt(dogs[1], -1.4, GP, 15.5, Math.PI - 0.2, t * 14 + 1, t > 2.6 ? 0.9 : 0, t, 1.1); } },
   // 3. "It plays fetch with the dogs."
-  { s: 3.78, e: 5.38, f(lt, u, t) { nightEnv([8, 0, 8], t); DOF = 0.5; cam([7.2, 1.25, 21.5], [8.0, 1.3, 20.5], [8, 1.7, 8], [8, 1.6, 8], u, 46);
-    const mz = lerp(2.6, 13.0, lt / 1.6), b = bounce(t, 3.9, 0.7, 1.0, GP); moon3(8.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.0] });
+  { s: 3.78, e: 5.38, f(lt, u, t) { nightEnv([8, 0, 8], t); DOF = 0.5; cam([7.0, 1.3, 18.0], [8.0, 1.35, 17.0], [8, 1.6, 7], [8, 1.5, 7], u, 46);
+    const mz = lerp(2.4, 11.5, lt / 1.6), b = bounce(t, 3.9, 0.7, 1.0, GP); moon3(8.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.0] });
     dogAt(dogs[0], 6.3, GP, mz - 0.4, 0.0, t * 15, 0.9, t, 1.5); dogAt(dogs[1], 9.7, GP, mz - 1.4, 0.1, t * 15 + 1.4, 0.9, t, 1.4); dogAt(dogs[2], 8.0, GP, mz - 3.6, -0.05, t * 15 + 2.4, 0.9, t, 1.3);
     fx.sound(4.7, 'ARF!', dogs[0], { size: 0.8 });
     for (let i = 0; i < 2; i++) { const k = crowd[6 + i]; place(k, 3.6 - i * 1.0, GP, 8.5 + i * 1.4, 1.2); k.setExpr('happy'); cheer(k, t, i, 0.08); } } },
@@ -268,15 +269,15 @@ const SHOTS = [
   { s: 6.3, e: 7.16, f(lt, u, t) { nightEnv([-7.6, 0, 10], t); DOF = 0.5; show(bowl); bowl.position.set(-7.6, GP, 5.0); pinsAt(5.95, t); cam([-6.4, 1.55, 6.2], [-6.7, 1.6, 6.5], [-7.7, 1.75, 10.4], [-7.7, 1.75, 10.4], u, 42);
     place(grandpa, -7.6, GP, 10.4, Math.PI, 1); cheer(grandpa, t, 0, 0.1); grandpa.setExpr('grin'); moon3(-7.6, GP + MR, -2.4, { expr: 'happy', face: [-6.4, 1.6, 6.2] }); } },
   // 5. "It even lets the mayor win at checkers."
-  { s: 7.16, e: 9.24, f(lt, u, t) { nightEnv([8, 0, 7], t); DOF = 0.6; show(chk); chk.position.set(7.4, GP, 7.4); cam([8.7, 1.55, -0.9], [8.4, 1.6, -0.3], [8.3, 1.55, 7.8], [8.3, 1.6, 7.8], u, 46);
-    const win = LT(t, 7.9, 8.4); place(mayor, 7.4, GP, 8.9, Math.PI, 1); mayor.setExpr(t > 8.0 ? 'grin' : 'smile');
-    if (t < 8.0) { mayor.armR.rotation.x = -0.9; mayor.armL.rotation.x = -0.2; } else { armsUp(mayor, t, 1); mayor.g.position.y += Math.abs(Math.sin((t - 8.0) * 8)) * 0.14; }
-    const b = bounce(t, 7.3, 1.0, 0.35, GP); moon3(9.7, b.y, 7.6, { expr: t > 8.4 ? 'wink' : 'happy', sq: b.sq, face: [8.7, 1.5, -0.9] });
+  { s: 7.16, e: 9.24, f(lt, u, t) { nightEnv([7, 0, 7], t); DOF = 0.6; show(chk); chk.position.set(7.4, GP, 7.4); cam([7.8, 1.75, -3.2], [7.5, 1.8, -2.6], [7.6, 1.7, 7.8], [7.5, 1.8, 7.8], u, 46);
+    place(mayor, 9.0, GP, 7.4, -Math.PI / 2, 1); mayor.setExpr(t > 8.0 ? 'grin' : 'smile');
+    if (t < 8.0) { mayor.armR.rotation.x = -0.9; mayor.armL.rotation.x = -0.2; mayor.headG.rotation.x = 0.3; } else { armsUp(mayor, t, 1); mayor.g.position.y += Math.abs(Math.sin((t - 8.0) * 8)) * 0.14; }
+    const b = bounce(t, 7.3, 1.0, 0.3, GP); moon3(7.4, b.y, 10.3, { expr: t > 8.4 ? 'wink' : 'happy', sq: b.sq });
     fx.sound(8.0, 'CLACK!', V([7.4, 1.8, 7.4]), { size: 0.7 }); } },
   // 6. "I'm Ava, and I'm the best at tag in the whole town." (a) Ava
   { s: 9.24, e: 10.7, f(lt, u, t) { nightEnv([0, 0, 25], t); DOF = 0.7; cam([1.3, 1.38, 29.6], [1.0, 1.4, 29.0], [0.2, 1.28, 25], [0.2, 1.3, 25], u, 36);
     place(ava, 0.2, RDY, 25.0, 0, KID); ava.setExpr('grin'); ava.armR.rotation.x = -0.5 - easeOutBack(LT(t, 9.4, 9.7)) * 0.6; ava.armR.rotation.z = 0.5; ava.headG.rotation.z = Math.sin(t * 3) * 0.05;
-    const b = bounce(t, 9.3, 1.0, 0.5, GP); moon3(-1.7, b.y + 1.0, 20.0, { expr: 'happy', glow: 1, sq: b.sq }); } },
+    const b = bounce(t, 9.3, 1.0, 0.5, GP); moon3(-1.5, b.y + 1.0, 19.0, { expr: 'happy', glow: 1, sq: b.sq }); } },
   // 6b. "best at tag in the whole town": she tags a kid, and the game is on
   { s: 10.7, e: 12.07, f(lt, u, t) { nightEnv([0, 0, 24], t); DOF = 0.6; cam([0.3, 1.45, 29.5], [0.2, 1.6, 28.0], [0.0, 1.3, 23.5], [0.0, 1.4, 22], u, 46);
     const kid = crowd[10]; const go = t > 11.0, dt = t - 11.0;
@@ -285,79 +286,79 @@ const SHOTS = [
     for (let i = 0; i < 5; i++) { const k = crowd[11 + i], x = (i % 2 ? 1 : -1) * (3.0 + (i >> 1) * 1.6), z = 20.5 - (go ? dt * (2 + i) * 0.5 : 0) - (i >> 1) * 1.0; place(k, x, GP + (z > 22.5 ? 0 : 0), z, i % 2 ? Math.PI * 0.8 : Math.PI * 1.2); run(k, t * 11 + i, 0.7); k.setExpr('happy'); }
     fx.pop(10.95, 'TAG!', V([0.0, 2.8, 24.0]), { size: 0.9 }); } },
   // 7. "Nobody has ever caught me, not once."
-  { s: 12.07, e: 14.34, f(lt, u, t) { nightEnv([0, 0, 50], t); DOF = 0.6; cam([0.3, 1.5, 39.0], [0.3, 1.5, 37.5], [0, 1.3, 50], [0, 1.2, 46], u, 46);
-    const az = lerp(58, 47, ease(lt / 2.27 * 0.9 + 0.05)); place(ava, 0.2 + Math.sin(t * 2.4) * 0.5, RDY, az, Math.PI, KID); run(ava, t * 13); ava.setExpr(t > 13.5 ? 'smug' : 'grin');
+  { s: 12.07, e: 14.34, f(lt, u, t) { nightEnv([0, 0, 50], t); DOF = 0.6; cam([0.3, 1.5, 40.0], [0.3, 1.5, 39.0], [0, 1.3, 50], [0, 1.2, 46], u, 46);
+    const az = lerp(53, 46.0, ease(lt / 2.27 * 0.9 + 0.05)); place(ava, 0.2 + Math.sin(t * 2.4) * 0.5, RDY, az, Math.PI, KID); run(ava, t * 13); ava.setExpr(t > 13.5 ? 'smug' : 'grin');
     for (let i = 0; i < 3; i++) { const k = crowd[16 + i], fall = i === 0 && t > 13.62; const kz = az + 1.9 + i * 1.5 - (fall ? 0 : 0); const x = 0.2 + Math.sin(t * 2.4 - 0.7 * (i + 1)) * 0.9 + (i - 1) * 0.5;
       place(k, x, RDY, kz, Math.PI); if (fall) { const f = ease((t - 13.62) / 0.35); k.hips.rotation.x = f * 1.2; k.armL.rotation.z = -2.5 * f; k.armR.rotation.z = 2.5 * f; k.g.position.y = RDY - f * 0.35; k.setExpr('shock'); k.legL.rotation.x = k.legR.rotation.x = 0; } else { run(k, t * 12 + i, 0.9); k.setExpr('yell'); k.armL.rotation.x = k.armR.rotation.x = -1.5; } }
     fx.impact(13.7, [0.2 - 0.7, 0.14, az + 1.9], { kind: 'land', size: 0.9 }); fx.sound(13.7, 'OOF!', crowd[16], { size: 0.8 }); } },
   // 8. "This Friday, the moon picked me."
-  { s: 14.34, e: 16.19, f(lt, u, t) { nightEnv([0, 0, 25], t); DOF = 0.6; cam([1.2, 1.45, 31.5], [0.9, 1.5, 30.5], [0.0, 1.35, 26], [0.0, 1.4, 25.5], u, 44);
-    place(ava, 0.4, RDY, 27.0, 0, KID); ava.setExpr(t < 15.2 ? 'nervous' : t < 15.9 ? 'shock' : 'grin'); ava.headG.rotation.y = lerp(0, -0.5, ease((t - 14.5) / 0.6)) * (t < 15.9 ? 1 : 0.5); ava.armL.rotation.z = -0.15 - Math.sin(t * 5) * 0.05;
-    const b = bounce(t, 14.3, 0.8, 0.5, GP); moon3(-2.3, b.y + 0.3, 22.6, { expr: t < 15.3 ? 'happy' : 'wink', sq: b.sq });
-    fx.sparkles(15.55, V([-1.4, 1.8, 24.0]), { size: 0.8 }); } },
+  { s: 14.34, e: 16.19, f(lt, u, t) { nightEnv([0, 0, 25], t); DOF = 0.6; cam([0.9, 1.5, 34.0], [0.7, 1.5, 33.0], [-0.4, 1.35, 25.5], [-0.4, 1.4, 25.0], u, 40);
+    place(ava, 0.5, RDY, 27.5, 0, KID); ava.setExpr(t < 15.2 ? 'nervous' : t < 15.9 ? 'shock' : 'grin'); ava.headG.rotation.y = lerp(0, -0.5, ease((t - 14.5) / 0.6)) * (t < 15.9 ? 1 : 0.5); ava.armL.rotation.z = -0.15 - Math.sin(t * 5) * 0.05;
+    const b = bounce(t, 14.3, 0.8, 0.5, GP); moon3(-1.6, b.y + 0.3, 21.5, { expr: t < 15.3 ? 'happy' : 'wink', sq: b.sq });
+    fx.sparkles(15.55, V([-1.0, 1.8, 24.0]), { size: 0.8 }); } },
   // 9. "It rolled down the hill, glowing," (whoosh at 16.25)
   { s: 16.19, e: 17.6, f(lt, u, t) { nightEnv([-6, 0, -4], t); DOF = 0.5; show(hill); const hx = 0.45 / 0.997, hz = 0.89 / 0.997; const dd = Math.max(0, t - 16.35), d = 0.5 * 11 * dd * dd; const x = HC[0] + hx * d, z = HC[1] + hz * d;
     const sl = (hillY(x + hx * 0.05, z + hz * 0.05) - hillY(x, z)) / 0.05, gy0 = hillY(x, z); const y = (gy0 > 0.02 ? gy0 : GP) + MR * Math.sqrt(1 + sl * sl) + (gy0 > 0.02 ? 0 : 0);
-    moon3(x, y, z, { expr: 'laugh', roll: [hx, hz, d] }); cam([-3.2, 1.35, 2.4], [-3.4, 1.4, 2.4], [-8.4, 3.2, -6.5], [-6.6, 1.8, -3.0], u, 48);
-    fx.sound(16.3, 'WHOOSH!', V([-8.2, 7.2, -8]), { size: 1.0 }); if (t > 16.3) fx.speedLines(16.3, null, { dur: 0.7 }); } },
-  // 10. "and bouncing like a giant ball." down toward the street, Ava chasing
-  { s: 17.6, e: 19.76, f(lt, u, t) { nightEnv([0, 0, 20], t); DOF = 0.5; const cz = lerp(11, 17, lt / 2.16); cam([0.8, 1.6, cz], [0.6, 1.6, cz + 0.4], [0, 1.9, cz + 8], [0, 1.9, cz + 8], 0, 46);
-    const mz = lerp(15, 31, lt / 2.16), b = bounce(t, 17.6, 0.7, 1.5, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [camera.position.x, 2.0, camera.position.z] });
-    place(ava, 0.9, RDY, mz - 5.5, 0, KID); run(ava, t * 13); ava.setExpr('grin');
-    for (const t0 of [18.3, 19.0, 19.7]) fx.impact(t0, [0, RDY + 0.02, lerp(15, 31, (t0 - 17.6) / 2.16)], { kind: 'land', size: 1.4 }); fx.sound(18.3, 'BOING!', V([1.8, 2.6, lerp(15, 31, 0.32)]), { size: 0.9 }); } },
+    moon3(x, y, z, { expr: 'laugh', roll: [hx, hz, d] }); cam([-2.0, 2.1, 5.0], [-2.8, 2.0, 4.6], [-8.4, 3.6, -6.5], [-6.6, 2.0, -3.0], u, 52);
+    fx.sound(16.3, 'WHOOSH!', V([-12.5, 7.0, -8]), { size: 1.0 }); if (t > 16.3) fx.speedLines(16.3, null, { dur: 0.7 }); } },
+  // 10. "and bouncing like a giant ball." Ava runs at the camera, the moon bounces after her
+  { s: 17.6, e: 19.76, f(lt, u, t) { nightEnv([0, 0, 20], t); DOF = 0.5; const mz = lerp(14, 28, lt / 2.16), az = mz + 5.0, cz = az + 8.5; cam([0.6, 1.7, cz], [0.4, 1.7, cz - 0.4], [0, 2.0, cz - 8], [0, 2.0, cz - 8], 0, 46);
+    const b = bounce(t, 17.6, 0.7, 1.4, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], glow: 1.05 });
+    place(ava, 0.5, RDY, az, Math.PI, KID); run(ava, t * 13); ava.setExpr('grin');
+    for (const t0 of [18.3, 19.0, 19.7]) fx.impact(t0, [0, RDY + 0.02, lerp(14, 28, (t0 - 17.6) / 2.16)], { kind: 'land', size: 1.4 }); fx.sound(18.3, 'BOING!', V([2.6, 3.4, lerp(14, 28, 0.32)]), { size: 0.9 }); } },
   // 11. "I ran past the bakery."
-  { s: 19.76, e: 21.2, f(lt, u, t) { nightEnv([0, 0, 52], t); DOF = 0.3; show(bakery); cam([-6.0, 1.7, 52.0], [-6.0, 1.7, 52.0], [7.2, 2.6, 52.6], [7.2, 2.6, 52.6], 0, 52);
-    const mz = lerp(44, 60, lt / 1.44), b = bounce(t, 19.8, 0.7, 1.0, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [-6, 1.7, mz - 3] }); place(ava, 0.9, RDY, mz - 4.6, 0, KID); run(ava, t * 13); ava.setExpr('grin'); ava.headG.rotation.y = 0;
+  { s: 19.76, e: 21.2, f(lt, u, t) { nightEnv([0, 0, 52], t); DOF = 0.3; show(bakery); cam([-6.0, 1.7, 52.0], [-6.0, 1.7, 52.0], [7.2, 3.0, 52.6], [7.2, 3.0, 52.6], 0, 48);
+    const mz = lerp(46, 62, lt / 1.44), b = bounce(t, 19.8, 0.7, 0.35, RDY); moon3(1.2, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [-6, 1.7, mz - 3] }); place(ava, 2.4, RDY, mz + 4.6, 0, KID); run(ava, t * 13); ava.setExpr('grin'); ava.headG.rotation.y = 0;
     place(crowd[30], 6.1, SWK, 51.4, -Math.PI / 2); crowd[30].setExpr('happy'); crowd[30].armR.rotation.z = 2.6 + Math.sin(t * 7) * 0.3; } },
   // 12. "Past the school."
-  { s: 21.2, e: 22.4, f(lt, u, t) { nightEnv([0, 0, 72], t); DOF = 0.3; show(school); cam([6.4, 1.7, 72.0], [6.4, 1.7, 72.0], [-7.2, 2.6, 71.8], [-7.2, 2.6, 71.8], 0, 52);
-    const mz = lerp(63, 80, lt / 1.2), b = bounce(t, 21.2, 0.7, 1.0, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [6.4, 1.7, mz - 2] }); place(ava, -0.9, RDY, mz - 4.6, 0, KID); run(ava, t * 13); ava.setExpr('grin');
+  { s: 21.2, e: 22.4, f(lt, u, t) { nightEnv([0, 0, 72], t); DOF = 0.3; show(school); cam([6.4, 1.7, 72.0], [6.4, 1.7, 72.0], [-7.2, 3.0, 71.8], [-7.2, 3.0, 71.8], 0, 48);
+    const mz = lerp(65, 82, lt / 1.2), b = bounce(t, 21.2, 0.7, 0.35, RDY); moon3(-1.2, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [6.4, 1.7, mz - 2] }); place(ava, -2.4, RDY, mz + 4.6, 0, KID); run(ava, t * 13); ava.setExpr('grin');
     place(crowd[31], -6.2, SWK, 75.5, Math.PI / 2); crowd[31].setExpr('happy'); crowd[31].armL.rotation.z = -2.6 - Math.sin(t * 7) * 0.3; } },
   // 13. "Over the bridge."
-  { s: 22.4, e: 23.37, f(lt, u, t) { nightEnv([0, 0, 102], t); DOF = 0.4; show(bridge); cam([-9.5, 2.2, 93.0], [-9.5, 2.0, 97.0], [0, 1.6, 100.5], [0, 1.6, 103.5], u, 56);
-    const mz = lerp(94.5, 108, lt / 0.97), gy1 = bridgeY(mz); const b = bounce(t, 22.4, 0.5, 0.5, Math.max(RDY, gy1)); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [-9.5, 2.0, mz - 4] });
-    const az = mz - 4.2; place(ava, 0.9, Math.max(RDY, bridgeY(az) + 0.02), az, 0, KID); run(ava, t * 13); ava.setExpr('grin'); } },
-  // 14. "The moon was fast."
-  { s: 23.37, e: 24.44, f(lt, u, t) { nightEnv([0, 0, 115], t); DOF = 0.5; cam([0.2, 1.4, 122.5], [0.4, 1.4, 124.5], [0, 1.6, 114], [0, 1.6, 116], u, 46); show(bridge);
-    const mz = lerp(107.5, 119, lt / 1.07), b = bounce(t, 23.4, 0.45, 0.6, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5] });
-    const az = mz - 9.0; place(ava, 0.9, Math.max(RDY, bridgeY(az) + 0.02), az, 0, KID); run(ava, t * 13); ava.setExpr('strain'); fx.speedLines(23.5, null, { dur: 0.9 }); fx.sound(23.9, 'ZOOM!', V([1.6, 2.8, 112]), { size: 1.0 }); } },
+  { s: 22.4, e: 23.37, f(lt, u, t) { nightEnv([0, 0, 102], t); DOF = 0.3; show(bridge); cam([-13.5, 2.8, 96.0], [-13.5, 2.8, 99.0], [0, 1.9, 99.0], [0, 1.9, 104.5], u, 50);
+    const mz = lerp(93.0, 106, lt / 0.97), gy1 = bridgeY(mz); const b = bounce(t, 22.4, 0.5, 0.3, Math.max(RDY, gy1)); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz], face: [-13.5, 2.8, mz - 4] });
+    const az = mz + 4.4; place(ava, 0.9, Math.max(RDY, bridgeY(az) + 0.02), az, 0, KID); run(ava, t * 13); ava.setExpr('grin'); } },
+  // 14. "The moon was fast." (Ava runs at the camera, the moon gaining on her)
+  { s: 23.37, e: 24.44, f(lt, u, t) { nightEnv([0, 0, 115], t); DOF = 0.5; cam([0.2, 1.5, 124.5], [0.4, 1.5, 126.0], [0, 1.6, 114], [0, 1.6, 116], u, 46);
+    const az = lerp(110.5, 117.5, lt / 1.07), mz = lerp(98.0, 111.0, ease(lt / 1.07)); const b = bounce(t, 23.4, 0.45, 0.6, RDY);
+    moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5] }); place(ava, 0.9, RDY, az, Math.PI, KID); run(ava, t * 13); ava.setExpr('strain'); fx.speedLines(23.5, null, { dur: 0.9 }); fx.sound(23.9, 'ZOOM!', V([-1.9, 3.0, 113]), { size: 1.0 }); } },
   // 15. "But I was even faster."
-  { s: 24.44, e: 25.97, f(lt, u, t) { nightEnv([0, 0, 116], t); DOF = 0.5; cam([0.3, 1.4, 126.5], [0.3, 1.4, 127.5], [0, 1.5, 118], [0, 1.5, 119], u, 46);
-    const dt = t - 24.44; const az = lerp(110.5, 120.0, ease(dt / 1.53)), mz = lerp(114.0, 118.5, dt / 1.53); const b = bounce(t, 24.5, 0.5, 0.45, RDY);
-    moon3(1.3, b.y, mz, { expr: t < 25.0 ? 'laugh' : 'oops', sq: b.sq, roll: [0, 1, mz * 1.5] }); place(ava, -0.7, RDY, az, Math.PI, KID); run(ava, t * 14, 1.0); ava.setExpr('grin'); ava.armL.rotation.z = -0.5;
+  { s: 24.44, e: 25.97, f(lt, u, t) { nightEnv([0, 0, 116], t); DOF = 0.5; cam([0.3, 1.5, 128.0], [0.3, 1.5, 128.5], [0, 1.5, 119], [0, 1.5, 120], u, 46);
+    const dt = t - 24.44; const az = lerp(113.0, 123.0, ease(dt / 1.53)), mz = lerp(109.5, 112.5, dt / 1.53); const b = bounce(t, 24.5, 0.5, 0.45, RDY);
+    moon3(-0.6, b.y, mz, { expr: t < 25.0 ? 'laugh' : 'oops', sq: b.sq, roll: [0, 1, mz * 1.5] }); place(ava, 0.7, RDY, az, Math.PI, KID); run(ava, t * 14, 1.0); ava.setExpr('grin'); ava.armL.rotation.z = -0.5;
     fx.speedLines(24.7, null, { dur: 0.8 }); } },
   // 16. "The whole town came out to watch."
-  { s: 25.97, e: 27.7, f(lt, u, t) { nightEnv([0, 0, 117], t); DOF = 0.3; cam([0.0, 1.7, 107.6], [0.2, 1.8, 109.0], [0, 1.9, 118], [0, 1.9, 120], u, 50); fx.weather('confetti', { density: 0.5 });
-    const mz = 111 + 9 * lt / 1.73, b = bounce(t, 26.0, 0.5, 0.5, RDY); moon3(0.0, b.y, mz + 3, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5], face: [0, 2, 100] }); place(ava, 0.5, RDY, mz - 1.5, 0, KID); run(ava, t * 14);
-    for (let i = 0; i < 14; i++) { const k = crowd[i], sd = i % 2 ? 1 : -1, x = sd * (4.6 + (i % 3) * 0.7), z = 112 + (i >> 1) * 2.1; place(k, x, SWK, z, -sd * Math.PI / 2 + 0.2 * sd); cheer(k, t, i, 0.1); } } },
+  { s: 25.97, e: 27.7, f(lt, u, t) { nightEnv([0, 0, 117], t); DOF = 0.3; cam([0.0, 2.4, 99.4], [0.2, 2.4, 101.0], [0, 1.8, 118], [0, 1.8, 121], u, 60); fx.weather('confetti', { density: 0.5 });
+    const mz = 107 + 9 * lt / 1.73, b = bounce(t, 26.0, 0.5, 0.4, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5], face: [0, 2, 100] }); place(ava, 0.5, RDY, mz + 5.0, 0, KID); run(ava, t * 14);
+    for (let i = 0; i < 14; i++) { const k = crowd[i], sd = i % 2 ? 1 : -1, x = sd * (4.0 + (i % 3) * 0.9), z = 113 + (i >> 1) * 2.2; place(k, x, SWK, z, -sd * Math.PI / 2 + 0.2 * sd); cheer(k, t, i, 0.1); } } },
   // 17. "Grandpa was keeping score."
   { s: 27.7, e: 29.26, f(lt, u, t) { nightEnv([-4, 0, 115], t); DOF = 0.5; show(scoreB); scoreB.position.set(-6.6, SWK, 115.0); scoreB.rotation.y = Math.PI / 2; cam([2.6, 1.8, 111.0], [2.2, 1.8, 111.4], [-5.2, 2.1, 114.6], [-5.2, 2.1, 114.6], u, 42);
     place(grandpa, -4.6, SWK, 113.6, Math.PI / 2 + 0.2, 1); grandpa.setExpr(t > 28.4 ? 'grin' : 'smile'); grandpa.armR.rotation.x = -1.0; grandpa.armR.rotation.z = 0.2 + Math.sin(t * 6) * 0.12; grandpa.armL.rotation.x = -0.4; grandpa.headG.rotation.y = lerp(-0.6, 0.3, ease((t - 28.0) / 0.5));
-    const mz = lerp(108, 124, lt), b = bounce(t, 27.7, 0.5, 0.5, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5], face: [2.6, 1.8, 111] }); place(ava, 0.9, RDY, mz - 4.4, 0, KID); run(ava, t * 14); } },
+    const mz = lerp(106, 122, lt), b = bounce(t, 27.7, 0.5, 0.5, RDY); moon3(0.0, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5], face: [2.6, 1.8, 111] }); place(ava, 0.9, RDY, mz + 4.6, 0, KID); run(ava, t * 14); } },
   // 18. "I zigged, and zagged,"
   { s: 29.26, e: 30.8, f(lt, u, t) { nightEnv([0, 0, 122], t); DOF = 0.5; cam([0.0, 1.5, 133.5], [0.0, 1.5, 133.5], [0, 1.5, 124], [0, 1.5, 124], 0, 46); const dz = (t - 29.26);
-    const az = 113 + dz * 8.0, ax = 2.4 * Math.sin(dz * 5.2); place(ava, ax, RDY, az, Math.PI, KID); run(ava, t * 14, 1.0); ava.setExpr('grin'); ava.hips.rotation.z = -Math.cos(dz * 5.2) * 0.2;
-    const mz = az - 4.5, mx = 2.4 * Math.sin((dz - 0.5) * 5.2), b = bounce(t, 29.3, 0.5, 0.55, RDY); moon3(mx, b.y, mz + 7.5, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5] }); } },
-  // 19. "all the way to the park." (the crack is at 32.0)
-  { s: 30.8, e: 32.12, f(lt, u, t) { nightEnv([-4, 0, 120], t); DOF = 0.3; show(oak); cam([4.5, 1.9, 108.0], [3.5, 2.0, 109.0], [-5, 4.2, 123], [-7, 5.0, 124], u, 54);
-    let mx, my, mz, ex = 'laugh', sq = [1, 1, 1];
-    if (t < 31.55) { const k = (t - 30.8) / 0.75; mx = lerp(0.0, -7.5, ease(k)); mz = lerp(112, 121.5, k); const gg = mx < -7.2 || mx > -0.0 && false ? 0 : RDY; const b = bounce(t, 30.8, 0.5, 0.6, RDY); my = b.y; sq = b.sq; }
-    else if (t < 32.0) { const k = (t - 31.55) / 0.45; mx = lerp(-7.5, TX, k); mz = lerp(121.5, TZ, k); my = lerp(MR, MY, 1 - (1 - k) * (1 - k)); ex = 'oops'; }
+    const az = 114 + dz * 8.0, ax = 2.4 * Math.sin(dz * 5.2); place(ava, ax, RDY, az, Math.PI, KID); run(ava, t * 14, 1.0); ava.setExpr('grin'); ava.hips.rotation.z = -Math.cos(dz * 5.2) * 0.2;
+    const mz = az - 4.5, mx = 2.4 * Math.sin((dz - 0.5) * 5.2), b = bounce(t, 29.3, 0.5, 0.55, RDY); moon3(mx, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, 1, mz * 1.5] }); } },
+  // 19. "all the way to the park." (the crack is at 32.0); Ava zags aside, the moon does not
+  { s: 30.8, e: 32.12, f(lt, u, t) { nightEnv([-5, 0, 118], t); DOF = 0.3; show(oak); cam([-3.2, 1.9, 103.0], [-3.4, 2.0, 105.0], [-4.5, 3.4, 119], [-7, 5.0, 124], u, 52);
+    let mx, my, mz, ex = 'laugh', sq = [1, 1, 1]; const kk = clamp((t - 30.8) / 0.8);
+    if (t < 31.55) { mx = lerp(-1.5, -5.6, ease(kk)); mz = lerp(110, 121.0, kk); const b = bounce(t, 30.8, 0.5, 0.6, RDY); my = b.y; sq = b.sq; }
+    else if (t < 32.0) { const k = (t - 31.55) / 0.45; mx = lerp(-5.6, TX, k); mz = lerp(121.0, TZ, k); my = lerp(MR + 0.1, MY, 1 - (1 - k) * (1 - k)); ex = 'oops'; }
     else { mx = TX; my = MY; mz = TZ; ex = 'oops'; sq = [1 - 0.08 * Math.exp(-(t - 32) * 10), 1 + 0.08 * Math.exp(-(t - 32) * 10), 1]; }
     moon3(mx, my, mz, { expr: ex, sq, face: [camera.position.x, camera.position.y, camera.position.z] });
-    const az = t < 31.55 ? lerp(106, 116, (t - 30.8) / 0.75) : 116 + (t - 31.55) * 2; place(ava, t < 31.55 ? lerp(0.9, -6.5, ease((t - 30.8) / 0.75)) : -6.5, 0.0, Math.min(az, 121.0) - 0.0, 0.5, KID); run(ava, t * 14, t < 31.9 ? 1.0 : 0.0);
-    if (t > 32.0) { ava.setExpr('shock'); lookUp(ava, 0.5); } else ava.setExpr('grin');
-    fx.sound(32.0, 'CRACK!', V([TX + 2.0, MY + 1.6, TZ - 1.6]), { size: 1.2 }); fx.impact(32.0, [TX, MY, TZ - 1.0], { kind: 'debris', size: 1.3, colors: ['#3f9a48', '#2e7d3a', '#6b4a2a'] }); fx.shake(32.0, 0.35, 0.5); } },
+    const ak = ease(clamp((t - 30.8) / 0.75)); let ax = lerp(-0.5, -4.2, ak), az = lerp(114.5, 124.0, ak); if (t > 31.45) { const q = clamp((t - 31.45) / 0.5); ax += q * 2.0; az += q * 1.0; }
+    place(ava, ax, 0.0, az, t < 31.45 ? 0.5 : 1.2, KID); run(ava, t * 14, t < 31.95 ? 1.0 : 0.0); if (t > 32.0) { ava.setExpr('shock'); lookUp(ava, 0.5); } else ava.setExpr('grin');
+    fx.sound(32.0, 'CRACK!', V([TX, FORK + 0.2, TZ - 1.4]), { size: 1.2 }); fx.impact(32.0, [TX, MY, TZ - 1.0], { kind: 'debris', size: 1.3, colors: ['#3f9a48', '#2e7d3a', '#6b4a2a'] }); fx.shake(32.0, 0.35, 0.5); } },
   // 20. "Then everything went quiet." (everything freezes; leaves drift)
   { s: 32.12, e: 33.72, f(lt, u, t) { nightEnv([-6, 0, 120], t); DOF = 0.5; show(oak); cam([-1.5, 2.0, 113.0], [-3.0, 2.6, 114.5], [-7, 5.5, 125], [-8, 7.0, 125.5], u, 46); treeMoon(t, { wob: 0.4 });
     place(ava, -6.5, 0.0, 121.0, 0.2, KID); ava.setExpr('shock'); lookUp(ava, 0.5); ava.hips.rotation.x = -0.03 + Math.sin(t * 2) * 0.01; parkCrowd(t, null, false, 0); fx.weather('petals', { density: 0.25, color: '#3f9a48' }); } },
   // 21. "The moon was stuck in the old oak tree."
-  { s: 33.72, e: 35.76, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.35; show(oak); cam([-8.0, 2.4, 106.5], [-8.0, 3.0, 108.5], [-8, 6.0, 126], [-8, 8.0, 126], u, 52); treeMoon(t, { wob: 1 });
+  { s: 33.72, e: 35.76, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.35; show(oak); cam([-4.2, 2.4, 106.0], [-5.2, 3.0, 108.0], [-8, 6.0, 126], [-8, 8.0, 126], u, 52); treeMoon(t, { wob: 1 });
     place(ava, -6.5, 0.0, 121.0, 0.2, KID); ava.setExpr('nervous'); lookUp(ava, 0.5); parkCrowd(t, null, false, 3); } },
   // 22. "Without it," the moon dims
   { s: 35.76, e: 36.9, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak); cam([-3.0, 5.2, 116.0], [-4.0, 5.4, 117.0], [-8, 8.2, 126], [-8, 8.0, 126], u, 46); treeMoon(t, { wob: 0.6 }); parkCrowd(t, null, false, 6); } },
   // 23. "the whole town went dark." (windows and lights go out)
-  { s: 36.9, e: 37.86, f(lt, u, t) { nightEnv([0, 0, 100], t); DOF = 0.2; show(bridge); cam([0.4, 1.7, 112.5], [0.4, 1.7, 112.5], [0, 2.4, 96], [0, 2.4, 96], 0, 48);
+  { s: 36.9, e: 37.86, f(lt, u, t) { nightEnv([0, 0, 100], t); DOF = 0.2; show(bridge); cam([0.4, 2.2, 124.0], [0.4, 2.2, 124.0], [0, 3.0, 100], [0, 3.0, 100], 0, 50);
     fx.pop(37.1, 'CLICK!', V([0, 4.5, 103]), { size: 1.0 }); fx.screenFlash(37.0, { alpha: 0.0 }); } },
   // 24. "Everyone grabbed" (flashlights click on)
   { s: 37.86, e: 38.62, f(lt, u, t) { nightEnv([-6, 0, 118], t); DOF = 0.5; show(oak); cam([-3.5, 1.7, 111.0], [-4.0, 1.7, 111.4], [-7, 2.2, 121], [-7, 2.4, 121], u, 48);
@@ -369,44 +370,50 @@ const SHOTS = [
     const who = [ava, grandpa, mayor, crowd[20], crowd[21], crowd[22], crowd[23], crowd[24]]; const pos = [[-5.6, 119.0], [-4.0, 120.5], [-7.2, 118.6], [-2.4, 118.0], [-9.2, 119.2], [-3.2, 122.8], [-10.8, 121.5], [-5.6, 123.6]];
     who.forEach((c, i) => { const sc = i === 0 ? KID : 1; place(c, pos[i][0], 0.0, pos[i][1], Math.atan2(TX - pos[i][0], TZ - pos[i][1]) + (i - 2) * 0.1, sc); c.setExpr('nervous'); c.armR.rotation.x = -1.1; const sw = Math.sin(t * 3 + i) * 1.4; flashlight(c, [TX + sw * (1 - LT(t, 39.0, 39.5)), MY + Math.sin(t * 4 + i) * 0.6 - 0.4, TZ], 'R', i, 1); });
     treeMoon(t, { wob: 0.3 }); } },
-  // 26. "We pulled," (rope)
-  { s: 39.54, e: 40.3, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.4; show(oak); cam([-1.5, 1.7, 111.5], [-3.5, 1.8, 112.0], [-8, 4.5, 121], [-8, 4.2, 121], u, 50);
-    const pull = Math.sin((t - 39.54) * 9) * 0.5 + 0.5, lean = 0.28 + pull * 0.12; const who = [ava, grandpa, mayor, crowd[20], crowd[21]]; ropeBetween([TX, MY - 1.0, TZ - 1.25], [TX, 1.5, TZ - 12.6]);
-    who.forEach((c, i) => { const sc = i === 0 ? KID : 1, x = TX + (i - 2) * 1.05; place(c, x, 0.0, TZ - 13.4 - (i % 2) * 0.5, 0, sc); c.setExpr(i % 2 ? 'strain' : 'yell'); c.hips.rotation.x = -lean; c.armL.rotation.x = c.armR.rotation.x = -1.2; c.g.position.z -= pull * 0.35; });
-    treeMoon(t, { wob: 0.3, sq: [1, 1 + 0.03 * pull, 1] }); fx.sound(39.8, 'UNNGH!', mayor, { size: 0.7, source: 'mouth' }); } },
+  // 26. "We pulled," (a line of pullers on the rope, side view)
+  { s: 39.54, e: 40.0, f(lt, u, t) { nightEnv([-8, 0, 114], t); DOF = 0.5; show(oak); cam([2.4, 1.7, TZ - 11.8], [2.4, 1.7, TZ - 11.8], [TX, 1.8, TZ - 12.0], [TX, 1.8, TZ - 12.0], 0, 50);
+    const pull = Math.sin((t - 39.54) * 9) * 0.5 + 0.5, lean = 0.3 + pull * 0.1; const who = [mayor, grandpa, ava, crowd[20]]; ropeBetween([TX, MY - 1.0, TZ - 1.25], [TX, 1.35, TZ - 9.8], 0); ropeBetween([TX, 1.35, TZ - 9.8], [TX, 1.35, TZ - 14.8], 1);
+    who.forEach((c, i) => { const sc = c === ava ? KID : 1; place(c, TX - 0.5 - (c === ava ? 0.05 : 0), 0.0, TZ - 10.4 - i * 1.15, 0, sc); c.setExpr(i % 2 ? 'strain' : 'yell'); c.hips.rotation.x = -lean; c.armR.rotation.x = -1.2; c.armL.rotation.x = -1.2; c.armL.rotation.z = 0.2; c.armR.rotation.z = -0.25; c.g.position.z -= pull * 0.3; c.headG.rotation.y = -0.5; });
+    treeMoon(t, { wob: 0.3 }); fx.sound(39.8, 'UNNGH!', mayor, { size: 0.7, source: 'mouth' }); } },
+  // 26a. the rope bites the moon
+  { s: 40.0, e: 40.3, f(lt, u, t) { nightEnv([-8, 0, 114], t); DOF = 0.5; show(oak); cam([-5.2, 2.0, 112.0], [-5.6, 2.2, 112.8], [-8, 7.2, 126], [-8, 7.4, 126], u, 40); const pull = Math.sin((t - 39.54) * 9) * 0.5 + 0.5;
+    ropeBetween([TX, MY - 1.0, TZ - 1.25], [TX, 2.2, TZ - 12.0], 0); treeMoon(t, { wob: 0.3, sq: [1 - 0.03 * pull, 1 + 0.07 * pull, 1 - 0.03 * pull] }); } },
   // 26b. "and pushed." (shoving the trunk)
-  { s: 40.3, e: 40.98, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak); cam([-3.5, 1.6, 114.5], [-4.5, 1.6, 115.0], [-8, 3.0, 124.5], [-8, 3.6, 124.5], u, 50);
-    const sh = Math.sin((t - 40.3) * 22); const who = [ava, grandpa, mayor, crowd[20], crowd[21], crowd[22]]; const aa = [-2.2, -1.1, 0.0, 1.1, 2.2, 3.2];
-    who.forEach((c, i) => { const ang = -Math.PI / 2 + aa[i] * 0.42, r = i === 0 ? 1.55 : 1.95, x = TX + Math.cos(ang) * r * 0 + aa[i] * 0.55, z = TZ - Math.sqrt(Math.max(0.2, r * r - (aa[i] * 0.55) ** 2)) - 0.1; place(c, x, 0.0, z, Math.atan2(TX - x, TZ - z), i === 0 ? KID : 1); c.setExpr('strain'); c.hips.rotation.x = 0.35; c.armL.rotation.x = c.armR.rotation.x = -1.4; c.g.position.z += sh * 0.04; });
+  { s: 40.3, e: 40.98, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak); cam([1.6, 2.1, 114.6], [0.9, 2.1, 115.2], [-7.0, 3.0, 124.5], [-7.6, 3.4, 124.5], u, 50);
+    const sh = Math.sin((t - 40.3) * 22); const who = [ava, grandpa, mayor, crowd[20], crowd[21]]; const aa = [-1.8, -0.9, 0.0, 0.9, 1.8];
+    who.forEach((c, i) => { const dx = aa[i] * 0.62 - 0.0, r = i === 0 ? 1.55 : 1.95, x = TX + dx, z = TZ - Math.sqrt(Math.max(0.2, r * r - dx * dx)) - 0.1; place(c, x, 0.0, z, Math.atan2(TX - x, TZ - z), i === 0 ? KID : 1); c.setExpr('strain'); c.hips.rotation.x = 0.35; c.armL.rotation.x = c.armR.rotation.x = -1.4; c.g.position.z += sh * 0.04; });
+    flashlight(crowd[22], [TX, 1.5, TZ - 2], 'R', 0, 1); place(crowd[22], TX + 3.2, 0.0, TZ - 4.2, Math.PI + 0.3); crowd[22].setExpr('nervous'); flashlight(crowd[23], [TX, 1.5, TZ - 2], 'R', 1, 1); place(crowd[23], TX - 3.0, 0.0, TZ - 4.0, Math.PI - 0.3); crowd[23].setExpr('nervous');
     treeMoon(t, { wob: 6 }); fx.sound(40.5, 'UNNGH!', crowd[20], { size: 0.7, source: 'mouth' }); } },
   // 27. "The mayor even sang to it."
   { s: 40.98, e: 42.2, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.7; show(oak); cam([-6.4, 1.55, 112.2], [-6.9, 1.6, 112.6], [-8.1, 1.7, 117.5], [-8.1, 1.7, 117.5], u, 38);
     place(mayor, -8.1, 0.0, 117.5, Math.PI, 1); mayor.setExpr(Math.sin(t * 6) > -0.2 ? 'yell' : 'smile'); mayor.armR.rotation.z = 0.5; mayor.armR.rotation.x = -1.7; mayor.armL.rotation.z = -1.1; mayor.armL.rotation.x = -0.4; mayor.headG.rotation.x = -0.2; mayor.headG.rotation.z = Math.sin(t * 3) * 0.12; mayor.g.position.y += Math.abs(Math.sin(t * 6)) * 0.03;
-    flashlight(crowd[20], [-8.1, 1.7, 117.5], 'R', 0, 0); place(crowd[20], -5.2, 0.0, 117.6, Math.PI + 0.4); crowd[20].setExpr('nervous');
+    flashlight(crowd[20], [-8.1, 1.9, 117.5], 'R', 0, 0.3); place(crowd[20], -5.0, 0.0, 114.6, Math.PI - 0.5); crowd[20].setExpr('nervous'); flashlight(crowd[21], [-8.1, 1.9, 117.5], 'R', 1, 0.3); place(crowd[21], -11.4, 0.0, 114.6, Math.PI + 0.5); crowd[21].setExpr('nervous');
     fx.sound(41.55, 'LA LA!', mayor, { size: 0.7, source: 'mouth' }); treeMoon(t, { wob: 0.3 }); } },
   // 27b. the moon is unmoved
   { s: 42.2, e: 42.56, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.5; show(oak); cam([-5.0, 3.4, 114.0], [-5.0, 3.6, 114.2], [-8, 8.2, 126], [-8, 8.2, 126], 0, 44); treeMoon(t, { wob: 0.2, expr: 'sad' }); } },
   // 28. "But nothing worked." (everyone slumps)
-  { s: 42.56, e: 43.72, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.6; show(oak); cam([-7.0, 1.55, 105.0], [-7.4, 1.55, 105.6], [-7.5, 1.7, 113.5], [-7.5, 1.7, 113.5], u, 42);
-    const who = [ava, grandpa, mayor, crowd[20], crowd[21]]; who.forEach((c, i) => { const x = -10.4 + i * 1.7, z = 113.5 + (i % 2) * 0.8; place(c, x, 0.0, z, Math.PI + (i - 2) * 0.08, i === 0 ? KID : 1); c.setExpr(i === 3 ? 'deadpan' : 'nervous'); c.hips.rotation.x = 0.18; c.headG.rotation.x = 0.4; c.armL.rotation.z = -0.1; c.armR.rotation.z = 0.1; flashlight(c, [x, 0.2, z - 1.5], 'R', i, 1); });
-    place(ava, -8.7, 0.0, 113.5, Math.PI, KID); ava.setExpr('strain'); ava.armL.rotation.z = -0.1; } },
+  { s: 42.56, e: 43.72, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.6; show(oak); cam([-7.4, 1.6, 106.8], [-7.6, 1.6, 107.4], [-7.9, 1.6, 114.5], [-7.9, 1.6, 114.5], u, 44);
+    const who = [grandpa, ava, mayor]; who.forEach((c, i) => { const x = -9.4 + i * 1.5, z = 114.5 + (i % 2) * 0.6; place(c, x, 0.0, z, Math.PI + (i - 1) * 0.1, c === ava ? KID : 1); c.setExpr(i === 2 ? 'deadpan' : 'nervous'); c.hips.rotation.x = 0.18; c.headG.rotation.x = 0.4; c.armL.rotation.z = -0.1; c.armR.rotation.z = 0.1; });
+    flashlight(crowd[20], [-7.9, 1.7, 114.5], 'R', 0, 0.3); place(crowd[20], -6.4, 0.0, 109.6, Math.PI - 0.5); crowd[20].setExpr('nervous'); flashlight(crowd[21], [-7.9, 1.7, 114.5], 'R', 1, 0.3); place(crowd[21], -9.6, 0.0, 109.6, Math.PI + 0.5); crowd[21].setExpr('nervous'); } },
   // 29. "Then I had an idea."
   { s: 43.72, e: 45.04, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.7; show(oak); cam([-6.8, 1.35, 114.6], [-7.1, 1.4, 115.2], [-7.7, 1.25, 119.0], [-7.7, 1.25, 119.0], u, 36);
     place(ava, -7.7, 0.0, 119.0, Math.PI, KID); const k = easeOutBack(LT(t, 44.0, 44.4)); ava.setExpr(t < 44.2 ? 'smile' : 'grin'); ava.armR.rotation.z = 0.3 + 2.3 * k; ava.armR.rotation.x = 0; ava.headG.rotation.x = -0.15; flashlight(ava, [-7.7, 0.6, 117.0], 'L', 0, 1);
     fx.sparkles(44.26, V([-7.7, 2.3, 119.0]), { size: 0.5 }); fx.stars(44.26, V([-7.4, 2.5, 119.0]), { size: 0.5 }); } },
   // 30. "I climbed up," (rope ladder)
-  { s: 45.04, e: 46.2, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak, ladder); cam([-6.5, 1.4, 113.5], [-7.0, 2.2, 115.0], [-8, 3.2, 124], [-8, 6.0, 124], u, 50);
+  { s: 45.04, e: 46.2, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak, ladder); cam([-3.6, 2.0, 112.5], [-4.6, 3.0, 114.5], [-8, 3.0, 124], [-8, 6.0, 124], u, 50);
     const k = ease(lt / 1.16), y = lerp(0.2, 6.6, k), cl = Math.sin(k * 16);
     place(ava, LDX, y, LDZ - 0.34, 0, KID); ava.setExpr('strain'); ava.armL.rotation.x = -2.7 + cl * 0.3; ava.armR.rotation.x = -2.7 - cl * 0.3; ava.legL.rotation.x = -0.4 - cl * 0.45; ava.legR.rotation.x = -0.4 + cl * 0.45; treeMoon(t, { wob: 0.4 });
-    parkCrowd(t, null, true, 5); } },
+    for (let i = 0; i < 3; i++) { const c = crowd[20 + i], x = -5.0 - i * 1.4, z = 116.0 + (i % 2); place(c, x, 0.0, z, Math.atan2(LDX - x, LDZ - z)); c.setExpr('shock'); lookUp(c, 0.5); flashlight(c, [LDX, y + 1.0, LDZ], 'R', i, 1); } } },
   // 31. "tapped the moon," (side view)
-  { s: 46.2, e: 47.5, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak, ladder); cam([TX + 8.0, 7.2, TZ - 2.5], [TX + 6.0, 7.4, TZ - 2.2], [LDX, 7.4, TZ - 1.0], [LDX, 7.6, TZ - 1.0], u, 40);
-    const tap = easeOutBack(LT(t, 46.0, 46.35)) * (1 - LT(t, 46.4, 46.8)); place(ava, LDX, 6.6, LDZ - 0.36, Math.PI / 2 * 0 + 0.0, KID); ava.g.rotation.y = 0.25; ava.setExpr('grin'); ava.armL.rotation.x = -2.8; ava.armR.rotation.x = lerp(-2.6, -2.05, tap) ; ava.armR.rotation.z = 0.0; ava.legL.rotation.x = -0.3; ava.legR.rotation.x = -0.2;
-    const wob = Math.sin((t - 46.35) * 14) * Math.exp(-(t - 46.35) * 4) * (t > 46.35 ? 1 : 0); treeMoon(t, { wob: 0.4, expr: t > 46.35 ? 'oops' : 'sad', sq: [1 + 0.04 * wob, 1 - 0.04 * wob, 1], dy: 0.0 });
-    fx.sound(46.35, 'TAP!', V([LDX + 0.4, 8.4, LDZ + 0.6]), { size: 0.8 }); } },
+  { s: 46.2, e: 47.5, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak, ladder); cam([-0.6, 7.6, 116.2], [-1.4, 7.6, 116.6], [-8.4, 7.6, TZ - 0.8], [-8.4, 7.8, TZ - 0.8], u, 38);
+    const tap = easeOutBack(LT(t, 46.0, 46.35)) * (1 - LT(t, 46.4, 46.8)); place(ava, LDX, 6.6, LDZ - 0.36, 0.5, KID); ava.setExpr('grin'); ava.armL.rotation.x = -2.8; ava.armR.rotation.x = lerp(-2.6, -2.05, tap); ava.armR.rotation.z = 0.0; ava.legL.rotation.x = -0.3; ava.legR.rotation.x = -0.2;
+    const wob = Math.sin((t - 46.35) * 14) * Math.exp(-(t - 46.35) * 4) * (t > 46.35 ? 1 : 0); treeMoon(t, { wob: 0.4, expr: t > 46.35 ? 'oops' : 'sad', sq: [1 + 0.04 * wob, 1 - 0.04 * wob, 1], face: [camera.position.x, camera.position.y, camera.position.z] });
+    for (let i = 0; i < 3; i++) { const c = crowd[20 + i], x = -5.0 - i * 1.4, z = 112.0 + (i % 2); place(c, x, 0.0, z, Math.atan2(LDX - x, LDZ - z)); c.setExpr('shock'); lookUp(c, 0.6); flashlight(c, [LDX, 7.6, LDZ], 'R', i, 1); }
+    fx.sound(46.35, 'TAP!', V([LDX + 1.6, 9.6, LDZ + 0.6]), { size: 0.8 }); } },
   // 32. "and said, 'You're it.'" (close, Ava smug, moon surprised)
-  { s: 47.5, e: 48.22, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.5; show(oak, ladder); cam([TX + 4.2, 7.0, TZ - 4.4], [TX + 3.4, 7.1, TZ - 4.0], [LDX - 0.2, 7.7, TZ - 1.8], [LDX - 0.2, 7.7, TZ - 1.8], u, 36);
-    place(ava, LDX, 6.6, LDZ - 0.36, 0, KID); ava.g.rotation.y = 0.75; ava.setExpr(t > 47.54 ? 'smug' : 'grin'); ava.armL.rotation.x = -2.8; ava.armR.rotation.x = -2.2; ava.legL.rotation.x = -0.3; ava.legR.rotation.x = -0.2;
+  { s: 47.5, e: 48.22, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.5; show(oak, ladder); cam([-3.2, 7.4, 115.0], [-3.9, 7.5, 115.6], [LDX - 0.6, 7.7, TZ - 1.8], [LDX - 0.6, 7.7, TZ - 1.8], u, 32);
+    place(ava, LDX, 6.6, LDZ - 0.36, 0.8, KID); ava.setExpr(t > 47.54 ? 'smug' : 'grin'); ava.armL.rotation.x = -2.8; ava.armR.rotation.x = -2.2; ava.legL.rotation.x = -0.3; ava.legR.rotation.x = -0.2;
+    for (let i = 0; i < 3; i++) { const c = crowd[20 + i], x = -5.0 - i * 1.4, z = 112.0 + (i % 2); place(c, x, 0.0, z, Math.atan2(LDX - x, LDZ - z)); c.setExpr('shock'); lookUp(c, 0.6); flashlight(c, [LDX, 7.4, LDZ - 0.5], 'R', i, 1); }
     treeMoon(t, { wob: 0.4, expr: 'oops', face: [camera.position.x, camera.position.y, camera.position.z] }); } },
   // 33. "It burst free, laughing," (pop!)
   { s: 48.22, e: 49.4, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.4; show(oak, ladder); cam([TX + 2, 2.6, TZ - 12.5], [TX + 0.5, 3.0, TZ - 12.0], [TX, 7.4, TZ - 2], [TX - 1, 4.8, TZ - 6], u, 52); const dt = t - 48.25; let mx = TX, my = MY, mz = TZ;
@@ -415,32 +422,32 @@ const SHOTS = [
     if (dt < 0.95) { ava.at(LDX, Math.max(0.0, 6.6 - 14 * Math.max(0, dt - 0.1) ** 2), LDZ - 0.4, 0.3); ava.g.scale.setScalar(KID); ava.setExpr('shock'); floaty(ava, t, 1.0); } else { place(ava, LDX - 1.0, 0.0, LDZ - 1.5, Math.PI, KID); ava.setExpr('grin'); squash(ava, t - 49.2, 0.14); }
     fx.screenFlash(48.25, { alpha: 0.5 }); fx.impact(48.25, [TX, MY, TZ - 1.2], { kind: 'debris', size: 1.5, colors: ['#3f9a48', '#2e7d3a', '#6b4a2a', '#fff4c0'] }); fx.sound(48.3, 'POP!', V([TX + 2.2, MY + 1.0, TZ - 1.0]), { size: 1.3 }); fx.sound(48.7, 'HA HA!', V([TX + 1.8, MY - 2.0, TZ - 5.5]), { size: 0.9 }); fx.shake(48.25, 0.3, 0.4); } },
   // 34. "and chased me home."
-  { s: 49.4, e: 50.84, f(lt, u, t) { nightEnv([0, 0, 100], t); DOF = 0.4; show(bridge, home); cam([0.4, 1.4, 90.5], [0.4, 1.5, 90.0], [0, 1.6, 100], [0, 1.6, 98], u, 46); const dt = t - 49.4;
-    const az = lerp(124, 98.5, ease(dt / 1.44 * 0.85 + 0.0)); const mz = az + 4.0 + 0.0; place(ava, -0.7, Math.max(RDY, bridgeY(az) + 0.02), az, Math.PI, KID); run(ava, t * 14, 1.0); ava.setExpr('grin');
-    const b = bounce(t, 49.4, 0.5, 0.5, Math.max(RDY, bridgeY(mz))); moon3(0.7, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, -1, -mz * 1.5], face: [0.4, 1.8, 90.5] }); fx.speedLines(49.5, null, { dur: 0.7 }); } },
+  { s: 49.4, e: 50.84, f(lt, u, t) { nightEnv([0, 0, 96], t); DOF = 0.4; show(bridge, home); cam([0.4, 1.5, 83.0], [0.4, 1.5, 82.5], [0, 1.6, 96], [0, 1.6, 94], u, 46); const dt = t - 49.4;
+    const az = lerp(110, 90.5, ease(dt / 1.44)); const mz = az + 4.2; place(ava, -0.7, Math.max(RDY, bridgeY(az) + 0.02), az, Math.PI, KID); run(ava, t * 14, 1.0); ava.setExpr('grin');
+    const b = bounce(t, 49.4, 0.5, 0.45, Math.max(RDY, bridgeY(mz))); moon3(0.7, b.y, mz, { expr: 'laugh', sq: b.sq, roll: [0, -1, -mz * 1.5], face: [0.4, 1.8, 83] }); fx.speedLines(49.5, null, { dur: 0.7 }); } },
   // 35. "It never caught me." (the moon bonks to a stop at her door)
-  { s: 50.84, e: 52.02, f(lt, u, t) { nightEnv([-6, 0, 86], t); DOF = 0.4; show(home); cam([-1.6, 1.7, 90.8], [-2.3, 1.7, 90.4], [-7.0, 1.5, 85.6], [-7.0, 1.5, 85.6], u, 46); const dt = t - 50.84;
-    const mx = dt < 0.3 ? lerp(-0.6, -5.0, ease(dt / 0.3)) : -5.0, mz = lerp(94.0, 86.0, ease(dt / 0.3)); const bk = Math.exp(-Math.max(0, dt - 0.3) * 6) * Math.sin(Math.max(0, dt - 0.3) * 40); const sq = dt > 0.28 ? [1 - 0.15 * bk - 0.05, 1 + 0.05 * bk, 1 + 0.12 * bk] : [1, 1, 1];
-    moon3(mx, RDY + MR + 0.05, mz, { expr: dt < 0.3 ? 'laugh' : 'oops', sq, roll: [-1, 0, dt * 8], face: [-1.6, 1.7, 90.8] }); place(ava, -7.0, 0.3, 85.6, Math.PI / 2, KID); ava.setExpr(dt < 0.4 ? 'grin' : 'smug'); ava.headG.rotation.z = 0.15; ava.armL.rotation.z = -0.2; crossArms(ava);
-    fx.sound(51.14, 'BONK!', V([-5.3, 3.2, 86]), { size: 1.0 }); } },
+  { s: 50.84, e: 52.02, f(lt, u, t) { nightEnv([-6, 0, 86], t); DOF = 0.4; show(home); cam([4.2, 1.9, 79.0], [3.4, 1.9, 79.6], [-6.0, 1.6, 86.0], [-6.0, 1.6, 86.0], u, 46); const dt = t - 50.84;
+    const mx = dt < 0.3 ? lerp(0.0, -5.0, ease(dt / 0.3)) : -5.0, mz = lerp(92.0, 87.6, ease(dt / 0.3)); const bk = Math.exp(-Math.max(0, dt - 0.3) * 6) * Math.sin(Math.max(0, dt - 0.3) * 40); const sq = dt > 0.28 ? [1 - 0.15 * bk - 0.05, 1 + 0.05 * bk, 1 + 0.12 * bk] : [1, 1, 1];
+    moon3(mx, RDY + MR + 0.05, mz, { expr: dt < 0.3 ? 'laugh' : 'oops', sq, roll: [-1, 0, dt * 8], face: [4.2, 1.9, 79.0] }); place(ava, -7.0, 0.3, 84.7, Math.PI / 2, KID); ava.setExpr(dt < 0.4 ? 'grin' : 'smug'); ava.headG.rotation.z = 0.15; crossArms(ava);
+    fx.sound(51.14, 'BONK!', V([-4.4, 3.6, 87.6]), { size: 1.0 }); } },
   // 36. "But Saturday morning," (Ava steps out into the sun)
-  { s: 52.02, e: 53.2, f(lt, u, t) { morningEnv([-5, 0, 87]); BLOOM = 1; DOF = 0.4; show(home); cam([2.6, 2.1, 91.0], [1.8, 2.0, 90.0], [-6.0, 1.3, 86.6], [-6.0, 1.3, 86.6], u, 46);
-    const k = LT(t, 52.2, 53.0); place(ava, lerp(-7.0, -5.4, ease(k)), SWK * ease(k), lerp(85.4, 86.6, ease(k)), Math.PI / 2, KID); ava.setExpr(k < 0.5 ? 'sleep' : 'smile'); if (k > 0.2 && k < 1) walk(ava, k * 9, 0.4); if (k >= 1) ava.armL.rotation.z = -0.2;
-    if (k < 0.5) { ava.armL.rotation.z = -2.5 + Math.sin(t * 5) * 0.1; ava.armR.rotation.z = 2.5; } groundShadow(t, -5.4, 86.6, 0); } },
+  { s: 52.02, e: 53.2, f(lt, u, t) { morningEnv([-4, 0, 87]); BLOOM = 1; DOF = 0.4; show(home); cam([3.4, 2.3, 91.0], [2.6, 2.1, 90.2], [-5.0, 1.3, 86.6], [-4.4, 1.3, 86.6], u, 46);
+    const k = LT(t, 52.2, 53.1), x = lerp(-7.0, -2.2, ease(k)); place(ava, x, x < -3.5 ? SWK * ease(LT(x, -7.0, -6.6)) + 0.14 * (1 - ease(LT(x, -7.0, -6.6))) : RDY + 0.06 * ease(LT(x, -3.7, -3.4)) * 0, lerp(85.4, 86.6, ease(k)), Math.PI / 2 + 0.3 * k, KID); ava.g.position.y = x < -3.5 ? SWK : RDY;
+    ava.setExpr(k < 0.5 ? 'sleep' : 'smile'); if (k > 0.1 && k < 1) walk(ava, k * 12, 0.45); if (k >= 1) ava.armL.rotation.z = -0.2; if (k < 0.5) { ava.armL.rotation.z = -2.5 + Math.sin(t * 5) * 0.1; ava.armR.rotation.z = 2.5; } groundShadow(t, x, ava.g.position.y, ava.g.position.z, 0); } },
   // 37. "my shadow was glowing." (she looks down at it)
-  { s: 53.2, e: 54.61, f(lt, u, t) { morningEnv([-4, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([1.8, 3.4, 89.2], [1.0, 3.1, 88.8], [-4.8, 0.9, 86.8], [-4.4, 0.9, 86.8], u, 46);
-    place(ava, -5.4, SWK, 86.6, Math.PI / 2, KID); ava.setExpr(t < 53.45 ? 'smile' : 'shock'); ava.headG.rotation.x = 0.35; ava.headG.rotation.y = 0.0; ava.armL.rotation.z = -0.2; ava.armR.rotation.z = 0.2; groundShadow(t, -5.4, 86.6, LT(t, 53.9, 54.6));
-    fx.sparkles(53.7, V([-3.4, 0.3, 86.6]), { size: 0.8, color: '#ffe27a' }); } },
+  { s: 53.2, e: 54.61, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([3.6, 3.8, 82.4], [3.0, 3.5, 82.8], [-2.6, 0.9, 86.4], [-2.4, 0.9, 86.4], u, 46);
+    place(ava, -2.2, RDY, 86.6, 2.1, KID); ava.setExpr(t < 53.45 ? 'smile' : 'shock'); ava.headG.rotation.x = 0.35; ava.armL.rotation.z = -0.2; ava.armR.rotation.z = 0.2; groundShadow(t, -2.2, RDY, 86.6, LT(t, 53.9, 54.6));
+    fx.sparkles(53.7, V([-1.0, 0.4, 86.6]), { size: 0.8, color: '#ffe27a' }); } },
   // 38. "The moon had tagged me," (the pale moon winks from the morning sky)
   { s: 54.61, e: 55.7, f(lt, u, t) { morningEnv([-8, 0, 84]); BLOOM = 1; DOF = 0.2; show(home); cam([3.0, 1.0, 88.5], [2.4, 1.2, 88.0], [-12, 14.5, 83], [-12, 14.0, 83], u, 52);
     moon3(-14.5, 15.0, 82.0, { expr: t < 55.2 ? 'happy' : 'wink', glow: 0.35, light: 0, sq: [3.0, 3.0, 3.0], face: [camera.position.x, camera.position.y, camera.position.z] }); fx.sparkles(55.2, V([-11.5, 15.2, 80.5]), { size: 1.6, color: '#fff3c4' }); } },
   // 38b. "after all." Ava grins at the glowing shadow
-  { s: 55.7, e: 56.72, f(lt, u, t) { morningEnv([-4, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([0.8, 2.6, 89.6], [0.2, 2.4, 89.2], [-4.9, 1.0, 86.6], [-4.9, 1.1, 86.6], u, 42);
-    place(ava, -5.4, SWK, 86.6, Math.PI / 2 + 0.5, KID); ava.setExpr('grin'); ava.headG.rotation.x = 0.1; ava.armR.rotation.z = 0.25; groundShadow(t, -5.4, 86.6, 1); } },
+  { s: 55.7, e: 56.72, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([2.0, 2.7, 83.4], [1.6, 2.5, 83.8], [-2.3, 1.1, 86.4], [-2.3, 1.2, 86.4], u, 42);
+    place(ava, -2.2, RDY, 86.6, 2.1, KID); ava.setExpr('grin'); ava.headG.rotation.x = 0.1; ava.armR.rotation.z = 0.25; groundShadow(t, -2.2, RDY, 86.6, 1); } },
   // 39. "Now I'm it, until next Friday."
-  { s: 56.72, e: 58.7, f(lt, u, t) { morningEnv([-4, 0, 87]); BLOOM = 1; DOF = 0.6; show(home); cam([0.4, 1.55, 90.4], [0.0, 1.6, 90.0], [-5.6, 1.35, 86.6], [-5.6, 1.4, 86.6], u, 38);
-    place(ava, -5.4, SWK, 86.6, Math.PI / 2 + 0.55, KID); ava.setExpr(t > 57.6 ? 'smug' : 'grin'); const pt = easeOutBack(LT(t, 56.8, 57.2)); ava.armR.rotation.x = -1.6 * pt * (t < 57.6 ? 1 : 0); ava.armR.rotation.z = 0.2; if (t >= 57.6) { ava.armR.rotation.x = -1.5; } ava.headG.rotation.z = Math.sin(t * 3) * 0.05; groundShadow(t, -5.4, 86.6, 1);
-    fx.sparkles(57.98, V([-4.4, 0.4, 86.6]), { size: 0.9, color: '#ffe27a' }); } },
+  { s: 56.72, e: 58.7, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.6; show(home); cam([2.4, 3.0, 83.2], [1.9, 2.8, 83.6], [-2.3, 1.1, 86.4], [-2.3, 1.2, 86.4], u, 40);
+    place(ava, -2.2, RDY, 86.6, 2.1, KID); ava.setExpr(t > 57.6 ? 'smug' : 'grin'); const pt = easeOutBack(LT(t, 56.8, 57.2)); ava.armR.rotation.x = t < 57.6 ? -1.6 * pt : -1.5; ava.armR.rotation.z = 0.2; ava.headG.rotation.z = Math.sin(t * 3) * 0.05; groundShadow(t, -2.2, RDY, 86.6, 1);
+    fx.sparkles(57.98, V([-1.0, 0.4, 86.6]), { size: 0.9, color: '#ffe27a' }); } },
   // 40. loop: flash up, then land exactly on the hook
   { s: 58.7, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk); const c = HOOKC(hk); const k = 1 - ease(lt / 0.5);
     cam([c[0][0], c[0][1] + 1.4 * k, c[0][2] - 1.2 * k], [c[0][0], c[0][1] + 1.4 * k, c[0][2] - 1.2 * k], [c[1][0], c[1][1], c[1][2]], [c[1][0], c[1][1], c[1][2]], 0, 46); DOF = 0.4; FLASH = lt < 0.15 ? 1 : 1 - ease((lt - 0.15) / 0.35); } },
