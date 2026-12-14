@@ -1,0 +1,27 @@
+start  len   line
+ 0.00  2.10  In this town, there is no three o'clock.
+ 2.86  3.29  Every clock jumps from two fifty-nine, straight to four.
+ 6.49  3.82  Nobody remembers that hour. Nobody even talks about it.
+10.43  3.16  There's only one rule. Be in bed before three.
+13.87  2.97  I'm Theo, and I'm the tiredest kid in school.
+17.38  4.33  Every morning, my boots are muddy. My hands smell like rust.
+22.09  3.09  And under my pillow, there's a note in my own handwriting.
+25.62  2.14  It always says, Don't be late.
+28.16  0.76  Late for what?
+28.92  3.82  Last night, my friend Ava and I set nine alarms.
+33.18  3.27  At two fifty-nine, I pinched my arm, hard.
+37.11  2.04  Then, the whole town froze.
+40.01  5.55  Birds stopped in the air. The river stopped flowing. Ava stopped in the middle of a yawn.
+45.94  2.23  Everything stopped, except me.
+48.41  4.19  Up the clock tower, past the bells, through a door I didn't remember.
+52.88  5.28  Inside was a crank, taller than a house. And a chain, going up into the sky.
+58.17  4.62  On the wall, there were names carved into the wood. Hundreds of them.
+62.98  3.66  At the bottom was my name. Right above it, my dad's.
+66.82  3.39  Then I understood. The sun doesn't rise by itself.
+70.69  1.48  Someone has to pull it up.
+72.37  3.64  My hands already knew the crank. I'd done this every night.
+76.29  1.96  I pulled with everything I had.
+78.59  2.47  Far away, the sky turned gold.
+81.45  3.39  At four, the town woke up, like nothing happened.
+85.14  2.38  And under my pillow, I left a new note.
+87.52  1.16  Don't be late.

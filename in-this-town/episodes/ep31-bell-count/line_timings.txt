@@ -1,0 +1,25 @@
+start  len   line
+ 0.00  3.16  In this town, the bell rings every night at eight.
+ 3.40  2.06  Once for every person who's home.
+ 6.33  2.23  Two hundred and twelve rings. Every night.
+ 8.81  1.77  And I'm the one who counts them.
+10.78  5.32  I'm Owen, the official bell counter. Every night, I write the number in the big book.
+16.44  2.47  Two hundred and twelve. Everyone's home.
+19.21  3.21  The night I was born, it rang one extra time.
+22.65  3.90  Then on Monday, the bell rang two hundred and thirteen times.
+26.83  1.74  Tuesday, two hundred and fifteen.
+29.18  1.99  Wednesday, twenty extra.
+31.57  3.24  Nobody new had moved in. Nobody had a baby.
+35.21  1.85  But strange things were happening.
+37.52  4.68  Carrots were vanishing from fridges. Scarves were vanishing from clotheslines.
+42.61  3.32  And every morning, there were round little footprints in the snow.
+46.23  3.63  My friend June and I followed them, all the way to the town square.
+50.18  3.27  That's where every kid builds their snowman, every winter.
+53.80  3.39  But this morning, all forty of them were facing the tower.
+57.19  3.85  On Christmas Eve, we hid behind the bakery, and waited.
+61.38  2.17  At eight o'clock, the snowmen moved.
+63.90  5.23  They lined up under the tower, one by one. And for each of them, the bell rang once.
+69.53  2.70  The bell wasn't broken. They were home too.
+72.64  2.48  June looked at me. I looked at the book.
+75.40  2.64  Then I picked up my pencil, and wrote the new number.
+78.42  2.66  Two hundred and fifty-two. Everyone's home.

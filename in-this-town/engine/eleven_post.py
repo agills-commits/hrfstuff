@@ -14,6 +14,29 @@ EQ = 'highpass=f=75,equalizer=f=3200:t=q:w=1.2:g=2.5,equalizer=f=250:t=q:w=1:g=-
 norm = lambda w: re.sub(r"[^a-z0-9']", '', w.lower())
 
 
+ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
+TENS = 'x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
+
+
+def say(n):
+    """Spoken words for 0..9999, matching how scripts spell numbers ('fifty-nine' normalises to 'fiftynine')."""
+    if n < 20: return [ONES[n]]
+    if n < 100: return [TENS[n // 10] + (ONES[n % 10] if n % 10 else '')]
+    if n < 1000: return [ONES[n // 100], 'hundred'] + (['and'] + say(n % 100) if n % 100 else [])
+    return say(n // 1000) + ['thousand'] + (say(n % 1000) if n % 1000 else [])
+
+
+def spell(w):
+    """Turn a heard token like '212', '2:59' or '8:00' into script-style words."""
+    t = re.sub(r"[^0-9:.]", '', w.word)
+    m = re.fullmatch(r"(\d{1,2})[:.](\d{2})\.?", t)
+    if m:
+        return say(int(m[1])) + (say(int(m[2])) if int(m[2]) else ["o'clock"])
+    if re.fullmatch(r"\d{1,4}\.?", t):
+        return say(int(t.rstrip('.')))
+    return [norm(w.word)]
+
+
 def script_lines(ep):
     out = []
     for raw in open(f'{ep}/script.txt'):
@@ -34,7 +57,10 @@ def main():
     m = WhisperModel('small.en', device='cpu', compute_type='int8', cpu_threads=2)
     a16 = np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32)
     got = [w for s in m.transcribe(a16, language='en', word_timestamps=True)[0] for w in s.words]
-    heard = [norm(w.word) for w in got]
+    heard, gw = [], []
+    for w in got:
+        for t in spell(w): heard.append(t); gw.append(w)
+    got = gw
     lines = script_lines(ep)
     want, owner = [], []
     for i, l in enumerate(lines):

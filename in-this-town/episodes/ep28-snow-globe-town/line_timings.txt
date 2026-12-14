@@ -1,0 +1,24 @@
+start  len   line
+ 0.00  5.42  In this town, it snows every day, and once a year, the whole world shakes.
+ 5.96  5.00  Houses tilt. Snow flies up. Everyone ties their beds to the floor.
+11.22  2.88  And every grown-up says, It's just the weather.
+14.34  3.05  I'm Nora, the town's official snow measurer.
+17.47  2.92  Every morning, I climb the north hill with my ruler.
+20.66  3.37  And every morning, the snow stops at the same place.
+24.29  5.12  An invisible wall. You can see the sky through it, but you can't walk through it.
+29.41  2.43  Grandpa says never touch it.
+31.96  3.16  But this winter, I noticed three strange things.
+35.58  2.30  One, our sun never moves.
+38.04  4.92  Two, under the snow, I found a giant gold letter, taller than me.
+43.07  4.49  Three, the night before Christmas Eve, the whole sky went dark.
+47.87  2.67  My brother Sam and I took a flashlight to the wall.
+50.77  3.01  It was cold, and smooth, like glass.
+54.18  2.98  Sam wiped away the frost, and we saw outside.
+57.16  4.70  A giant bedroom. A Christmas tree, as tall as a mountain.
+62.22  2.35  Our sun was a giant bedside lamp.
+64.67  4.31  And on a shelf, more tiny towns, each one inside a glass ball.
+69.20  3.89  The gold letter was part of a name, painted on the bottom of our world.
+73.28  2.65  Then a giant hand reached for us.
+76.05  6.26  It lifted our whole town, gently. And a girl whispered, Merry Christmas, little town.
+82.63  3.53  Grandpa winked. He'd always known we lived in a snow globe.
+86.37  1.79  It's just the weather, he said.

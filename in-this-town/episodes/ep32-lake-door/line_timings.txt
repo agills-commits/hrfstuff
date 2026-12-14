@@ -1,0 +1,23 @@
+start  len   line
+ 0.00  2.92  In this town, there's a door at the bottom of the lake.
+ 3.32  4.08  Nobody knows who built it. And nobody has ever opened it.
+ 7.56  3.53  There's only one rule. Never swim past the red rope.
+11.37  2.66  I'm Elsie, and I'm the best swimmer in town.
+14.41  3.11  Every summer, I swim out to the rope, and look down.
+17.94  2.08  Old stone, and a silver handle.
+20.30  4.40  And every night, at exactly midnight, the water above it glows.
+25.00  2.36  But some things about our town are strange.
+27.36  3.63  Every sign in every shop window is written backwards.
+31.67  3.73  Grandma reads them perfectly. She says she grew up on the other side.
+35.72  4.51  And sometimes, when I look into the lake, my reflection waves a little late.
+40.52  3.26  Last night, my friend Ben and I swam out past the rope.
+43.98  2.91  The water glowed. The door was warm.
+47.21  3.15  And then, someone knocked. From the other side.
+50.60  2.86  Ben grabbed my hand. I grabbed the handle.
+53.74  3.96  The door opened up, not down. And we fell into the sky.
+58.14  2.87  We landed in a lake, in a town just like ours.
+61.51  4.42  Same houses, same bakery. But every sign was the right way round.
+66.22  5.94  And on the shore stood a girl, dripping wet, with my face, my hair, my swimsuit.
+72.50  3.07  She waved. And I waved back, a little late.
+75.83  3.25  That's when I understood. She isn't my reflection.
+79.44  0.62  I'm hers.

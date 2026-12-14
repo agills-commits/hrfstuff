@@ -1,0 +1,23 @@
+start  len   line
+ 0.00  2.57  In this town, nothing stays lost.
+ 3.03  3.36  Drop a glove, lose a tooth, leave a kite in a tree.
+ 6.66  3.00  By morning, it's waiting at Miss Pim's Lost and Found.
+10.08  4.12  There's only one rule. Never ask Miss Pim where things come from.
+14.42  4.91  I'm Lily, and last week I lost the most important thing I've ever had.
+19.71  3.59  Grandma's silver ring. She gave it to me the day she moved away.
+23.64  4.29  I ran to Miss Pim's. Mittens, marbles, a whole bicycle.
+28.26  0.99  But no ring.
+29.24  4.28  Come back tomorrow, Miss Pim said, like she always does.
+33.85  3.34  The next day, my friend Max and I snuck into the back room.
+37.43  3.38  It was bigger than the shop. Bigger than the whole town.
+41.17  2.24  And every box had a date on it.
+43.49  3.49  Some were from a hundred years ago. Some were from next year.
+47.25  2.64  Then Max found a box with my name on it.
+50.41  5.35  Inside was my old teddy bear. My first library card. A drawing I hadn't made yet.
+55.94  3.35  And a photo of Grandma's ring, on a very old hand.
+59.73  3.34  Behind us, a voice said, You found it early this time.
+63.43  4.61  Miss Pim stood in the doorway. She had my freckles. She had my laugh.
+68.36  2.58  She opened her hand. The ring was there.
+71.20  6.20  I lost this when I was ten, she said. It took me seventy years to find it. Don't lose it again.
+77.69  2.88  I looked at her name tag. It didn't say Pim.
+80.71  1.03  It said Lily.
