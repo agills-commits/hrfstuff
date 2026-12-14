@@ -68,7 +68,7 @@ const kid = makeChar({ name: 'Kid', shirt: '#f4a261', sleeve: '#f4a261', pants: 
 function mkGlasses(sc = 1) { const g = new THREE.Group(); for (const x of [-0.13, 0.13]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 20), mat('#1d1d1d')); r.position.x = x; g.add(r); const l = new THREE.Mesh(new THREE.CircleGeometry(0.095, 16), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.35, roughness: 0.1 })); l.position.set(x, 0, 0); g.add(l); } box(0.1, 0.025, 0.025, '#1d1d1d', 0, 0.02, 0, g); g.scale.setScalar(sc); return g; }
 const gFace = mkGlasses(0.78); gFace.position.set(0, 0.05, 0.3); grandma.headG.add(gFace);
 const gHand = mkGlasses(1.5);
-const gFall = mkGlasses(1.5); scene.add(gFall);
+const gFall = mkGlasses(0.9); /* about 1/1.7 of the old size: matches the face glasses */ scene.add(gFall);
 function pizzaSlice() { const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 20, 1, false, 0, 1.0), mat('#f0b44c')); b.rotation.y = -0.5; g.add(b); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 20, 1, false, 0.08, 0.84), mat('#e8b84a', { emissive: 0x222200 })); c.rotation.y = -0.5; c.position.y = 0.01; g.add(c); for (const [r, a] of [[0.2, 0.3], [0.3, 0.55], [0.28, 0.8]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.07, 10), mat('#a32727')); p.position.set(Math.sin(a - 0.5 + 0.5) * r, 0.03, Math.cos(a - 0.5 + 0.5) * r); g.add(p); } return g; }
 const slice = pizzaSlice();
 function pizzaBox() { const g = new THREE.Group(); box(0.7, 0.09, 0.7, '#d9b98a', 0, 0.045, 0, g, { sharp: true }); box(0.66, 0.02, 0.66, '#f0d7a6', 0, 0.095, 0, g, { sharp: true }); g.visible = false; scene.add(g); return g; }
@@ -232,7 +232,7 @@ const SHOTS = [
     cam([9.8, 1.3, 0.8], [9.4, 1.3, 0.5], [4.9, 1.1, 0.35], [4.9, 1.1, 0.35], u, 44); FOCUS = V3(4.9, 1.2, 0.35); } },
   // 13. "Then came the big town party." stage wide, TOWN PARTY banner, glowing crowd, confetti
   { s: 25.60, e: 27.30, f(lt, u, t) { dusk(14, 0); stageOn('party'); party(t); crowdGlow(ptsA.map(a => a[0]), t, 1); onGround(noah, 6.6, 3.4, FACE, t, 'smile', KIDS); lit(9, 3, 0, 14);
-    onStage(grandma, SX, 0.8, STAGEF, t, 'happy', GRM); glow(grandma, discoCol(t), pulse(t), { size: 3.4 }); onStage(baker, SX + 0.3, -1.4, STAGEF, t, 'happy'); glow(baker, '#ff8a1a', pulse(t, 1)); fx.weather('confetti', { density: 0.5, top: 3.6 });
+    onStage(grandma, SX, 0.8, STAGEF, t, 'happy', GRM); glow(grandma, discoCol(t), pulse(t), { size: 3.4 }); onStage(baker, SX + 0.3, -1.4, STAGEF, t, 'happy'); glow(baker, '#ff8a1a', pulse(t, 1)); fx.weather('confetti', { density: 0.5, top: 3.0 }); /* below the camera so it never crosses the TOWN PARTY banner */
     cam([7.0, 3.2, 0.0], [7.4, 3.7, 0.0], [SX + 1, 2.0, 0], [SX + 1, 2.2, 0], u, 52); FOCUS = V3(SX + 1, 3.2, 0); } },
   // 14a. "[Click.] Right in the middle, the power went out." lights flutter after the click
   { s: 27.30, e: 28.50, f(lt, u, t) { const on = !(t > 27.38 && t < 27.5) && !(t > 27.7 && t < 27.78) && !(t > 28.0 && t < 28.2); dusk(14, 0); stageOn('party'); party(t, on ? 'happy' : 'nervous'); if (on) crowdGlow(ptsA.map(a => a[0]), t, 1); onGround(noah, 6.6, 3.4, FACE, t, 'smile', KIDS);
@@ -262,7 +262,7 @@ const SHOTS = [
   // 17. "She couldn't see a thing." groping
   { s: 35.48, e: 36.78, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(grandma, SX - 0.4, 0.4, STAGEF + 0.3 * Math.sin(lt * 4), t, 'nervous', GRM); grandma.armL.rotation.x = -1.5; grandma.armR.rotation.x = -1.4 + Math.sin(lt * 5) * 0.2; grandma.armL.rotation.z = -0.3; grandma.armR.rotation.z = 0.3; grandma.headG.rotation.y = Math.sin(lt * 3) * 0.5; grandma.g.position.x -= 0.0;
     gFall.visible = true; gFall.position.set(SX - 1.0, ST + 0.06, 0.7); gFall.rotation.set(1.5, STAGEF, 0.3); lit(SX - 3.2, 3, 0.5, 7);
-    cam([SX - 3.6, 1.8, 0.8], [SX - 3.3, 1.8, 0.7], [SX - 0.5, 1.75, 0.4], [SX - 0.5, 1.75, 0.4], u, 38); FOCUS = V3(SX - 0.5, 1.8, 0.4); } },
+    cam([SX - 4.4, 1.9, 0.8], [SX - 4.1, 1.9, 0.7], [SX - 0.5, 1.7, 0.4], [SX - 0.5, 1.7, 0.4], u, 44); FOCUS = V3(SX - 0.5, 1.8, 0.4); } },
   // 18a. "I crawled up in the dark," crawling across the stage to where the glasses lie
   { s: 36.78, e: 38.0, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; const k = ease(clamp(lt / 1.15)); const z = lerp(-3.8, -0.2, k);
     place(noah, SX - 1.0, ST, z, 0, KIDS); noah.setExpr('nervous'); crawl(noah, lt * 7); onStage(grandma, SX - 0.4, 0.4, STAGEF + 0.3, t, 'nervous', GRM); grandma.armL.rotation.x = -1.4; grandma.armR.rotation.x = -1.4;
@@ -308,7 +308,7 @@ const SHOTS = [
     cam([SX - 4.6, 0.55, -1.8], [SX - 4.3, 0.7, -1.4], [SX - 0.9, 1.55, 0], [SX - 0.9, 1.7, 0], u, 46); FOCUS = V3(SX - 0.9, 1.5, 0); } },
   // 22. "Brighter than the whole town." wide: gold light floods the plaza
   { s: 45.70, e: 47.18, f(lt, u, t) { dark(12, 0); MOON = true; stageOn('party'); partyLights.visible = false; party(t, 'happy'); onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); noah.armL.rotation.z = -0.9; noah.armR.rotation.z = 0.9; onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'happy', GRM); onStage(baker, SX + 0.4, -1.5, STAGEF, t, 'shock'); onStage(mailman, SX + 0.4, 1.5, STAGEF, t, 'shock');
-    const k = sm(45.7, 46.3, t); glow(noah, '#ffcc33', pulse(t), { size: 5, solid: '#ffcf3a' }); goldL.position.set(SX - 0.9, 3.5, 0); goldL.intensity = 70 + 20 * k; hemi.intensity = 0.45; BLOOM = 0.3; crowd[6].g.visible = crowd[11].g.visible = false; fx.rings(45.8, [SX - 0.9, 1.0, 0], { size: 2.5, color: '#ffd25a', n: 3, flat: true }); fx.sparkles(46.3, [SX - 0.9, 3.0, 0], { size: 1.6, color: '#ffe066', n: 30 }); fx.screenFlash(46.26, { alpha: 0.05, color: '#ffe9a0' });
+    const k = sm(45.7, 46.3, t); glow(noah, '#ffcc33', pulse(t), { size: 5, solid: '#ffcf3a' }); goldL.position.set(SX - 0.9, 3.5, 0); goldL.intensity = 70 + 20 * k; hemi.intensity = 0.45; BLOOM = 0.3; crowd[6].g.visible = crowd[11].g.visible = false; fx.rings(45.8, [SX - 0.9, 1.0, 0], { size: 2.5, color: '#ffd25a', n: 3, flat: true }); fx.sparkles(46.3, [SX - 0.9, 2.2, 0], { size: 1.1, color: '#ffe066', n: 30 }); fx.screenFlash(46.26, { alpha: 0.05, color: '#ffe9a0' });
     cam([7.0, 3.0, 0.0], [7.3, 3.2, 0.0], [SX - 0.9, 1.8, 0], [SX - 0.9, 1.8, 0], u, 54); FOCUS = V3(SX - 0.9, 2.0, 0); } },
   // 23a. "The party lit back up," the lights come on again
   { s: 47.18, e: 48.44, f(lt, u, t) { const on = t >= 47.54; dusk(14, 0); stageOn('party'); if (!on) { dark(14, 0); partyLights.visible = false; } party(t, 'happy'); crowd[6].g.visible = crowd[11].g.visible = false; onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'happy', GRM); onStage(baker, SX + 0.4, -1.5, STAGEF, t, 'happy'); onStage(mailman, SX + 0.4, 1.5, STAGEF, t, 'happy');

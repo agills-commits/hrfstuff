@@ -73,7 +73,7 @@ def patter(t0, dur, rate=11, g=0.3):
 
 
 # ---- hook: Peanut hugs giant Eli ----
-T.place(squeak(1200, 2000, 0.3), 0.55, 0.45); T.place(pop(), 0.55, 0.5); T.place(rumble(0.8), 0.1, 0.25)
+T.place(squeak(1200, 2000, 0.3), 0.55, 0.45); T.place(pop(), 0.55, 0.5); T.place(rumble(0.6), 0.1, 0.25)
 # ---- pets grow ----
 T.place(whoosh(0.9, 300, 3500), 1.7, 0.3); T.place(sparkle(88), 2.05, 0.3); T.place(sparkle(91), 2.55, 0.3); T.place(boing(380, 0.4), 2.8, 0.35)
 # ---- Miss Lee's goldfish, the firehouse dog ----
@@ -120,4 +120,8 @@ T.place(whoosh(0.7, 400, 3500), 55.1, 0.5)
 T.theme(0.0, 32.9, gain=0.9)
 T.tense(32.9, 36.7, root=45, bpm=112)
 T.theme(36.7, END, gain=0.95)
+def _duck(a, b, db=-12, ramp=0.05):
+    g = np.ones(T.N); i0, i1, rr = int(a * SR), int(b * SR), int(ramp * SR); k = 10 ** (db / 20)
+    g[i0:i1] = k; g[i0 - rr:i0] = np.linspace(1, k, rr); g[i1:i1 + rr] = np.linspace(k, 1, rr); T.sfx *= g
+_duck(0.85, 1.35); _duck(38.6, 39.0)
 T.write(D)
