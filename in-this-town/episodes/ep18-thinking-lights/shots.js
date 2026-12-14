@@ -232,7 +232,7 @@ function hookScene(hk, off) {
   place(grandma, 5.4, SWK, HZ.grandma, -Math.PI / 2, 0.97); grandma.setExpr('happy'); grandmaHold(hk); grandma.headG.rotation.z = Math.sin(hk * 3) * 0.05;
   fx.sparkles(off + 0.2, [7.0, 4.3, HZ.grandma], { size: 0.9, color: '#ffd9a0', n: 10 });
 }
-const HOOK_CAM = [[-4.9, 1.55, HZ.grandma - 1.6], [-4.7, 1.6, HZ.grandma - 1.4], [7.4, 2.75, HZ.grandma + 0.2], [7.4, 2.8, HZ.grandma + 0.2]];
+const HOOK_CAM = [[-4.9, 1.55, HZ.grandma - 1.6], [-4.7, 1.6, HZ.grandma - 1.4], [7.4, 2.2, HZ.grandma + 0.2], [7.4, 2.25, HZ.grandma + 0.2]];
 
 const PUNCH = [24.3, 43.3, 53.3];
 const SHOTS = [
@@ -241,14 +241,14 @@ const SHOTS = [
   // 2. "In this town, your Christmas lights spell out exactly what you're thinking." rise over the street, all the signs glowing
   { s: 1.5, e: 3.56, f(lt, u, t) { night(3, 74); streetSigns(0); lit(0, 3.5, 66, 24);
     place(grant, 5.4, SWK, HZ.grant, -Math.PI / 2); grant.setExpr('smile'); sway(grant, t); place(dentist, 5.4, SWK, HZ.dentist, -Math.PI / 2, 1.05); dentist.setExpr('smile'); sway(dentist, t);
-    cam([-4.2, 1.9, 52.0], [-4.9, 4.1, 50.0], [7.3, 3.6, 71.0], [7.3, 3.8, 72.0], u, 54); FOCUS = V3(7.3, 4.0, 72); } },
+    cam([-5.2, 1.9, 62.5], [-5.0, 3.2, 60.5], [7.3, 3.6, 77.0], [7.3, 3.9, 79.5], u, 58); FOCUS = V3(7.3, 4.0, 72); } },
   // 3a. Grandma Park close
   { s: 3.56, e: 4.28, f(lt, u, t) { night(3, HZ.grandma); lit(1.5, 2.8, HZ.grandma - 2.2, 18); place(grandma, 5.4, SWK, HZ.grandma, -Math.PI / 2, 0.97); grandma.setExpr('happy'); grandmaHold(t); grandma.headG.rotation.y = Math.sin(t * 3) * 0.08;
     cam([1.5, 1.75, HZ.grandma - 1.9], [1.8, 1.72, HZ.grandma - 1.6], [5.4, 1.65, HZ.grandma + 0.1], [5.4, 1.65, HZ.grandma + 0.1], u, 40); } },
   // 3b. "lights say cookies": the sign, full frame
   { s: 4.28, e: 5.0, f(lt, u, t) { night(0, HZ.grandma); streetSigns(0); lit(1.5, 2.6, HZ.grandma - 3, 20);
     place(grandma, 5.4, SWK, HZ.grandma, -Math.PI / 2, 0.97); grandma.setExpr('happy'); grandmaHold(t); fx.sparkles(4.3, [7.2, 5.5, HZ.grandma], { size: 0.8, color: '#ffd9a0', n: 14 });
-    cam([-4.9, 1.5, HZ.grandma - 1.4], [-4.6, 1.55, HZ.grandma - 1.2], [7.4, 2.75, HZ.grandma + 0.2], [7.4, 2.8, HZ.grandma + 0.2], u, 46); FOCUS = V3(7.4, 3.5, HZ.grandma); } },
+    cam([-4.9, 1.5, HZ.grandma - 1.4], [-4.6, 1.55, HZ.grandma - 1.2], [7.4, 2.2, HZ.grandma + 0.2], [7.4, 2.25, HZ.grandma + 0.2], u, 46); FOCUS = V3(7.4, 3.5, HZ.grandma); } },
   // 4a. Mister Grant, sleepy
   { s: 5.0, e: 5.98, f(lt, u, t) { night(3, HZ.grant); lit(1.5, 2.8, HZ.grant - 2.2, 18); place(grant, 5.4, SWK, HZ.grant, -Math.PI / 2); grant.setExpr('sleep'); grant.headG.rotation.z = 0.2 + Math.sin(t * 1.2) * 0.04; grant.headG.rotation.x = 0.15;
     fx.pop(5.5, 'ZZZ', grant, { size: 0.7 });
@@ -256,14 +256,14 @@ const SHOTS = [
   // 4b. NAP TIME
   { s: 5.98, e: 7.34, f(lt, u, t) { night(0, HZ.grant); streetSigns(0); lit(1.5, 2.6, HZ.grant - 3, 20);
     place(grant, 5.4, SWK, HZ.grant, -Math.PI / 2); grant.setExpr('sleep'); grant.headG.rotation.z = 0.2; grant.headG.rotation.x = 0.15; fx.sparkles(6.1, [7.2, 5.5, HZ.grant], { size: 0.8, color: '#9ad1ff', n: 14 });
-    cam([-4.9, 1.5, HZ.grant - 1.4], [-4.6, 1.55, HZ.grant - 1.2], [7.4, 2.75, HZ.grant + 0.2], [7.4, 2.8, HZ.grant + 0.2], u, 46); FOCUS = V3(7.4, 3.5, HZ.grant); } },
+    cam([-4.9, 1.5, HZ.grant - 1.4], [-4.6, 1.55, HZ.grant - 1.2], [7.4, 2.2, HZ.grant + 0.2], [7.4, 2.25, HZ.grant + 0.2], u, 46); FOCUS = V3(7.4, 3.5, HZ.grant); } },
   // 5a. dentist
   { s: 7.34, e: 8.28, f(lt, u, t) { night(3, HZ.dentist); lit(1.5, 2.8, HZ.dentist - 2.2, 18); place(dentist, 5.4, SWK, HZ.dentist, -Math.PI / 2, 1.05); dentist.setExpr('grin'); dentist.headG.rotation.z = Math.sin(t * 2) * 0.05;
     cam([1.6, 1.9, HZ.dentist - 2.0], [1.9, 1.87, HZ.dentist - 1.7], [5.4, 1.85, HZ.dentist + 0.1], [5.4, 1.85, HZ.dentist + 0.1], u, 40); } },
   // 5b. EAT MORE CANDY
   { s: 8.28, e: 9.41, f(lt, u, t) { night(0, HZ.dentist); streetSigns(0); lit(1.5, 2.6, HZ.dentist - 3, 20);
     place(dentist, 5.4, SWK, HZ.dentist, -Math.PI / 2, 1.05); dentist.setExpr('grin'); fx.sparkles(8.3, [7.2, 5.7, HZ.dentist], { size: 0.8, color: '#ff9fd0', n: 16 });
-    cam([-4.9, 1.5, HZ.dentist - 1.4], [-4.6, 1.55, HZ.dentist - 1.2], [7.4, 2.9, HZ.dentist + 0.2], [7.4, 2.95, HZ.dentist + 0.2], u, 48); FOCUS = V3(7.4, 3.6, HZ.dentist); } },
+    cam([-4.9, 1.5, HZ.dentist - 1.4], [-4.6, 1.55, HZ.dentist - 1.2], [7.4, 2.3, HZ.dentist + 0.2], [7.4, 2.35, HZ.dentist + 0.2], u, 48); FOCUS = V3(7.4, 3.6, HZ.dentist); } },
   // 6a. "I'm Owen..." medium close-up
   { s: 9.41, e: 11.1, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'happy'); owen.headG.rotation.y = -0.15 * Math.sin(t * 1.5); 
     cam([-2.2, 1.45, HZ.owen - 2.4], [-2.6, 1.42, HZ.owen - 2.0], [-5.4, 1.38, HZ.owen], [-5.4, 1.38, HZ.owen], u, 38); } },
@@ -285,9 +285,9 @@ const SHOTS = [
   { s: 16.26, e: 18.77, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 22); streetSigns(t); owenStand(-5.3, HZ.owen - 1.0, 0.4, t, 'smug');
     cam([3.6, 1.5, HZ.owen - 6.0], [4.3, 1.55, HZ.owen - 6.5], [-7.2, 1.9, HZ.owen - 0.2], [-7.2, 2.2, HZ.owen], u, 54); FOCUS = V3(-7.4, 3.8, HZ.owen); } },
   // 9a. [Click.] Owen walks home
-  { s: 18.77, e: 20.08, f(lt, u, t) { night(-4, HZ.owen); lit(0, 3, HZ.owen - 4, 20); const z = lerp(HZ.owen - 7, HZ.owen - 3.8, ease(lt / 1.3)); place(owen, -5.3, SWK, z, 0, KIDS); walk(owen, lt * 9, 0.5); owen.setExpr('smile');
+  { s: 18.77, e: 20.08, f(lt, u, t) { night(-4, HZ.owen); lit(0, 3, HZ.owen - 6, 20); const z = lerp(HZ.owen - 7.8, HZ.owen - 4.1, ease(lt / 1.3)); place(owen, -4.7, SWK, z, 0, KIDS); walk(owen, lt * 9, 0.5); owen.setExpr('smile');
     fx.sound(18.85, 'CLICK!', owen, { source: 'center', size: 0.7 });
-    cam([-1.2, 1.3, HZ.owen - 9.8], [-1.6, 1.3, HZ.owen - 9.0], [-5.5, 1.1, HZ.owen - 4.6], [-5.5, 1.2, HZ.owen - 3.8], u, 46); } },
+    cam([-2.2, 1.3, 71.0], [-2.4, 1.3, 73.6], [-4.6, 1.2, 77.5], [-4.6, 1.2, 80.5], u, 46); } },
   // 9b. the lights light up: SNOW GLOBE (wide, Owen at the bottom)
   { s: 20.08, e: 21.9, f(lt, u, t) { night(-3, HZ.owen); lit(1.5, 3.0, HZ.owen - 4, 24); streetSigns(t); owenStand(-5.3, HZ.owen - 1.0, 0.4, t, lt > 0.5 ? 'shock' : 'smile'); if (lt > 0.5) { const k = easeOutBack(clamp((lt - 0.5) / 0.25), 2.5); owen.armL.rotation.z = -1.0 * k; owen.armR.rotation.z = 1.0 * k; }
     fx.sparkles(20.1, [-7.2, 6.6, HZ.owen - 1.2], { size: 1.0, color: '#ffe066', n: 18 }); fx.sparkles(20.25, [-7.2, 6.6, HZ.owen + 1.4], { size: 1.0, color: '#ffffff', n: 18 }); fx.flash(20.1, [-7.0, 6.8, HZ.owen], { size: 1.0, color: '#ffe9a0' });
@@ -324,7 +324,7 @@ const SHOTS = [
   // 13. Mom's car pulls into the driveway
   { s: 32.85, e: 35.06, f(lt, u, t) { night(-3, 98); lit(-2, 3.2, 88, 24); streetSigns(t);
     let x, z, ry; if (lt < 1.2) { x = -1.8; z = lerp(124, 98, ease(lt / 1.2)); ry = Math.PI; } else { const q = ease((lt - 1.2) / 0.9); x = lerp(-1.8, CARX, q); z = lerp(98, 89.9, q); ry = lerp(Math.PI, Math.PI * 1.5, q); }
-    carAt(x, z, ry); owenStand(-3.8, 83.0, 0.25, t, 'shock'); owen.armL.rotation.z = -0.4; owen.armR.rotation.z = 0.4;
+    carAt(x, z, ry); owenStand(-3.5, 86.0, 0.25, t, 'shock'); owen.armL.rotation.z = -0.4; owen.armR.rotation.z = 0.4;
     cam([-2.9, 1.25, 78.0], [-3.1, 1.3, 78.6], [-1.6, 1.3, 100], [-2.8, 1.3, 96], u, 46); } },
   // 14a. "I tried so hard not to think": Owen eyes shut, fists
   { s: 35.06, e: 36.7, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'strain'); owen.headG.rotation.z = Math.sin(t * 26) * 0.05; owen.armL.rotation.z = -0.35; owen.armR.rotation.z = 0.35; carAt(CARX, 89.9, Math.PI * 1.5);
@@ -349,11 +349,13 @@ const SHOTS = [
     cam([5.6, 1.5, 80.0], [5.4, 1.5, 81.0], [-7.2, 2.2, 85.2], [-7.2, 2.2, 85.2], u, 60); } },
   // 17a. "I'd done it." relief ([Phew.])
   { s: 43.14, e: 44.02, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, 'happy'); owen.headG.rotation.x = -0.15 * Math.sin(clamp(lt / 0.5) * 3.14); carAt(CARX, 89.9, Math.PI * 1.5);
-    fx.sound(43.2, 'PHEW!', owen, { source: 'mouth', size: 0.7 });
+    fx.sound(43.2, 'PHEW!', owen, { source: 'mouth', size: 0.5 });
     cam([-2.6, 1.5, HZ.owen - 2.6], [-2.8, 1.5, HZ.owen - 2.2], [-5.4, 1.4, HZ.owen], [-5.4, 1.4, HZ.owen], u, 38); } },
-  // 17b. "Then I looked at her car." Owen turns, whip to car
-  { s: 44.02, e: 45.44, f(lt, u, t) { night(-5, 87); lit(-1.2, 2.6, 86, 18); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); const k = easeInOutBack(clamp(lt / 0.6), 1.0); owenStand(-5.4, HZ.owen + 1.5, lerp(Math.PI / 2 - 0.3, Math.PI * 0.0 + 0.5, k), t, lt > 0.6 ? 'nervous' : 'smile');
-    cam([-2.4, 1.5, 84.2], [-2.6, 1.5, 85.2], [-5.4, 1.4, 86.6], [-5.0, 1.5, 89.0], ease(clamp(lt / 1.2)), 44); } },
+  // 17b. "Then I looked at her car." Owen glances over, then the car
+  { s: 44.02, e: 44.8, f(lt, u, t) { night(-5, HZ.owen); lit(-1.2, 2.6, HZ.owen - 2.2, 18); owenStand(-5.4, HZ.owen, 2.2, t, lt > 0.3 ? 'nervous' : 'smile'); owen.headG.rotation.y = -0.9 * easeInOutBack(clamp((lt - 0.1) / 0.45), 1.0); carAt(CARX, 89.9, Math.PI * 1.5);
+    cam([-2.6, 1.5, HZ.owen - 2.6], [-2.8, 1.5, HZ.owen - 2.2], [-5.4, 1.4, HZ.owen], [-5.4, 1.4, HZ.owen], u, 38); } },
+  { s: 44.8, e: 45.44, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 22); carAt(CARX, 89.9, Math.PI * 1.5); place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr('nervous'); sway(owen, t);
+    cam([-0.6, 1.4, 82.5], [-1.2, 1.4, 83.5], [-4.2, 1.9, 89.9], [-4.2, 2.0, 89.9], u, 46); } },
   // 18. "It had lights too, a tiny string on the roof." (the roof string switches on)
   { s: 45.44, e: 47.92, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('string'); fx.sparkles(45.55, [CARX + 0.2, 3.0, 89.9], { size: 0.5, color: '#ffe066', n: 10 });
     place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr('nervous'); sway(owen, t);
