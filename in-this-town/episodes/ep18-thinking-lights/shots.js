@@ -88,7 +88,7 @@ function ownerState(t) {
   if (t < 20.08) return 'idle'; if (t < 26.7) return 'snow'; if (t < 29.14) return 'pizza'; if (t < 30.12) return 'dino'; if (t < 30.76) return 'socks'; if (t < 31.6) return 'hw';
   if (t < 32.12) return 'idle'; if (t < 32.5) return 'snow'; if (t < 37.14) return 'idle'; if (t < 38.7) return 'off';
   if (t < 39.74) return Math.floor((t - 38.7) / 0.17) % 2 ? 'idle' : 'off';
-  if (t < 40.26) return 'hi'; if (t < 43.2) return 'himom'; if (t < 53.17) return 'idle';
+  if (t < 40.06) return 'hi'; if (t < 43.2) return 'himom'; if (t < 53.17) return 'idle';
   if (t < 54.86) return Math.floor((t - 53.17) / 0.14) % 2 ? 'idle' : 'off';
   return 'puppy';
 }
@@ -209,7 +209,8 @@ function carSignAt(which) { for (const k in carSigns) carSigns[k].visible = k ==
 const fill = new THREE.PointLight(0xffe2b0, 0, 24, 1.3); scene.add(fill);
 const specials = [...Object.values(oSign), sCookies, sNap, sCandy, bubble, plateFall, ...crumbs, closet, car, ...Object.values(carSigns)];
 
-function frameReset() { HANDHELD = 1; FLASH = 0; BUB = null; fill.intensity = 0; closetLight.intensity = 0; for (const h of car.children) if (h.userData.hl) h.visible = true; }
+function frameReset() { HANDHELD = 1; FLASH = 0; BUB = null; fill.intensity = 0; closetLight.intensity = 0; for (const h of car.children) if (h.userData.hl) { h.visible = true; if (h.material.map) h.material.opacity = 0.55; } }
+function dimHL(o) { for (const h of car.children) if (h.userData.hl && h.material.map) h.material.opacity = o; }
 function afterShot() { if (BUB) { doBubble(...BUB); BUB = null; } moon.position.copy(camera.position).add(V([-380, 460, -1050])); for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z) < 1.6) k.g.visible = false; }
 function lit(x, y, z, i = 22) { fill.position.set(x, y, z); fill.intensity = i; }
 function night(fx0, fz) { setTOD('night', V3(fx0, 0, fz)); hemi.intensity = 1.5; hemi.color.set(0xa8b8f0); fx.weather('snow', { density: 0.6 }); }
@@ -241,7 +242,7 @@ const HOOK_CAM = [[-4.9, 1.55, HZ.grandma - 1.6], [-4.7, 1.6, HZ.grandma - 1.4],
 const PUNCH = [24.3, 43.3, 53.3];
 const SHOTS = [
   // 1. HOOK
-  { s: 0, e: 1.5, f(lt, u, t) { hookScene(t, 0); cam(...HOOK_CAM, u, 46); FOCUS = V3(7.4, 3.2, HZ.grandma); } },
+  { s: 0, e: 1.5, f(lt, u, t) { hookScene(t, 0); cam(...HOOK_CAM, u, 46); HANDHELD = 0; FOCUS = V3(7.4, 3.2, HZ.grandma); } },
   // 2. "In this town, your Christmas lights spell out exactly what you're thinking." rise over the street, all the signs glowing
   { s: 1.5, e: 3.56, f(lt, u, t) { night(3, 74); streetSigns(0); lit(0, 3.5, 66, 24);
     place(dentist, 5.4, SWK, HZ.dentist, -Math.PI / 2, 1.05); dentist.setExpr('smile'); sway(dentist, t);
@@ -341,13 +342,13 @@ const SHOTS = [
     cam([5.4, 1.5, 81.5], [5.9, 1.55, 82.0], [-7.2, 2.3, 85.1], [-7.2, 2.3, 85.1], u, 60); FOCUS = V3(-7.4, 3.4, 85); } },
   // 15b. "and spelled HI MOM"
   { s: 39.72, e: 41.07, f(lt, u, t) { night(-3, 87); lit(1.5, 3.0, 82, 24); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); place(mom, -5.0, SWK, 86.9, 1.57, 1); mom.setExpr('happy'); mom.headG.rotation.x = -0.25; owenStand(-5.4, HZ.owen - 1.6, 1.57, t, 'smile');
-    fx.sparkles(39.74, [-7.2, 6.3, 87.0], { size: 0.9, color: '#ff8fd0', n: 12 }); fx.sparkles(40.26, [-7.2, 6.3, 83.0], { size: 0.9, color: '#ffffff', n: 12 });
+    fx.sparkles(39.74, [-7.2, 6.3, 87.0], { size: 0.9, color: '#ff8fd0', n: 12 }); fx.sparkles(40.06, [-7.2, 6.3, 83.0], { size: 0.9, color: '#ffffff', n: 12 });
     cam([5.4, 1.5, 81.5], [5.9, 1.55, 82.0], [-7.2, 2.3, 85.1], [-7.2, 2.3, 85.1], u, 60); FOCUS = V3(-7.4, 3.4, 85); } },
   // 16a. "She smiled" (Mom close)
   { s: 41.07, e: 41.9, f(lt, u, t) { night(-5, 87); lit(-1.2, 2.6, 85, 18); carAt(CARX, 89.9, Math.PI * 1.5); place(mom, -5.3, SWK, 87.6, 2.2, 1); mom.setExpr('happy'); mom.headG.rotation.z = Math.sin(t * 2) * 0.05; owenStand(-5.6, HZ.owen - 1.4, Math.PI / 2 - 0.1, t, 'smile');
     cam([-2.2, 1.7, 83.9], [-2.4, 1.7, 84.3], [-5.3, 1.65, 87.6], [-5.3, 1.65, 87.6], u, 38); } },
   // 16b. "and walked inside" (Mom walks to the front door and goes in)
-  { s: 41.9, e: 43.14, f(lt, u, t) { night(-3, 86); lit(1.5, 3.0, 82, 22); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); const k = ease(clamp(lt / 1.1)); const x = lerp(-5.0, -8.0, k), z = lerp(86.9, 86.7, k); place(mom, x, SWK, z, -Math.PI / 2 - 0.15, 1); mom.setExpr('smile'); walk(mom, lt * 8, 0.5); if (x < -7.8) mom.g.visible = false;
+  { s: 41.9, e: 43.14, f(lt, u, t) { night(-3, 86); lit(1.5, 3.0, 82, 22); streetSigns(t); carAt(CARX, 89.9, Math.PI * 1.5); const k = ease(clamp(lt / 1.1)); const x = lerp(-5.0, -8.4, k), z = lerp(86.9, 86.1, k); place(mom, x, SWK, z, -Math.PI / 2 - 0.15, 1); mom.setExpr('smile'); walk(mom, lt * 8, 0.5); if (x < -8.3) mom.g.visible = false;
     owenStand(-5.4, HZ.owen - 2.6, 1.9, t, 'smile');
     cam([5.6, 1.5, 80.0], [5.4, 1.5, 81.0], [-7.2, 2.2, 85.2], [-7.2, 2.2, 85.2], u, 60); } },
   // 17a. "I'd done it." relief ([Phew.])
@@ -360,16 +361,16 @@ const SHOTS = [
   { s: 44.8, e: 45.44, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 22); carAt(CARX, 89.9, Math.PI * 1.5); place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr('nervous'); sway(owen, t);
     cam([-0.6, 1.4, 82.5], [-1.2, 1.4, 83.5], [-4.2, 1.9, 89.9], [-4.2, 2.0, 89.9], u, 46); } },
   // 18. "It had lights too, a tiny string on the roof." (the roof string switches on)
-  { s: 45.44, e: 47.92, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('string'); fx.sparkles(45.55, [CARX + 0.2, 3.0, 89.9], { size: 0.5, color: '#ffe066', n: 10 });
+  { s: 45.44, e: 47.92, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('string'); if (t > 46.7) dimHL(0.15); fx.sparkles(45.55, [CARX + 0.2, 3.0, 89.9], { size: 0.5, color: '#ffe066', n: 10 });
     place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr('nervous'); sway(owen, t);
     cam([-3.0, 1.3, 76.6], [-3.4, 1.45, 79.0], [-4.3, 1.8, 89.9], [-4.3, 2.0, 89.9], u, 46); } },
   // 19a. "They spelled one word," PUPPY forms on the roof
-  { s: 47.92, e: 49.4, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.4, 85, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('word'); fx.sparkles(48.3, [CARX + 0.2, 3.35, 89.9], { size: 0.5, color: '#ffe066', n: 12 });
+  { s: 47.92, e: 49.4, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.4, 85, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('word'); dimHL(0.15); fx.sparkles(48.3, [CARX + 0.2, 3.35, 89.9], { size: 0.5, color: '#ffe066', n: 12 });
     cam([-3.0, 1.6, 83.0], [-3.4, 1.7, 82.0], [-3.7, 2.35, 89.9], [-3.7, 2.4, 89.9], u, 42); FOCUS = V3(CARX + 0.2, 2.5, 89.9); } },
   // 19b. "with an arrow pointing at me. PUPPY." the arrow points at Owen
   { s: 49.4, e: 50.5, f(lt, u, t) { night(-4, 89); lit(-1.0, 3.2, 84, 24); carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('arrow'); fx.sparkles(49.45, [CARX + 0.2, 3.3, 89.9], { size: 0.5, color: '#ffffff', n: 10 });
     place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr(t > 50.2 ? 'shock' : 'nervous'); owen.armL.rotation.z = -0.3; owen.armR.rotation.z = 0.3; sway(owen, t);
-    cam([-3.6, 1.2, 77.0], [-3.8, 1.3, 79.0], [-5.2, 1.7, 89.9], [-5.4, 1.8, 89.9], u, 46); FOCUS = V3(-5.0, 2.2, 89.9); } },
+    cam([-3.6, 1.2, 77.0], [-3.6, 1.2, 77.0], [-5.0, 1.7, 89.9], [-5.0, 1.7, 89.9], u, 46); HANDHELD = 0; dimHL(0.15); FOCUS = V3(-5.0, 2.2, 89.9); } },
   // 19c. Owen's gulp
   { s: 50.5, e: 51.31, f(lt, u, t) { night(-5, 89); lit(-3.5, 2.6, 86, 20); place(owen, -6.8, SWK, 89.9, 2.9, KIDS); owen.setExpr('shock'); owen.headG.rotation.z = Math.sin(t * 25) * 0.04; carAt(CARX, 89.9, Math.PI * 1.5); carSignAt('arrow');
     cam([-4.4, 1.5, 85.2], [-4.6, 1.5, 85.6], [-6.8, 1.45, 89.9], [-6.8, 1.45, 89.9], u, 36); } },
@@ -393,6 +394,6 @@ const SHOTS = [
   // 23. loop: rise, white-out, land exactly on the hook
   { s: END - 0.7, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk, END);
     const A = HOOK_CAM, k = 1 - ease(lt / 0.7); FLASH = lt < 0.15 ? 1 : 1 - ease((lt - 0.15) / 0.45);
-    cam([A[0][0] - 0.3 * k, A[0][1] + 2.0 * k, A[0][2] + 1.2 * k], A[0], [7.4, 3.8 * k + A[2][1] * (1 - k), HZ.grandma], A[2], 0, 46); FOCUS = V3(7.4, 3.2, HZ.grandma); } },
+    cam([A[0][0] - 0.3 * k, A[0][1] + 2.0 * k, A[0][2] + 1.2 * k], A[0], [7.4, 3.8 * k + A[2][1] * (1 - k), HZ.grandma], A[2], 0, 46); HANDHELD = 0; FOCUS = V3(7.4, 3.2, HZ.grandma); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }

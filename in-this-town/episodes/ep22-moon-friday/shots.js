@@ -1,6 +1,6 @@
 // ---------- Ep 22: Moon Friday (every shot is a pure function of t) ----------
 KEY = new Set(['MOON', 'DOWN', 'FRIDAY', 'DOGS', 'GRANDPA', 'CHECKERS', 'AVA', 'BEST', 'TAG', 'ONCE', 'ME', 'BALL', 'BAKERY', 'SCHOOL', 'BRIDGE', 'FAST', 'FASTER', 'WATCH', 'SCORE', 'ZAGGED', 'PARK', 'QUIET', 'TREE', 'DARK', 'FLASHLIGHTS', 'PUSHED', 'SANG', 'WORKED', 'IDEA', 'IT', 'HOME', 'NEVER', 'GLOWING', 'ALL', 'GLOWING,']);
-const END = 59.46; window.DBG = 1;
+const END = 59.46;
 const KID = 0.8, SWK = 0.16, RDY = 0.1, GP = 0.03, HZ = 60;
 HANDHELD = 1;
 const specials = [];
@@ -102,6 +102,9 @@ const avaSh = makeChar({ name: 'AvaShadow', shirt: '#ffffff', pants: '#ffffff', 
 const shadowMat = new THREE.MeshBasicMaterial({ color: 0xfff2a0, fog: false, toneMapped: false });
 avaSh.g.traverse(m => { if (m.isMesh) { m.material = shadowMat; m.castShadow = false; m.receiveShadow = false; } });
 specials.push(avaSh.g);
+/* a soft dark pool under the glowing shadow so the gold reads on pale sidewalk */
+const shDarkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(30,20,40,0.9)'); r.addColorStop(0.7, 'rgba(30,20,40,0.6)'); r.addColorStop(1, 'rgba(30,20,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const shDark = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shDarkTex, transparent: true, depthWrite: false, fog: false, opacity: 0 })); shDark.rotation.x = -Math.PI / 2; scene.add(shDark); shDark.visible = false; specials.push(shDark);
 
 // ===================== props and sets =====================
 function postSign(txt, w, h, opts, hy = 3.2) { const g = new THREE.Group(); const s = sign(txt, w, h, opts); s.material.emissive = new THREE.Color(0xffffff); s.material.emissiveMap = s.material.map; s.material.emissiveIntensity = 0.45; s.position.set(0, hy, 0.08); g.add(s); for (const x of [-(w / 2 - 0.1), w / 2 - 0.1]) box(0.12, hy + h / 2, 0.12, '#5b3a1e', x, (hy + h / 2) / 2, 0, g); scene.add(g); g.visible = false; specials.push(g); return g; }
@@ -210,7 +213,7 @@ function frameReset(t) {
   dogReset(); pinsReset(); for (const r of ropes) r.visible = false;
   for (const c of [ava, grandpa, mayor, avaSh]) c.g.visible = false;
 }
-function afterShot(t) { if (window.DBG) crowd.forEach((k,i)=>{ if (k.g.visible && k.g.position.distanceTo(camera.position)<6) console.log('CROWD',i,k.g.position.x.toFixed(1),k.g.position.y.toFixed(1),k.g.position.z.toFixed(1),k.g.position.distanceTo(camera.position).toFixed(1)); }); moon.visible = false; sunDisk.visible = false; placeFlashlights();
+function afterShot(t) { moon.visible = false; sunDisk.visible = false; placeFlashlights();
   /* hide crowd members that would sit inside the lens */
   for (const k of crowd) if (k.g.visible && k.g.position.distanceTo(camera.position) < 1.6) k.g.visible = false;
   /* flashlight props of hidden or very close holders */
@@ -245,7 +248,7 @@ function parkCrowd(t, face, dark, sets = 8) {
 
 /* Ava's shadow lies on the pavement (flattened copy, head away from the sun); it starts dark and turns to glowing gold */
 function groundShadow(t, ax, ay, az, wave) { const k = sm(53.3, 53.95, t); const pulse = 1 + 0.08 * Math.sin(t * 5.2) * k; /* a smooth +-8% breathing; colour stays under 0.95 so it never crosses the bloom threshold and flickers */
-  shadowMat.color.setRGB(lerp(0.05, 0.86 * pulse, k), lerp(0.05, 0.76 * pulse, Math.pow(k, 1.1)), lerp(0.08, 0.26, k)); const sg = avaSh; sg.g.visible = true; sg.g.position.set(ax - 0.35, 0.2, az); sg.g.rotation.order = 'YXZ'; sg.g.rotation.set(-Math.PI / 2, Math.PI / 2, 0); sg.g.scale.set(KID * 1.5, KID * 1.5, 0.02);
+  shadowMat.color.setRGB(lerp(0.05, 0.86 * pulse, k), lerp(0.05, 0.66 * pulse, Math.pow(k, 1.1)), lerp(0.08, 0.16, k)); shDark.visible = true; shDark.position.set(ax - 1.75, 0.185, az); shDark.scale.set(4.6, 2.6, 1); shDark.material.opacity = 0.75 * k; const sg = avaSh; sg.g.visible = true; sg.g.position.set(ax - 0.35, 0.2, az); sg.g.rotation.order = 'YXZ'; sg.g.rotation.set(-Math.PI / 2, Math.PI / 2, 0); sg.g.scale.set(KID * 1.5, KID * 1.5, 0.02);
   for (const n of ['legL', 'legR', 'armL', 'armR', 'headG']) sg[n].rotation.set(0, 0, 0); sg.hips.position.y = 0.8; sg.hips.rotation.set(0, 0, 0);
   sg.armL.rotation.z = -0.25; sg.armR.rotation.z = 0.25; if (wave > 0) { sg.armR.rotation.z = 2.4 + Math.sin(t * 9) * 0.35; sg.armL.rotation.z = -0.25; sg.legL.rotation.z = -0.1; sg.legR.rotation.z = 0.1; }
   moonLight.position.set(ax - 1.6, 1.6, az); moonLight.intensity = 2 * k; }

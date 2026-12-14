@@ -70,14 +70,14 @@ T.place(sparkle(88), 20.1, 0.7); T.place(bells(0.5), 20.15, 0.5); T.place(whoosh
 T.place(gasp(0.6), 22.15, 0.5); T.place(gasp(0.5), 22.3, 0.4)  # street stops
 T.place(clatter(), 24.5, 0.8)                                  # cookies drop
 T.place(sparkle(79), 26.75, 0.6)                               # PIZZA
-T.place(thud(0.5, 60), 29.14, 0.4); T.place(sparkle(76), 30.12, 0.35); T.place(sparkle(81), 30.76, 0.35)  # dinosaurs, socks, homework
+T.place(thud(0.5, 60), 29.14, 0.4); T.place(sparkle(76), 30.46, 0.35); T.place(sparkle(81), 30.76, 0.35)  # dinosaurs, socks, homework
 T.place(zap(0.3), 32.1, 0.5)                                   # the globe leaks back
 # --- Mom's car
 T.place(rumble(2.2), 32.9, 0.25); T.place(whoosh(1.0, 200, 800), 33.2, 0.25); T.place(thud(0.4, 70), 34.7, 0.45)
 T.place(thud(0.3, 90), 37.0, 0.4)                              # car door
 T.place(zap(0.3, False), 37.14, 0.5)                           # lights go blank
 for t0 in [38.7, 38.87, 39.04, 39.21, 39.38, 39.55]: T.place(click(), t0, 0.55)
-T.place(sparkle(84), 39.74, 0.6); T.place(sparkle(89), 40.26, 0.6)  # HI, MOM
+T.place(sparkle(84), 39.74, 0.6); T.place(sparkle(89), 40.06, 0.6)  # HI, MOM
 T.place(thud(0.3, 100), 42.95, 0.35)                           # front door
 T.place(phew(), 43.2, 0.6)
 # --- the car sign
