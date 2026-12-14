@@ -85,3 +85,14 @@ Audio: `python3 audio.py` (done: sfx.wav and music.wav, 63.08 s). All hiccup, po
 - Draw a bottle-and-straw prop only while its character is visible (fx hides the character after the pop, props do not follow).
 - Gaps in the voice are 0.4 to 0.7 s between lines but only 0.1 s inside a line: put the HIC at gap start + 0.1, the pop 0.28 s later and cut 0.14 s after that.
 - Face decals exist on the front plane only: two people handing over a prop in pure profile show no faces; turn them to 3/4.
+
+## Review round 1 fixes
+- Headstand (25.66-27.9): lions use LIONPOS_FAR so none sits on the camera line behind Max or the bottle (the lions are now off-frame; the head-tilt gag is lost, the shot is cleaner).
+- Trophy (55.9-57.38): Max and host turn 3/4 to camera, 1.9 m apart; the trophy passes in the gap with the host's inner arm and Max's inner arm (arm R is on the screen-right side for a character facing the camera), the host drops that arm and waves the other; TA-DA! sits above the trophy. Camera pulled to fov 56.
+- Close-ups at 21.0 and 45.75: cameras aimed lower so the face stays above the caption band through the squash.
+- Plaza (1.5-3.19): man faces camera, headroom (fov 60), passer-by faces camera looking up. Second hiccup moved into the gap after "random." (h 2.72, pop 3.00), so the man sits on the post about 0.9 s. Weak: the man's face is in the caption band 1.5-1.9 (not a named face, so check passes).
+- Spit-take: coffee-coloured splat, size 0.45, on tech2's shirt.
+- Bathroom: principal moved 0.4 m right (TUB[0] + 0.25 in principalInTub).
+- Ignition: lift 14 m over 0.8 s, flames 18 m x 3.0 wide, camera pulled back (z+32, fov 56) with the T-MINUS 0 board above the caption band.
+- "Right" hiccup h 49.07 -> 49.12 (pop unchanged on the kick).
+- Final check (END 63.08): PROPS OK, FACES OK, no CLIP lines. audio.py re-run.
