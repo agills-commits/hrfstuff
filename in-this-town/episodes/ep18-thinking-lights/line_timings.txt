@@ -1,21 +1,21 @@
 start  len   line
  0.00  3.36  In this town, your Christmas lights spell out exactly what you're thinking.
- 3.56  3.58  Grandma Park's lights say cookies. Mister Grant's just say nap time.
- 7.34  1.87  The dentist's lights say eat more candy.
- 9.41  3.09  I'm Owen, and this year, I bought Mom the perfect present.
-12.71  2.45  A golden snow globe, hidden in my closet.
-15.36  3.21  The problem? My house has the biggest lights on the whole street.
-18.77  2.94  The second I got home, they lit up. SNOW GLOBE.
-21.90  2.97  The whole street stopped. Grandma Park dropped her cookies.
-25.08  3.34  I panicked, and thought about pizza. The lights spelled PIZZA.
-28.62  4.04  I thought about dinosaurs, and socks, and homework. Anything but the globe.
-32.85  2.00  Then Mom's car pulled into the driveway.
-35.06  3.11  I tried so hard not to think, my brain went totally blank.
-38.36  2.51  The lights blinked, and spelled HI MOM.
-41.07  1.86  She smiled, and walked inside.
+ 3.56  3.61  Grandma Park's lights say cookies. Mister Grant's just say nap time.
+ 7.37  1.87  The dentist's lights say eat more candy.
+ 9.43  3.10  I'm Owen, and this year, I bought Mom the perfect present.
+12.73  2.46  A golden snow globe, hidden in my closet.
+15.38  3.22  The problem? My house has the biggest lights on the whole street.
+18.80  2.94  The second I got home, they lit up. SNOW GLOBE.
+21.93  2.98  The whole street stopped. Grandma Park dropped her cookies.
+25.11  3.35  I panicked, and thought about pizza. The lights spelled PIZZA.
+28.65  4.03  I thought about dinosaurs, and socks, and homework. Anything but the globe.
+32.87  2.01  Then Mom's car pulled into the driveway.
+35.08  3.11  I tried so hard not to think, my brain went totally blank.
+38.39  2.18  The lights blinked, and spelled HI MOM.
+41.07  1.88  She smiled, and walked inside.
 43.14  2.10  I'd done it. Then I looked at her car.
 45.44  2.29  It had lights too, a tiny string on the roof.
-47.92  3.18  They spelled one word, with an arrow pointing at me. PUPPY.
-51.31  1.66  Now I have to not think about that.
-53.17  3.22  Too late. My lights just spelled PUPPY, ten feet tall.
-56.59  3.48  In this town, your lights spell what you're thinking, and I'm thinking puppy.
+47.92  3.24  They spelled one word, with an arrow pointing at me. PUPPY.
+51.35  1.67  Now I have to not think about that.
+53.22  3.23  Too late. My lights just spelled PUPPY, ten feet tall.
+56.64  3.48  In this town, your lights spell what you're thinking, and I'm thinking puppy.

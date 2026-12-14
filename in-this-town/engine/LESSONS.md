@@ -3,7 +3,8 @@
 Every review finding that could happen again becomes a rule here. Builders read this first; the loop adds to it after each episode.
 
 ## Voice and sound words
-- Every episode uses the pilot's narrator voice: am_puck, pitch 1.19 (tts.py defaults), even when the narrator is a girl. To fix an old episode without re-timing it, use engine/revoice.py.
+- Voice: from Dec 14, 2026 every NEW episode uses the B2 channel voice: engine/get_voice.sh once, then engine/tts2.py with defaults (one *stressed* word per sentence in script.txt), even when the narrator is a girl. Episodes made before keep the old am_puck voice. To re-voice a built episode without moving it, run tts2.py with TTS_KEEP_STARTS=<copy of its old line_timings.txt>.
+- Script words in capitals (HI MOM, PUPPY) are spoken as words and captioned in capitals. Avoid sibilant pile-ups across a word gap ("sheets sprint", "lists just"): the voice swallows the plural s.
 - Sound words (Hic, Achoo, Squeak, Splat, Pop, Burp, Boo-as-a-sound) are never narrated or captioned. Write them in script.txt in brackets, [Achoo.], so tts.py and words.py skip them, and place a real sound in audio.py at that beat. engine/sfxwords.py converts an already-voiced episode.
 - A pop-up word on screen (ACHOO!, SQUEAK!) is fine; it is the voice reading it that sounds wrong.
 

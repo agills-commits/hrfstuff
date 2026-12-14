@@ -147,10 +147,11 @@ def speak_line(k, line, st):
         push = st['push']
         speed = st['speed'] * (1 + (ms - 1) * push); pit = PITCH * (1 + (mp - 1) * push); gain = 1 + (mg - 1) * push
         if plain.rstrip('"” ').endswith('!'): speed *= 1 + 0.04 * max(push, 0.5); pit *= 1 + 0.02 * max(push, 0.5)
-        ph = k.tokenizer.phonemize(plain, 'en-us')
+        spoken = re.sub(r"\b([A-Z]{2,})\b", lambda m: m.group(1).capitalize(), plain)   # "HI MOM" was spelled out as letters
+        ph = k.tokenizer.phonemize(spoken, 'en-us')
         if st['emph'] is True and '*' in c:
             idx = {i for i, w in enumerate(c.split()) if w.startswith('*') or w.strip('"“(').startswith('*')}
-            if len(ph.split(' ')) == len(plain.split()): ph = emphasise(ph, idx)
+            if len(ph.split(' ')) == len(spoken.split()): ph = emphasise(ph, idx)
         if re.match(r'^[sS]o\b', plain): ph = re.sub(r'^\S+', 'sˈoʊ', ph)   # Kokoro hears a line-opening "So" as "Though"
         a, _ = k.create(ph, voice=voice_of(k), speed=speed, is_phonemes=True)
         a = pitch_shift(a, pit) * gain
@@ -190,12 +191,18 @@ def main():
     if os.environ.get('TTS_SPEED'): st['speed'] = float(os.environ['TTS_SPEED'])
     k = Kokoro(M + 'kokoro-v1.0.onnx', M + 'voices-v1.0.bin')
     out, rows, t = [], [], 0.0
+    # TTS_KEEP_STARTS=<old line_timings.txt>: re-voice a built episode without moving it. Each line starts no earlier
+    # than it used to (silence is added in the gap); a line that got longer than before still pushes later lines.
+    keep = os.environ.get('TTS_KEEP_STARTS')
+    old = [float(l.split()[0]) for l in open(keep).read().splitlines()[1:] if l.strip()] if keep else []
     for raw in open(f'{ep}/script.txt'):
         if not re.sub(r'\[[^\]]*\]', '', raw).strip(): continue
         a, txt = speak_line(k, raw.strip(), st)
         L = getattr(speak_line, 'lead0', 0)
         if L and out and not out[-1].any():                  # first phrase of the line: shorten the line gap
             cut = min(L, len(out[-1])); out[-1] = out[-1][:len(out[-1]) - cut]; t -= cut / SR
+        if len(rows) < len(old) and old[len(rows)] > t:
+            pad = int(SR * (old[len(rows)] - t)); out.append(np.zeros(pad, np.float32)); t += pad / SR
         rows.append((t, len(a) / SR, txt)); out += [a, np.zeros(int(SR * st['pause'][3]), np.float32)]; t += len(a) / SR + st['pause'][3]
     kid = eq(np.concatenate(out)); kid = np.clip(kid * min(1.0, 0.95 / max(1e-6, np.abs(kid).max())), -1, 1)
     sf.write(f'{ep}/voiceover_kid.wav', kid, SR); sf.write(f'{ep}/voiceover_adult.wav', kid, SR)

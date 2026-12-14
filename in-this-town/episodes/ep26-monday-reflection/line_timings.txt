@@ -1,21 +1,21 @@
 start  len   line
  0.00  3.60  In this town, your reflection goes to school for you, on Mondays.
  3.80  3.83  Most reflections are lazy. They nap through math, and doodle on the desks.
- 7.83  2.40  My friend's reflection writes everything backwards.
-10.43  2.36  I'm Ruby, and my reflection is perfect.
-12.99  2.84  She raises her hand first. She aces every test.
+ 7.83  2.41  My friend's reflection writes everything backwards.
+10.44  2.36  I'm Ruby, and my reflection is perfect.
+12.99  2.86  She raises her hand first. She aces every test.
 16.04  1.73  The teacher calls her Ruby the Great.
-17.96  2.56  Every Tuesday, everyone expects me to be great.
-20.73  1.63  I'm not, not even close.
-22.55  4.06  This Monday, I swapped places. I went to school, and she stayed home.
+17.97  2.57  Every Tuesday, everyone expects me to be great.
+20.73  1.64  I'm not, not even close.
+22.56  4.06  This Monday, I swapped places. I went to school, and she stayed home.
 26.81  2.01  I raised my hand, and got it wrong.
-29.02  1.59  Then I got the next one wrong, too.
+29.02  1.60  Then I got the next one wrong, too.
 30.81  3.27  The whole class stared. Somebody whispered, "Is she broken?"
-34.27  2.40  Then the fire alarm went off, and everyone panicked.
-36.87  1.40  But I remembered the way out.
-38.47  2.35  The way we practiced, every single Tuesday.
-41.02  2.79  I led the whole class outside, and counted every kid.
-44.01  2.52  The teacher gave me a medal. Ruby, the Brave.
-46.72  2.74  When I got home, my reflection was waiting in the mirror.
-49.67  2.09  She looked at my medal, and turned green.
-51.96  4.08  In this town, reflections go to school on Mondays, and mine wants Tuesdays.
+34.28  2.41  Then the fire alarm went off, and everyone panicked.
+36.87  1.41  But I remembered the way out.
+38.48  2.35  The way we practiced, every single Tuesday.
+41.03  2.79  I led the whole class outside, and counted every kid.
+44.01  2.53  The teacher gave me a medal. Ruby, the Brave.
+46.74  2.75  When I got home, my reflection was waiting in the mirror.
+49.67  2.10  She looked at my medal, and turned green.
+51.98  4.07  In this town, reflections go to school on Mondays, and mine wants Tuesdays.
