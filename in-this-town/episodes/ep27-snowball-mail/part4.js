@@ -5,7 +5,7 @@ function hatOn() { mHat.visible = true; mayor.g.updateMatrixWorld(true); mayor.h
 function handOf(c) { c.g.updateMatrixWorld(true); const p = new THREE.Vector3(); c.handR.getWorldPosition(p); return [p.x - OX, p.y, p.z]; }
 
 // ===================== the hook (also the loop tail): Grandpa's snowball flies to Finn, WEAR A HAT unrolled above it =====================
-const HK = { p: [-8.0, 1.6, 15.9], l: [0, 0.95, 15.9], fov: 46 };
+const HK = { p: [-7.2, 1.55, 15.9], l: [0, 0.95, 15.9], fov: 46 };
 const HTR = -0.3, HTH = 0.45;
 function hookScene(h, T0) {
   place(grandpa, 0, 0, 14.9, face2(0, 14.9, 0, 16.9, -8, 15.9, 0.55), 1); place(finn, 0, 0, 16.9, face2(0, 16.9, 0, 14.9, -8, 15.9, 0.55), KID);

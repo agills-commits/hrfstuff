@@ -7,15 +7,15 @@ const SHOTS = [
   /* 2. Finn reads it 1.5-4.24 */
   { s: 1.5, e: 4.24, f(lt, u, t) { snowDay([0, 0, 17]); wind(); place(finn, 0, 0, 16.9, face2(0, 16.9, 0, 14.9, -5.6, 17.0, 0.7), KID); place(grandpa, 0, 0, 14.9, 0, 1);
       finn.setExpr(lt < 0.6 ? 'shock' : 'nervous'); snowOn(finn, false, 1); lookUp(finn, 0.38 * ease(LT(lt, 0.3, 0.8))); finn.hips.rotation.x = -0.05 + settle(lt, 9, 4) * 0.05; idle(finn, t, 0.7);
-      const k = lt < 0.2 ? 0 : 1; lbl('HAT', 0, 0, 2.5, 16.9, 0.82, 1);
+      const k = lt < 0.2 ? 0 : 1; lbl('HAT', 0, 0, 2.38, 16.9, 0.82, 1);
       CM([-5.6, 1.5, 17.1], [-5.1, 1.5, 17.1], [0, 1.15, 16.9], [0, 1.15, 16.9], u, 40); } },
   /* 3. Grandpa's snowballs say WEAR A HAT 4.24-6.15 */
   { s: 4.24, e: 6.15, f(lt, u, t) { snowDay([0, 0, 14]); wind(); const ry = lerp(-1.25, -0.25, ease(LT(t, 5.45, 5.72))); place(grandpa, 0, 0, 14.4, ry, 1); grandpa.setExpr(t < 5.4 ? 'smile' : 'smug');
       const tr = 5.98; if (t < 5.0) { grandpa.armL.rotation.x = -0.9; grandpa.armR.rotation.x = -0.9 + Math.sin(t * 9) * 0.12; grandpa.armR.rotation.z = -0.2; } else if (t < 5.55) { grandpa.armR.rotation.x = lerp(-0.9, -1.3, ease(LT(t, 5.0, 5.2))); grandpa.armR.rotation.z = -0.3; } else throwArm(grandpa, t, 5.55, tr);
       grandpa.headG.rotation.y = -(ry + 1.25) * 0.85; idle(grandpa, t, 0.5);
       if (t < tr) ballHeld(grandpa, 'R'); else { const S = releasePos(grandpa, t, 5.55, tr); flyBall(S, [S[0], S[1] - 0.3, S[2] + 7], (t - tr) / 0.3, 0.1); }
-      lbl('HAT', 1, 0, 2.95, 14.4, 0.82 * (t < tr ? 1 : 1 - ease(LT(t, tr, tr + 0.12))), LT(t, 4.9, 5.3));
-      CM([-5.3, 1.7, 13.4], [-4.9, 1.7, 13.6], [0, 1.6, 14.95], [0, 1.6, 14.95], u, 40); } },
+      lbl('HAT', 1, 0, 2.78, 14.4, 0.7 * (t < tr ? 1 : 1 - ease(LT(t, tr, tr + 0.12))), LT(t, 4.9, 5.3));
+      CM([-5.3, 1.7, 13.4], [-4.9, 1.7, 13.6], [0, 1.6, 14.4], [0, 1.6, 14.4], u, 40); } },
   /* 4. the mayor's say VOTE FOR ME 6.15-7.88 */
   { s: 6.15, e: 7.88, f(lt, u, t) { snowDay([0, 0, 14]); wind(); const ry = lerp(1.35, 2.95, ease(LT(t, 7.2, 7.55))); place(mayor, 0, 0, 14.4, ry, 1); mayor.setExpr('smug');
       if (t < 7.1) { mayor.armR.rotation.x = -1.2; mayor.armR.rotation.z = -0.2; mayor.armL.rotation.x = -0.3; } else throwArm(mayor, t, 7.1, 7.62);
