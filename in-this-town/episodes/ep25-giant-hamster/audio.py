@@ -120,8 +120,8 @@ T.place(whoosh(0.7, 400, 3500), 55.1, 0.5)
 T.theme(0.0, 32.9, gain=0.9)
 T.tense(32.9, 36.7, root=45, bpm=112)
 T.theme(36.7, END, gain=0.95)
-def _duck(a, b, db=-12, ramp=0.05):
+def _duck(a, b, db=-12, ramp=0.05, arr='sfx'):
     g = np.ones(T.N); i0, i1, rr = int(a * SR), int(b * SR), int(ramp * SR); k = 10 ** (db / 20)
-    g[i0:i1] = k; g[i0 - rr:i0] = np.linspace(1, k, rr); g[i1:i1 + rr] = np.linspace(k, 1, rr); T.sfx *= g
-_duck(0.85, 1.35); _duck(38.6, 39.0)
+    g[i0:i1] = k; g[i0 - rr:i0] = np.linspace(1, k, rr); g[i1:i1 + rr] = np.linspace(k, 1, rr); setattr(T, arr, getattr(T, arr) * g)
+_duck(0.85, 1.35); _duck(38.6, 39.0); _duck(0.75, 1.20, -24, 0.04, 'music')
 T.write(D)
