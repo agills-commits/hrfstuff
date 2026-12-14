@@ -22,6 +22,13 @@ Quick web research on what kids' Roblox/Lego animation and "In my town / In this
     - End on a choice or a single image, not an explanation.
     - The caption can be a debate question that invites comments, for example "Hero or villain?", still with no emojis.
     - Keep it kid-safe: mysterious and emotional, never gory or horror.
+- Mystery writing notes from the owner's third example (a rain-locked apartment tower with a daily roll call):
+    - Build the world from a daily ritual with strict rules, such as a roll call, a buzzer or a curfew bell, and small cozy-strange customs ("we paint the sky on our ceilings so the little kids know what blue is").
+    - Use a countdown the viewer can track: 40 buzzes, then 39, 38... It works as a ticking clock without anyone saying "time is running out".
+    - Plant a repeated line early (there, "Same time tomorrow") and bring it back changed at the turn.
+    - Give the narrator a job inside the ritual, so the twist lands on them: the reader of the roll call finds their own flat silent.
+    - The ending can be one word and silence ("Nothing.").
+    - Ours stays mysterious, not scary: borrow the structure (ritual, countdown, repeated line, a twist on the narrator), never the dread of people being sealed in or lost. The answer at our reveal is wondrous or surprising, not grim.
 - Mystery narrator (owner's choice Dec 14, 2026: free expressive model, young teen boy): run engine/get_expressive.sh once per container, then `/opt/cbvenv/bin/python engine/tts3.py <ep>` followed by `python3 engine/stress.py <ep>` (leans on the one *stressed* word per sentence). tts3 takes about 3 to 5 minutes for a 90 s script, so voice the 5 episodes one after another, not in parallel. Write lines the way a storyteller would say them: short sentences and "..." before a reveal line. Kokoro B2 (tts2.py) stays the fallback if tts3 fails.
 - Mystery music: use engine/mystery.py, never the bright theme(). Alternate the two styles across a run: mystery.pulse (eerie ticking build) and mystery.musicbox (dark music box). Pass reveal=<time of the reveal beat> so the hit lands on it, and keep narration clear of the hit by about 0.3 s.
 - Sound words are sound effects: write them in brackets as their own sentence, [Hic.], [Achoo.]. The voice never says them.
