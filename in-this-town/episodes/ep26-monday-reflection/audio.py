@@ -134,6 +134,6 @@ for k in range(8): T.place(clap(), 45.4 + k * 0.1, 0.22)
 # home: tapping foot, envy
 for t in (48.4, 48.9, 49.4): T.place(thud(0.1, 140), t, 0.3)
 T.place(whoosh(0.6, 200, 1500), 51.0, 0.25); T.place(trombone(400, 150, 0.7), 51.16, 0.35); T.place(pop(), 51.16, 0.6)
-T.place(thud(0.3, 90), 54.8, 0.3); T.place(chime(1760, 0.6), 54.8, 0.3)
+T.place(thud(0.3, 90), 54.8, 0.3); T.place(chime(1760, 0.6), 55.15, 0.3)
 T.place(whoosh(0.6, 3000, 300), 56.15, 0.3)
 T.write(D)

@@ -80,7 +80,7 @@ function medalFace() { const c = document.createElement('canvas'); c.width = c.h
 const MEDAL_TEX = medalFace(), MR_ = 0.24;
 function medalDisc(parent, x, y, z) { const d = new THREE.Mesh(new THREE.CylinderGeometry(MR_, MR_, 0.05, 28), mat('#e0a800', { metalness: 0.5, roughness: 0.3 })); d.rotation.x = PIH; d.position.set(x, y, z); d.castShadow = true; parent.add(d);
   const f = new THREE.Mesh(new THREE.CircleGeometry(MR_ * 0.98, 32), new THREE.MeshStandardMaterial({ map: MEDAL_TEX, metalness: 0.3, roughness: 0.35, emissive: '#6b4a00', emissiveMap: MEDAL_TEX, emissiveIntensity: 0.35 })); f.position.set(x, y, z + 0.027); parent.add(f); }
-const EXITM = [];
+const EXITM = [], SCHM = [];
 const medalWorn = new THREE.Group();   /* hangs on the torso (child of Ruby's hips): ribbon from the neck down to the disc */
 { medalDisc(medalWorn, 0, 0.34, 0.235);
   for (const s of [-1, 1]) { const b = box(0.075, 0.3, 0.02, '#1971c2', s * 0.085, 0.69, 0.226, medalWorn, { sharp: true }); b.rotation.z = s * 0.6; box(0.075, 0.02, 0.43, '#1971c2', s * 0.17, 0.835, 0, medalWorn, { sharp: true }); }
@@ -194,7 +194,7 @@ const SZ = 52, SXF = -8.2;   /* school front face at x = SXF, centred on z = SZ 
   box(0.1, 2.5, 1.7, '#5a3a22', SXF + 0.02, 1.3, SZ, G, sh); box(0.14, 0.14, 2.0, '#f4f1e8', SXF + 0.04, 2.6, SZ, G, sh);
   for (const z of [SZ - 3.7, SZ - 2.0, SZ + 2.0, SZ + 3.7]) { box(0.1, 1.3, 1.1, '#bfe0ff', SXF + 0.02, 2.7, z, G, { sharp: true, emissive: '#bfe0ff', emissiveIntensity: 0.3 }); box(0.14, 0.1, 1.3, '#f4f1e8', SXF + 0.04, 2.0, z, G, sh); }
   box(0.9, 0.18, 2.6, '#cfc7b8', SXF + 0.45, 0.13, SZ, G, sh);
-  const s = sign(['SCHOOL'], 5.8, 1.1, { w: 1024, h: 194, bg: '#fdf6e3', fg: '#2b4a8f', size: 150 }); s.rotation.y = PIH; s.position.set(SXF + 0.19, 5.4, SZ); G.add(s);
+  const s = sign(['SCHOOL'], 5.8, 1.1, { w: 1024, h: 194, bg: '#fdf6e3', fg: '#2b4a8f', size: 150 }); s.rotation.y = PIH; s.position.set(SXF + 0.19, 5.4, SZ); G.add(s); SCHM.push(s);
   /* flag pole on the roof corner */
   box(0.08, 2.4, 0.08, '#cccccc', SXF - 0.6, 5.9, SZ + 5.0, G, sh); box(0.04, 0.5, 0.8, '#e63946', SXF - 0.6, 6.8, SZ + 4.6, G, sh); }
 
@@ -207,7 +207,7 @@ function mkPack(c1, c2) { const g = new THREE.Group(); box(0.62, 0.74, 0.3, c1, 
 const PACKS = [['#4dabf7', '#1c7ed6'], ['#9b5de5', '#6a35b0'], ['#ffd23f', '#e0a800'], ['#06d6a0', '#079c77'], ['#ef476f', '#b02a4a'], ['#fb8500', '#c06500'], ['#8ac926', '#5a8a10']].map(a => mkPack(a[0], a[1]));
 const WORN = [pack, packS, medalWorn, ...PACKS];
 function wear(c, o) { c.hips.add(o); o.visible = true; }
-function frameReset(t) { FOCUS = null; for (const m of EXITM) m.visible = !(t < 4.71 || (t >= 30.83 && t < 32.1) || (t >= 35.5 && t < 36.87)); HANDHELD = Math.max(0, Math.min(1, t / 0.5, (END - t) / 0.5)); FLASH = 0; REDV = 0; DOF = 1;
+function frameReset(t) { FOCUS = null; for (const m of SCHM) m.visible = !(t >= 52.9 && t < 53.5); for (const m of EXITM) m.visible = !(t < 4.71 || (t >= 18.97 && t < 19.5) || (t >= 30.83 && t < 32.1) || (t >= 35.5 && t < 36.87)); HANDHELD = Math.max(0, Math.min(1, t / 0.5, (END - t) / 0.5)); FLASH = 0; REDV = 0; DOF = 1;
   for (const p of BP) p.visible = false; for (const d of deskDoodles) d.visible = false;
   alarmLamp.intensity = 0; clsKey.intensity = 0; mirrorKey.intensity = 0; alarmBulb.material.emissiveIntensity = 0; bell.rotation.set(0, 0, 0);
   for (const o of WORN) if (o.parent) o.parent.remove(o);
@@ -291,7 +291,7 @@ S(6.5, 7.14, (lt, u, t) => { envC(); doodlesOn(LT(t, 6.5, 7.6)); board('m'); mon
 S(7.14, 7.83, (lt, u, t) => { envC(); doodlesOn(LT(t, 6.5, 7.6)); board('m'); monClass(t); camW([3.9, 2.5, -4.6], [3.6, 2.4, -4.3], [1.4, 0.9, -1.9], [1.4, 0.9, -1.9], u, 36); });
 // 8. "My friend's reflection writes everything" Mia's reflection at the board, chalk in hand
 S(7.83, 9.45, (lt, u, t) => { envC(); board('mm'); place(miaR, -1.7, 0.04, -5.75, Math.PI, KID); miaR.setExpr('grin'); miaR.armR.rotation.x = -2.55 + Math.sin(t * 10) * 0.12; miaR.armR.rotation.z = -0.15; miaR.headG.rotation.y = -1.0;
-  holdW(miaR, chalk, 'R', 0); camW([0.8, 1.9, 2.2], [0.6, 1.9, 2.0], [-0.3, 1.75, -5.9], [-0.3, 1.75, -5.9], u, 58); fx.pop(8.74, 'SCRITCH!', pt(-2.4, 1.1, -5.6), { size: 0.5, side: -1 }); });
+  holdW(miaR, chalk, 'R', 0); camW([0.8, 1.9, 2.2], [0.6, 1.9, 2.0], [-0.3, 1.75, -5.9], [-0.3, 1.75, -5.9], u, 58); fx.pop(8.74, 'SCRITCH!', pt(-0.5, 0.55, -5.3), { size: 0.5, side: 1 }); });
 // 9. "backwards." the mirrored MATH under the real one
 S(9.45, 10.44, (lt, u, t) => { envC(); board('mm'); camW([0, 2.1, 4.6], [0, 2.1, 4.0], [0, 1.95, -6.4], [0, 1.95, -6.4], u, 44); fx.sparkles(9.8, pt(1.6, 1.85, -6.3), { size: 0.7, color: '#fff3a0' }); });
 // 10. "I'm Ruby," Ruby waves beside the mirror
@@ -398,9 +398,9 @@ S(46.74, 47.8, (lt, u, t) => { envH(); OFF = HX; rubyHome(t); place(rubyR, 0, 0.
 S(47.8, 49.67, (lt, u, t) => { envH(); rubyHome(t); if (t > 49.0) { ruby.setExpr('smug'); } place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('deadpan'); crossArms(rubyR); rubyR.legR.rotation.x = Math.max(0, Math.sin((t - 47.8) * 9)) * -0.5; rubyR.headG.rotation.z = Math.sin(t * 2) * 0.04;
   camW([1.0, 1.7, 2.6], [0.7, 1.7, 2.3], [0.3, 1.4, -4.4], [0.3, 1.4, -4.4], u, 52); });
 // 39. "She looked at my medal," her eyes go to it
-S(49.67, 50.9, (lt, u, t) => { envH(); place(ruby, 0.35, 0.04, -3.0, -0.5, KID); ruby.setExpr('happy'); wear(ruby, medalWorn); ruby.headG.rotation.x = -0.1; FOCUS = new THREE.Vector3(0.35 + HX, 1.0, -3.0); ruby.armL.rotation.set(-0.6, 0, 0.3);
+S(49.67, 50.9, (lt, u, t) => { envH(); place(ruby, 0.62, 0.04, -3.0, -0.5, KID); ruby.setExpr('happy'); wear(ruby, medalWorn); ruby.headG.rotation.x = -0.1; FOCUS = new THREE.Vector3(0.4 + HX, 1.0, -3.9); DOF = 0.4; ruby.armL.rotation.set(-0.6, 0, 0.3);
   place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('shock'); crossArms(rubyR); rubyR.headG.rotation.y = -0.7 * ease(LT(t, 49.75, 50.1)); rubyR.headG.rotation.x = 0.1; if (t > 50.4) rubyR.setExpr('strain');
-  camW([0.15, 1.35, 0.3], [0.15, 1.35, 0.0], [0.15, 0.95, -4.4], [0.15, 0.95, -4.4], u, 50); });
+  camW([0.5, 1.35, 1.2], [0.5, 1.35, 0.9], [0.5, 0.95, -4.4], [0.5, 0.95, -4.4], u, 50); });
 // 40. "and turned green." the reflection goes green with envy
 S(50.9, 51.98, (lt, u, t) => { envH(); place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('strain'); crossArms(rubyR); rubyR.headG.rotation.y = -0.6; tintGreen(rubyR, sm(50.5, 51.5, t)); rubyR.headG.rotation.z = Math.sin(t * 7) * 0.05;
   onC(rubyR, 0.1, 4.2, 0.25, 38, u, { dy: 0.3, push: 0.4 }); if (t > 51.0) { fx.puff(51.16, pt(-0.55, 2.0, -5.0), { size: 0.5, colors: ['#38d13e', '#a6f08a'], n: 14 }); fx.puff(51.16, pt(0.55, 2.0, -5.0), { size: 0.5, colors: ['#38d13e', '#a6f08a'], n: 14 }); } });
@@ -413,8 +413,9 @@ S(53.5, 54.4, (lt, u, t) => { envT(); [rubyR, RK[0], RK[1], RK[2], zed, pip].for
 // 43. "and mine wants Tuesdays." the green reflection holds up her sign
 S(54.4, 56.15, (lt, u, t) => { envH(); place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('strain'); tintGreen(rubyR, 1); const k = easeOutBack(LT(t, 54.95, 55.35)); rubyR.armL.rotation.z = -2.8 * k; rubyR.armR.rotation.z = 2.8 * k; rubyR.armL.rotation.x = rubyR.armR.rotation.x = -0.2 * k; rubyR.headG.rotation.z = Math.sin(t * 6) * 0.04;
   if (k > 0.01) { rubyR.g.updateMatrixWorld(true); const hl = new THREE.Vector3(), hr = new THREE.Vector3(); rubyR.handL.getWorldPosition(hl); rubyR.handR.getWorldPosition(hr);
-    const gap = Math.abs(hl.x - hr.x), sc = Math.max(0.05, (gap + 0.1) / 1.9); tueSign.visible = true; tueSign.rotation.set(0, 0, 0); tueSign.scale.setScalar(sc);
-    tueSign.position.set((hl.x + hr.x) / 2, (hl.y + hr.y) / 2 + 0.2 - 0.55 * sc, Math.max(hl.z, hr.z) + 0.12); }
+    const sc = 0.6, hd = new THREE.Vector3(); rubyR.headG.getWorldPosition(hd); tueSign.rotation.set(0, 0, 0); tueSign.scale.setScalar(sc); tueSign.visible = k > 0.85;
+    tueSign.position.set((hl.x + hr.x) / 2, Math.max((hl.y + hr.y) / 2 + 0.2 - 0.55 * sc, hd.y + 0.3 - 0.24 * sc), Math.max(hl.z, hr.z) + 0.12); }
+  fx.pop(55.15, 'TA-DA!', pt(-0.9, 0.9, -4.8), { size: 0.5, side: -1 });
   onC(rubyR, 0, 4.6, 0.3, 46, u, { dy: 0.7, push: 0.25 }); FLASH = LT(t, 55.9, 56.15); });
 // 44. loop tail: rise, flash, land exactly on the hook camera
 S(END - 0.7, END + 1, (lt, u, t) => { const hk = t - END; hookScene(hk); const k = 1 - ease(lt / 0.5); hookCamAt(hk, 1.0 * k); FLASH = 1 - ease(lt / 0.4); });

@@ -43,3 +43,6 @@ check 56.85: PROPS OK, FACES OK after the last edit; stills viewed at each fixed
 7. TUESDAYS sign positioned from rubyR hand world positions, scaled to the hand gap + 0.1, arms +-2.8.
 Nice-to-haves done: alarm light ramps 0.15 s, RING! off the bell, both medal straps blue, buzzers 0.3 gain at 28.62/30.35 (BZZT pops moved too), stamp click/thud 0.5/0.3, thump 0.3. Not done: 3/4 camera on the medal hand-over.
 New lessons: hide-by-radius around the real camera; decide a whisperer's facing from the camera side (seen from behind, only hair shows); compute held-up signs from hand matrices.
+
+## Fix round 2
+check 56.85: PROPS OK, FACES OK. Sign fixed scale 0.6, visible from k>0.85 (55.15) with TA-DA! pop + chime, bottom clamped above head; EXIT hidden 18.97-19.5; medal shot Ruby x 0.62, camera x 0.5 z 1.2, FOCUS between medal and reflection, DOF 0.4; SCRITCH! at pt(-0.5,0.55,-5.3); street SCHOOL sign hidden 52.9-53.5.

@@ -30,3 +30,8 @@
 - File: episodes/ep22-moon-friday/ep22-moon-friday.mp4 (59.5 s, B2 voice)
 - Caption: What would you do if the moon wanted to play tag?
 - Hashtags: #InThisWorld #Moon #Tag #StoryTime
+
+## ep24 Breakfast Weather (Ready to post, review 8/10)
+- File: episodes/ep24-breakfast-weather/ep24-breakfast-weather.mp4 (55.7 s, B2 voice)
+- Caption: What if the weather was whatever the mayor ate for breakfast?
+- Hashtags: #InThisWorld #SnowDay #Breakfast #StoryTime

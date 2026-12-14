@@ -334,7 +334,7 @@ const SHOTS = [
   // 22. "Everyone loved him."
   { s: 42.16, e: 43.37, f(lt, u, t) { env(0, 52); cam([0.5, 1.5, 36.0], [0.3, 1.5, 36.5], [0.0, 1.8, 52.5], [0.0, 1.8, 52.5], u, 46);
       hamAt(peanut, 0, RDY, 53.0, Math.PI, S(t)); hamIdle(peanut, t, { noBlink: true }); peanut.arms[0].rotation.set(0.1, 0.2, 0); peanut.arms[1].rotation.set(0.1, -0.2, 0); peanut.head.rotation.z = 0.1; peanut.head.rotation.x = 0.1;
-      for (let i = 0; i < 6; i++) { const k = crowd[i], side = i % 2 ? 1 : -1; pf(k, side * (1.6 + (i >> 1) * 1.9), RDY, 49.6 - (i >> 1) * 0.5, 1.0, 0.5, 36); k.setExpr('happy'); k.armL.rotation.set(-1.4, 0, -0.3); k.armR.rotation.set(-1.4, 0, 0.3); k.g.position.y += Math.abs(Math.sin(t * 6 + i)) * 0.05; }
+      for (let i = 0; i < 6; i++) { const k = crowd[i], side = i % 2 ? 1 : -1; pf(k, side * (2.8 + (i >> 1) * 1.6), RDY, 49.6 - (i >> 1) * 0.5, 1.0, 0.5, 36); k.setExpr('happy'); k.armL.rotation.set(-1.4, 0, -0.3); k.armR.rotation.set(-1.4, 0, 0.3); k.g.position.y += Math.abs(Math.sin(t * 6 + i)) * 0.05; }
       fx.sparkles(42.5, V([-1.0, 3.4, 52]), { size: 1.0, color: '#ff8fb3' }); fx.sparkles(42.85, V([1.0, 3.6, 52]), { size: 1.0, color: '#ffb3c8' }); fx.sparkles(43.1, V([0, 4.2, 52]), { size: 1.0, color: '#ff8fb3' }); } },
   // 23. "And he grew, and grew."
   { s: 43.37, e: 44.99, f(lt, u, t) { env(0, 50); cam([0.0, 4.0, 27.0], [0.0, 4.6, 25.0], [0.0, 4.0, 46], [0.0, 6.0, 46], u, 52);
