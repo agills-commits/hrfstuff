@@ -119,6 +119,8 @@ const specials = [stage, bannerBee, bannerParty, partyLights, tramp, dogG, lampO
 function frameReset() { FLASH = 0; MOON = false; GL.length = 0; for (const l of GLIGHTS) l.intensity = 0; goldL.intensity = 0; fill.intensity = 0; for (const m of dogMats) m.emissiveIntensity = 0; gFace.visible = true; moon.visible = false; }
 function afterShot(t) {
   for (const h of partyLights.children) if (h.userData.billboard) h.quaternion.copy(camera.quaternion);
+  /* cull glow on crowd members that stand just off-screen (their bloom bled in as a 1-frame white blob at 2.25) */
+  camera.updateMatrixWorld(); for (let i = GL.length - 1; i >= 0; i--) { const e = GL[i]; if (!e.c.headG || !crowd.includes(e.c)) continue; e.c.g.getWorldPosition(_p); _p.y += 0.9; const q = _p.project(camera); if (q.z > 1 || Math.abs(q.x) > 1.12) { GL.splice(i, 1); if (e.c.gl) { e.c.gl.back.opacity = 0; } } }
   applyGlow(); gFace.visible = !(t >= 34.34 && t < 39.28);
   if (moon.visible || MOON) { camera.getWorldDirection(_d); const r = _d.clone().cross(V3(0, 1, 0)).normalize(); moon.visible = true; moon.position.copy(camera.position).addScaledVector(_d, 1100).addScaledVector(r, -260).add(V3(0, 420, 0)); }
   for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z) < 1.4) k.g.visible = false;
