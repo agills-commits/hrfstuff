@@ -62,7 +62,7 @@ function addSnow(c) { const g = new THREE.Group(); const mk = (r, sx, sy, sz, x,
   c.snowBody = []; c.snowHead = [];
   c.snowBody.push(mk(0.2, 1.2, 0.5, 0.5, 0.0, 0.62, 0.23, c.hips), mk(0.15, 1, 0.6, 0.5, -0.22, 0.34, 0.23, c.hips), mk(0.2, 1.3, 0.5, 1.1, -0.44, 0.88, 0, c.hips), mk(0.2, 1.3, 0.5, 1.1, 0.44, 0.88, 0, c.hips), mk(0.16, 1, 0.6, 0.8, 0.0, 0.88, -0.22, c.hips));
   c.snowHead.push(mk(0.22, 1.2, 0.45, 1.05, 0, 0.34, -0.04, c.headG), mk(0.12, 1, 0.6, 1, 0.2, 0.3, 0.1, c.headG)); for (const m of [...c.snowBody, ...c.snowHead]) m.visible = false; }
-for (const c of [finn, kai, grandpa, sister, mailman]) addSnow(c); for (let i = 0; i < 40; i++) addSnow(crowd[i]);
+for (const c of [finn, kai, grandpa, sister, mailman, mayor]) addSnow(c); for (let i = 0; i < 40; i++) addSnow(crowd[i]);
 function snowOn(c, head = false, body = 2) { c.snowBody.forEach((m, i) => { m.visible = i < body; }); c.snowHead.forEach(m => { m.visible = head; }); }
 /* the dog */
 function makeDog(fur, earC, snoutC) {
