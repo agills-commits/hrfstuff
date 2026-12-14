@@ -148,7 +148,8 @@ const pTue = boardPatch(['TUESDAY'], 3.4, 0.9, 190); pTue.position.set(0, 2.95, 
 const pDrill = boardPatch(['FIRE DRILL'], 3.6, 0.9, 190); pDrill.position.set(0, 1.85, -6.36); roomC.add(pDrill);
 const BP = [pMath, pMathF, pTue, pDrill];
 const bell = new THREE.Group(); bell.position.set(8.18, 2.28, -3.4); roomC.add(bell);   /* clapper bar that shakes during the alarm */
-{ box(0.06, 0.4, 0.06, '#222', 0, 0, 0, bell, { sharp: true }); }
+{ box(0.06, 0.4, 0.06, '#222', 0, 0, 0, bell, { sharp: true });
+  { const r = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.035, 8, 24), new THREE.MeshStandardMaterial({ color: 0xffe066, metalness: 0.6, roughness: 0.3 })); r.rotation.y = PIH; r.position.set(0.09, -0.03, 0); bell.add(r); } }
 const alarmLamp = new THREE.PointLight(0xff2020, 0, 14, 1.5); scene.add(alarmLamp);
 const alarmBulb = box(0.3, 0.14, 0.3, new THREE.MeshStandardMaterial({ color: 0x661111, emissive: 0xff2020, emissiveIntensity: 0 }), 8.4, 2.7, -3.4, roomC, { sharp: true });
 const clsKey = new THREE.PointLight(0xfff2dc, 0, 24, 1.2); scene.add(clsKey);
@@ -221,7 +222,7 @@ function doodlesOn(frac = 1) { deskDoodles.forEach((d, i) => { d.visible = true;
 function sitAt(c, i, s = KID) { const [x, z] = seatXZ(i); place(c, x, 0.04, z, Math.PI, s); c.legL.rotation.x = c.legR.rotation.x = -PIH; c.hips.position.y = 0.62; return c; }
 function deskArms(c) { c.armL.rotation.x = c.armR.rotation.x = -1.1; c.armL.rotation.z = 0.1; c.armR.rotation.z = -0.1; }
 function idleSit(c, i, t, expr = 'deadpan') { sitAt(c, i); deskArms(c); c.setExpr(expr); c.headG.rotation.y = Math.sin(t * 0.9 + i * 1.7) * 0.14; c.headG.rotation.x = 0.08 + Math.sin(t * 1.3 + i) * 0.03; c.hips.rotation.x = 0.04 + Math.sin(t * 1.1 + i) * 0.015; }
-function napPose(c, i, t) { sitAt(c, i); c.setExpr('sleep'); c.hips.rotation.x = 0.9 + Math.sin(t * 1.7) * 0.015; c.armL.rotation.x = c.armR.rotation.x = -2.4; c.armL.rotation.z = 0.25; c.armR.rotation.z = -0.25; c.headG.rotation.set(0.25, 1.25, 0.15); }
+function napPose(c, i, t) { sitAt(c, i); c.setExpr('sleep'); c.hips.rotation.x = 0.9 + Math.sin(t * 1.7) * 0.015; c.armL.rotation.x = c.armR.rotation.x = -2.4; c.armL.rotation.z = 0.25; c.armR.rotation.z = -0.25; c.headG.rotation.set(-0.2, 1.25, 0.15); }
 function doodlePose(c, i, t) { sitAt(c, i); deskArms(c); c.setExpr('smile'); c.hips.rotation.x = 0.35; c.armR.rotation.x = -1.35 + Math.sin(t * 19) * 0.05; c.armR.rotation.z = -0.1 + Math.sin(t * 9) * 0.14; c.headG.rotation.set(0.45, Math.sin(t * 0.8) * 0.1, Math.sin(t * 1.4) * 0.05); }
 function handUp(c, k, t) { c.armR.rotation.set(0, 0, 0); c.armR.rotation.z = 2.95 * k; c.armR.rotation.x = 0; }
 /* the glassy class on Monday. o.ruby: the real Ruby sits at seat 7 instead of her reflection */
@@ -250,14 +251,14 @@ function homeBase() { envH(); }
 function rubyStand(t, x = -1.7, z = -3.3) { place(ruby, x, 0.04, z, 0, KID); return ruby; }
 /* the hook: Ruby waves bye while her glassy reflection steps out of the mirror with a backpack. hk may be negative (the loop tail) */
 function hookScene(hk) {
-  envH(); place(ruby, -1.8, 0.04, -3.3, 0.25, KID); ruby.setExpr('happy'); ruby.armR.rotation.z = 2.5 + Math.sin(hk * 9) * 0.25; ruby.armR.rotation.x = 0; ruby.headG.rotation.z = Math.sin(hk * 2.2) * 0.06;
+  envH(); place(ruby, -1.5, 0.04, -3.5, 0.25, KID); ruby.setExpr('happy'); ruby.armR.rotation.z = 2.5 + Math.sin(hk * 9) * 0.25; ruby.armR.rotation.x = 0; ruby.headG.rotation.z = Math.sin(hk * 2.2) * 0.06;
   const zA = hk <= 0 ? lerp(-5.05, -3.95, ease(LT(hk, -0.7, 0))) : lerp(-3.95, -3.6, ease(LT(hk, 0, 0.5)));
   const x = hk <= 0.5 ? -0.25 : lerp(-0.25, 4.5, ease(LT(hk, 0.5, 2.2))), z = hk <= 0.5 ? zA : lerp(-3.6, -3.0, ease(LT(hk, 0.5, 1.5)));
   place(rubyR, x, 0.06 - 0.02 * ease(LT(hk, -0.2, 0.1)), z, lerp(0, PIH, ease(LT(hk, 0, 0.7))), KID); rubyR.setExpr('smug');
   walk(rubyR, hk * 9.5, 0.5); wear(rubyR, pack);
 }
-const HOOKC = hk => [[-0.3 + 0.12 * hk, 1.55, 2.4], [-0.3 + 0.06 * hk, 1.3, -4.3]];
-function hookCamAt(hk, off = 0) { const c = HOOKC(hk); camW([c[0][0], c[0][1] + off, c[0][2]], [c[0][0], c[0][1] + off, c[0][2]], c[1], c[1], 0, 50); }
+const HOOKC = hk => [[-0.45 + 0.12 * hk, 1.55, 2.4], [-0.45 + 0.06 * hk, 1.3, -4.3]];
+function hookCamAt(hk, off = 0) { const c = HOOKC(hk); camW([c[0][0], c[0][1] + off, c[0][2]], [c[0][0], c[0][1] + off, c[0][2]], c[1], c[1], 0, 54); }
 
 // ===================== the exterior (the town street) =====================
 const SIDEY = 0.16;
@@ -278,9 +279,9 @@ S(0, 2.0, (lt, u, t) => { hookScene(t); hookCamAt(t); fx.sparkles(0.2, pt(-0.25,
 // 2. "goes to school" the glassy kids stream toward the SCHOOL door
 S(2.0, 3.6, (lt, u, t) => { envT(); [rubyR, RK[0], RK[1], RK[2], RK[3], RK[4]].forEach((c, i) => { toDoor(c, 15.0 - i * 1.5 + 3.0 * (t - 2.0), 36); wear(c, PACKS[i]); c.setExpr('smile'); }); EXT_CAM(u); });
 // 3. "Most reflections are lazy." the whole glassy class
-S(3.6, 4.7, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t); teacherAt(3.5, -5.4, Math.PI, t); camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.9, 0.0], [0.4, 0.9, 0.0], u, 62); });
+S(3.6, 4.7, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t); teacherAt(3.5, -5.4, Math.PI, t); camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.5, 0.0], [0.4, 0.5, 0.0], u, 62); });
 // 4. "They nap" Zed snoozing on his desk
-S(4.7, 5.9, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t); onC(zed, -1.9, 3.4, 0.5, 34, u, { dy: 0.2 }); fx.pop(5.5, 'ZZZ', zed, { size: 0.75 }); });
+S(4.7, 5.9, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t); onC(zed, -1.9, 3.4, 0.9, 34, u, { dy: 0.25 }); fx.pop(5.5, 'ZZZ', zed, { size: 0.75 }); });
 // 5. "through math" the board says MATH, teacher points, the class slumps
 S(5.9, 6.5, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t); teachBoard(t, 1.9); teacher.armR.rotation.x = -2.5 + Math.sin(t * 3) * 0.05; camW([0, 2.3, 4.6], [0, 2.3, 4.2], [0, 2.4, -6.4], [0, 2.4, -6.4], u, 44); });
 // 6. "and doodle" Pip scribbles
@@ -289,7 +290,7 @@ S(6.5, 7.14, (lt, u, t) => { envC(); doodlesOn(LT(t, 6.5, 7.6)); board('m'); mon
 S(7.14, 7.83, (lt, u, t) => { envC(); doodlesOn(LT(t, 6.5, 7.6)); board('m'); monClass(t); camW([3.9, 2.5, -4.6], [3.6, 2.4, -4.3], [1.4, 0.9, -1.9], [1.4, 0.9, -1.9], u, 36); });
 // 8. "My friend's reflection writes everything" Mia's reflection at the board, chalk in hand
 S(7.83, 9.45, (lt, u, t) => { envC(); board('mm'); place(miaR, -1.7, 0.04, -5.75, Math.PI, KID); miaR.setExpr('grin'); miaR.armR.rotation.x = -2.55 + Math.sin(t * 10) * 0.12; miaR.armR.rotation.z = -0.15; miaR.headG.rotation.y = -1.0;
-  holdW(miaR, chalk, 'R', 0); camW([2.6, 1.6, -2.8], [2.3, 1.6, -3.0], [-1.0, 1.25, -5.6], [-1.0, 1.25, -5.6], u, 40); fx.pop(8.74, 'SCRITCH!', miaR, { size: 0.7 }); });
+  holdW(miaR, chalk, 'R', 0); camW([2.6, 1.7, -1.2], [2.3, 1.7, -1.4], [-0.3, 1.45, -5.9], [-0.3, 1.45, -5.9], u, 46); fx.pop(8.74, 'SCRITCH!', miaR, { size: 0.7 }); });
 // 9. "backwards." the mirrored MATH under the real one
 S(9.45, 10.44, (lt, u, t) => { envC(); board('mm'); camW([0, 2.1, 4.6], [0, 2.1, 4.0], [0, 1.95, -6.4], [0, 1.95, -6.4], u, 44); fx.sparkles(9.8, pt(1.6, 1.85, -6.3), { size: 0.7, color: '#fff3a0' }); });
 // 10. "I'm Ruby," Ruby waves beside the mirror
@@ -310,12 +311,13 @@ S(16.04, 17.97, (lt, u, t) => { envC(); board('m'); teacherAt(-0.6, -5.2, PIH, t
   camW([0, 1.7, 0.7], [0, 1.7, 0.4], [0, 1.45, -5.2], [0, 1.45, -5.2], u, 50); fx.weather('confetti', { density: 0.9, top: 4.2, colors: ['#ff4d6d', '#ffd166', '#06d6a0', '#118ab2', '#ffffff'], from: 17.3, to: 18.0 }); fx.sparkles(17.4, pt(0.75, 2.4, -5.2), { size: 0.9, color: '#ffe27a' }); });
 // 15. "Every Tuesday," the board says TUESDAY
 S(17.97, 19.0, (lt, u, t) => { envC(); board('t'); tueClass(t); teachBoard(t, 2.6); teacher.setExpr('smile'); crossArms(teacher); camW([0, 2.1, 4.6], [0, 2.1, 4.3], [0, 2.2, -6.4], [0, 2.2, -6.4], u, 44); });
-// 16. "everyone expects me to be great." everyone stares at Ruby (wide, then in on her)
-S(19.0, 20.73, (lt, u, t) => { envC(); board('t'); tueClass(t); for (let i = 0; i < 7; i++) { lookAtXZ(crowd[i], 1.4, -3.1); crowd[i].setExpr(i % 2 ? 'grin' : 'happy'); } ruby.setExpr('nervous'); ruby.headG.rotation.x = 0.1; ruby.headG.rotation.y = 0;
-  camW([-6.2, 3.1, -5.2], [-2.6, 1.9, -5.5], [0.5, 0.9, 0.0], [1.2, 1.35, -3.1], u, 58); });
+// 16. "everyone expects" (wide, everyone stares at Ruby) then "me to be great." (in on Ruby)
+function stare(t) { tueClass(t); for (let i = 0; i < 7; i++) { lookAtXZ(crowd[i], 1.4, -3.1); crowd[i].setExpr(i % 2 ? 'grin' : 'happy'); } ruby.setExpr('nervous'); ruby.headG.rotation.x = 0.1; ruby.headG.rotation.y = 0; }
+S(19.0, 19.5, (lt, u, t) => { envC(); board('t'); stare(t); camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.5, 0.0], [0.4, 0.5, 0.0], u, 62); });
+S(19.5, 20.73, (lt, u, t) => { envC(); board('t'); stare(t); onC(ruby, Math.PI + 0.3, 3.3, 0.3, 40, u, { dy: 0.3 }); });
 // 17. "I'm not, not even close." the F paper
 S(20.73, 22.56, (lt, u, t) => { envC(); board('t'); tueClass(t); ruby.setExpr('nervous'); ruby.armR.rotation.set(0, 0, 1.9); ruby.headG.rotation.x = 0.2; ruby.headG.rotation.z = Math.sin(t * 2) * 0.05; holdW(ruby, paperF, 'R', Math.PI);
-  onC(ruby, Math.PI + 0.35, 3.4, 0.3, 42, u, { dy: 0.3, lx: -0.3 }); fx.pop(21.0, 'GULP!', ruby, { size: 0.7 }); });
+  onC(ruby, Math.PI + 0.35, 3.8, 0.3, 46, u, { dy: 0.3, lx: -0.5 }); fx.pop(21.0, 'GULP!', ruby, { size: 0.7 }); });
 // 18. "This Monday, I swapped places." Ruby and her reflection trade places
 S(22.56, 24.5, (lt, u, t) => { envH(); const e = ease(LT(t, 23.2, 24.3)), xr = lerp(-1.2, 1.5, e), xm = lerp(1.5, -1.2, e), ph = t * 8;
   place(ruby, xr, 0.04, -3.0, PIH, KID); ruby.setExpr('grin'); if (e > 0 && e < 1) walk(ruby, ph, 0.55);
@@ -332,13 +334,13 @@ S(26.81, 28.0, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t, { ru
   onC(ruby, Math.PI + 0.5, 3.2, 0.35, 42, u, { dy: 0.28, lx: -0.1 }); });
 // 22. "and got it wrong." the slate, then a red X
 S(28.0, 29.02, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t, { ruby: true }); ruby.setExpr(t > 28.4 ? 'nervous' : 'smile'); ruby.armR.rotation.set(0, 0, 1.9); holdW(ruby, slate15, 'R', Math.PI); xA.visible = t > 28.4; if (t > 28.4) xA.scale.setScalar(easeOutBack(LT(t, 28.4, 28.6)) + 0.001);
-  onC(ruby, Math.PI + 0.3, 3.4, 0.3, 42, u, { dy: 0.3, lx: -0.3 }); fx.pop(28.4, 'BZZT!', ruby, { size: 0.9, side: -1 }); });
+  onC(ruby, Math.PI + 0.3, 3.8, 0.3, 46, u, { dy: 0.3, lx: -0.5 }); fx.pop(28.4, 'BZZT!', ruby, { size: 0.9, side: -1 }); });
 // 23. "Then I got the next one wrong, too."
 S(29.02, 30.81, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t, { ruby: true }); ruby.setExpr(t > 30.1 ? 'shock' : 'nervous'); ruby.armR.rotation.set(0, 0, 1.9); holdW(ruby, slate6, 'R', Math.PI); xB.visible = t > 30.1; if (t > 30.1) xB.scale.setScalar(easeOutBack(LT(t, 30.1, 30.3)) + 0.001);
-  ruby.headG.rotation.x = 0.15; onC(ruby, Math.PI + 0.3, 3.4, 0.3, 42, u, { dy: 0.3, lx: -0.3 }); fx.pop(30.1, 'BZZT!', ruby, { size: 0.9, side: -1 }); });
+  ruby.headG.rotation.x = 0.15; onC(ruby, Math.PI + 0.3, 3.8, 0.3, 46, u, { dy: 0.3, lx: -0.5 }); fx.pop(30.1, 'BZZT!', ruby, { size: 0.9, side: -1 }); });
 // 24. "The whole class stared." everyone turns to Ruby
 S(30.81, 32.1, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t, { ruby: true }); for (const c of [RK[0], RK[1], RK[2], RK[3], zed, pip, miaR]) { c.setExpr('shock'); lookAtXZ(c, 1.4, -3.1); c.hips.rotation.x = 0; } ruby.setExpr('nervous'); ruby.headG.rotation.x = 0.25;
-  camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.9, 0.0], [0.4, 0.9, 0.0], u, 62); fx.pop(31.4, 'GASP!', pt(0, 2.6, 0.5), { size: 1.0 }); });
+  camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.5, 0.0], [0.4, 0.5, 0.0], u, 62); fx.pop(31.4, 'GASP!', pt(0, 2.6, 0.5), { size: 1.0 }); });
 // 25. "Somebody whispered," one glassy kid cups a hand and whispers to the next desk
 S(32.1, 33.3, (lt, u, t) => { envC(); doodlesOn(); board('m'); monClass(t, { ruby: true }); const w = RK[0], l = RK[1]; w.setExpr('smug'); w.hips.rotation.z = 0.5; w.armR.rotation.set(-2.5, 0, -0.5); w.headG.rotation.set(0.05, -0.5, 0.15);
   l.setExpr('shock'); l.hips.rotation.z = -0.35; l.headG.rotation.set(0, 0.55, -0.1);
@@ -353,18 +355,18 @@ const PAN = [[RK[0], -5.0, -1.5, 1.7], [RK[1], 5.4, 1.2, 1.5], [RK[2], -5.2, 3.0
 function panicAt(t) { PAN.forEach(([c, cx, cz, R], i) => { const s = i < 8 ? seatXZ(i) : [0, 0]; const e = ease(LT(t, 35.45, 35.9)); const w = (i % 2 ? 1 : -1) * 3.3, ang = i * 1.7 + w * (t - 35.5); const px = lerp(s[0], cx + Math.cos(ang) * R, e), pz = lerp(s[1], cz + Math.sin(ang) * R, e);
   const ry = Math.atan2(-Math.sin(ang) * w, Math.cos(ang) * w); place(c, px, 0.04, pz, e > 0.5 ? ry : Math.PI, KID); if (e > 0) { run(c, t * 16 + i, 0.9); c.setExpr(i % 2 ? 'yell' : 'shock'); armsUp(c, t + i, 1.2); c.g.position.y += Math.abs(Math.sin(t * 8 + i)) * 0.06; } }); }
 S(35.5, 36.87, (lt, u, t) => { envC(); doodlesOn(); board('m'); alarm(t); panicAt(t); place(ruby, 1.4, 0.04, -3.1, Math.PI, KID); idleSit(ruby, 7, t, 'nervous'); teacherAt(-1.0, -5.0, 0.5 + Math.sin(t * 7) * 0.6, t); armsUp(teacher, t, 1.2); teacher.setExpr('yell');
-  camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.9, 0.0], [0.4, 0.9, 0.0], u, 62); fx.weather('confetti', { density: 0.5, top: 4.2, colors: WHITE, from: 35.5, to: 37 }); });
+  camW([-6.4, 3.3, -5.3], [-6.0, 3.2, -5.0], [0.5, 0.5, 0.0], [0.4, 0.5, 0.0], u, 62); fx.weather('confetti', { density: 0.5, top: 4.2, colors: WHITE, from: 35.5, to: 37 }); });
 // 29. "But I remembered the way out." Ruby stands calm by the EXIT door
 S(36.87, 38.48, (lt, u, t) => { envC(); alarm(t, 0.6); place(ruby, 5.6, 0.04, 0.4, -0.7, KID); ruby.setExpr(t < 37.5 ? 'smile' : 'grin'); const k = easeOutBack(LT(t, 37.7, 38.0)); ruby.armR.rotation.z = 1.55 * k; ruby.armL.rotation.z = -0.1; ruby.headG.rotation.y = 0.5 * k;
-  camW([2.6, 1.8, 3.4], [3.0, 1.85, 3.0], [6.4, 1.9, 0.2], [6.6, 2.0, 0.1], u, 46); fx.sparkles(37.2, pt(5.4, 2.3, 0.4), { size: 0.7, color: '#ffe27a' }); });
+  camW([1.8, 1.6, 3.9], [2.2, 1.65, 3.5], [6.4, 1.5, 0.2], [6.6, 1.55, 0.1], u, 50); fx.sparkles(37.2, pt(5.4, 2.3, 0.4), { size: 0.7, color: '#ffe27a' }); });
 // 30. "The way we practiced," Tuesday: the real kids file out in a line, fingers on lips
-const LANE = [[5.2, -5.4], [5.2, -0.1], [8.9, -0.1]];
+const LANE = [[5.2 + CX, -5.4], [5.2 + CX, -0.1], [8.9 + CX, -0.1]];
 S(38.48, 40.1, (lt, u, t) => { envC(); board('td'); const d0 = 3.4 + 1.2 * (t - 38.48); [ruby, crowd[0], crowd[1], crowd[2], crowd[3], crowd[4]].forEach((c, i) => { walkPath(c, LANE, d0 - i * 0.95, 0.04); c.g.scale.setScalar(KID); c.setExpr(i ? 'smile' : 'grin'); if (i) { c.armR.rotation.x = -2.0; c.armR.rotation.z = -0.3; } });
   camW([2.2, 1.6, -3.9], [2.4, 1.6, -3.5], [5.2, 1.3, -2.0], [5.2, 1.3, -1.7], u, 50); });
 // 31. "every single Tuesday." the board: TUESDAY, FIRE DRILL
 S(40.1, 41.03, (lt, u, t) => { envC(); board('td'); teachBoard(t, -3.0); teacher.setExpr('happy'); camW([0, 2.1, 4.6], [0, 2.1, 4.0], [0, 1.95, -6.4], [0, 1.95, -6.4], u, 44); });
 // 32. "I led the whole class" Ruby leads the line through the door
-S(41.03, 41.9, (lt, u, t) => { envC(); const d0 = 5.6 + 2.2 * (t - 41.03); [ruby, RK[0], RK[1], RK[2], RK[3], miaR].forEach((c, i) => { walkPath(c, LANE, d0 - i * 1.0, 0.04); c.g.scale.setScalar(KID); if (c.g.position.x > 9.2) c.g.visible = false; c.setExpr(i ? 'deadpan' : 'grin'); });
+S(41.03, 41.9, (lt, u, t) => { envC(); const d0 = 5.6 + 2.2 * (t - 41.03); [ruby, RK[0], RK[1], RK[2], RK[3], miaR].forEach((c, i) => { walkPath(c, LANE, d0 - i * 1.0, 0.04); c.g.scale.setScalar(KID); if (c.g.position.x > 9.2 + CX) c.g.visible = false; c.setExpr(i ? 'deadpan' : 'grin'); });
   camW([2.2, 1.7, -2.6], [2.5, 1.7, -2.3], [6.2, 1.4, -0.4], [6.6, 1.4, -0.3], u, 48); });
 // 33. "outside," everyone files out of the SCHOOL door
 const LINE = [rubyR, RK[0], RK[1], RK[2], RK[3], pip, miaR];
@@ -389,15 +391,15 @@ S(45.5, 46.74, (lt, u, t) => { envT(); place(ruby, -5.4, SIDEY, 50.2, PIH, KID);
   [RK[0], RK[1], RK[2], RK[3]].forEach((c, i) => { place(c, [-7.0, -6.6, -6.2, -5.8][i], SIDEY, 51.7 + i * 0.7, PIH, KID); c.setExpr('happy'); c.armL.rotation.set(-1.3, 0, 0.5); c.armR.rotation.set(-1.3 + Math.sin(t * 15 + i) * 0.25, 0, -0.5); });
   onC(ruby, PIH, 3.8, -0.2, 40, u, { dy: 0.77, push: 0.25 }); fx.sparkles(45.65, pt(-5.0, 1.75, 50.6), { size: 0.45, color: '#fff3a0', n: 8 }); });
 // 37. "When I got home," Ruby walks in with her medal
-function rubyHome(t) { const d = 1.5 + Math.max(0, 3.0 * (t - 46.74)); walkPath(ruby, [[7.2 + HX, 1.6], [3.0 + HX, 0.8], [1.0 + HX, -3.0]], d, 0.04); ruby.g.scale.setScalar(KID); ruby.setExpr('happy'); wear(ruby, medalWorn); if (d < 9) ruby.hips.rotation.y += 0; }
+function rubyHome(t) { const d = 1.5 + Math.max(0, 3.0 * (t - 46.74)); walkPath(ruby, [[7.2 + HX, 1.6], [3.0 + HX, 0.8], [0.8 + HX, -3.0]], d, 0.04); ruby.g.scale.setScalar(KID); ruby.setExpr('happy'); wear(ruby, medalWorn); if (d < 9) ruby.hips.rotation.y += 0; }
 S(46.74, 47.8, (lt, u, t) => { envH(); OFF = HX; rubyHome(t); place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('deadpan'); crossArms(rubyR); camW([-0.5, 1.6, -1.4], [-0.3, 1.6, -1.4], [4.6, 1.4, 0.4], [4.6, 1.4, 0.4], u, 52); });
 // 38. "my reflection was waiting in the mirror." arms crossed, foot tapping
 S(47.8, 49.67, (lt, u, t) => { envH(); rubyHome(t); if (t > 49.0) { ruby.setExpr('smug'); } place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('deadpan'); crossArms(rubyR); rubyR.legR.rotation.x = Math.max(0, Math.sin((t - 47.8) * 9)) * -0.5; rubyR.headG.rotation.z = Math.sin(t * 2) * 0.04;
   camW([1.0, 1.7, 2.6], [0.7, 1.7, 2.3], [0.3, 1.4, -4.4], [0.3, 1.4, -4.4], u, 52); });
 // 39. "She looked at my medal," her eyes go to it
-S(49.67, 50.9, (lt, u, t) => { envH(); place(ruby, 1.0, 0.04, -3.0, -0.5, KID); ruby.setExpr('happy'); wear(ruby, medalWorn); ruby.headG.rotation.x = -0.1; ruby.armL.rotation.set(-0.6, 0, 0.3);
+S(49.67, 50.9, (lt, u, t) => { envH(); place(ruby, 0.8, 0.04, -3.0, -0.5, KID); ruby.setExpr('happy'); wear(ruby, medalWorn); ruby.headG.rotation.x = -0.1; ruby.armL.rotation.set(-0.6, 0, 0.3);
   place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('shock'); crossArms(rubyR); rubyR.headG.rotation.y = -0.7 * ease(LT(t, 49.75, 50.1)); rubyR.headG.rotation.x = 0.1; if (t > 50.4) rubyR.setExpr('strain');
-  camW([0.5, 1.7, 0.3], [0.5, 1.7, 0.0], [0.5, 1.45, -4.4], [0.5, 1.45, -4.4], u, 50); });
+  camW([0.35, 1.7, 0.3], [0.35, 1.7, 0.0], [0.35, 1.45, -4.4], [0.35, 1.45, -4.4], u, 50); });
 // 40. "and turned green." the reflection goes green with envy
 S(50.9, 51.98, (lt, u, t) => { envH(); place(rubyR, 0, 0.06, -5.0, 0, KID); rubyR.setExpr('strain'); crossArms(rubyR); rubyR.headG.rotation.y = -0.6; tintGreen(rubyR, sm(50.5, 51.5, t)); rubyR.headG.rotation.z = Math.sin(t * 7) * 0.05;
   onC(rubyR, 0.1, 4.2, 0.25, 38, u, { dy: 0.3, push: 0.4 }); if (t > 51.0) { fx.puff(51.16, pt(-0.55, 2.0, -5.0), { size: 0.5, colors: ['#38d13e', '#a6f08a'], n: 14 }); fx.puff(51.16, pt(0.55, 2.0, -5.0), { size: 0.5, colors: ['#38d13e', '#a6f08a'], n: 14 }); } });

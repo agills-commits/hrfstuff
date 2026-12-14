@@ -23,7 +23,7 @@ const SHOTS2 = [
       const S = releasePos(finn, t, 16.5, TR); const T = [0, 1.25, 19.1];
       if (t < TR) ballHeld(finn, 'R'); else flyBall(S, T, (t - TR) / 0.44, 0.3);
       lbl('SORRY', 1, 0, 2.5, 14.8, 0.8 * (1 - ease(LT(t, 16.2, 16.4))), 1);
-      fx.sound(17.42, 'WHOOSH!', Wv(0.0, 1.9, 15.9), { size: 0.8 });
+      fx.sound(17.42, 'WHOOSH!', Wv(0.0, 1.9, 15.3), { size: 0.65 });
       CM([-5.6, 1.55, 15.1], [-5.3, 1.55, 15.2], [0, 1.3, 15.3], [0, 1.3, 15.3], u, 42); } },
   /* 10. it hit the mailman 17.77-19.0 */
   { s: 17.77, e: 19.0, f(lt, u, t) { snowDay([0, 0, 19]); wind(); const HIT = 17.84; place(mailman, 0, 0, 19.6, face2(0, 19.6, 0, 15, -5.4, 19.2, 0.55), 1); place(finn, 0, 0, 14.8, 0, KID); const S = [0.0, 1.55, 15.5], T = [0, 1.25, 19.1];
@@ -44,12 +44,12 @@ const SHOTS2 = [
   { s: 22.9, e: 24.44, f(lt, u, t) { snowDay([0, 0, 19]); wind(); const HIT = 23.0; place(mayor, 0, 0, 19.5, face2(0, 19.5, 0, 15, -6.4, 19.2, 0.55), 1); const a = t - HIT;
       if (a < 0) { flyBall([0, 1.5, 15.5], [0, 2.3, 19.2], (t - 22.55) / 0.45, 0.3); hatOn(); mayor.setExpr('smug'); }
       else { mayor.setExpr(a < 0.9 ? 'shock' : 'nervous'); mayor.headG.rotation.x = -0.3 * Math.exp(-a * 3); mayor.headG.rotation.z = 0.15 * Math.exp(-a * 2); mayor.hips.rotation.x = -0.1 * Math.exp(-a * 3);
-        mHat.visible = true; const y0 = 2.2, tl = 0.872; const tau = Math.min(a, tl); const z = 19.5 + 0.9 * tau, y = a < tl ? y0 + 4.5 * tau - 7.5 * tau * tau : 0.42; mHat.position.set(OX, y, z); mHat.rotation.set(lerp(0, 2.5 * Math.PI, ease(tau / tl)), 0, 0); mHat.scale.setScalar(1); }
+        mHat.visible = true; const y0 = 2.2, tl = 0.872; const tau = Math.min(a, tl); const z = 19.5 + 0.7 * tau, y = a < tl ? y0 + 4.5 * tau - 7.5 * tau * tau : 0.42; mHat.position.set(OX, y, z); mHat.rotation.set(lerp(0, 2.5 * Math.PI, ease(tau / tl)), 0, 0); mHat.scale.setScalar(1); }
       mayor.armL.rotation.z = a > 0 ? -0.5 * Math.exp(-a * 2) : 0; idle(mayor, t, 0.5);
       fx.sound(HIT, 'BONK!', Wv(0, 1.9, 18.6), { size: 0.75, side: -1 }); CM([-6.4, 1.8, 19.3], [-6.0, 1.8, 19.4], [0, 1.6, 19.9], [0, 1.6, 19.9], u, 42); } },
   /* 14. He read it, and said, "Vote for me anyway." 24.44-27.21 */
-  { s: 24.44, e: 27.21, f(lt, u, t) { snowDay([0, 0, 19]); wind(); place(mayor, 0, 0, 19.5, face2(0, 19.5, 0, 15, -5.2, 19.3, 0.6), 1); mHat.visible = true; mHat.position.set(OX, 0.42, 20.28); mHat.rotation.set(2.5 * Math.PI, 0, 0);
+  { s: 24.44, e: 27.21, f(lt, u, t) { snowDay([0, 0, 19]); wind(); place(mayor, 0, 0, 19.5, face2(0, 19.5, 0, 15, -5.2, 19.3, 0.6), 1); mHat.visible = true; mHat.position.set(OX, 0.42, 20.11); mHat.rotation.set(2.5 * Math.PI, 0, 0);
       const v = ease(LT(t, 25.9, 26.2)); mayor.setExpr(t < 25.9 ? 'nervous' : 'smug'); mayor.armR.rotation.x = -0.9 * v; mayor.armR.rotation.z = 0.5 * v; mayor.headG.rotation.x = -0.1 * ease(LT(t, 24.5, 25.0)); snowOn(mayor, false, 1); idle(mayor, t, 0.7);
-      lbl('SORRY', 0, 0, 2.55, 19.5, 0.7, t < 25.9 ? LT(t, 24.9, 25.2) : 0); lbl('VOTE', 1, 0, 2.55, 19.5, 0.7, LT(t, 25.9, 26.3));
-      CM([-6.4, 1.7, 19.1], [-6.0, 1.7, 19.2], [0, 1.45, 19.6], [0, 1.45, 19.6], u, 40); } },
+      lbl('SORRY', 0, 0, 2.5, 19.5, 0.78, t < 25.9 ? LT(t, 24.9, 25.2) : 0); lbl('VOTE', 1, 0, 2.5, 19.5, 0.74, LT(t, 25.9, 26.3));
+      CM([-5.4, 1.7, 19.1], [-5.0, 1.7, 19.2], [0, 1.45, 19.65], [0, 1.45, 19.65], u, 40); } },
 ];

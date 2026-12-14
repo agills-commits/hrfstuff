@@ -25,7 +25,7 @@ const SHOTS5 = [
       if (a < 0) { finn.setExpr('smile'); if (t < TR) ballHeld(kai, 'R', 0.09); else { const S = releasePos(kai, t, 49.12, TR); flyBall(S, [-4.55, 1.5, 8.2], (t - TR) / (HIT - TR), 0.3, 0.09); } }
       else { finn.setExpr(a < 0.35 ? 'shock' : 'nervous'); snowOn(finn, false, 0, true); finn.headG.rotation.x = -0.35 * Math.exp(-a * 5) * Math.cos(a * 10); finn.headG.rotation.y = -0.4 * Math.exp(-a * 6); finn.g.position.z += 0.12 * ease(a / 0.15); finn.hips.rotation.x = -0.12 * Math.exp(-a * 4); }
       fx.sound(HIT, 'SPLAT!', Wv(-4.6, 0.55, 7.3), { size: 0.55, side: -1 });
-      CM([-15.5, 1.6, 7.2], [-15.0, 1.6, 7.4], [-4.5, 1.15, 7.4], [-4.5, 1.15, 7.4], u, 44); } },
+      CM([-13.0, 1.6, 7.2], [-12.5, 1.6, 7.4], [-4.5, 1.15, 7.4], [-4.5, 1.15, 7.4], u, 44); } },
   /* 28. It said, ME TOO 50.62-52.12 */
   { s: 50.62, e: 52.12, f(lt, u, t) { giantAt(t); snowDay([-4.5, 0, 8]); wind(); place(finn, -4.5, 0, 8.4, face2(-4.5, 8.4, -4.5, 6.4, -10, 7.8, 0.72), KID); snowOn(finn, false, 0, true); const h = LT(t, 51.0, 51.5);
       finn.setExpr(t < 51.05 ? 'nervous' : 'happy'); finn.headG.rotation.z = 0.12 * ease(h); finn.headG.rotation.x = -0.1 * ease(h); idle(finn, t, 0.6);
@@ -37,7 +37,7 @@ const SHOTS6 = [
   { s: 52.12, e: 55.76, f(lt, u, t) { endScene(t); CM([-12.0, 1.5, 8.4], [-11.0, 1.5, 8.5], [-4.5, 1.12, 8.55], [-4.5, 1.12, 8.55], u, 42); } },
   /* 30. loop tail: up, white-out, land on the hook 55.76-END */
   { s: 55.76, e: END, f(lt, u, t) { const T0 = END - 0.04;
-      if (lt < 0.45) { HANDHELD = 1 - ease(LT(lt, 0, 0.3)); endScene(t); const k = ease(lt / 0.45); CM([-11.0, 1.5, 8.5], [-9.8, 3.4, 9.2], [-4.5, 1.12, 8.55], [-4.5, 2.6, 8.55], k, 42); FLASH = ease(LT(lt, 0.2, 0.45)); }
+      if (lt < 0.45) { HANDHELD = 1 - ease(LT(lt, 0, 0.3)); endScene(t); const k = ease(lt / 0.45); CM([-11.0, 1.5, 8.5], [-9.8, 3.4, 9.2], [-4.5, 1.12, 8.55], [-4.5, 1.12, 8.55], k, 42); FLASH = ease(LT(lt, 0.2, 0.45)); }
       else { HANDHELD = 0; snowDay([0, 0, 15]); wind(); hookScene(t - T0, T0); hookCam(0, t); FLASH = 1 - ease(LT(lt, 0.45, 0.7)); } } },
 ];
 function endScene(t) { giantAt(t); snowDay([-4.5, 0, 8]); wind(); porchAt(t); place(finn, -4.5, 0, 8.05, face2(-4.5, 8.05, -4.5, 9.05, -11.5, 8.55, 0.8), KID); place(kai, -4.5, 0, 9.05, face2(-4.5, 9.05, -4.5, 8.05, -11.5, 8.55, 0.8), KID);

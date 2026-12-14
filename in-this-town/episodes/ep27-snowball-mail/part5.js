@@ -5,10 +5,10 @@ const SHOTS = [
   /* 1. hook 0-1.5 */
   { s: 0, e: 1.5, f(lt, u, t) { HANDHELD = sm(0, 0.9, t); snowDay([0, 0, 15]); wind(); hookScene(t, 0); hookCam(ease(u * 0.8), t); } },
   /* 2. Finn reads it 1.5-4.24 */
-  { s: 1.5, e: 4.24, f(lt, u, t) { snowDay([0, 0, 17]); wind(); place(finn, 0, 0, 16.9, face2(0, 16.9, 0, 14.9, -5.6, 17.0, 0.7), KID); place(grandpa, 0, 0, 14.9, 0, 1);
+  { s: 1.5, e: 4.24, f(lt, u, t) { snowDay([0, 0, 17]); wind(); place(finn, 0, 0, 16.7, face2(0, 16.7, 0, 15.0, -5.6, 16.8, 0.7), KID); place(grandpa, 0, 0, 15.0, 0, 1);
       finn.setExpr(lt < 0.6 ? 'shock' : 'nervous'); snowOn(finn, false, 1); lookUp(finn, 0.38 * ease(LT(lt, 0.3, 0.8))); finn.hips.rotation.x = -0.05 + settle(lt, 9, 4) * 0.05; idle(finn, t, 0.7);
-      const k = lt < 0.2 ? 0 : 1; lbl('HAT', 0, 0, 2.38, 16.9, 0.82, 1);
-      CM([-5.6, 1.5, 17.1], [-5.1, 1.5, 17.1], [0, 1.15, 16.9], [0, 1.15, 16.9], u, 40); } },
+      const k = lt < 0.2 ? 0 : 1; lbl('HAT', 0, 0, 2.38, 16.5, 0.82, 1);
+      CM([-5.6, 1.5, 16.9], [-5.1, 1.5, 16.9], [0, 1.15, 16.6], [0, 1.15, 16.6], u, 40); } },
   /* 3. Grandpa's snowballs say WEAR A HAT 4.24-6.15 */
   { s: 4.24, e: 6.15, f(lt, u, t) { snowDay([0, 0, 14]); wind(); const ry = lerp(-1.25, -0.25, ease(LT(t, 5.45, 5.72))); place(grandpa, 0, 0, 14.4, ry, 1); grandpa.setExpr(t < 5.4 ? 'smile' : 'smug');
       const tr = 5.98; if (t < 5.0) { grandpa.armL.rotation.x = -0.9; grandpa.armR.rotation.x = -0.9 + Math.sin(t * 9) * 0.12; grandpa.armR.rotation.z = -0.2; } else if (t < 5.55) { grandpa.armR.rotation.x = lerp(-0.9, -1.3, ease(LT(t, 5.0, 5.2))); grandpa.armR.rotation.z = -0.3; } else throwArm(grandpa, t, 5.55, tr);
