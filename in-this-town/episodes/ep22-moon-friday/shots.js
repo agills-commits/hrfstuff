@@ -278,7 +278,7 @@ const SHOTS = [
   { s: 6.3, e: 7.16, f(lt, u, t) { nightEnv([-7.6, 0, 10], t); DOF = 0.5; show(bowl); bowl.position.set(-7.6, GP, 5.0); pinsAt(5.95, t); cam([-6.4, 1.55, 6.2], [-6.7, 1.6, 6.5], [-7.7, 1.75, 10.4], [-7.7, 1.75, 10.4], u, 42);
     place(grandpa, -7.6, GP, 10.4, Math.PI, 1); cheer(grandpa, t, 0, 0.1); grandpa.setExpr('grin'); moon3(-7.6, GP + MR, -2.4, { expr: 'happy', face: [-6.4, 1.6, 6.2] }); } },
   // 5. "It even lets the mayor win at checkers." (high near camera: board at 45%, mayor turned to us, moon above)
-  { s: 7.16, e: 9.24, f(lt, u, t) { nightEnv([7, 0, 7], t); DOF = 0.6; show(chk); chk.position.set(7.4, GP, 7.4); cam([7.8, 2.8, 1.8], [7.9, 2.8, 1.9], [7.9, 0.8, 7.6], [7.9, 0.8, 7.6], u, 40);
+  { s: 7.16, e: 9.24, f(lt, u, t) { nightEnv([7, 0, 7], t); DOF = 0.6; show(chk); chk.position.set(7.4, GP, 7.4); cam([7.9, 3.2, -0.8], [7.9, 3.2, -0.7], [7.9, 1.2, 7.6], [7.9, 1.2, 7.6], u, 40);
     place(mayor, 8.75, GP, 7.4, -Math.PI / 2 - 0.6, 1); mayor.setExpr(t > 8.0 ? 'grin' : 'smile'); mayor.headG.rotation.y = -0.3;
     if (t < 8.0) { mayor.armR.rotation.x = -0.9; mayor.armL.rotation.x = -0.2; mayor.headG.rotation.x = 0.3; } else { armsUp(mayor, t, 1); mayor.g.position.y += Math.abs(Math.sin((t - 8.0) * 8)) * 0.14; }
     const b = bounce(t, 7.3, 1.0, 0.3, GP); moon3(7.9, b.y + 0.2, 12.8, { expr: t > 8.4 ? 'wink' : 'happy', sq: b.sq, glow: 0.8, light: 16 });
@@ -372,14 +372,14 @@ const SHOTS = [
     fx.pop(37.1, 'CLICK!', V([0, 4.5, 103]), { size: 1.0 }); fx.screenFlash(37.0, { alpha: 0.0 }); } },
   // 24. "Everyone grabbed" (flashlights click on; Grandpa and Ava turn 3/4 to us, their faces lit by their own lights)
   { s: 37.86, e: 38.62, f(lt, u, t) { nightEnv([-6, 0, 118], t); DOF = 0.5; show(oak); cam([1.4, 1.55, 116.6], [0.8, 1.55, 116.9], [-6.1, 1.5, 119.6], [-6.1, 1.5, 119.6], u, 40);
-    const ons = [38.0, 38.18, 38.3, 38.42, 38.5, 38.55]; const who = [ava, grandpa, mayor, crowd[20], crowd[21], crowd[22]]; const pos = [[-7.3, 120.0], [-5.9, 119.2], [-4.6, 120.6], [-3.9, 118.0], [-11.2, 118.8], [-6.5, 123.0]];
+    const ons = [38.0, 38.18, 38.3, 38.42, 38.5, 38.55]; const who = [ava, grandpa, mayor, crowd[20], crowd[21], crowd[22]]; const pos = [[-7.3, 120.0], [-5.9, 119.2], [-4.6, 120.6], [-9.6, 121.2], [-11.2, 118.8], [-6.5, 123.0]];
     const turn = [1.15, 1.15, 0.2, 0.2, 0.2, 0.2];
     who.forEach((c, i) => { const sc = i === 0 ? KID : 1; place(c, pos[i][0], 0.0, pos[i][1], i < 2 ? turn[i] : Math.atan2(TX - pos[i][0], TZ - pos[i][1]), sc); c.setExpr(i < 2 && t > ons[i] ? 'smile' : 'nervous'); c.armR.rotation.x = -1.0; if (i < 2) c.headG.rotation.y = -0.35; flashlight(c, [TX, 3, TZ], 'R', i, t > ons[i] ? 1 : 0); if (t > ons[i] - 0.15) fx.ripples(ons[i], c, { source: 'center', size: 0.4, n: 2 }); });
     faceLight.position.set(-5.0, 1.9, 117.6); faceLight.intensity = 7 * sm(38.18, 38.3, t);
     treeMoon(t, { wob: 0.3 }); } },
   // 25. "flashlights" beams sweep onto the moon (same side view, faces lit)
   { s: 38.62, e: 39.54, f(lt, u, t) { nightEnv([-8, 0, 122], t); DOF = 0.5; show(oak); cam([1.8, 1.6, 115.6], [0.8, 1.7, 116.4], [-6.1, 1.5, 119.8], [-6.1, 1.5, 119.8], u, 42);
-    const who = [ava, grandpa, mayor, crowd[20], crowd[21], crowd[22], crowd[23], crowd[24]]; const pos = [[-7.3, 120.0], [-5.9, 119.2], [-4.6, 120.6], [-2.4, 118.0], [-9.2, 119.2], [-3.2, 122.8], [-10.8, 121.5], [-5.6, 123.6]];
+    const who = [ava, grandpa, mayor, crowd[20], crowd[21], crowd[22], crowd[23], crowd[24]]; const pos = [[-7.3, 120.0], [-5.9, 119.2], [-4.6, 120.6], [-9.6, 121.2], [-9.2, 118.6], [-3.2, 122.8], [-10.8, 121.5], [-5.6, 123.6]];
     who.forEach((c, i) => { const sc = i === 0 ? KID : 1; place(c, pos[i][0], 0.0, pos[i][1], i < 2 ? 1.1 : Math.atan2(TX - pos[i][0], TZ - pos[i][1]) + (i - 2) * 0.1, sc); c.setExpr(i < 2 ? 'smile' : 'nervous'); c.armR.rotation.x = -1.1; if (i < 2) c.headG.rotation.y = -0.35; const sw = Math.sin(t * 3 + i) * 1.4; flashlight(c, [TX + sw * (1 - LT(t, 39.0, 39.5)), MY + Math.sin(t * 4 + i) * 0.6 - 0.4, TZ], 'R', i, 1); });
     faceLight.position.set(-5.0, 1.9, 117.6); faceLight.intensity = 7;
     treeMoon(t, { wob: 0.3 }); } },
@@ -405,7 +405,7 @@ const SHOTS = [
   // 27b. the moon is unmoved
   { s: 42.2, e: 42.56, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.5; show(oak); cam([-5.0, 3.4, 114.0], [-5.0, 3.6, 114.2], [-8, 8.2, 126], [-8, 8.2, 126], 0, 44); treeMoon(t, { wob: 0.2, expr: 'sad' }); } },
   // 28. "But nothing worked." (everyone slumps)
-  { s: 42.56, e: 43.72, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.6; show(oak); cam([-7.4, 1.6, 106.0], [-7.6, 1.6, 106.6], [-7.7, 1.5, 114.5], [-7.7, 1.5, 114.5], u, 44);
+  { s: 42.56, e: 43.72, f(lt, u, t) { nightEnv([-8, 0, 118], t); DOF = 0.6; show(oak); cam([-5.0, 1.6, 106.0], [-5.2, 1.6, 106.6], [-7.7, 1.5, 114.5], [-7.7, 1.5, 114.5], u, 44);
     const who = [grandpa, ava, mayor]; who.forEach((c, i) => { const x = -8.7 + i * 1.0, z = 114.5 + (i % 2) * 0.6; place(c, x, 0.0, z, Math.PI + (i - 1) * 0.1, c === ava ? KID : 1); c.setExpr(i === 2 ? 'deadpan' : 'nervous'); c.hips.rotation.x = 0.18; c.headG.rotation.x = 0.4; c.armL.rotation.z = -0.1; c.armR.rotation.z = 0.1; });
     spotLight([-5.6, 2.6, 105.5], [-7.9, 1.7, 114.5], 0.45); } },
   // 29. "Then I had an idea."

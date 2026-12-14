@@ -246,12 +246,10 @@ function rubyStand(t, x = -1.7, z = -3.3) { place(ruby, x, 0.04, z, 0, KID); ret
 /* the hook: Ruby waves bye while her glassy reflection steps out of the mirror with a backpack. hk may be negative (the loop tail) */
 function hookScene(hk) {
   envH(); place(ruby, -1.8, 0.04, -3.3, 0.25, KID); ruby.setExpr('happy'); ruby.armR.rotation.z = 2.5 + Math.sin(hk * 9) * 0.25; ruby.armR.rotation.x = 0; ruby.headG.rotation.z = Math.sin(hk * 2.2) * 0.06;
-  const k = ease(LT(hk, -0.7, 0.0)), z = lerp(-5.05, -4.25, k) + Math.max(0, hk) * 0.55, turn = ease(LT(hk, 0.0, 0.7));
-  const x = hk > 0.5 ? lerp(-0.25, 4.5, ease(LT(hk, 0.5, 2.0))) : -0.25 + Math.max(0, hk - 0.0) * 0.0;
-  const zz = hk > 0.5 ? lerp(-4.25 + 0.5 * 0.55 + 0, -2.7, ease(LT(hk, 0.5, 1.5))) : z;
-  place(rubyR, x, hk < 0.1 ? 0.06 - 0.02 * ease(LT(hk, -0.2, 0.1)) : 0.04, zz, lerp(0, PIH, turn), KID); rubyR.setExpr('smug');
-  walk(rubyR, hk * 9.5, 0.5); rubyR.armR.rotation.z = -0.1; wear(rubyR, pack);
-  return [x, zz];
+  const zA = hk <= 0 ? lerp(-5.05, -4.25, ease(LT(hk, -0.7, 0))) : lerp(-4.25, -3.95, ease(LT(hk, 0, 0.5)));
+  const x = hk <= 0.5 ? -0.25 : lerp(-0.25, 4.5, ease(LT(hk, 0.5, 2.2))), z = hk <= 0.5 ? zA : lerp(-3.95, -3.0, ease(LT(hk, 0.5, 1.5)));
+  place(rubyR, x, 0.06 - 0.02 * ease(LT(hk, -0.2, 0.1)), z, lerp(0, PIH, ease(LT(hk, 0, 0.7))), KID); rubyR.setExpr('smug');
+  walk(rubyR, hk * 9.5, 0.5); wear(rubyR, pack);
 }
 const HOOKC = hk => [[1.0 + 0.18 * hk, 1.7, 3.2], [-0.4 + 0.1 * hk, 1.35, -4.3]];
 function hookCamAt(hk, off = 0) { const c = HOOKC(hk); camW([c[0][0], c[0][1] + off, c[0][2]], [c[0][0], c[0][1] + off, c[0][2]], c[1], c[1], 0, 50); }
