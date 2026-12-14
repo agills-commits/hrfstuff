@@ -14,6 +14,14 @@ Quick web research on what kids' Roblox/Lego animation and "In my town / In this
 - Pick 5 original "In this town, <absurd rule>" ideas. Mix: everyday made weird, gross-out (kid-safe), spooky, holiday or seasonal, big spectacle, and at least one from research/formats.md when it fits. The first time a "moving town" idea is picked, build the reusable kit described there.
 - One kid narrator, one clear goal, rising stakes, a payoff twist, last frame loops to the first. Hook in second 1, rule by about 3 s. 55 to 68 s (about 170 to 200 words with this voice: it pauses at every comma and full stop).
 - MYSTERY FORMAT (owner's choice, Dec 14, 2026; use it for every run until told otherwise). Model: a whole-world rule plus old laws ("never enter the tower"), something changes, two kids investigate, find 2 or 3 clues (a hidden room, a blueprint, old paintings or records), the clues build, then a BIG REVEAL in the last 5 to 8 s that answers the mystery and loops to the first frame. Mysterious, not scary: secrets, ancient machines, giant hidden things, no jump scares, no horror faces, no gore. About 90 s (85 to 95 s, about 260 to 300 words). Stressed word per sentence as usual. Darker, moodier lighting where the story goes underground or at night, but faces always readable.
+- Mystery writing notes from the owner's second example (Dec 14, a walled town with one rule, "never look over"):
+    - Give the narrator a personal stake tied to the mystery, such as a family member, a secret they keep or a rule only they must follow. The heart is a relationship (there, a dad who never hugged him).
+    - Plant 2 or 3 small, oddly specific details early that the reveal recasts. There: Dad sets the table for three, the kid must wear gloves even in bed, the baker hangs coats on a stone postman.
+    - The best twist flips the point of view: the thing everyone feared or hid from turns out to be the narrator, or the wall was built to keep something IN, not out.
+    - Short sentences, many under 8 words, with a beat of silence before each key line ("From me.").
+    - End on a choice or a single image, not an explanation.
+    - The caption can be a debate question that invites comments, for example "Hero or villain?", still with no emojis.
+    - Keep it kid-safe: mysterious and emotional, never gory or horror.
 - Mystery music: use engine/mystery.py, never the bright theme(). Alternate the two styles across a run: mystery.pulse (eerie ticking build) and mystery.musicbox (dark music box). Pass reveal=<time of the reveal beat> so the hit lands on it, and keep narration clear of the hit by about 0.3 s.
 - Sound words are sound effects: write them in brackets as their own sentence, [Hic.], [Achoo.]. The voice never says them.
 - Do not start a line with "So" (the voice says "Though").
