@@ -43,3 +43,10 @@ Unresolved: shadow reads as a gold silhouette but is foreshortened; moon hidden 
 - Light-coloured ground kills a gold glow: add a dark pool under it and raise the camera.
 - Head turn sign: when the body is turned away from the camera, turn headG.y toward it (check on a still).
 - moon3 reads camera.position: set the camera before calling it.
+
+## Fix round 2
+- Ava's meshes stop casting shadows while groundShadow runs (shots 36-39); frameReset restores castShadow, so the loop and hook are unchanged. At 57.0 only the gold shadow remains.
+- Shot 30 now ends 45.85 and shot 31 starts there, so "tapped" lands on the side angle. The climb is retimed (lt/0.81) and the three flashlights aim at the ladder below Ava (y-0.8), not the moon.
+- Extras: bakery camera fov 52 (sign border has margin); POP/HA HA pops anchored beside the moon (x+3.4/3.8); sky-moon shot looks lower (y 12.6) so the moon sits near 40%.
+- check 59.46: PROPS OK, FACES OK.
+- Lesson: when a character has a stylised replacement shadow, turn its real castShadow off in those shots and restore it in frameReset.
