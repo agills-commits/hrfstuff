@@ -395,4 +395,3 @@ const SHOTS = [
     FOCUS = V3(7.4, 3.2, HZ.grandma); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
-console.log('SIGNS', JSON.stringify([...new Set(SIGN_TEXT)]));
