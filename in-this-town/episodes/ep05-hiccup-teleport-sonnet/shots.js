@@ -460,8 +460,8 @@ const SHOTS = [
     max.armL.rotation.set(-0.3, 0, -0.35 * k); max.armR.rotation.set(-0.3, 0, 0.35 * k); if (t < 20.28) { const r = ease((t - 19.6) / 0.25); max.armR.rotation.set(-2.5 * r, 0, 0.15); }
     hicAct('breath', max, t, { size: 0.7 }); const h = headW(max); cam([h.x - 0.6, h.y - 0.35, h.z + 2.1], [h.x - 0.5, h.y - 0.35, h.z + 1.9], [h.x, h.y - 0.5, h.z], [h.x, h.y - 0.5, h.z], u, 42); } },
   // 14. "A lion's den." Max pops onto the sand, three lions in bibs close in
-  { s: LT('breath'), e: 22.16, f(lt, u, t) { denSet(); lionsAt(t); place(max, LX, 0.02, LZ, 0.15, KID); max.setExpr('shock'); max.armL.rotation.z = -1.2; max.armR.rotation.z = 1.2; arrive(max, LT('breath'), { land: [LX, 0.05, LZ] }); if (lt > 0.35) max.headG.rotation.y = 1.0 * ease((lt - 0.35) / 0.25);
-    fx.pop(21.62, 'GRRR!', lions[1].head, { size: 0.9 });
+  { s: LT('breath'), e: 22.16, f(lt, u, t) { denSet(); lionsAt(t); lions[1].g.position.x -= 0.9; lions[1].g.position.z -= 0.9; /* clear of Max's arms */ place(max, LX, 0.02, LZ, 0.15, KID); max.setExpr('shock'); max.armL.rotation.z = -1.2; max.armR.rotation.z = 1.2; arrive(max, LT('breath'), { land: [LX, 0.05, LZ] }); if (lt > 0.35) max.headG.rotation.y = 1.0 * ease((lt - 0.35) / 0.25);
+    fx.pop(21.62, 'GRRR!', (lions[1].head.userData.ga ||= (() => { const o = new THREE.Object3D(); o.position.y = 0.75; lions[1].head.add(o); return o; })()), { size: 0.75, side: -1 }); /* above the lion's head, not on its face */
     cam([LX + 0.6, 1.6, LZ + 5.6], [LX + 0.5, 1.5, LZ + 5.2], [LX - 0.3, 1.0, LZ - 1.4], [LX - 0.3, 1.1, LZ - 1.4], u, 50); } },
   // 15. "At lunchtime." a lion with a bib and cutlery licks its lips
   { s: 22.16, e: 22.68, f(lt, u, t) { denSet(); lionsAt(t, { lick: t - EV.lick + 0.15 }); const L = lions[1]; fx.pop(EV.lick + 0.1, 'SLURP!', V([LX + LIONPOS[1][0] + 0.4, 2.45, LZ + LIONPOS[1][1] + 0.9]), { size: 0.8 });

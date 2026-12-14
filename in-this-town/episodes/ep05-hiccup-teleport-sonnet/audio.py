@@ -148,8 +148,8 @@ def chord(ms, d=0.8):
 PITCH = {'town1': 520, 'town2': 520, 'weather': 340}
 for h in SFX['hic']:
     g = 0.8 if (h['said'] or h['tag'].startswith('town')) else 0.5
-    T.place(hiccup(PITCH.get(h['tag'], 450) * (0.97 + 0.06 * r.rand())), h['h'], g)
-    T.place(zap(), h['pop'], 0.7 if h['said'] else 0.5)
+    if h['tag'] != 'town1': T.place(hiccup(PITCH.get(h['tag'], 450) * (0.97 + 0.06 * r.rand())), h['h'], g)   # town1 lands on 'teleports' (no voice gap): picture only
+    T.place(zap(), h['pop'], 0.3 if h['tag'] == 'town1' else (0.7 if h['said'] else 0.5))
     if h['tag'] not in ('town2', 'bow'): T.place(land(), h['pop'] + 0.2, 0.35)
 
 # ---- town gags ----
