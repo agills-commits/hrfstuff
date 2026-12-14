@@ -106,9 +106,9 @@ for h in SFX['hops']: T.place(pop(), h + 0.45, 0.45); T.place(blup(), h + 0.5, 0
 for k in range(8): T.place(pop(), 36.95 + 0.03 * k, 0.25)
 for k in range(5): T.place(pop(), 37.5 + 0.04 * k, 0.25)
 # shake, rumble, bubbles, boom
-T.place(rumble(1.8), 37.95, 0.7)
+T.place(rumble(1.8), 37.95, 0.14)
 t = 38.3
-while t < 39.7: T.place(crash(0.15), t, 0.12); t += 0.14
+while t < 39.7: T.place(crash(0.15), t, 0.12 if t > 39.3 else 0.04); t += 0.14
 T.place(fizz(1.5), 39.75, 0.55); T.place(whoosh(0.6, 200, 2200), 40.3, 0.3)
 def duck(x, t0=0.06, g=0.4):
     x = x.copy(); x[int(t0 * SR):] *= g; return x   # about -8 dB after the first hit so "Soap" (41.27) stays clear

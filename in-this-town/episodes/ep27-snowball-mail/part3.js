@@ -12,12 +12,12 @@ function catmull(keys, t) { if (t <= keys[0][0]) return keys[0][1]; if (t >= key
   const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(keys.length - 1, i + 2)]; const u = (t - k1[0]) / (k2[0] - k1[0]);
   const m1 = (k2[1] - k0[1]) / (k2[0] - k0[0]) * (k2[0] - k1[0]), m2 = (k3[1] - k1[1]) / (k3[0] - k1[0]) * (k2[0] - k1[0]);
   const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * k1[1] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * k2[1] + (u3 - u2) * m2; }
-const GZ = [[36.2, 88], [36.8, 77], [37.3, 59], [37.75, 42], [38.3, 27], [38.9, 14], [39.8, 7.5], [40.72, 3.2], [41.3, 2.1], [42.0, 2.0], [60, 2.0]];
+const GZ = [[36.2, 88], [36.8, 77], [37.3, 59], [37.75, 42], [38.3, 27], [38.9, 14], [39.8, 7.5], [40.78, 3.5], [41.35, 2.2], [42.0, 2.0], [60, 2.0]];
 const gz = t => catmull(GZ, t);
 function giantAt(t, x = 0) { const z = gz(t); gBall.visible = true; gBall.scale.setScalar(GR); gBall.position.set(x + OX, hillY(z) + GR * (z > 28 ? 1.04 : 1), z); gBall.rotation.set(-z / GR, 0, 0); return z; }
 
 // ---------- Kai's porch (broken apart when the giant snowball arrives, 40.72) ----------
-const TC = 40.72;
+const TC = 40.78;
 const porch = { deck: new THREE.Group(), roof: new THREE.Group(), pl: new THREE.Group(), pr: new THREE.Group(), steps: new THREE.Group() };
 { const wood = '#9a6a3e', dark = '#6d4a2a';
   box(5.0, 0.3, 2.6, wood, 0, 0.15, 0, porch.deck); box(5.1, 0.06, 2.7, '#f4f8ff', 0, 0.33, 0, porch.deck); box(4.8, 0.25, 0.1, dark, 0, 0.45, 1.25, porch.deck);
@@ -45,9 +45,9 @@ function porchAt(t) { const tau = t - TC; for (const p of porchParts) { p.visibl
 const _cp = new THREE.Vector3(), _wp = new THREE.Vector3();
 function frameReset(t) {
   ACTL.length = 0; ballI = 0; dogReset(dog); mHat.visible = false;
-  for (const c of chars) { if (c.snowBody) { for (const m of c.snowBody) m.visible = false; for (const m of c.snowHead) m.visible = false; } }
+  for (const c of chars) { if (c.snowBody) { for (const m of c.snowBody) m.visible = false; for (const m of c.snowHead) m.visible = false; c.snowFace.visible = false; } }
   for (const m of balls) { m.userData.free = true; }
-  kaiDoor.visible = true;
+  kaiDoor.visible = true; HSE[0].visible = HSE[1].visible = true;
 }
 function afterShot(t) {
   moon.visible = false; sunDisk.visible = false; camera.updateMatrixWorld();

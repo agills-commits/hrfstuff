@@ -394,6 +394,6 @@ const SHOTS = [
   // 23. loop: rise, white-out, land exactly on the hook
   { s: END - 0.7, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk, END);
     const A = HOOK_CAM, k = 1 - ease(lt / 0.7); FLASH = lt < 0.15 ? 1 : 1 - ease((lt - 0.15) / 0.45);
-    cam([A[0][0] - 0.3 * k, A[0][1] + 2.0 * k, A[0][2] + 1.2 * k], A[0], [7.4, 3.8 * k + A[2][1] * (1 - k), HZ.grandma], A[2], 0, 46); HANDHELD = 0; FOCUS = V3(7.4, 3.2, HZ.grandma); } },
+    cam([A[0][0] - 0.3 * k, A[0][1] + 2.0 * k, A[0][2] + 1.2 * k], A[0], [7.4, 3.8 * k + A[2][1] * (1 - k), HZ.grandma + 0.2 * (1 - k)], A[2], 0, 46); HANDHELD = 0; FOCUS = V3(7.4, 3.2, HZ.grandma); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }

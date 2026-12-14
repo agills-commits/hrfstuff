@@ -30,3 +30,16 @@ END = 59.46. Status: built; `render.js check 59.46` printed PROPS OK and FACES O
 - Rotate sphere textures so poles face away from the camera.
 - audiolib env() fails if a sound is shorter than attack+release.
 - Hidden holder characters within 1.3 m of camera still leave their props visible; use a spotLight instead.
+
+## Fix round 1 (review FIX 5/10)
+Changed (shots.js): moon3 now scales emissive (cap 0.6), halo and moonLight by camera distance; close shots pass light 10-16. Dogs shot tracked from ahead (two dogs flank moon); checkers camera (7.9,3.2,-0.8) look y 0.75, mayor turned 0.6 rad, CLACK at board edge; tag shot static (0.3,1.5,31.5) fov 40 with kids 3/4 and TAG at (0,2,24); Ava runs facing 0 in shots 10/14/15/18 and the camera is closer; Ava kept in frame at BAKERY/SCHOOL (slowed to 4.2 m/s, look y 1.3); shot 17 moon routed z 115 to 124 at x -1.5; flashlight shots 24/25 use a side camera, Grandpa and Ava 3/4 (head turned toward lens), faceLight lit from 38.18, beams point away; pushed shot low at (-2.6,1.0,119); shot 28 camera moved off the house (x -5), kids pulled in; idea sparkles 0.6 above her head; tap/you're-it shots use a side camera (-3.2,8.2,117.2) with beams hidden and arms splayed; burst rises up and in front of the canopy (never within 9 m of lens), camera tilts up, shot 33 ends 49.45, HA HA at 49.18; BONK camera re-aimed, glow cut; night window panes (WINP) hidden in morningEnv; glowing shadow colour < 0.95 with +-8% pulse, flipped up-frame, dark pool under it, cameras raised to y 6 so it reads on the sidewalk at 30-45%; afterShot hides crowd and flashlight props within 1.6 m.
+Audio: chime/bells 15.55 to 16.05, POP 48.12, laugh 49.2, many sfx on words lowered; audio.py re-run.
+Check: PROPS OK, FACES OK. Not rendered in full.
+Unresolved: shadow reads as a gold silhouette but is foreshortened; moon hidden by canopy if it rises behind the tree.
+
+## New lessons (round 1)
+- Never use a camera inside a house footprint (x beyond +-7.75 on the street): blurred wall slabs appear at the lens.
+- Foliage blobs hide a moon that rises "behind the tree"; send it up in front of the canopy.
+- Light-coloured ground kills a gold glow: add a dark pool under it and raise the camera.
+- Head turn sign: when the body is turned away from the camera, turn headG.y toward it (check on a still).
+- moon3 reads camera.position: set the camera before calling it.

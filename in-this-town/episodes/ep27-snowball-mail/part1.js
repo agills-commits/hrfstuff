@@ -32,8 +32,7 @@ groundM.position.set(OX, 0, 40); groundM.receiveShadow = true; scene.add(groundM
 function snowRoof(h, kind) { /* a white cap on the roof ridge, measured from the model */ }
 const HSE = [];
 function house(x, z, ry, kind, y = 0) { const h = makeHouse(0, kind); h.position.set(x + OX, y, z); h.rotation.y = ry; scene.add(h); HSE.push(h); return h; }
-house(-13, 14, Math.PI / 2, 0); house(13, 14, -Math.PI / 2, 3); house(-13, 27, Math.PI / 2, 3); house(13, 27, -Math.PI / 2, 0);
-house(-13, 40, Math.PI / 2, 0, 0.4);
+house(-13, 14, Math.PI / 2, 0); house(13, 14, -Math.PI / 2, 3);
 const kaiHouse = house(0, -6, 0, 3);
 const finnHouse = house(-8.5, 88, Math.PI / 2, 0, 9);
 { const r = rng(27); const kinds = ['tree_pine', 'tree_pine', 'tree_oak', 'tree_pine']; for (let i = 0; i < 70; i++) { let x = (r() < 0.5 ? -1 : 1) * (19 + r() * 50), z = -20 + r() * 150; if (z > 74 && Math.abs(x) < 24) continue;

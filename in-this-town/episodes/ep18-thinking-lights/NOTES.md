@@ -63,3 +63,10 @@ Sound words in [brackets] ([Click.] [Phew.]) are sfx only (click 18.85, phew 43.
 - PIZZA shot: camera locked, HANDHELD off; Owen's panels use coarser bulbs (gs 14).
 - CLICK! moved to 20.08 above the panel (audio click 20.05); Owen hidden in the 16.26 wide and the car-arrival shot (camera moved 1 m); Owen's house tinted blue.
 - New lessons: a sign longer than a car's flat roof needs posts at the flat part and an overhang; measure the roof, don't guess a height. Run stills and `check` one at a time (parallel runs get killed for memory).
+
+## Fix round 2
+- 19b (49.4-50.5): camera locked (cam [-3.6,1.2,77] both ends, look [-5.0,1.7,89.9]), HANDHELD 0; PUPPY arrow fully in frame at 49.5/50.0/50.45, Owen in frame. Headlight glow dimmed (opacity 0.55 -> 0.15, helper dimHL) from 46.7 to 50.5.
+- 16b: Mom's path now ends at x -8.4, z 86.1 (doorway centre from this camera), hidden only at x < -8.3 (about 42.9, inside the dark doorway).
+- Loop: HANDHELD 0 in the hook and last shot; also fixed the last shot's look point (z was grandma, hook uses grandma + 0.2, a 24 px sideways jump). Last frame vs frame 0 mean abs diff 23.3 -> 13.6 (rest is random snowflakes).
+- MOM panel state, caption sparkle and sparkle sfx moved 40.26 -> 40.06 (words.json untouched); socks/dino sparkle sfx 30.12 -> 30.46. audio.py re-run.
+- New lesson: when a loop tail passes u = 0 to cam(), its p0/l0 must equal the hook's values at u = 0 (the hook's look point differed by 0.2 m); measure last vs first frame.

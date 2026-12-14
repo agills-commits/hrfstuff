@@ -248,7 +248,7 @@ function parkCrowd(t, face, dark, sets = 8) {
 
 /* Ava's shadow lies on the pavement (flattened copy, head away from the sun); it starts dark and turns to glowing gold */
 function groundShadow(t, ax, ay, az, wave) { const k = sm(53.3, 53.95, t); const pulse = 1 + 0.08 * Math.sin(t * 5.2) * k; /* a smooth +-8% breathing; colour stays under 0.95 so it never crosses the bloom threshold and flickers */
-  shadowMat.color.setRGB(lerp(0.05, 0.86 * pulse, k), lerp(0.05, 0.66 * pulse, Math.pow(k, 1.1)), lerp(0.08, 0.16, k)); shDark.visible = true; shDark.position.set(ax - 1.75, 0.185, az); shDark.scale.set(4.6, 2.6, 1); shDark.material.opacity = 0.75 * k; const sg = avaSh; sg.g.visible = true; sg.g.position.set(ax - 0.35, 0.2, az); sg.g.rotation.order = 'YXZ'; sg.g.rotation.set(-Math.PI / 2, Math.PI / 2, 0); sg.g.scale.set(KID * 1.5, KID * 1.5, 0.02);
+  shadowMat.color.setRGB(lerp(0.05, 0.86 * pulse, k), lerp(0.05, 0.66 * pulse, Math.pow(k, 1.1)), lerp(0.08, 0.16, k)); shDark.visible = true; shDark.position.set(ax - 1.75, 0.185, az); shDark.scale.set(4.6, 2.6, 1); shDark.material.opacity = 0.75 * k; const sg = avaSh; sg.g.visible = true; sg.g.position.set(ax - 0.35, 0.2, az); sg.g.rotation.order = 'YXZ'; sg.g.rotation.set(-Math.PI / 2, Math.PI / 2, 0); sg.g.scale.set(KID * 1.85, KID * 1.85, 0.02);
   for (const n of ['legL', 'legR', 'armL', 'armR', 'headG']) sg[n].rotation.set(0, 0, 0); sg.hips.position.y = 0.8; sg.hips.rotation.set(0, 0, 0);
   sg.armL.rotation.z = -0.25; sg.armR.rotation.z = 0.25; if (wave > 0) { sg.armR.rotation.z = 2.4 + Math.sin(t * 9) * 0.35; sg.armL.rotation.z = -0.25; sg.legL.rotation.z = -0.1; sg.legR.rotation.z = 0.1; }
   moonLight.position.set(ax - 1.6, 1.6, az); moonLight.intensity = 2 * k; }
@@ -359,7 +359,7 @@ const SHOTS = [
     else if (t < 32.0) { const k = (t - 31.55) / 0.45; mx = lerp(-5.6, TX, k); mz = lerp(121.0, TZ, k); my = lerp(MR + 0.1, MY, 1 - (1 - k) * (1 - k)); ex = 'oops'; }
     else { mx = TX; my = MY; mz = TZ; ex = 'oops'; sq = [1 - 0.08 * Math.exp(-(t - 32) * 10), 1 + 0.08 * Math.exp(-(t - 32) * 10), 1]; }
     moon3(mx, my, mz, { expr: ex, sq, face: [camera.position.x, camera.position.y, camera.position.z] });
-    const ak = ease(clamp((t - 30.8) / 0.75)); let ax = lerp(-0.5, -4.2, ak), az = lerp(114.5, 124.0, ak); if (t > 31.45) { const q = clamp((t - 31.45) / 0.5); ax += q * 2.0; az += q * 1.0; }
+    const ak = ease(clamp((t - 30.8) / 0.75)); let ax = lerp(-0.5, -4.2, ak), az = lerp(114.5, 124.0, ak); if (t > 31.45) { const q = clamp((t - 31.45) / 0.5); ax += q * 0.4; az += q * 1.0; }
     place(ava, ax, 0.0, az, t < 31.45 ? 0.5 : 1.2, KID); run(ava, t * 14, t < 31.95 ? 1.0 : 0.0); if (t > 32.0) { ava.setExpr('shock'); lookUp(ava, 0.5); } else ava.setExpr('grin');
     fx.sound(32.0, 'CRACK!', V([TX, FORK + 0.2, TZ - 1.4]), { size: 1.2 }); fx.impact(32.0, [TX, MY, TZ - 1.0], { kind: 'debris', size: 1.3, colors: ['#3f9a48', '#2e7d3a', '#6b4a2a'] }); fx.shake(32.0, 0.35, 0.5); } },
   // 20. "Then everything went quiet." (everything freezes; leaves drift)
@@ -452,17 +452,17 @@ const SHOTS = [
     const k = LT(t, 52.2, 53.1), x = lerp(-7.0, -2.2, ease(k)); place(ava, x, x < -3.5 ? SWK * ease(LT(x, -7.0, -6.6)) + 0.14 * (1 - ease(LT(x, -7.0, -6.6))) : RDY + 0.06 * ease(LT(x, -3.7, -3.4)) * 0, lerp(85.4, 86.6, ease(k)), Math.PI / 2 + 0.3 * k, KID); ava.g.position.y = x < -3.5 ? SWK : RDY;
     ava.setExpr(k < 0.5 ? 'sleep' : 'smile'); if (k > 0.1 && k < 1) walk(ava, k * 12, 0.45); if (k >= 1) ava.armL.rotation.z = -0.2; if (k < 0.5) { ava.armL.rotation.z = -2.5 + Math.sin(t * 5) * 0.1; ava.armR.rotation.z = 2.5; } groundShadow(t, x, ava.g.position.y, ava.g.position.z, 0); } },
   // 37. "my shadow was glowing." (she looks down at it)
-  { s: 53.2, e: 54.61, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([5.6, 4.0, 83.6], [5.0, 3.8, 84.0], [-1.2, 1.0, 86.5], [-1.2, 1.0, 86.5], u, 46);
+  { s: 53.2, e: 54.61, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([5.6, 6.4, 83.6], [5.0, 6.2, 84.0], [-2.6, 0.8, 86.5], [-2.6, 0.8, 86.5], u, 44);
     place(ava, -2.2, RDY, 86.6, 2.1, KID); ava.setExpr(t < 53.45 ? 'smile' : 'shock'); ava.headG.rotation.x = 0.35; ava.armL.rotation.z = -0.2; ava.armR.rotation.z = 0.2; groundShadow(t, -2.2, RDY, 86.6, LT(t, 53.9, 54.6));
     fx.sparkles(53.7, V([-1.0, 0.4, 86.6]), { size: 0.8, color: '#ffe27a' }); } },
   // 38. "The moon had tagged me," (the pale moon winks from the morning sky)
   { s: 54.61, e: 55.7, f(lt, u, t) { morningEnv([-8, 0, 84]); BLOOM = 1; DOF = 0.2; show(home); cam([3.0, 1.0, 88.5], [2.4, 1.2, 88.0], [-12, 14.5, 83], [-12, 14.0, 83], u, 52);
     moon3(-14.5, 15.0, 82.0, { expr: t < 55.2 ? 'happy' : 'wink', glow: 0.35, light: 0, sq: [3.0, 3.0, 3.0], face: [camera.position.x, camera.position.y, camera.position.z] }); fx.sparkles(55.2, V([-11.5, 15.2, 80.5]), { size: 1.6, color: '#fff3c4' }); } },
   // 38b. "after all." Ava grins at the glowing shadow
-  { s: 55.7, e: 56.72, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([4.6, 3.4, 84.4], [4.2, 3.2, 84.8], [-1.4, 1.1, 86.5], [-1.4, 1.1, 86.5], u, 42);
+  { s: 55.7, e: 56.72, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.5; show(home); cam([4.8, 6.0, 84.4], [4.4, 5.8, 84.8], [-2.6, 0.8, 86.5], [-2.6, 0.8, 86.5], u, 42);
     place(ava, -2.2, RDY, 86.6, 2.1, KID); ava.setExpr('grin'); ava.headG.rotation.x = 0.1; ava.armR.rotation.z = 0.25; groundShadow(t, -2.2, RDY, 86.6, 1); } },
   // 39. "Now I'm it, until next Friday."
-  { s: 56.72, e: 58.7, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.6; show(home); cam([5.0, 3.6, 84.2], [4.6, 3.4, 84.6], [-1.4, 1.1, 86.5], [-1.4, 1.1, 86.5], u, 40);
+  { s: 56.72, e: 58.7, f(lt, u, t) { morningEnv([-3, 0, 87]); BLOOM = 1; DOF = 0.6; show(home); cam([5.0, 6.2, 84.2], [4.6, 6.0, 84.6], [-2.6, 0.8, 86.5], [-2.6, 0.8, 86.5], u, 40);
     place(ava, -2.2, RDY, 86.6, 2.1, KID); ava.setExpr(t > 57.6 ? 'smug' : 'grin'); const pt = easeOutBack(LT(t, 56.8, 57.2)); ava.armR.rotation.x = t < 57.6 ? -1.6 * pt : -1.5; ava.armR.rotation.z = 0.2; ava.headG.rotation.z = Math.sin(t * 3) * 0.05; groundShadow(t, -2.2, RDY, 86.6, 1);
     fx.sparkles(57.98, V([-1.0, 0.4, 86.6]), { size: 0.9, color: '#ffe27a' }); } },
   // 40. loop: flash up, then land exactly on the hook

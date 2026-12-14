@@ -14,11 +14,11 @@ const mHat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CylinderGeo
 scene.add(mHat); mHat.visible = false; specials.push(mHat);
 /* snow blobs that stick to a character after a hit */
 function addSnow(c) { const g = new THREE.Group(); const mk = (r, sx, sy, sz, x, y, z, par) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), pileMat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
-  c.snowBody = []; c.snowHead = [];
+  c.snowBody = []; c.snowHead = []; c.snowFace = mk(0.13, 1.1, 0.95, 0.45, 0.13, -0.06, 0.29, c.headG); c.snowFace.visible = false;
   c.snowBody.push(mk(0.2, 1.2, 0.5, 0.5, 0.0, 0.62, 0.23, c.hips), mk(0.15, 1, 0.6, 0.5, -0.22, 0.34, 0.23, c.hips), mk(0.2, 1.3, 0.5, 1.1, -0.44, 0.88, 0, c.hips), mk(0.2, 1.3, 0.5, 1.1, 0.44, 0.88, 0, c.hips), mk(0.16, 1, 0.6, 0.8, 0.0, 0.88, -0.22, c.hips));
   c.snowHead.push(mk(0.22, 1.2, 0.45, 1.05, 0, 0.34, -0.04, c.headG), mk(0.12, 1, 0.6, 1, 0.2, 0.3, 0.1, c.headG)); for (const m of [...c.snowBody, ...c.snowHead]) m.visible = false; }
 for (const c of [finn, kai, grandpa, sister, mailman, mayor]) addSnow(c); for (let i = 0; i < 40; i++) addSnow(crowd[i]);
-function snowOn(c, head = false, body = 2) { c.snowBody.forEach((m, i) => { m.visible = i < body; }); c.snowHead.forEach(m => { m.visible = head; }); }
+function snowOn(c, head = false, body = 2, face = false) { c.snowFace.visible = face; c.snowBody.forEach((m, i) => { m.visible = i < body; }); c.snowHead.forEach(m => { m.visible = head; }); }
 /* the dog */
 function makeDog(fur, earC, snoutC) {
   const g = new THREE.Group(); scene.add(g);
@@ -46,7 +46,7 @@ function ballFree(x, y, z, r = 0.15) { const m = balls[ballI++ % balls.length]; 
 function ballHeld(c, side = 'R', r = 0.15) { const m = balls[ballI++ % balls.length]; m.visible = true; m.scale.setScalar(r / c.sc); m.userData.free = false; c.hold(m, side); m.position.set(0, -0.04, 0.09); m.rotation.set(0, 0, 0); return m; }
 const gBall = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ map: noiseTex('#f7faff', ['#e3ecf8', '#ffffff', '#d5e1f2'], 256, 3, 16), roughness: 1, emissive: 0x7f90b0, emissiveIntensity: 0.22 }));
 gBall.castShadow = true; gBall.receiveShadow = true; gBall.visible = false; scene.add(gBall); specials.push(gBall);
-const GR = 3.6;
+const GR = 4.0;
 /* message labels: a paper tag that unrolls from the snowball and always faces the camera (placed in afterShot) */
 const LBP = {}; const ACTL = [];
 function mkLabels(key, lines, w, h, o, n = 1) { LBP[key] = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTex(lines, o), toneMapped: false, fog: false })); m.visible = false; m.userData.free = true; scene.add(m); specials.push(m); LBP[key].push(m); } }

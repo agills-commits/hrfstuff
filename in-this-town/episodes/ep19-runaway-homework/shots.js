@@ -217,7 +217,7 @@ const libR = newSet();
   /* backpack on the floor, open at the top (the report climbs in) */
   const pk = new THREE.Group(); pk.position.set(LX - 1.0, 0.08, LZ + 0.2); libR.add(pk); libR.userData.pack = pk;
   { const C = '#e8573c'; box(0.8, 0.06, 0.4, C, 0, 0.03, 0, pk); box(0.8, 0.5, 0.05, C, 0, 0.25, -0.18, pk); box(0.8, 0.5, 0.05, C, 0, 0.25, 0.18, pk); for (const s of [-1, 1]) box(0.05, 0.5, 0.4, C, s * 0.38, 0.25, 0, pk); box(0.8, 0.07, 0.08, '#b13a24', 0, 0.52, 0.2, pk); box(0.12, 0.16, 0.04, '#ffd23f', 0, 0.3, 0.21, pk);
-    box(0.6, 0.3, 0.1, '#b13a24', 0, 0.17, -0.24, pk); box(0.5, 0.03, 0.02, '#ffd23f', 0, 0.3, -0.296, pk); for (const x of [-0.27, 0.27]) box(0.07, 0.5, 0.03, '#2a2a30', x, 0.27, -0.215, pk); box(0.2, 0.06, 0.05, '#2a2a30', 0, 0.55, -0.1, pk); const fl = box(0.8, 0.05, 0.3, '#b13a24', 0, 0.58, 0.3, pk); fl.rotation.x = -0.6; for (const x of [-0.25, 0.25]) box(0.07, 0.1, 0.03, '#ffd23f', x, 0.45, -0.22, pk); }
+    box(0.6, 0.3, 0.1, '#b13a24', 0, 0.17, -0.24, pk); box(0.5, 0.03, 0.02, '#ffd23f', 0, 0.3, -0.296, pk); for (const x of [-0.27, 0.27]) box(0.07, 0.5, 0.03, '#2a2a30', x, 0.27, -0.215, pk); box(0.2, 0.06, 0.05, '#2a2a30', 0, 0.55, 0.17, pk); const fl = box(0.8, 0.05, 0.3, '#b13a24', 0, 0.58, 0.3, pk); fl.rotation.x = -0.6; for (const x of [-0.25, 0.25]) box(0.07, 0.1, 0.03, '#ffd23f', x, 0.45, -0.22, pk); }
   libR.userData.pad = null; }
 
 // ---- the teacher's stack: six papers lying on the library table ----
@@ -322,7 +322,7 @@ const SHOTS = [
     const j = LT(t, 14.95, 16.15), z = lerp(BZ + 2.5, BZ + 4.6, j), y = 0.84 + 0.62 * 4 * j * (1 - j) + (j > 0.9 ? 0 : 0);
     paperAt(hero, BX + 1.4, y + 0.0, z, Math.PI, 1); hero.setExpr('run'); const air = j > 0 && j < 1; hero.legs[0].rotation.x = air ? -0.9 : 0; hero.legs[1].rotation.x = air ? -0.6 : 0; hero.arms[0].rotation.z = -1.2; hero.arms[1].rotation.z = 1.2; hero.pivot.rotation.x = 0.1 + (j > 0.2 ? 0.15 : 0);
     const wind = t < 14.95 ? Math.sin((t - 14.69) / 0.26 * Math.PI) * 0.15 : 0; hero.pivot.rotation.x -= wind * 1; if (t < 14.95) hero.pivot.scale.y = 1 - 0.12 * Math.sin(LT(t, 14.7, 14.95) * Math.PI);
-    FX.sound(14.7, 'RIP!', V([BX + 1.4, 1.5, BZ + 2.5]), { size: 0.9 });
+    FX.sound(14.7, 'RIP!', V([BX + 2.2, 2.0, BZ + 2.5]), { size: 0.9 });
     place(zoe, BX - 0.2, 0.08, BZ + 1.3, 0.5, KID); zoe.setExpr('yell'); zoe.armL.rotation.z = -2.3; zoe.armR.rotation.x = -2.7; zoe.hips.rotation.x = 0.15 + 0.1 * Math.sin(t * 9); } },
   // 12. exterior: out the window, lands, runs
   { s: 16.3, e: 16.97, f(lt, u, t) { day(BX + 1.4, BZ + 6); cam([BX + 4.6, 1.3, BZ + 10.5], [BX + 4.0, 1.35, BZ + 10.0], [BX + 1.6, 1.9, BZ + 3.6], [BX + 1.6, 1.4, BZ + 5.0], u, 52); show(bedroom);
@@ -354,15 +354,17 @@ const SHOTS = [
     ducks.forEach((d, i) => { d.position.y = 0.1 + Math.abs(Math.sin(t * 2 + i)) * 0.02; d.rotation.y = faceTo({ g: { position: d.position } }, -10.9, 73.9) + (i - 2.5) * 0.12; });
     FX.pop(21.5, 'QUACK!', ducks[1], { size: 0.7 }); place(zoe, -8.3, SWK, 70.3, 0.1, KID); zoe.setExpr('nervous'); zoe.hips.position.y = 0.55; zoe.legL.rotation.x = zoe.legR.rotation.x = -0.9; zoe.headG.rotation.y = 0.3; } },
   // 17. "Past the fire station, where it slid down the pole."
-  { s: 22.09, e: 24.85, f(lt, u, t) { day(7, 52); show(fireSt); cam([-5.6, 2.3, 53.0], [-5.1, 2.3, 53.0], [7.4, 2.5, 52.3], [7.4, 2.5, 52.3], u, 54);
-    const poleZ = 54.3, hz = poleZ - 0.79; const door = LT(t, 22.7, 23.0), walk1 = LT(t, 23.0, 23.5), sl = LT(t, 23.62, 24.32), land = t > 24.32;
+  { s: 22.09, e: 24.85, f(lt, u, t) { day(7, 52); show(fireSt); const med = t >= 23.33, land0 = t > 24.32; const sl = LT(t, 23.62, 24.32);
+    if (!med) cam([-5.6, 2.3, 53.0], [-5.1, 2.3, 53.0], [7.4, 2.5, 52.3], [7.4, 2.5, 52.3], u, 54);
+    else { const ry0 = t < 23.62 ? 3.36 : (land0 ? SWK : lerp(3.36, SWK, sl * sl)), ly = ry0 + lerp(-0.05, 0.5, (ry0 - SWK) / 3.2); cam([0.2, ly + 0.2, 53.9], [0.2, ly + 0.2, 53.9], [6.4, ly, 53.9], [6.4, ly, 53.9], 0, 46); FOCUS = V([6.1, ly, 53.6]); }
+    const poleZ = 54.3, hz = poleZ - 0.79; const door = LT(t, 22.7, 23.0), walk1 = LT(t, 23.0, 23.5), land = t > 24.32; const RS = 1.4, gz = poleZ - 0.89;
     let x, y, z = hz, ry = -Math.PI / 2;
-    if (t < 22.7) { paperAt(hero, 7.3, -9, hz, ry); } else if (t < 23.62) { x = lerp(7.35, 6.7, ease(walk1)); y = 3.36; paperAt(hero, x, y, hz + lerp(0.5, 0, ease(walk1)), ry, 1.15); pRun(hero, t * 9, 0.4); hero.setExpr('smug'); }
-    else if (!land) { y = lerp(3.36, SWK, sl * sl); paperAt(hero, 6.5, y, hz, ry, 1.15); hero.setExpr('happy'); hero.arms[1].rotation.z = 2.5; hero.arms[1].rotation.x = 0; hero.legs[0].rotation.x = -0.5; hero.legs[1].rotation.x = -0.3; hero.pivot.rotation.x = 0; }
-    else { x = 6.5 - (t - 24.32) * 4.5; paperAt(hero, x, SWK, hz, ry + 0.0, 1.15); hero.g.rotation.y = -Math.PI / 2; pRun(hero, t * 15); hero.setExpr('run'); }
-    if (t > 23.62 && t < 24.4) FX.pop(23.8, 'ZIP!', V([6.4, 2.5, 54.0]), { size: 0.7 }); FX.impact(24.32, [6.3, SWK + 0.02, 53.5], { kind: 'land', size: 0.9 });
+    if (t < 22.7) { paperAt(hero, 7.3, -9, hz, ry); } else if (t < 23.62) { x = lerp(7.35, 6.0, ease(walk1)); y = 3.36; paperAt(hero, x, y, hz + lerp(0.5, 0, ease(walk1)), ry, 1.15); pRun(hero, t * 9, 0.4); hero.setExpr('smug'); if (med) { hero.g.scale.setScalar(RS); hero.g.position.z = lerp(hz + 0.5, gz, ease(walk1)); } }
+    else if (!land) { y = lerp(3.36, SWK, sl * sl); paperAt(hero, 6.0, y, gz, ry, RS); hero.setExpr('happy'); hero.arms[1].rotation.z = 1.55; hero.arms[1].rotation.x = 0; hero.arms[0].rotation.z = -0.5; hero.legs[0].rotation.x = -0.5; hero.legs[1].rotation.x = -0.3; hero.pivot.rotation.x = 0; }
+    else { paperAt(hero, 6.0, SWK, gz - (t - 24.32) * 1.5, Math.PI, RS); pRun(hero, t * 15); hero.setExpr('run'); }
+    if (t > 23.62 && t < 24.4) FX.pop(23.8, 'ZIP!', V([6.4, 3.9, 50.8]), { size: 0.7 }); FX.impact(24.32, [6.0, SWK + 0.02, 53.4], { kind: 'land', size: 0.9 });
     place(fireman, 6.1, SWK, 50.2, -Math.PI / 2 - 0.3, 1); fireman.setExpr(t > 23.0 ? 'shock' : 'smile'); if (t > 23.2) { fireman.armL.rotation.z = -0.8; fireman.armR.rotation.z = 0.8; }
-    const zx = 3.0, zz = lerp(60.5, 50.5, ease(LT(t, 22.1, 24.3))); place(zoe, zx, RDY, zz, Math.PI, KID); if (t < 24.3) { chase(zoe, t * 14); zoe.setExpr('yell'); } else { zoe.setExpr('strain'); zoe.hips.rotation.x = 0.4; zoe.armL.rotation.x = zoe.armR.rotation.x = -0.4; } zoe.g.rotation.y = Math.PI; } },
+    const zx = med ? 5.2 : 3.0, zz = med ? lerp(58.5, 55.0, ease(LT(t, 24.23, 24.85))) : lerp(60.5, 50.5, ease(LT(t, 22.1, 24.3))); place(zoe, zx, RDY, zz, Math.PI, KID); if (t < 24.3) { chase(zoe, t * 14); zoe.setExpr('yell'); } else { zoe.setExpr('strain'); zoe.hips.rotation.x = 0.4; zoe.armL.rotation.x = zoe.armR.rotation.x = -0.4; } zoe.g.rotation.y = Math.PI; } },
   // 18. "Half the town cheered for me."
   { s: 24.85, e: 26.44, f(lt, u, t) { day(0, 72); cam([4.8, 1.55, 66.6], [4.4, 1.55, 66.9], [-1.4, 1.35, 72.2], [-1.6, 1.35, 72.2], u, 48); FX.weather('confetti', { density: 0.7 });
     place(zoe, 0.0, RDY, 72.5, 1.2, KID); zoe.setExpr('grin'); zoe.armR.rotation.z = 2.5 + Math.sin(t * 8) * 0.2; zoe.armL.rotation.z = -0.4; zoe.g.position.y += Math.abs(Math.sin(t * 6)) * 0.06;
@@ -391,7 +393,7 @@ const SHOTS = [
     const z = 50.5 - 14.0 * Math.pow(lt / 1.23, 1.6) - 0.0; paperAt(hero, 0.2, RDY, z, Math.PI, 1); pRun(hero, t * 22, 1.1); hero.setExpr('run'); FX.impact(32.1, [0.2, 0.12, 50.5], { kind: 'dust', size: 0.8 });
     place(zoe, -0.5, RDY, 53.8 - 1.0 * lt, Math.PI, KID); chase(zoe, t * 14); zoe.setExpr('strain'); zoe.hold(net, 'R'); net.visible = true; zoe.armR.rotation.x = -2.2; } },
   // 24. "Finally, I cornered it in the library." (exterior, sign in full; sidewalk at mid frame)
-  { s: 33.17, e: 34.3, f(lt, u, t) { day(-6, 30); show(libF); cam([1.4, 1.2, 30.2], [1.4, 1.2, 30.2], [-7.4, 0.0, 30.0], [-7.4, 0.0, 30.0], u, 56);
+  { s: 33.17, e: 34.3, f(lt, u, t) { day(-6, 30); show(libF); cam([1.4, 1.2, 30.2], [1.4, 1.2, 30.2], [-7.4, 0.9, 30.0], [-7.4, 0.9, 30.0], u, 58);
     const run = LT(t, 33.17, 33.85), inn = LT(t, 33.85, 34.2); let x, z, ry;
     if (run < 1) { x = -4.6; z = lerp(32.4, 30.4, ease(run)); ry = Math.PI; } else { x = lerp(-4.6, -9.6, ease(inn)); z = 30.4 - 0.4 * inn; ry = -Math.PI / 2 + (1 - clamp(inn * 3)) * 1.5; }
     paperAt(hero, x, SWK, z, ry, 1); pRun(hero, t * 15); hero.setExpr('scared'); if (t > 34.18) hero.g.visible = false;
@@ -410,9 +412,9 @@ const SHOTS = [
     const c0 = 0.5 - 0.5 * LT(t, 39.0, 40.3); paperAt(hero, LX - 1.3, 0.08, LZ + 2.2, 3.84); hero.setExpr(t > 39.84 ? 'happy' : 'sad'); hero.crumple(c0); pShake(hero, t, 0.6 * c0 * 2);
     place(zoe, LX - 1.95, 0.08, LZ + 2.2, 2.54, KID); sit(zoe); zoe.hips.position.y = 0.27; zoe.setExpr(t > 39.8 ? 'smile' : 'nervous'); zoe.hold(pencil, 'R'); pencil.visible = true; zoe.armR.rotation.set(-1.3, 0, 0.0); zoe.armL.rotation.set(-0.5, 0, -0.3); zoe.legL.rotation.x = zoe.legR.rotation.x = -Math.PI / 2; } },
   // 28. "It climbed into my backpack, all by itself."
-  { s: 40.7, e: 42.96, f(lt, u, t) { setTOD('interior', V([LX, 0, LZ])); show(libR); libR.userData.chairs.forEach(c => c.visible = false); cam([LX - 0.4, 1.05, LZ - 1.7], [LX - 0.7, 1.05, LZ - 1.5], [LX - 1.4, 0.65, LZ + 0.2], [LX - 1.2, 0.65, LZ + 0.2], u, 48);
+  { s: 40.7, e: 42.96, f(lt, u, t) { setTOD('interior', V([LX, 0, LZ])); show(libR); libR.userData.chairs.forEach(c => c.visible = false); cam([LX - 0.5, 0.75, LZ - 2.4], [LX - 0.8, 0.75, LZ - 2.2], [LX - 1.5, 0.78, LZ + 0.2], [LX - 1.3, 0.78, LZ + 0.2], u, 50);
     const hop = LT(t, 41.0, 41.75), sink = LT(t, 41.75, 42.3), px = lerp(LX - 1.9, LX - 1.0, easeOutBack(hop, 0.6)), arc = Math.sin(hop * Math.PI) * 0.25 + 0.54 * ease(hop);
-    const gy0 = 0.08 + arc + (hop >= 1 ? -0.05 - 0.0 : 0) - (hop >= 1 ? 0.0 : 0); const yTop = lerp(0.08, 0.18, 0) ; let py = 0.08 + arc; if (hop >= 1) py = lerp(0.62, 0.08, ease(sink));
+    const gy0 = 0.08 + arc + (hop >= 1 ? -0.05 - 0.0 : 0) - (hop >= 1 ? 0.0 : 0); const yTop = lerp(0.08, 0.18, 0) ; let py = 0.08 + arc; if (hop >= 1) py = lerp(0.62, 0.2, ease(sink));
     paperAt(hero, px, py, lerp(LZ + 0.6, LZ + 0.2, ease(LT(t, 41.0, 41.75))), Math.PI, 0.55); hero.setExpr(hop < 1 ? 'run' : 'happy'); if (hop < 1) { hero.legs[0].rotation.x = -0.7 * Math.sin(hop * Math.PI); hero.legs[1].rotation.x = -0.4 * Math.sin(hop * Math.PI); hero.arms[0].rotation.z = -1.1; hero.arms[1].rotation.z = 1.1; } else { pIdle(hero, t); for (const l of hero.legs) l.rotation.x = -1.4 * sink; }
     if (hop >= 1 && sink > 0.5) for (const l of hero.legs) l.visible = false;
     place(zoe, LX - 1.9, 0.08, LZ - 0.4, Math.PI * 0.5 + 0.9, KID); sit(zoe); zoe.hips.position.y = 0.27; zoe.setExpr(t > 42.1 ? 'happy' : 'shock'); zoe.armL.rotation.set(-0.7, 0, -0.2); zoe.armR.rotation.set(-0.7, 0, 0.2);
@@ -440,7 +442,7 @@ const SHOTS = [
       const sx = LX + 1.7 + (i % 2) * 0.02, tx = LX + 2.5 + i * 0.35, ty = 0.96, hop = Math.sin(hp * Math.PI) * 0.35;
       paperAt(p, lerp(sx, tx, ease(hp)), lerp(0.96 + i * 0.045 + 0.025 - p.base, 0.96, clamp(up)) * (1 - ease(hp)) + (ease(hp)) * (0.08) + hop, lerp(LZ - 0.7, LZ - 0.7 + (i - 2.5) * 0.3, ease(hp)), Math.PI, 1);
       p.pivot.rotation.x = -Math.PI / 2 * (1 - up); for (const l of p.legs) l.scale.setScalar(Math.max(0.001, lg)); p.setExpr(lg > 0.5 ? 'run' : 'happy'); if (lg > 0.9) { p.legs[0].rotation.x = Math.sin(t * 12 + i) * 0.4; p.legs[1].rotation.x = -Math.sin(t * 12 + i) * 0.4; } });
-    FX.sound(50.7, 'POP!', V([LX + 1.7, 1.4, LZ - 0.7]), { size: 0.8 }); for (const p of stackP) if (p.g.position.distanceTo(camera.position) < 1.3) p.g.visible = false;
+    FX.sound(50.7, 'POP!', V([LX + 2.7, 2.0, LZ - 0.7]), { size: 0.8 }); for (const p of stackP) if (p.g.position.distanceTo(camera.position) < 1.3) p.g.visible = false;
     place(teacher, LX + 1.2, 0.08, LZ + 0.55, Math.PI, 0.95); teacher.setExpr('shock'); teacher.armL.rotation.set(-1.0, 0, -0.5); teacher.armR.rotation.set(-1.0, 0, 0.5); } },
   // 33. "[Stomp.] Forty papers, running out the door."
   { s: 51.64, e: 53.75, f(lt, u, t) { day(-6, 30); show(libF); cam([2.6, 1.3, 30.2], [2.6, 1.3, 30.2], [-7.4, 0.0, 30.0], [-7.4, 0.0, 30.0], u, 58);
@@ -461,7 +463,7 @@ const SHOTS = [
   { s: 56.11, e: 58.7, f(lt, u, t) { day(0, 56); cam([2.2, 3.0, 44.0], [1.4, 3.4, 43.0], [0.0, 1.0, 58.0], [0.0, 1.0, 55.0], u, 52); const go = sm(58.1, 58.45, t);
     for (let i = 0; i < 6; i++) { const p = crowdP[i + 4]; const z = 58.0 + i * 1.4 - go * go * 18; paperAt(p, (i % 2 ? 1 : -1) * (0.8 + (i >> 1) * 0.8), RDY, z, Math.PI, 0.95); if (go > 0.02) pRun(p, t * 18 + i); else pIdle(p, t + i, 1.5); p.setExpr(go > 0.02 ? 'run' : 'smug'); }
     place(zoe, -1.0, RDY, 62.0, Math.PI, KID); zoe.setExpr('smug'); crossArms(zoe); place(teacher, 1.2, RDY, 62.4, Math.PI, 0.95); teacher.setExpr('smile'); crossArms(teacher);
-    if (t > 58.2) { FX.pop(58.2, 'WHOOSH!', V([0.0, 1.5, 57.0]), { size: 1.0 }); FX.speedLines(58.2, null, { dur: 0.6 }); }
+    if (t > 58.2) { FX.pop(58.2, 'WHOOSH!', V([0.0, 3.2, 56.0]), { size: 1.0 }); FX.speedLines(58.2, null, { dur: 0.6 }); }
     for (let i = 0; i < 3; i++) { const k = crowd[20 + i], x = (i % 2 ? 1 : -1) * 4.9, z = 55 + i * 2.5; place(k, x, SWK, z, i % 2 ? -Math.PI / 2 : Math.PI / 2); k.setExpr('shock'); } } },
   // 37. loop: rise, white-out, land exactly on the hook
   { s: 58.7, e: END, f(lt, u, t) { const hk = t - END; hookScene(hk);
