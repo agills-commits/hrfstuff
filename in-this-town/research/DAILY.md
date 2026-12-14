@@ -1,6 +1,6 @@
 # Daily run: In This World Videos
 
-The evening scheduled task follows this file. Owner's settings (Dec 13, 2026): **10 new videos per run**, **Sonnet builds every episode**, Opus does the final review, start 6 PM Central. Every rule below is the owner's.
+The evening scheduled task follows this file. Owner's settings (Dec 13, 2026): **5 new videos per run** (changed from 10 on Dec 14, 2026), **Sonnet builds every episode**, Opus does the final review, start 6 PM Central. Every rule below is the owner's.
 
 ## Setup (first 2 minutes)
 1. Repo: agills-commits/hrfstuff, folder in-this-town/. Fetch and merge the latest `claude/adoring-dijkstra-0jzs5d` into your working branch first (it holds the newest engine), then work and push on the branch your session was given.
@@ -10,13 +10,13 @@ The evening scheduled task follows this file. Owner's settings (Dec 13, 2026): *
 ## 1. Research (about 10 minutes; Sundays: a deeper 30-minute dive)
 Quick web research on what kids' Roblox/Lego animation and "In my town / In this world" shorts are doing well this week: formats, hooks, topics, seasonal moments. Save notes to research/YYYY-MM-DD-trend-research.md. Never copy another creator's audio, characters, script or shots; take the format idea only.
 
-## 2. Ten ideas, ten scripts
-- Pick 10 original "In this town, <absurd rule>" ideas. Mix: everyday made weird, gross-out (kid-safe), spooky, holiday or seasonal, big spectacle, and at least one from research/formats.md when it fits. The first time a "moving town" idea is picked, build the reusable kit described there.
+## 2. Five ideas, five scripts
+- Pick 5 original "In this town, <absurd rule>" ideas. Mix: everyday made weird, gross-out (kid-safe), spooky, holiday or seasonal, big spectacle, and at least one from research/formats.md when it fits. The first time a "moving town" idea is picked, build the reusable kit described there.
 - One kid narrator, one clear goal, rising stakes, a payoff twist, last frame loops to the first. Hook in second 1, rule by about 3 s. 55 to 68 s (about 170 to 200 words with this voice: it pauses at every comma and full stop).
 - Sound words are sound effects: write them in brackets as their own sentence, [Hic.], [Achoo.]. The voice never says them.
 - Do not start a line with "So" (the voice says "Though").
 - Stress: mark exactly ONE word per sentence with stars, the word a storyteller would lean on: `She finished the forecast from a *volcano*.` A number can be two words (`*Four hundred* sequins.`). Do not use the old {mood} tags or | beats; pacing comes from commas and full stops, so put a comma wherever a short breath belongs.
-- Script review: an Opus sub-agent grades all 10 against the checklist in the Episode Bank and returns fixes; revise once.
+- Script review: an Opus sub-agent grades all 5 against the checklist in the Episode Bank and returns fixes; revise once.
 
 ## 3. Build (Sonnet sub-agents, model "sonnet")
 - One Sonnet builder per episode (run up to 3 at a time). Each gets: the script, engine/BUILD.md, engine/LESSONS.md, a nearby finished episode to copy patterns from (episodes/ep07-squeaky-shoes-sonnet, ep04-shrinking-lies, ep06-sneeze-gravity), and these rules:

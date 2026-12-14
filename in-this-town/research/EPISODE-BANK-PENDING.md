@@ -35,3 +35,8 @@
 - File: episodes/ep24-breakfast-weather/ep24-breakfast-weather.mp4 (55.7 s, B2 voice)
 - Caption: What if the weather was whatever the mayor ate for breakfast?
 - Hashtags: #InThisWorld #SnowDay #Breakfast #StoryTime
+
+## ep25 Giant Hamster (Ready to post, review 6/10 with one crowd clip, which I fixed and checked myself)
+- File: episodes/ep25-giant-hamster/ep25-giant-hamster.mp4 (55.9 s, B2 voice)
+- Caption: What if your pet grew every time someone petted it?
+- Hashtags: #InThisWorld #Hamster #Pets #StoryTime
