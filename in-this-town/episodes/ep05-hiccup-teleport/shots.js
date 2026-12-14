@@ -562,7 +562,7 @@ const SHOTS = [
   { s: 23.13, e: 25.6, f(lt, u, t) { hallSet(t, { clock: 2 }); hostAt(t); host.setExpr(lt > 0.6 ? 'grin' : 'smile'); host.headG.rotation.y = lt > 0.6 ? -0.6 : 0; host.armL.rotation.set(0, 0, lt > 0.6 ? -1.8 : -0.2); idle(host, t, 0.5); principalSeated(t);
     cam([SX - 2.3, 2.7, SZ - 2.75], [SX - 2.35, 2.7, SZ - 3.2], [SX - 2.65, 2.35, SZ - 6.4], [SX - 2.65, 2.35, SZ - 6.4], u, 44); } },
   // 19. "Cure number two: drink water upside down." headstand in the den; lions tilt their heads; HIC, pop
-  { s: 25.6, e: HIC.water.pop + 0.06, f(lt, u, t) { denSet(); lionsAt(t, { tilt: ease((lt - 0.8) / 0.4) }); lions[0].g.position.set(LX - 3.6, 0, LZ - 3.0);   // keep the left lion out from behind the bottle
+  { s: 25.6, e: HIC.water.pop + 0.06, f(lt, u, t) { denSet(); lionsAt(t, { tilt: ease((lt - 0.8) / 0.4) }); lions[1].g.position.set(LX + 2.4, 0, LZ - 4.2); /* middle lion off Max's camera line */ lions[0].g.position.set(LX - 3.6, 0, LZ - 3.0);   // keep the left lion out from behind the bottle
     // headstand: flip about z so the head rests on the sand (the body hangs below the feet)
     const s = KID, top = (0.8 + 1.08 + 0.28) * s; place(max, LX, top + 0.02, LZ, 0.3, s); max.g.rotation.z = Math.PI; max.setExpr('eat');
     max.armL.rotation.set(0, 0, Math.PI - 0.55); max.armR.rotation.set(-1.0 + Math.sin(t * 2.2) * 0.04, 0, 0.12); max.hold(bottle, 'R'); bottle.rotation.set(-2.6, 0, 0); bottle.scale.setScalar(1.8); max.legL.rotation.x = 0.15 + Math.sin(t * 3) * 0.08; max.legR.rotation.x = -0.15 - Math.sin(t * 3) * 0.08;
@@ -635,8 +635,8 @@ const SHOTS = [
     cam([SX - 0.6, 4.4, SZ - 7.6], [SX - 0.6, 4.45, SZ - 7.3], [SX - 0.3, 1.4, SZ + 1.5], [SX - 0.3, 1.45, SZ + 1.5], u, 50); } },
   // 32. "Best act in school history." the host hands Max the trophy
   { s: 55.88, e: 57.33, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); drawConfetti(t, SX, SZ - 7, 10, 9); spot(ST_C[0] + 0.15, ST_C[2]);
-    place(max, ST_C[0] + 0.1, STAGE, ST_C[2], 0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.2, ST_C[2] + 0.3, -0.75); host.setExpr('grin');
-    const k = easeOutBack(clamp((lt - 0.15) / 0.35)); max.hold(trophy, 'R'); max.armR.rotation.set(0, 0, 2.7 * k); trophy.rotation.z = -2.7 * k; max.armL.rotation.set(0, 0, -0.5); host.armL.rotation.set(0, 0, -2.0 - Math.sin(t * 8) * 0.2);
+    place(max, ST_C[0] + 0.1, STAGE, ST_C[2], 0.2, KID); max.setExpr('happy'); sparkle(t, 1.2); hostAt(t, SX + 1.42, ST_C[2] + 0.3, -0.75); host.setExpr('grin');
+    const k = easeOutBack(clamp((lt - 0.15) / 0.35)); max.hold(trophy, 'R'); max.armR.rotation.set(0, 0, 2.7 * k); trophy.rotation.z = -2.7 * k; max.armL.rotation.set(0, 0, -0.5); host.armL.rotation.set(0, 0, lerp(-1.3, -0.12, clamp((lt - 0.2) / 0.25))); /* hands the trophy up to just below Max's hand, then drops to his side: no arm through Max */
     DOF = 0.3; cam([SX + 0.55, 3.2, SZ - 2.8], [SX + 0.55, 3.2, SZ - 3.0], [SX + 0.6, 2.0, ST_C[2]], [SX + 0.6, 2.0, ST_C[2]], u, 52); } },
   // 33. "Even the principal clapped." front row, robe and all
   { s: 57.33, e: 58.54, f(lt, u, t) { hallSet(t, { crowd: 2, clock: 0 }); principalSeated(t, 2); principal.setExpr('happy'); clapPose(principal, t); drawConfetti(t, SX, SZ + 3, 7, 8);

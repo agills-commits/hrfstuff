@@ -290,7 +290,7 @@ function makeChar(o = {}) {
     else {
       { const hm = hairMat(o.hair); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), hm); cap.scale.set(0.97, 0.62, 0.86); cap.position.set(0, 0.24, -0.02); /* fit the head: no brim over the face */ cap.castShadow = true; headG.add(cap);
         const back = new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.46, 0.5, 4, 0.15), hm); back.position.set(0, 0.04, -0.1); /* a rounded shell just outside the head's rounded corners (they reach 0.35 out), so no skin pokes through the hair in profile; its front edge meets the side of the head behind the cheek */ back.material.side = THREE.DoubleSide; back.castShadow = true; headG.add(back);
-        const fringe = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.1, 32, 1, true, -Math.PI / 2 - 0.15, Math.PI + 0.3), hm); fringe.position.y = 0.245; /* smooth hairline band, bottom edge just above the face decal */ fringe.scale.z = 0.94; headG.add(fringe);
+        const fringe = new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.1, 0.6, 2, 0.045), hm); fringe.position.y = 0.245; /* hairline band: a rounded box just outside the head's rounded corners (a cylinder let the face's top corners poke through as skin "cat ears"); bottom edge just above the face decal */ headG.add(fringe);
         // clumps: tapered tufts around the crown and a ragged fringe, so hair reads as hair, not a helmet
         if (o.hairStyle !== 'bun' && o.hairStyle !== 'neat') { const hr = rng(o.hair.length * 13 + (o.name || '').length * 7 + (o.shirt || '').charCodeAt(2)); const tg = new THREE.ConeGeometry(0.1, 0.19, 7); /* 7 sides: chunky locks, not shards */ tg.translate(0, 0.07, 0);
           const up = V([0, 1, 0]), d = new THREE.Vector3();
