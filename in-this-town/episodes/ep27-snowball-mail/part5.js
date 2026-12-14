@@ -1,5 +1,5 @@
 // ===================== the shots =====================
-const PUNCH = [18.0, 41.0, 50.0];
+const PUNCH = [18.0, 40.85];
 const CAMS = {};
 const SHOTS = [
   /* 1. hook 0-1.5 */

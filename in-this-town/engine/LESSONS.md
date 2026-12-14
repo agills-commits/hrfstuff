@@ -95,3 +95,12 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - No cone tufts on the front of the head at all: the jagged dark spikes over the forehead read as broken. The hairline is one smooth band (bottom edge just above the face decal); spiky tufts only on top and at the back.
 - Hair in profile (Dec 13, the user's original "hair clipping into the face" report): the old back-hair half-cylinder (r 0.32) sat INSIDE the head's rounded corners (they reach about 0.35 out), so skin poked through the hair in side views with a hair strip down the cheek. The back hair is now a rounded shell (RoundedBox 0.64 x 0.46 x 0.5, z -0.1) just outside the head. Any new hair or hat piece must be checked in a pure side view (hairtest shots 5 to 8).
 - Hairline "cat ears" (Dec 14 review): the cylinder fringe (r 0.305) let the face's rounded top corners (they reach about 0.33 at the diagonal) poke through the hair from the front. The fringe is now a rounded box band (0.64 x 0.1 x 0.6, edge r 0.045). Rule: every hair piece that wraps the head is a rounded box at least 0.02 outside the head's box, never a cylinder or sphere sized to the head's half-width.
+
+### Batch ep18 to ep27 reviews (Dec 14)
+- Caption band is 57.5 to 71% down the frame. Named subjects sit 35 to 50% down AT the moment their word is spoken; check stills at that exact time.
+- Pop-up words go beside a small moving subject, never on it.
+- Loop tail: at least 0.7 s, ends exactly on the hook camera (position, look point AND fov), HANDHELD ramps to 0 at both ends, and no time-driven particles or pops in the tail or the first 0.3 s.
+- A medal ribbon ends at the neck. To place a prop at a set world pose in a posed hand, compute it from the hand's world matrix instead of guessing local angles.
+- No camera inside a house footprint or furniture; a glowing object (moon, sign) needs its emissive and halo cut by camera distance or it blows out at close range.
+- Sfx under a narration line: compare word confidences on the mix vs voiceover_kid.wav with faster_whisper; if a word drops, duck the whole sfx track about 12 dB under that line (ep20 audio.py end shows how).
+- After a re-voice, keep shot code in the old times and shift it with a per-shot wrapper plus an fx time proxy.
