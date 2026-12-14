@@ -10,3 +10,8 @@
 - File: episodes/ep18-thinking-lights/ep18-thinking-lights.mp4 (60.9 s, B2 voice)
 - Caption: What would your house light up if it showed what you were thinking?
 - Hashtags: #InThisWorld #ChristmasLights #Puppy #StoryTime
+
+## ep19 Runaway Homework: Ready to post (Dec 14, review PASS 8/10 after 2 fix rounds)
+- File: episodes/ep19-runaway-homework/ep19-runaway-homework.mp4 (59.6 s, B2 voice)
+- Caption: What if your homework ran away the night before it was due?
+- Hashtags: #InThisWorld #Homework #ScienceProject #StoryTime
