@@ -1,0 +1,1 @@
+SHOTS.push(...SHOTS2);
