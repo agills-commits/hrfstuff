@@ -81,7 +81,7 @@ const oSign = {
   hw: mount(bulbSign(['HOMEWORK'], OW, OH, { ppm: 190, gs: 9, color: '#9ad1ff', stretch: 2.2 }), -1, HZ.owen, OCY),
   hi: mount(bulbSign(['HI'], OW, OH, { ppm: 190, gs: 9, color: '#ff8fd0', stretch: 1.6 }), -1, HZ.owen, OCY),
   himom: mount(bulbSign(['HI MOM'], OW, OH, { ppm: 190, gs: 9, colors: ['#ff8fd0', '#ffffff', '#ff8fd0'], stretch: 2.0 }), -1, HZ.owen, OCY),
-  puppy: mount(bulbSign(['PUPPY'], OW, OH, { ppm: 190, gs: 9, colors: ['#ffd23f', '#ffffff', '#ffd23f'], stretch: 1.75, glow: 2.4 }), -1, HZ.owen, OCY),
+  puppy: mount(bulbSign(['PUPPY'], OW, OH, { ppm: 190, gs: 9, colors: ['#ffc42e', '#ffa51f', '#ffc42e'], stretch: 1.75, glow: 1.5, halo: 0.45 }), -1, HZ.owen, OCY),
 };
 function ownerState(t) {
   if (t < 20.08) return 'idle'; if (t < 26.7) return 'snow'; if (t < 29.14) return 'pizza'; if (t < 30.12) return 'dino'; if (t < 30.76) return 'socks'; if (t < 31.6) return 'hw';
@@ -395,3 +395,4 @@ const SHOTS = [
     FOCUS = V3(7.4, 3.2, HZ.grandma); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
+console.log('SIGNS', JSON.stringify([...new Set(SIGN_TEXT)]));
