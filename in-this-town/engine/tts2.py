@@ -22,7 +22,11 @@ MOODS = {'calm': (1.0, 1.0, 1.0), 'big': (0.96, 1.04, 1.1), 'excited': (1.1, 1.0
 # style -> base speed, how far moods are pushed (0 = ignore), pauses (sentence, beat, ellipsis, line), emphasis on/off
 STYLES = {'paced': dict(speed=1.1, push=0.0, pause=(0.24, 0.24, 0.4, 0.3), emph=False),
           'directed': dict(speed=1.1, push=1.0, pause=(0.22, 0.26, 0.42, 0.3), emph=True),
-          'storyteller': dict(speed=1.08, push=1.8, pause=(0.26, 0.34, 0.55, 0.34), emph=True)}
+          'storyteller': dict(speed=1.08, push=1.8, pause=(0.26, 0.34, 0.55, 0.34), emph=True),
+          # steady: matched to the reference storytime cadence the user picked (measured 2026-12-14): even speed,
+          # a short pause at EVERY comma and full stop (median 0.34 s as measured by word gaps, max about 0.7), no extra beats, phrases of about 5 words
+          # spoken at about 4.1 words a second. Chunks are trimmed tight so Kokoro's own edge silence does not add up.
+          'steady': dict(speed=1.06, push=0.0, pause=(0.16, 0.16, 0.34, 0.2), comma=0.08, emph=False, tight=True, beats=False)}
 VOW = set('aeiouæɑɒɔəɚɛɜɪʊʌɐɨʉᵻ')
 
 
@@ -41,6 +45,14 @@ def emphasise(ph, idx):
     return ' '.join(words)
 
 
+def trim(x, pad=0.03):
+    e = np.convolve(np.abs(x), np.ones(240) / 240, 'same')
+    on = np.where(e > 0.012)[0]
+    if not len(on): return x
+    p = int(SR * pad)
+    return x[max(0, on[0] - p):on[-1] + p]
+
+
 def pitch_shift(x, p):
     with tempfile.TemporaryDirectory() as d:
         sf.write(f'{d}/a.wav', x, SR)
@@ -51,6 +63,7 @@ def pitch_shift(x, p):
 def speak_line(k, line, st):
     """Returns (adult-voice samples at kid pitch, plain text of the line)."""
     line = re.sub(r'\[[^\]]*\]', '', line)
+    if st.get('beats') is False: line = line.replace('|', ' ')   # steady style: commas and stops only
     parts = re.split(r'(\|)', line)                              # explicit beats
     chunks, mood = [], 'calm'
     for part in parts:
@@ -62,14 +75,20 @@ def speak_line(k, line, st):
             if m: mood = m.group(1); s = s[m.end():]
             for sub in re.split(r'\s*\{(\w+)\}\s*', s):        # a mood can also change mid-sentence
                 if sub in MOODS: mood = sub; continue
-                if sub.strip(): chunks.append((sub.strip(), mood))
+                if not sub.strip(): continue
+                if st.get('tight'):                              # also pause at every comma
+                    for piece in re.findall(r'[^,]+,?', sub):
+                        if piece.strip(): chunks.append((piece.strip(), mood))
+                else: chunks.append((sub.strip(), mood))
     for i in range(len(chunks) - 1):
         c, m = chunks[i]
         if c != 'BEAT' and chunks[i + 1][0] == 'BEAT' and not re.search(r'[.!?…,"”]$', c): chunks[i] = (c + ',', m)
     out, text = [], []
     sp, bp, ep, _ = st['pause']
     for c, mood in chunks:
-        if c == 'BEAT': out.append(np.zeros(int(SR * bp), np.float32)); continue
+        if c == 'BEAT':
+            if st.get('tight') and out and not out[-1].any(): out.pop()   # the beat replaces the comma pause
+            out.append(np.zeros(int(SR * bp), np.float32)); continue
         plain = c.replace('*', '')
         text.append(plain.rstrip(',') if c.endswith(',') and not c.replace('*','').rstrip(',').endswith(',') else plain)
         ms, mp, mg = MOODS.get(mood, MOODS['calm'])
@@ -83,8 +102,12 @@ def speak_line(k, line, st):
         if re.match(r'^[sS]o\b', plain): ph = re.sub(r'^\S+', 'sˈoʊ', ph)   # Kokoro hears a line-opening "So" as "Though"
         a, _ = k.create(ph, voice=VOICE, speed=speed, is_phonemes=True)
         a = pitch_shift(a, pit) * gain
+        if st.get('tight'): a = trim(a)
         out.append(a.astype(np.float32))
-        out.append(np.zeros(int(SR * (ep if c.endswith('...') or c.endswith('…') else (0.04 if c.endswith(',') else sp))), np.float32))
+        if c.endswith('...') or c.endswith('…'): gap = ep
+        elif c.endswith(','): gap = st.get('comma', 0.04) if st.get('tight') else 0.04
+        else: gap = sp
+        out.append(np.zeros(int(SR * gap), np.float32))
     if out and not out[-1].any(): out.pop()
     return (np.concatenate(out) if out else np.zeros(1, np.float32)), ' '.join(text)
 
