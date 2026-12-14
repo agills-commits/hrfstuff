@@ -5,3 +5,8 @@
 - Premise: stinky socks grow legs and walk to the laundry; big brother Jake's 40 socks march in an army.
 - Caption: What would your socks do if you never washed them?
 - Hashtags: #InThisWorld #SockArmy #Laundry #Siblings #StoryTime
+
+## ep18 Thinking Lights: Ready to post (Dec 14, review PASS 8/10 after 2 fix rounds)
+- File: episodes/ep18-thinking-lights/ep18-thinking-lights.mp4 (60.9 s, B2 voice)
+- Caption: What would your house light up if it showed what you were thinking?
+- Hashtags: #InThisWorld #ChristmasLights #Puppy #StoryTime

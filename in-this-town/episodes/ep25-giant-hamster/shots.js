@@ -202,7 +202,7 @@ function doorHook(hk) {
   env(-6, 38);
   place(eli, -7.25, SWK, DZ, Math.PI / 2, 2.1); eli.g.scale.z = 1.75; eli.setExpr('nervous');
   eli.armL.rotation.set(-0.5, 0, -1.25 - 0.04 * Math.sin(hk * 6)); eli.armR.rotation.set(-0.5, 0, 1.25 + 0.04 * Math.sin(hk * 6)); eli.headG.rotation.z = 0.1; eli.hips.rotation.z = 0.03 * Math.sin(hk * 5);
-  hamAt(peanut, -4.6, 0, 34.6, 0.9, 5); hamIdle(peanut, hk, { noBlink: true }); peanut.head.rotation.x = 0.1;
+  hamAt(peanut, -4.6, 0, 36.6, 0.9, 5); hamIdle(peanut, hk, { noBlink: true }); peanut.head.rotation.x = 0.1;
   reach(peanut, 0, [-6.2, 2.8, 40.6]); reach(peanut, 1, [-6.4, 3.4, 39.4]);
 }
 /* the cheering crowd in the street */
@@ -256,7 +256,7 @@ const SHOTS = [
       cat.visible = true; cat.position.set(-4.65, SWK + 0.9, 39.85); cat.rotation.y = yawTo(-4.65, 39.85, -2.2, 37.2); cat.userData.tail.rotation.z = Math.sin(t * 3) * 0.3;
       fx.pop(14.95, 'DAY 1', V([-4.6, 2.4, 40.2]), { size: 0.6 }); } },
   // 9. "On day two, the size of a pony."
-  { s: 16.63, e: 18.6, f(lt, u, t) { env(-4, 40); cam([-0.2, 2.2, 32.4], [-0.3, 2.2, 32.8], [-4.6, 1.2, 41], [-4.6, 1.2, 41], u, 52);
+  { s: 16.63, e: 18.6, f(lt, u, t) { env(-4, 40); cam([-0.2, 2.2, 32.4], [-0.3, 2.2, 32.8], [-3.6, 1.2, 41], [-3.6, 1.2, 41], u, 60);
       const s = S(t) * 1.4; hamAt(peanut, -2.9, SWK, 41.6, yawTo(-2.9, 41.6, -0.5, 33.2), s); hamIdle(peanut, t);
       pony.visible = true; pony.position.set(-5.1, SWK, 40.4); pony.rotation.y = yawTo(-5.1, 40.4, -0.5, 33.2) + 0.5;
       fx.sparkles(16.9, V([-2.9, 1.5, 41.6]), { size: 1.0, color: '#ffe27a' }); fx.pop(16.95, 'DAY 2', V([-2.9, 3.4, 41.6]), { size: 0.8 }); } },
@@ -306,22 +306,22 @@ const SHOTS = [
       pf(chief, -2.4, RDY, 59.6, 0.9, 3.0, 46.5); chief.setExpr('nervous'); armsUp(chief, t, 1.1); pf(fire2, 2.6, RDY, 59.9, 0.9, 3.0, 46.5); fire2.setExpr('nervous'); armsUp(fire2, t + 1, 1.1);
       fx.ripples(34.3, V([0, 0.2, 64.5]), { source: 'center', size: 1.4 }); fx.pop(34.65, 'HELP!', V([-2.4, 3.6, 59.6]), { size: 0.8 }); } },
   // 18. "Peanut ran out the door." (cutaway: he charges the wall)
-  { s: 35.77, e: 36.78, f(lt, u, t) { env(-9, 42); const x = lerp(-13.2, -10.5, sm(35.77, 36.78, t)); cam([-11.8, 2.8, 33.5], [-11.6, 2.8, 33.7], [x + 1.5, 2.2, 43.7], [x + 1.5, 2.2, 43.7], u, 52); wallS.visible = false; ext.visible = true; hamAt(peanut, x, 0.1, 43.7, Math.PI / 2, 3.0); hamIdle(peanut, t, { noBlink: true }); peanut.g.position.y += Math.abs(Math.sin(t * 14)) * 0.18; peanut.arms[0].rotation.set(0.9 * Math.sin(t * 14), 0, 0); peanut.arms[1].rotation.set(-0.9 * Math.sin(t * 14), 0, 0); peanut.head.rotation.x = 0.12;
+  { s: 35.77, e: 36.78, f(lt, u, t) { env(-9, 42); const x = lerp(-13.2, -10.5, sm(35.77, 36.78, t)); cam([-11.8, 2.1, 33.5], [-11.6, 2.1, 33.7], [x + 2.4, 1.5, 43.7], [x + 2.4, 1.5, 43.7], u, 62); wallS.visible = false; ext.visible = true; hamAt(peanut, x, 0.1, 43.7, Math.PI / 2, 3.0); hamIdle(peanut, t, { noBlink: true }); peanut.g.position.y += Math.abs(Math.sin(t * 14)) * 0.18; peanut.arms[0].rotation.set(0.9 * Math.sin(t * 14), 0, 0); peanut.arms[1].rotation.set(-0.9 * Math.sin(t * 14), 0, 0); peanut.head.rotation.x = 0.12;
       fx.speedLines(36.0, null, { dur: 0.5 }); } },
   // 19. "Well, through the wall." (CRASH at 36.80; seen from the street)
   { s: 36.78, e: 38.29, f(lt, u, t) { env(-6, 43); cam([3.4, 2.6, 33.0], [3.0, 2.6, 33.4], [-6.4, 2.6, 43.4], [-5.4, 2.6, 43.4], u, 52); wallR.visible = t < 36.8;
       const x = t < 36.8 ? -10.5 : lerp(-10.5, -4.4, sm(36.8, 38.2, t)); hamAt(peanut, x, 0.1, 43.9, Math.PI / 2, S(t)); hamIdle(peanut, t, { noBlink: true }); peanut.g.position.y += Math.abs(Math.sin(t * 13)) * 0.14 * (t > 36.8 ? 1 : 0); peanut.head.rotation.x = 0.1;
       fx.impact(36.8, [HX, 1.8, 43.9], { kind: 'crash', size: 1.3 }); fx.pop(36.9, 'CRASH!', V([-5.0, 5.4, 43.9]), { size: 1.0 }); } },
   // 20a. "He scooped up the truck," (side view, river)
-  { s: 38.29, e: 39.45, f(lt, u, t) { env(0, 62); cam([-15.5, 3.2, 62.0], [-15.0, 3.2, 62.4], [0.0, 2.2, 62.6], [0.0, 2.2, 62.6], u, 50);
+  { s: 38.29, e: 39.45, f(lt, u, t) { env(0, 62); cam([-15.5, 2.6, 62.0], [-15.0, 2.6, 62.4], [0.0, 1.5, 62.0], [0.0, 1.5, 62.0], u, 60);
       const k = sm(38.45, 39.35, t); hamAt(peanut, 0, 0, 59.9, 0, S(t)); hamIdle(peanut, t); peanut.arms[0].rotation.set(lerp(0.9, -0.5, k), 0, 0); peanut.arms[1].rotation.set(lerp(0.9, -0.5, k), 0, 0); peanut.head.rotation.x = lerp(0.35, 0.05, k);
-      truck.visible = true; truck.position.set(0, lerp(-0.45, 1.6, k), lerp(64.5, 63.6, k)); truck.rotation.set(lerp(0.16, -0.25, k), 0.1, 0.05); truck.scale.setScalar(lerp(1, 0.8, k)); lights(truck, t);
+      truck.visible = true; truck.position.set(0, lerp(-0.45, 2.3, k), lerp(64.5, 63.6, k)); truck.rotation.set(lerp(0.16, -0.25, k), 0.1, 0.05); truck.scale.setScalar(lerp(1, 0.8, k)); lights(truck, t);
       reach(peanut, 0, [-1.0, truck.position.y + 0.4, truck.position.z - 0.3]); reach(peanut, 1, [1.0, truck.position.y + 0.4, truck.position.z - 0.3]);
       fx.sound(38.35, 'SPLASH!', V([-2, 5.5, 62]), { size: 0.7 }); } },
   // 20b. "like a sunflower seed." (front view: nibbling the tiny truck)
-  { s: 39.45, e: 40.79, f(lt, u, t) { env(0, 58); cam([1.6, 4.0, 45.0], [1.4, 4.0, 45.6], [0.0, 3.6, 59.4], [0.0, 3.6, 59.4], u, 46);
-      const s = S(t); hamAt(peanut, 0, 0, 60.6, Math.PI, s); hamIdle(peanut, t); const ch = Math.sin(t * 22); peanut.head.rotation.x = 0.1 + 0.06 * ch; truck.visible = true; truck.position.set(0, 0.32 * s, 60.6 - 0.6 * s - 0.5); truck.rotation.set(0, Math.PI / 2, 0); truck.scale.setScalar(0.5); lights(truck, t);
-      reach(peanut, 0, [0.9, 0.32 * s + 0.25, 60.6 - 0.6 * s - 0.5]); reach(peanut, 1, [-0.9, 0.32 * s + 0.25, 60.6 - 0.6 * s - 0.5]);
+  { s: 39.45, e: 40.79, f(lt, u, t) { env(0, 58); cam([1.6, 2.6, 45.0], [1.4, 2.6, 45.6], [0.0, 2.2, 59.4], [0.0, 2.2, 59.4], u, 46);
+      const s = S(t); hamAt(peanut, 0, 0, 60.6, Math.PI, s); hamIdle(peanut, t); const ch = Math.sin(t * 22); peanut.head.rotation.x = 0.1 + 0.06 * ch; truck.visible = true; truck.position.set(0, 0.36 * s, 60.6 - 0.6 * s - 0.5); truck.rotation.set(0, Math.PI / 2, 0); truck.scale.setScalar(0.5); lights(truck, t);
+      reach(peanut, 0, [0.9, 0.36 * s + 0.25, 60.6 - 0.6 * s - 0.5]); reach(peanut, 1, [-0.9, 0.36 * s + 0.25, 60.6 - 0.6 * s - 0.5]);
       fx.sound(40.55, 'CRUNCH!', V([3.2, 0.9 * s, 60.6 - 0.6 * s]), { size: 0.9 }); } },
   // 21. "The whole town cheered."
   { s: 40.79, e: 42.16, f(lt, u, t) { env(0, 52); cam([0.6, 1.5, 34.0], [0.4, 1.5, 34.5], [0.0, 1.6, 52], [0.0, 1.6, 52], u, 50);
@@ -335,7 +335,7 @@ const SHOTS = [
   // 23. "And he grew, and grew."
   { s: 43.37, e: 44.99, f(lt, u, t) { env(0, 50); cam([0.0, 4.0, 27.0], [0.0, 4.6, 25.0], [0.0, 4.0, 46], [0.0, 6.0, 46], u, 52);
       hamAt(peanut, 0, RDY, 45.5, Math.PI, S(t)); hamIdle(peanut, t); peanut.arms[0].rotation.set(0.2, 0.2, 0); peanut.arms[1].rotation.set(0.2, -0.2, 0);
-      fx.sound(44.75, 'BOING!', V([9.0, 2.0, 36.0]), { size: 1.1 }); fx.shake(44.0, 0.25, 0.7); } },
+      fx.sound(44.75, 'BOING!', V([5.0, 2.0, 36.0]), { size: 1.0 }); fx.shake(44.0, 0.25, 0.7); } },
   // 24. "He needed a bigger house,"
   { s: 44.99, e: 46.05, f(lt, u, t) { env(0, 200); barn.visible = true; cam([0.0, 5.8, 236.0], [0.0, 5.9, 235.0], [0.0, 4.8, 200], [0.0, 5.2, 200], u, 52); barnRoof.position.y = 1.3 * sm(45.0, 45.6, t); barnRoof.rotation.x = 0.05 * sm(45.0, 45.6, t);
       hamAt(peanut, 0, 0.5, 200.5, 0, 9); hamIdle(peanut, t); peanut.arms[0].rotation.set(0.5, 0.3, 0); peanut.arms[1].rotation.set(0.5, -0.3, 0); peanut.head.rotation.x = -0.1;
@@ -349,15 +349,15 @@ const SHOTS = [
       for (let i = 0; i < 7; i++) { const k = crowd[i]; pf(k, 4.5 + i * 1.3, GP, 7.0 + (i % 2) * 1.2, 1.0, 20, -75, 0); k.setExpr('shock'); lookUp(k, 0.6); k.armL.rotation.z = -0.5; k.armR.rotation.z = 0.5; }
       fx.shake(47.7, 0.4, 0.8); fx.pop(47.75, 'THUD!', V([8.0, 3.0, 7.5]), { size: 0.9 }); } },
   // 27. "Turns out, Peanut thinks I'm his pet." (a huge paw pats Eli's head)
-  { s: 49.44, e: 51.53, f(lt, u, t) { env(6, 8); cam([6.2, 1.5, 17.8], [6.0, 1.6, 17.4], [6.0, 0.8, 8.0], [6.0, 0.8, 8.0], u, 56);
-      hamAt(peanut, 18.6, 0, -12, 0, 30); const pat = Math.max(0, Math.sin(t * 5.5)); reach(peanut, 0, [6.0, 3.6 - 1.1 * pat, 8.0]); reach(peanut, 1, [31, 3, 0]);
-      pf(eli, 6.0, GP, 8.0, KID, 6.2, 17.8); eli.setExpr(t < 50.4 ? 'nervous' : 'smug'); eli.headG.rotation.x = 0.25 * pat; eli.hips.scale.y = 1 - 0.06 * pat; eli.armL.rotation.z = -0.15; eli.armR.rotation.z = 0.15;
-      fx.pop(50.7, 'PAT PAT', V([4.3, 2.4, 8.0]), { size: 0.7 }); } },
+  { s: 49.44, e: 51.53, f(lt, u, t) { env(6, 8); cam([6.0, 2.0, 19.0], [6.0, 2.05, 18.6], [6.0, 1.7, 8.0], [6.0, 1.7, 8.0], u, 60);
+      hamAt(peanut, 6.0, 0, -5.5, 0, 11); hamIdle(peanut, t); peanut.arms[0].scale.z = 2.0; peanut.arms[1].scale.z = 2.0; const pat = Math.max(0, Math.sin(t * 5.5)); reach(peanut, 1, [6.0, 2.9 - 0.9 * pat, 8.4]); reach(peanut, 0, [2.0, 0.8, 5.0]);
+      pf(eli, 6.0, GP, 8.0, KID, 6.0, 19.0); eli.setExpr(t < 50.4 ? 'nervous' : 'smug'); eli.headG.rotation.x = 0.25 * pat; eli.hips.scale.y = 1 - 0.06 * pat; eli.armL.rotation.z = -0.15; eli.armR.rotation.z = 0.15;
+      fx.pop(50.7, 'PAT PAT', V([9.5, 3.4, 8.0]), { size: 0.7 }); } },
   // 28. "And he loves me so much." (the paw cuddles him; hearts; Eli grows)
-  { s: 51.53, e: 53.05, f(lt, u, t) { env(6, 8); cam([6.2, 1.6, 17.8], [6.0, 1.8, 17.4], [6.0, 0.9, 8.0], [6.0, 1.3, 8.0], u, 56);
-      hamAt(peanut, 18.6, 0, -12, 0, 30); reach(peanut, 0, [6.0, 2.7, 7.6]); reach(peanut, 1, [31, 3, 0]);
-      const g = lerp(KID, 1.1, sm(52.2, 53.0, t)); pf(eli, 6.0, GP, 8.0, g, 6.2, 17.8); eli.setExpr('happy'); eli.armL.rotation.z = -0.5; eli.armR.rotation.z = 0.5; eli.headG.rotation.z = 0.12;
-      fx.sparkles(51.9, V([4.6, 2.6, 8.4]), { size: 0.8, color: '#ff8fb3' }); fx.sparkles(52.3, V([7.4, 2.8, 8.4]), { size: 0.8, color: '#ffb3c8' }); fx.sparkles(52.7, V([6.0, 3.6, 8.4]), { size: 0.8, color: '#ff8fb3' }); } },
+  { s: 51.53, e: 53.05, f(lt, u, t) { env(6, 8); cam([6.0, 2.0, 19.0], [6.0, 2.05, 18.6], [6.0, 1.7, 8.0], [6.0, 1.95, 8.0], u, 60);
+      hamAt(peanut, 6.0, 0, -5.5, 0, 11); hamIdle(peanut, t); peanut.arms[0].scale.z = 2.0; peanut.arms[1].scale.z = 2.0; reach(peanut, 1, [6.0, 2.6 + 0.4 * sm(52.2, 53.0, t), 8.0]); reach(peanut, 0, [2.0, 0.8, 5.0]);
+      const g = lerp(KID, 1.1, sm(52.2, 53.0, t)); pf(eli, 6.0, GP, 8.0, g, 6.0, 19.0); eli.setExpr('happy'); eli.armL.rotation.z = -0.5; eli.armR.rotation.z = 0.5; eli.headG.rotation.z = 0.12;
+      fx.sparkles(51.9, V([4.0, 3.4, 8.4]), { size: 0.8, color: '#ff8fb3' }); fx.sparkles(52.3, V([8.0, 3.6, 8.4]), { size: 0.8, color: '#ffb3c8' }); fx.sparkles(52.7, V([6.0, 4.4, 8.4]), { size: 0.8, color: '#ff8fb3' }); } },
   // 29. "This morning, I couldn't fit through the door." (same set-up as the hook)
   { s: 53.05, e: 55.13, f(lt, u, t) { const hk = t - 53.05 + 0.0; doorHook(hk); cam(HOOKP, HOOKP, HOOKL, HOOKL, 0, HOOKF); DOF = 0.5; fx.pop(53.6, 'SQUISH!', V([-6.6, 6.4, 39.2]), { size: 0.9 }); } },
   // 30. loop tail: flash, then land exactly on the hook camera and pose
