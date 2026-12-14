@@ -104,3 +104,11 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - No camera inside a house footprint or furniture; a glowing object (moon, sign) needs its emissive and halo cut by camera distance or it blows out at close range.
 - Sfx under a narration line: compare word confidences on the mix vs voiceover_kid.wav with faster_whisper; if a word drops, duck the whole sfx track about 12 dB under that line (ep20 audio.py end shows how).
 - After a re-voice, keep shot code in the old times and shift it with a per-shot wrapper plus an fx time proxy.
+- A PUNCH must end at least 1.1 s before its shot's cut. The footer drops a punch at the cut, so one still easing out snaps in one frame (ep24 at 54.9).
+- Sign planes sit 0.02 to 0.03 m off their backing, or they z-fight (ep26 EXIT).
+- If music masks a word, duck T.music the same way as the sfx duck above.
+- Edge-on turns (a flat sign or a character spinning to face the camera) blend over 3 or more frames, never one.
+- Snow and particles: cull them within min(8, look distance + 0.5) m of the camera and cap them at 16 px, so no blob crosses a face or the lens (ep27).
+- A held-up sign sized from the gap between the hands balloons as the arms pass horizontal. Use a fixed scale and show the sign only once the hands are above the head (ep26).
+- Set a character's pose (head rotation and so on) BEFORE you read a world position off it with localToWorld in the same frame, or the prop aims at last frame's pose and snaps (ep27 dog ball).
+- Crowds placed around a giant character: keep their heads clear of its paws and limbs at the key word; check stills at the start, middle and end of the shot (ep25).
