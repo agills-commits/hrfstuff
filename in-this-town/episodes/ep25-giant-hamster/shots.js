@@ -170,10 +170,13 @@ const fireSt = new THREE.Group(); town.add(fireSt);
 const barn = newSet(); const barnRoof = new THREE.Group(); barn.add(barnRoof);
 { box(0.5, 10, 12, '#b5473a', -8, 5, 0, barn, { sharp: true }); box(16, 10, 0.5, '#a63f33', 0, 5, -6, barn, { sharp: true }); box(0.5, 10, 12, '#b5473a', 8, 5, 0, barn, { sharp: true });
   box(17, 0.5, 13, '#5a5a6a', 0, 0.25, 0, barn, { sharp: true }); box(17, 0.6, 13, '#3d3d4a', 0, 10.3, 0, barnRoof, { sharp: true }); }
+barn.position.set(0, 0, 200);
 /* the field: fence and hay bales */
 const field = newSet(); { for (let i = -6; i <= 6; i++) { box(0.3, 2.2, 0.3, '#8a5a34', i * 6, 1.1, -28, field, { sharp: true }); box(6, 0.25, 0.2, '#a0713f', i * 6 + 3, 1.6, -28, field, { sharp: true }); }
   for (const [x, z] of [[-14, -18], [16, -12], [-24, -4], [26, -26]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1.8, 14), mat('#e0c15a')); b.rotation.z = Math.PI / 2; b.position.set(x, 1.4, z); b.castShadow = true; field.add(b); } }
 
+field.position.set(0, 0, 200);
+for (const o of home.children) if (o.position.y > 5.5) o.castShadow = false;
 // ===================== frame reset / camera guard =====================
 function frameReset(t) { FLASH = 0; HANDHELD = clamp(t / 0.4) * clamp((END - t) / 0.4); wallR.visible = true; wallS.visible = true; wallN.visible = true; }
 function afterShot(t) { moon.visible = false; sunDisk.visible = false;
@@ -187,17 +190,18 @@ const yawTo = (x, z, cx, cz) => Math.atan2(cx - x, cz - z);
 function pf(c, x, y, z, s, cx, cz, off = 0) { c.at(x, y, z, yawTo(x, z, cx, cz) + off); c.g.scale.setScalar(s); return c; }
 /* Peanut stuck in Eli's door: head and front paws poke out of the doorway (s = size, out = how far the face is outside) */
 function peekIn(h, t, s = 2.4, out = 0.7) { hamAt(h, HX + 0.15 - 0.74 * s + out, 0.1, DZ, Math.PI / 2, s); hamIdle(h, t); h.arms[0].rotation.set(0.2, 0.4, 0); h.arms[1].rotation.set(0.2, -0.4, 0); }
-const HOOKP = [8.0, 3.8, 41.8], HOOKL = [-6.0, 3.1, 38.4], HOOKF = 55;
+/* point one of Peanut's arms at a world position (the paw ends up there if the arm is long enough) */
+const _rv = new THREE.Vector3();
+function reach(h, i, T, droop = 0) { h.g.updateMatrixWorld(true); _rv.set(T[0], T[1], T[2]); h.g.worldToLocal(_rv); const p = h.arms[i].position; const dx = _rv.x - p.x, dy = _rv.y - p.y, dz = _rv.z - p.z; h.arms[i].rotation.order = 'YXZ'; h.arms[i].rotation.set(Math.atan2(-dy, Math.hypot(dx, dz)) + droop, Math.atan2(dx, dz), 0); }
+const HOOKP = [3.6, 3.3, 42.4], HOOKL = [-6.8, 3.0, 40.2], HOOKF = 58;
 /* the hook / last shot: grown Eli is too big for his own door while huge Peanut hugs him. hk = time since the hook began. */
 function doorHook(hk) {
   env(-6, 38);
-  place(eli, -6.7, SWK, DZ, Math.PI / 2, 2.0); eli.setExpr('nervous');
+  place(eli, -6.6, SWK, DZ, Math.PI / 2, 1.7); eli.setExpr('nervous');
   eli.armL.rotation.set(-0.2, 0, -0.9 - 0.05 * Math.sin(hk * 6)); eli.armR.rotation.set(-0.2, 0, 0.9 + 0.05 * Math.sin(hk * 6)); eli.headG.rotation.z = 0.1; eli.hips.rotation.z = 0.04 * Math.sin(hk * 5);
-  hamAt(peanut, -3.6, 0, 33.0, 0, 8); hamIdle(peanut, hk, { noBlink: true }); peanut.arms[1].rotation.set(0.0, 0.5, 0); peanut.arms[0].rotation.set(-0.3, -0.3, 0); peanut.head.rotation.x = 0.1;
-  hamHug(hk);
+  hamAt(peanut, -2.8, 0, 35.2, 0, 6); hamIdle(peanut, hk, { noBlink: true }); peanut.head.rotation.x = 0.1; peanut.head.rotation.y = -0.15;
+  reach(peanut, 0, [-6.4, 2.2, 41.8]); reach(peanut, 1, [-6.0, 4.4, 40.6]);
 }
-function hamHug(hk) { /* both big arms reach round Eli: arms[0] is on the -x side (the house side) */ }
-
 /* the cheering crowd in the street */
 function cheerCrowd(t, list, x0, z0, faceX, faceZ, spread = 1.0) { list.forEach((i, n) => { const k = crowd[i], side = n % 2 ? 1 : -1, row = n >> 1; pf(k, x0 + side * (1.6 + row * 1.2) * spread, RDY, z0 - (row % 2) * 0.8, 1.0, faceX, faceZ); k.setExpr(n % 3 ? 'happy' : 'grin'); armsUp(k, t + n, 1.1); k.g.position.y += Math.abs(Math.sin(t * 7 + n * 1.9)) * 0.1; }); }
 
