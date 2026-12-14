@@ -15,3 +15,8 @@
 - File: episodes/ep19-runaway-homework/ep19-runaway-homework.mp4 (59.6 s, B2 voice)
 - Caption: What if your homework ran away the night before it was due?
 - Hashtags: #InThisWorld #Homework #ScienceProject #StoryTime
+
+## ep21 Scared Monster: Ready to post (Dec 14, review PASS 8.5/10 after 2 fix rounds)
+- File: episodes/ep21-scared-monster/ep21-scared-monster.mp4 (58.6 s, B2 voice)
+- Caption: What if the monster under your bed was scared of you?
+- Hashtags: #InThisWorld #MonsterUnderTheBed #Siblings #StoryTime

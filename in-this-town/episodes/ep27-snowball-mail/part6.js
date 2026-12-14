@@ -46,7 +46,7 @@ const SHOTS2 = [
       else { mayor.setExpr(a < 0.9 ? 'shock' : 'nervous'); mayor.headG.rotation.x = -0.3 * Math.exp(-a * 3); mayor.headG.rotation.z = 0.15 * Math.exp(-a * 2); mayor.hips.rotation.x = -0.1 * Math.exp(-a * 3);
         mHat.visible = true; const y0 = 2.2, tl = 0.872; const tau = Math.min(a, tl); const z = 19.5 + 0.7 * tau, y = a < tl ? y0 + 4.5 * tau - 7.5 * tau * tau : 0.42; mHat.position.set(OX, y, z); mHat.rotation.set(lerp(0, 2.5 * Math.PI, ease(tau / tl)), 0, 0); mHat.scale.setScalar(1); }
       mayor.armL.rotation.z = a > 0 ? -0.5 * Math.exp(-a * 2) : 0; idle(mayor, t, 0.5);
-      fx.sound(HIT, 'BONK!', Wv(0, 1.9, 18.6), { size: 0.75, side: -1 }); CM([-6.4, 1.8, 19.3], [-6.0, 1.8, 19.4], [0, 1.6, 19.9], [0, 1.6, 19.9], u, 42); } },
+      fx.sound(HIT, 'BONK!', Wv(0, 2.35, 19.6), { size: 0.75, side: 1 }); CM([-6.4, 1.8, 19.3], [-6.0, 1.8, 19.4], [0, 1.6, 19.9], [0, 1.6, 19.9], u, 42); } },
   /* 14. He read it, and said, "Vote for me anyway." 24.44-27.21 */
   { s: 24.44, e: 27.21, f(lt, u, t) { snowDay([0, 0, 19]); wind(); place(mayor, 0, 0, 19.5, face2(0, 19.5, 0, 15, -5.2, 19.3, 0.6), 1); mHat.visible = true; mHat.position.set(OX, 0.42, 20.11); mHat.rotation.set(2.5 * Math.PI, 0, 0);
       const v = ease(LT(t, 25.9, 26.2)); mayor.setExpr(t < 25.9 ? 'nervous' : 'smug'); mayor.armR.rotation.x = -0.9 * v; mayor.armR.rotation.z = 0.5 * v; mayor.headG.rotation.x = -0.1 * ease(LT(t, 24.5, 25.0)); snowOn(mayor, false, 1); idle(mayor, t, 0.7);

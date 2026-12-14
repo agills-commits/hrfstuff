@@ -32,7 +32,7 @@ function porchAt(t) { const tau = t - TC; for (const p of porchParts) { p.visibl
   if (tau <= 0) return;
   const e = ease(tau / 0.5), er = easeOutBack(tau / 0.9, 1.1);
   /* roof: blasted up and over to the left, lands on its side */
-  { const tt = Math.min(tau, 1.15); const x = -8.6 * (1 - Math.exp(-tt * 2.2)); const y0 = 2.75 + 7.0 * tt - 0.5 * 20 * tt * tt; const y = Math.max(y0, 0.55 + 0.35 * Math.abs(Math.cos(tt * 4)) * Math.max(0, 1.15 - tt));
+  { const tt = Math.min(tau, 1.15); const x = 8.6 * (1 - Math.exp(-tt * 2.2)); const y0 = 2.75 + 7.0 * tt - 0.5 * 20 * tt * tt; const y = Math.max(y0, 0.55 + 0.35 * Math.abs(Math.cos(tt * 4)) * Math.max(0, 1.15 - tt));
     porch.roof.position.set(OX + x * 0.78, tau < 1.15 ? y : 0.55, KZ + 1.5 - 2.4 * e); porch.roof.rotation.z = 0.5 * Math.min(1, tau / 1.1) + (tau < 1.1 ? 2.4 * tau : 0); porch.roof.rotation.z = tau < 1.1 ? 2.6 * tau * (1 - tau / 1.6) : 0.52 * 0.2; }
   /* posts topple outward */
   porch.pl.rotation.z = 1.5 * easeIn(tau / 0.8) * (tau < 0.8 ? 1 : 1) + (tau > 0.8 ? 0.04 * settle(tau - 0.8, 14, 6) : 0); porch.pr.rotation.z = -1.5 * easeIn((tau - 0.1) / 0.8) + (tau > 0.9 ? 0.04 * settle(tau - 0.9, 14, 6) : 0);
@@ -51,8 +51,16 @@ function frameReset(t) {
 }
 function afterShot(t) {
   moon.visible = false; sunDisk.visible = false; camera.updateMatrixWorld();
-  for (const m of ACTL) { m.lookAt(camera.position); }
+  for (const m of ACTL) { m.lookAt(camera.position); m.renderOrder = 999; m.material.depthTest = false; m.material.transparent = true; }
   /* nothing comes within 1.3 m of the lens */
   for (const c of chars) { if (!c.g.visible) continue; c.g.getWorldPosition(_wp); if (_wp.distanceTo(camera.position) < 1.3) c.g.visible = false; }
   for (const m of [...balls, ...ACTL]) { if (!m.visible) continue; m.getWorldPosition(_wp); if (_wp.distanceTo(camera.position) < 1.3) m.visible = false; }
 }
+/* snow near the lens crosses faces and tags: after fx.update fills the instance pools, zero every dot within 3 m of the camera */
+{ const _fu = fx.update, _m = new THREE.Matrix4(), _q = new THREE.Vector3(); let DOTM = null;
+  fx.update = function (t) { _fu.call(fx, t);
+    if (!DOTM) DOTM = scene.children.filter((o) => o.isInstancedMesh && o.material && o.material.alphaTest === 0.4 && o.geometry.type === 'PlaneGeometry');
+    camera.updateMatrixWorld(); const cp = camera.position;
+    for (const m of DOTM) { if (!m.visible) continue; let ch = false; const a = m.instanceMatrix.array;
+      for (let i = 0; i < m.count; i++) { const o = i * 16; const dx = a[o + 12] - cp.x, dy = a[o + 13] - cp.y, dz = a[o + 14] - cp.z; if (dx * dx + dy * dy + dz * dz < 9) { for (let k = 0; k < 12; k++) a[o + k] = 0; ch = true; } }
+      if (ch) m.instanceMatrix.needsUpdate = true; } }; }
