@@ -1,25 +1,25 @@
 start  len   line
  0.00  2.45  In this town, everyone glows when they're happy.
  2.65  2.69  The baker glows orange. The mailman glows blue.
- 5.54  1.80  Grandma glows like a disco ball.
- 7.54  1.90  My dog glows when somebody says walk.
- 9.64  1.82  Everyone glows, except me.
-11.66  2.84  I'm Noah, and I've never glowed, not even once.
-14.70  2.32  I ate a whole pizza. Not one flicker.
+ 5.50  1.83  Grandma glows like a disco ball.
+ 7.53  1.90  My dog glows when somebody says walk.
+ 9.63  1.82  Everyone glows, except me.
+11.65  2.85  I'm Noah, and I've never glowed, not even once.
+14.69  2.32  I ate a whole pizza. Not one flicker.
 17.21  2.31  I jumped on a trampoline. Just dizzy.
-19.72  2.03  I won the spelling bee. Still dark.
+19.71  2.04  I won the spelling bee. Still dark.
 21.95  3.45  People started to whisper. "Poor Noah, he's like a broken lamp."
-25.60  1.50  Then came the big town party.
-27.30  1.85  Right in the middle, the power went out.
+25.59  1.50  Then came the big town party.
+27.29  1.86  Right in the middle, the power went out.
 29.35  3.21  Everyone panicked, nobody was happy, and nobody glowed.
-32.76  2.52  Up on stage, Grandma had dropped her glasses.
-35.48  1.07  She couldn't see a thing.
+32.75  2.53  Up on stage, Grandma had dropped her glasses.
+35.47  1.08  She couldn't see a thing.
 36.75  3.02  I crawled up in the dark, found them, and put them on her face.
-39.97  1.33  She laughed, and hugged me.
-41.49  1.26  And then, I glowed.
+39.96  1.34  She laughed, and hugged me.
+41.49  1.27  And then, I glowed.
 42.95  2.55  Not orange, not blue, but bright gold.
-45.70  1.28  Brighter than the whole town.
-47.18  2.18  The party lit back up, and everyone cheered.
-49.56  2.05  Grandma glowed like a disco ball again.
-51.82  2.05  Turns out, I don't glow when I'm happy.
-54.06  1.78  I glow when I make someone else happy.
+45.69  1.29  Brighter than the whole town.
+47.17  2.19  The party lit back up, and everyone cheered.
+49.53  2.08  Grandma glowed like a disco ball again.
+51.81  2.05  Turns out, I don't glow when I'm happy.
+54.05  1.79  I glow when I make someone else happy.

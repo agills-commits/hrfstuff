@@ -1,0 +1,25 @@
+# Ep 23 Happy Glow (builder notes)
+END = 56.64. Status: built, `render.js check 56.64` prints PROPS OK and FACES OK. No full render / make.sh run, nothing committed.
+Files: shots.js, audio.py (sfx.wav + music.wav written; theme bed, tense() 28.5-36.5 for the blackout).
+
+## Shots (all timed to line_timings.txt / words.json)
+Set: twilight plaza (setTOD night, hemi raised); stage at x 16.2 on the east side of the plaza (audience faces +x, performers face -x); banners SPELLING BEE and TOWN PARTY on the stage frame; string lights; blackout = lamps/windows off + moon.
+1 hook 0-1.5 glowing line-up (baker, mailman, Grandma disco, dark Noah, dog) | 2 glowing crowd | 3 baker orange | 4 mailman blue | 5 Grandma disco (hue-cycling aura, sparkles) | 6 dog glows on "walk" (9.08) | 7 Noah dark among glowing crowd | 8a/b Noah strains, nothing | 9a/b pizza slice, "flicker" fizzle | 10a/b trampoline, dizzy (stars) | 11a/b SPELLING BEE stage wide + trophy close | 12a whisperers | 12b Noah beside a broken lamp (ZZT) | 13 TOWN PARTY wide, confetti | 14a CLICK at 27.30 + flickers | 14b blackout 28.5 | 15a-c panic, worried faces, dark wide (nobody glows) | 16a/b Grandma on stage, glasses drop (34.34) | 17 groping | 18a crawl | 18b found them | 18c glasses on her face (39.28) | 19a laugh | 19b hug | 20a/b Noah glows gold (42.18, screen flash) | 21a baker / 21b mailman lit by gold, not glowing | 21c Noah gold hero | 22 whole town flooded gold | 23a lights back 47.54 | 23b cheer + confetti | 24 Grandma disco again | 25a/b Noah happy, plain | 26 Noah gives kid a cookie, both glow | 27 loop rise/white flash onto hook.
+Glow system lives in shots.js: outline shells (back-face additive) + faint body tint + halo sprite + up to 3 coloured point lights per frame; Noah's finale adds a solid gold body tint so the green shirt reads gold. No gas clouds for sounds (fx.sound / fx.pop only).
+
+## Unresolved / watch in review
+- Hook is a bit small and soft (wide line-up); baker glow is toned down there so it does not blow out the white shirt.
+- Wide party/stage shots have a few glowing crowd backs in the foreground (intended, no named faces).
+- 46-47 s "whole town" flood is very bright by design; faces are washed there.
+- Crawl (37-38 s) is a hunched plank-style crawl (no knees on the rig).
+- Dog gag is only the "walk" line (dog glows yellow, tail wag, jump); dog does not appear later.
+
+## New lessons
+- Shared cloth materials (cloth cache) mean you cannot tint one character's body with emissive: add per-character additive shell meshes (back-face outline + 1.02 scale tint) instead, skipping cone/torus/plane parts and keeping the head front untinted.
+- Additive gold on a green shirt turns lime: use a solid (normal-blend) tint overlay on the body for a true gold glow.
+- Glow halos and lights must be placed in afterShot (after the final camera), and everything glow-related reset every frame.
+- Additive glow + Look v2 bloom whites out fast: keep halo opacity ~0.2, point-light intensity ~7 per char, BLOOM ~0.5, and gold flood lights <=100 for close-ups.
+- With the camera looking down -x, screen-right is -z (down +x: screen-right is +z); aim at the subject centre or it lands at the frame edge. Characters face +z at ry 0: facing +x is ry PI/2, -x is -PI/2.
+- Put the stage so a camera can stand 9-13 m back (stage beyond the plaza edge, camera between fountain and stage) and raise the stage cameras to ~3 m so heads of the stage cast sit near 45-50%, not in the caption band.
+- Hug/handover scenes read best from a side-on camera perpendicular to the line between the two characters; a camera along the line makes them overlap.
+- Keep podiums and props out of crawl paths and out of the side-camera sightline (a podium at the camera side blocked Grandma).

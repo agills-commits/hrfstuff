@@ -32,7 +32,7 @@ const GL = [];
 function glow(c, col, k, o = {}) { if (k <= 0.001) return; if (c.headG) ensureGlow(c); GL.push({ c, col, k, size: o.size || 3.0, li: o.li === undefined ? 1 : o.li, solid: o.solid }); }
 const HALOS = []; for (let i = 0; i < 8; i++) { const h = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: HALO, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, toneMapped: false })); h.renderOrder = 3; h.visible = false; scene.add(h); HALOS.push(h); }
 const GLIGHTS = []; for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffffff, 0, 10, 1.5); scene.add(l); GLIGHTS.push(l); }
-const goldL = new THREE.PointLight(0xffe98a, 0, 80, 1.0); scene.add(goldL);
+const goldL = new THREE.PointLight(0xfff0b8, 0, 80, 1.0); scene.add(goldL);
 const fill = new THREE.PointLight(0xaec0ff, 0, 20, 1.4); scene.add(fill);
 const _c = new THREE.Color(), _p = new THREE.Vector3(), _d = new THREE.Vector3();
 function applyGlow() {
@@ -148,7 +148,7 @@ function lineup(t, off) {
   onGround(grandma, 5, -0.55, FACE, t, 'happy', GRM); grandma.headG.rotation.z += Math.sin(t * 3) * 0.05;
   onGround(noah, 5, -1.65, FACE, t, 'deadpan', KIDS);
   dogAt(6.3, -1.2, FACE - 0.3, 1.0); dogHead.rotation.set(Math.sin(t * 2) * 0.05, 0, 0); dogTail.rotation.z = Math.sin(t * 14) * 0.5;
-  glow(baker, '#ff8a1a', pulse(t)); glow(mailman, '#2f7bff', pulse(t, 1)); glow(grandma, discoCol(t), pulse(t, 2));
+  glow(baker, '#ff7a00', 0.6 * pulse(t), { size: 2.6 }); glow(mailman, '#2f7bff', pulse(t, 1)); glow(grandma, discoCol(t), pulse(t, 2));
   fx.sparkles(off + 0.1, [5, 2.6, -0.6], { size: 0.7, color: '#ffffff', n: 10 });
   lit(9, 2.5, 0, 14);
 }
@@ -293,11 +293,11 @@ const SHOTS = [
     cam([SX - 3.8, 1.55, -0.5], [SX - 3.4, 1.6, -0.5], [SX - 0.5, 1.45, -0.4], [SX - 0.5, 1.5, -0.4], u, 36); FOCUS = V3(SX - 0.5, 1.6, -0.5); } },
   // 21a. "Not orange," the baker, un-glowing, gold light on his face
   { s: 42.95, e: 43.8, f(lt, u, t) { dark(12, 0); MOON = true; aud(0, 9.0, 0.0, t, 'shock'); baker.hold(baguette, 'R'); onGround(baker, 9.0, 0.0, FACE, t, 'shock'); baker.armR.rotation.x = -0.4; baguette.rotation.set(1.3, 0, 0); baguette.position.set(0, 0, 0.05); crowd[0].g.visible = false;
-    goldL.position.set(SX - 0.5, 3.0, 0); goldL.intensity = 45; lit(13, 2.4, 0.5, 6);
+    goldL.position.set(SX - 0.5, 3.0, 0); goldL.intensity = 30; lit(13, 2.4, 0.5, 14);
     cam([12.4, 1.9, 0.6], [12.0, 1.9, 0.4], [9.0, 1.7, 0], [9.0, 1.7, 0], u, 38); FOCUS = V3(9, 1.9, 0); } },
   // 21b. "not blue," the mailman
   { s: 43.8, e: 44.48, f(lt, u, t) { dark(12, 0); MOON = true; onGround(mailman, 9.0, 0.0, FACE, t, 'shock'); mailman.hold(letter, 'L'); mailman.armL.rotation.x = -1.0; letter.rotation.set(0, 0, 0.3); letter.position.set(0, 0, 0.1);
-    goldL.position.set(SX - 0.5, 3.0, 0); goldL.intensity = 45; lit(13, 2.4, 0.5, 6);
+    goldL.position.set(SX - 0.5, 3.0, 0); goldL.intensity = 30; lit(13, 2.4, 0.5, 14);
     cam([12.4, 1.9, 0.6], [12.0, 1.9, 0.4], [9.0, 1.7, 0], [9.0, 1.7, 0], u, 38); FOCUS = V3(9, 1.9, 0); } },
   // 21c. "but bright gold." Noah, low hero angle, gold flood
   { s: 44.48, e: 45.70, f(lt, u, t) { dark(14, 0); MOON = true; stageOn(null); partyLights.visible = false; onStage(noah, SX - 0.6, -0.4, STAGEF, t, 'happy', KIDS); noah.armL.rotation.z = -0.5; noah.armR.rotation.z = 0.5; onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'happy', GRM);

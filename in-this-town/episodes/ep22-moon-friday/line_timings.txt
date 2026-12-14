@@ -4,22 +4,22 @@ start  len   line
  7.16  1.88  It even lets the mayor win at checkers.
  9.24  2.63  I'm Ava, and I'm the best at tag in the whole town.
 12.07  2.08  Nobody has ever caught me, not once.
-14.34  1.85  This Friday, the moon picked me.
-16.39  3.17  It rolled down the hill, glowing, and bouncing like a giant ball.
-19.76  3.41  I ran past the bakery. Past the school. Over the bridge.
-23.37  2.40  The moon was fast. But I was even faster.
+14.34  1.86  This Friday, the moon picked me.
+16.40  3.17  It rolled down the hill, glowing, and bouncing like a giant ball.
+19.76  3.42  I ran past the bakery. Past the school. Over the bridge.
+23.37  2.41  The moon was fast. But I was even faster.
 25.97  3.09  The whole town came out to watch. Grandpa was keeping score.
 29.26  2.67  I zigged, and zagged, all the way to the park.
-32.12  1.39  Then everything went quiet.
+32.12  1.40  Then everything went quiet.
 33.72  1.84  The moon was stuck in the old oak tree.
 35.76  1.90  Without it, the whole town went dark.
-37.86  1.48  Everyone grabbed flashlights.
+37.86  1.49  Everyone grabbed flashlights.
 39.54  2.82  We pulled, and pushed. The mayor even sang to it.
 42.56  0.96  But nothing worked.
-43.72  1.12  Then I had an idea.
+43.72  1.13  Then I had an idea.
 45.04  2.98  I climbed up, tapped the moon, and said, "You're it."
 48.22  2.42  It burst free, laughing, and chased me home.
 50.84  0.98  It never caught me.
 52.02  2.39  But Saturday morning, my shadow was glowing.
-54.61  1.91  The moon had tagged me, after all.
+54.61  1.92  The moon had tagged me, after all.
 56.72  1.94  Now I'm it, until next Friday.
