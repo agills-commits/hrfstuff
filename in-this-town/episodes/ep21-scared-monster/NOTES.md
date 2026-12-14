@@ -42,3 +42,6 @@ fx: sound (ACHOO, HA HA, MEW, GIGGLE, RAWR, YAWN, ROAR x2, EEK), pop RATTLE/THUD
 
 ## Fix round 1 (Opus review)
 Judge now faces camera and topples backward (camera [4.4,3.8,4.7] high); blanket is one sheet between his claws; clipboard held low at the entrance, judge shown from 29.58 and walking in (thud moved to 29.0, audio re-run); Lily cut at 27.30; pencil shot recentred; new Tess close-up 41.1 to 42.33; EEK shot reframed (Tess leans further, ripples from his head); medal ribbon ends at the neck, Tess's fist lowered, moon moved to the right of the pane, Gus on "screamed" keeps a shocked face; Tess whispers from the bed; Bo's desk pulled back. New lesson: a big prop held up to the camera (PASS card) needs a smaller scale (0.8) or the stage far back, or it clips at the frame edge.
+
+## Fix round 2 (last)
+Shot 29: Tess's lean capped (hips.x 0.7) with head tilted back (headG.x -0.4) so her grin shows over Gus; THUD pop moved to the floor beside the judge; PUNCH at 48.2 removed (PASS card no longer cropped); shot 2 look point raised to y 0.5/0.6 (Tess's head in frame; higher pushes Gus's face under the caption); finalPose near arm swung outward (armR z 2.2) so the medal is clear, shared with the loop tail so the last frame still matches frame 0. check prints PROPS OK and FACES OK.
