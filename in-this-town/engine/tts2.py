@@ -26,7 +26,7 @@ STYLES = {'paced': dict(speed=1.1, push=0.0, pause=(0.24, 0.24, 0.4, 0.3), emph=
           # steady: matched to the reference storytime cadence the user picked (measured 2026-12-14): even speed,
           # a short pause at EVERY comma and full stop (median 0.34 s as measured by word gaps, max about 0.7), no extra beats, phrases of about 5 words
           # spoken at about 4.1 words a second. Chunks are trimmed tight so Kokoro's own edge silence does not add up.
-          'steady': dict(speed=1.06, push=0.0, pause=(0.16, 0.16, 0.34, 0.2), comma=0.08, emph=False, tight=True, beats=False)}
+          'steady': dict(speed=1.06, push=0.0, pause=(0.16, 0.16, 0.34, 0.2), comma=0.08, emph='audio', tight=True, beats=False)}
 VOW = set('aeiouæɑɒɔəɚɛɜɪʊʌɐɨʉᵻ')
 
 
@@ -53,10 +53,36 @@ def trim(x, pad=0.03):
     return x[max(0, on[0] - p):on[-1] + p]
 
 
-def pitch_shift(x, p):
+_ASR = []
+
+
+def lean(x, words, gain=1.32, pitch=1.06, slow=1.12):
+    """Lean on the *words* in a spoken chunk: find each with word timestamps, then make it louder, higher, slower."""
+    if not _ASR:
+        from faster_whisper import WhisperModel
+        _ASR.append(WhisperModel('small.en', device='cpu', compute_type='int8'))
+    a16 = np.interp(np.arange(0, len(x), SR / 16000), np.arange(len(x)), x).astype(np.float32)
+    got = [w for sg in _ASR[0].transcribe(a16, language='en', word_timestamps=True)[0] for w in sg.words]
+    norm = lambda w: re.sub(r"[^a-z']", '', w.lower())
+    want = {norm(w) for w in words}
+    nums = {'one','two','three','four','five','six','seven','eight','nine','ten','hundred','thousand','million','twenty','fifty'}
+    spans = [(w.start, w.end) for w in got if norm(w.word) in want or (want & nums and re.search(r'\d', w.word))]
+    for st_, en_ in reversed(spans):
+        i, j = max(0, int((st_ - 0.02) * SR)), min(len(x), int((en_ + 0.03) * SR))
+        seg = pitch_shift(x[i:j], pitch, tempo=1 / slow) * gain
+        f = min(int(0.012 * SR), len(seg) // 4)
+        if f > 1:
+            r = np.linspace(0, 1, f, dtype=np.float32)
+            seg[:f] = seg[:f] * r + x[i:i + f] * (1 - r)
+            seg[-f:] = seg[-f:] * r[::-1] + x[j - f:j] * (1 - r[::-1])
+        x = np.concatenate([x[:i], seg, x[j:]])
+    return x, len(spans)
+
+
+def pitch_shift(x, p, tempo=1.0):
     with tempfile.TemporaryDirectory() as d:
         sf.write(f'{d}/a.wav', x, SR)
-        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', f'asetrate={SR}*{p},aresample={SR},atempo={1/p}', f'{d}/b.wav'], check=True)
+        subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', f'{d}/a.wav', '-af', f'asetrate={SR}*{p},aresample={SR},atempo={tempo/p}', f'{d}/b.wav'], check=True)
         return sf.read(f'{d}/b.wav')[0].astype(np.float32)
 
 
@@ -96,13 +122,16 @@ def speak_line(k, line, st):
         speed = st['speed'] * (1 + (ms - 1) * push); pit = PITCH * (1 + (mp - 1) * push); gain = 1 + (mg - 1) * push
         if plain.rstrip('"” ').endswith('!'): speed *= 1 + 0.04 * max(push, 0.5); pit *= 1 + 0.02 * max(push, 0.5)
         ph = k.tokenizer.phonemize(plain, 'en-us')
-        if st['emph'] and '*' in c:
+        if st['emph'] is True and '*' in c:
             idx = {i for i, w in enumerate(c.split()) if w.startswith('*') or w.strip('"“(').startswith('*')}
             if len(ph.split(' ')) == len(plain.split()): ph = emphasise(ph, idx)
         if re.match(r'^[sS]o\b', plain): ph = re.sub(r'^\S+', 'sˈoʊ', ph)   # Kokoro hears a line-opening "So" as "Though"
         a, _ = k.create(ph, voice=VOICE, speed=speed, is_phonemes=True)
         a = pitch_shift(a, pit) * gain
         if st.get('tight'): a = trim(a)
+        if st['emph'] == 'audio' and '*' in c:
+            a, n = lean(a, ' '.join(re.findall(r'\*([^*]+)\*', c)).split())
+            if not n: print('  (could not find the stressed word in:', plain, ')')
         out.append(a.astype(np.float32))
         if c.endswith('...') or c.endswith('…'): gap = ep
         elif c.endswith(','): gap = st.get('comma', 0.04) if st.get('tight') else 0.04

@@ -1,5 +1,5 @@
-{big} In this town, *every* hiccup | *teleports* you | somewhere random.
-{gossip} Our weather lady hiccupped... on *live* TV.
-[Hic.] {deadpan} She finished the forecast | from a *volcano*. | {bright} "Hot, with a *chance* of lava."
-{proud} I'm Max. {excited} In five minutes, I dance my *first* solo at the school talent show. {proud} Six weeks of practice. | *Four hundred* sequins.
-{worried} Then, backstage... I felt it. | {whisper} A hiccup was coming.
+In this town, every hiccup *teleports* you somewhere random.
+Our weather lady hiccupped... on *live* TV.
+[Hic.] She finished the forecast from a *volcano*. "Hot, with a *chance* of lava."
+I'm *Max*. In five minutes, I dance my *first* solo at the school talent show. Six *weeks* of practice. *Four hundred* sequins.
+Then, backstage... I *felt* it. A hiccup was *coming*.
