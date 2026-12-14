@@ -39,3 +39,6 @@ fx: sound (ACHOO, HA HA, MEW, GIGGLE, RAWR, YAWN, ROAR x2, EEK), pop RATTLE/THUD
 - A held sign must have its face turned to the camera by the hand rotation (prop.rotation.x = -PI/2 - armAngle) and the camera must include the prop's far edge; check the holder's side of the frame.
 - Fall-over for a big character: g.rotation.order = 'YXZ', tilt x about the feet and raise y by half the body depth.
 - Faces at floor level (under a bed) land in the caption band: aim the look point near the floor so they sit at 45 to 50%.
+
+## Fix round 1 (Opus review)
+Judge now faces camera and topples backward (camera [4.4,3.8,4.7] high); blanket is one sheet between his claws; clipboard held low at the entrance, judge shown from 29.58 and walking in (thud moved to 29.0, audio re-run); Lily cut at 27.30; pencil shot recentred; new Tess close-up 41.1 to 42.33; EEK shot reframed (Tess leans further, ripples from his head); medal ribbon ends at the neck, Tess's fist lowered, moon moved to the right of the pane, Gus on "screamed" keeps a shocked face; Tess whispers from the bed; Bo's desk pulled back. New lesson: a big prop held up to the camera (PASS card) needs a smaller scale (0.8) or the stage far back, or it clips at the frame edge.

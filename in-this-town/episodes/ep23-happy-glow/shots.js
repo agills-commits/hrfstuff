@@ -54,7 +54,7 @@ const pulse = (t, ph = 0) => 0.9 + 0.1 * Math.sin(t * 6 + ph);
 
 // ===== lighting moods =====
 function dusk(fx0, fz) { setTOD('night', V3(fx0, 0, fz)); hemi.intensity = 1.55; hemi.color.set(0xa8b8f0); partyLights.visible = true; moon.visible = false; BLOOM = 0.5; for (const c of clouds) c.visible = false; }
-function dark(fx0, fz) { setTOD('night', V3(fx0, 0, fz)); hemi.intensity = 0.6; hemi.color.set(0x6f86d0); sun.intensity = 1.7; lampMat.emissiveIntensity = 0; winMat.emissiveIntensity = 0; BLOOM = 0.4; for (const c of clouds) c.visible = false; }
+function dark(fx0, fz) { setTOD('night', V3(fx0, 0, fz)); hemi.intensity = 0.36; hemi.color.set(0x6f86d0); sun.intensity = 1.2; lampMat.emissiveIntensity = 0; winMat.emissiveIntensity = 0; BLOOM = 0.4; for (const c of clouds) c.visible = false; }
 function lit(x, y, z, i = 16) { fill.position.set(x, y, z); fill.intensity = i; }
 
 // ===== cast =====
@@ -90,7 +90,7 @@ const dogHead = new THREE.Group(), dogTail = new THREE.Group();
   for (const [x, z] of [[-0.14, 0.3], [0.14, 0.3], [-0.14, -0.3], [0.14, -0.3]]) bx(0.13, 0.36, 0.13, bodyM, x, 0.18, z, dogG);
   dogTail.position.set(0, 0.66, -0.42); dogG.add(dogTail); const tb = bx(0.08, 0.08, 0.34, bodyM, 0, 0.08, -0.12, dogTail); tb.rotation.x = 0.6; }
 function dogAt(x, z, ry, s = 1.2) { dogG.visible = true; dogG.position.set(x, 0, z); dogG.rotation.y = ry; dogG.scale.setScalar(s); }
-function dogGlow(k, col = '#ffe14a') { for (const m of dogMats) { m.emissive.set(col); m.emissiveIntensity = 0.55 * k; } glow({ pos: dogG.position.clone().add(V3(0, 0.7, 0)) }, col, k, { size: 2.2 }); }
+function dogGlow(k, col = '#ffe14a') { for (const m of dogMats) { m.emissive.set(col); m.emissiveIntensity = 0.3 * k; } glow({ pos: dogG.position.clone().add(V3(0, 0.7, 0)) }, col, k, { size: 2.2 }); }
 
 // trampoline
 const tramp = new THREE.Group(); scene.add(tramp);
@@ -117,9 +117,9 @@ function stageOn(which) { stage.visible = true; bannerBee.visible = which === 'b
 // ===== shared bits =====
 const specials = [stage, bannerBee, bannerParty, partyLights, tramp, dogG, lampObj, gFall, ...pboxes, ...HALOS];
 function frameReset() { FLASH = 0; MOON = false; GL.length = 0; for (const l of GLIGHTS) l.intensity = 0; goldL.intensity = 0; fill.intensity = 0; for (const m of dogMats) m.emissiveIntensity = 0; gFace.visible = true; moon.visible = false; }
-function afterShot() {
+function afterShot(t) {
   for (const h of partyLights.children) if (h.userData.billboard) h.quaternion.copy(camera.quaternion);
-  applyGlow();
+  applyGlow(); gFace.visible = !(t >= 34.34 && t < 39.28);
   if (moon.visible || MOON) { camera.getWorldDirection(_d); const r = _d.clone().cross(V3(0, 1, 0)).normalize(); moon.visible = true; moon.position.copy(camera.position).addScaledVector(_d, 1100).addScaledVector(r, -260).add(V3(0, 420, 0)); }
   for (const k of crowd) if (k.g.visible && Math.hypot(k.g.position.x - camera.position.x, k.g.position.z - camera.position.z) < 1.4) k.g.visible = false;
 }
@@ -143,22 +143,22 @@ const HC = (x, z) => [x, 1.5, z];
 function lineup(t, off) {
   dusk(5, 0); BLOOM = 1;
   const k = sm(off - 0.4, off + 0.01, t);   /* glow already on at frame 0 */
-  onGround(baker, 5, 1.65, FACE, t, 'happy'); baker.armR.rotation.x = -0.4; baker.hold(baguette, 'R'); baguette.rotation.x = 0.0; baguette.position.set(0, 0, 0.05); baguette.rotation.set(1.35, 0, 0);
-  onGround(mailman, 5, 0.55, FACE, t, 'happy', 1);
-  onGround(grandma, 5, -0.55, FACE, t, 'happy', GRM); grandma.headG.rotation.z += Math.sin(t * 3) * 0.05;
-  onGround(noah, 5, -1.65, FACE, t, 'deadpan', KIDS);
+  onGround(baker, 5, 1.5, FACE, t, 'happy'); baker.armR.rotation.x = -0.4; baker.hold(baguette, 'R'); baguette.rotation.x = 0.0; baguette.position.set(0, 0, 0.05); baguette.rotation.set(1.35, 0, 0);
+  onGround(mailman, 5, 0.5, FACE, t, 'happy', 1);
+  onGround(grandma, 5, -0.5, FACE, t, 'happy', GRM); grandma.headG.rotation.z += Math.sin(t * 3) * 0.05;
+  onGround(noah, 5, -1.5, FACE, t, 'deadpan', KIDS);
   dogAt(6.3, -1.2, FACE - 0.3, 1.0); dogHead.rotation.set(Math.sin(t * 2) * 0.05, 0, 0); dogTail.rotation.z = Math.sin(t * 14) * 0.5;
-  glow(baker, '#ff7a00', 0.6 * pulse(t), { size: 2.6 }); glow(mailman, '#2f7bff', pulse(t, 1)); glow(grandma, discoCol(t), pulse(t, 2));
+  glow(baker, '#ff7a00', 0.6 * pulse(t), { size: 2.6 }); glow(mailman, '#2f7bff', pulse(t, 1)); glow(grandma, discoCol(t), 0.65 * pulse(t, 2));
   fx.sparkles(off + 0.1, [5, 2.6, -0.6], { size: 0.7, color: '#ffffff', n: 10 });
   lit(9, 2.5, 0, 14);
 }
-const HOOK_CAM = [[15.2, 1.8, 0.0], [14.8, 1.8, 0.0], [5, 1.15, 0.0], [5, 1.15, 0.0]];
+const HOOK_CAM = [[13.2, 1.5, 0.0], [12.9, 1.5, 0.0], [5, 1.05, 0.0], [5, 1.05, 0.0]];
 
 // ===== the shots =====
 const PUNCH = [2.65, 5.54, 9.64, 42.18];
 const SHOTS = [
   // 1. HOOK 0-1.5: the glowing line-up, Noah dark
-  { s: 0, e: 1.5, f(lt, u, t) { lineup(t, 0); cam(...HOOK_CAM, u, 46); FOCUS = V3(5, 1.5, 0.5); } },
+  { s: 0, e: 1.5, f(lt, u, t) { lineup(t, 0); cam(...HOOK_CAM, u, 52); FOCUS = V3(5, 1.5, 0.5); } },
   // 2. "everyone glows when they're happy": a crowd of glowing townsfolk
   { s: 1.5, e: 2.65, f(lt, u, t) { dusk(6, 0); crowdAt(ptsN, t); crowdGlow(ptsN.map(a => a[0]), t, sm(1.5, 2.1, t)); lit(10, 3, 0, 12);
     for (const [x, z, c] of [[7.0, 0.2, 'ff8fd0']]) fx.sparkles(1.9, [x, 2.2, z], { size: 0.8, color: '#' + c, n: 12 });
@@ -181,9 +181,9 @@ const SHOTS = [
   { s: 7.54, e: 9.64, f(lt, u, t) { dusk(5, 0.6); const k = sm(9.08, 9.4, t);
     dogAt(5.2, 0.2, FACE, 1.25); dogHead.rotation.set(0.1 + Math.sin(t * 3) * 0.05, 0.25 * Math.sin(t * 1.5) * (1 - k), 0.2 * (1 - k)); dogTail.rotation.z = k * Math.sin(t * 22) * 0.7;
     onGround(kid, 4.3, 0.5, FACE + 0.2, t, 'happy', 0.85); kid.armR.rotation.x = -0.5; if (t > 8.7) { kid.setExpr('grin'); kid.armR.rotation.z = 2.5; }
-    dogGlow(k * pulse(t)); if (k > 0) { dogG.position.y = 0.25 * Math.abs(Math.sin((t - 9.08) * 9)) * Math.min(1, (t - 9.08) * 2); }
-    fx.sparkles(9.08, [5.2, 1.4, 0.2], { size: 0.8, color: '#ffe14a', n: 16 }); lit(8, 2, 1.5, 6);
-    cam([8.4, 1.0, 1.7], [8.2, 1.0, 1.4], [5.0, 0.85, 0.3], [5.0, 0.85, 0.3], u, 42); FOCUS = V3(5.2, 0.9, 0.2); } },
+    dogGlow(0.6 * k * pulse(t)); if (k > 0) { dogG.position.y = 0.25 * Math.abs(Math.sin((t - 9.08) * 9)) * Math.min(1, (t - 9.08) * 2); }
+    fx.sparkles(9.4, [5.2, 1.4, 0.2], { size: 0.7, color: '#ffe14a', n: 14 }); lit(8, 2, 1.5, 6);
+    cam([8.9, 1.0, 1.4], [8.7, 1.0, 1.2], [5.0, 0.8, -0.2], [5.0, 0.8, -0.2], u, 42); FOCUS = V3(5.2, 0.9, 0.2); } },
   // 7. "Everyone glows, except me."
   { s: 9.64, e: 11.66, f(lt, u, t) { dusk(5, 0); const k = sm(9.8, 10.3, t); crowdAt(ptsB, t); crowdGlow(ptsB.map(a => a[0]), t, k);
     onGround(noah, 6.2, -0.1, FACE, t, t > 10.68 ? 'deadpan' : 'smile', KIDS); lit(9, 2.4, 0, 10);
@@ -229,7 +229,7 @@ const SHOTS = [
     cam([9.8, 1.3, 0.8], [9.4, 1.3, 0.5], [4.9, 1.1, 0.35], [4.9, 1.1, 0.35], u, 44); FOCUS = V3(4.9, 1.2, 0.35); } },
   // 13. "Then came the big town party." stage wide, TOWN PARTY banner, glowing crowd, confetti
   { s: 25.60, e: 27.30, f(lt, u, t) { dusk(14, 0); stageOn('party'); party(t); crowdGlow(ptsA.map(a => a[0]), t, 1); onGround(noah, 6.6, 3.4, FACE, t, 'smile', KIDS); lit(9, 3, 0, 14);
-    onStage(grandma, SX, 0.8, STAGEF, t, 'happy', GRM); glow(grandma, discoCol(t), pulse(t), { size: 3.4 }); onStage(baker, SX + 0.3, -1.4, STAGEF, t, 'happy'); glow(baker, '#ff8a1a', pulse(t, 1)); fx.weather('confetti', { density: 0.9 });
+    onStage(grandma, SX, 0.8, STAGEF, t, 'happy', GRM); glow(grandma, discoCol(t), pulse(t), { size: 3.4 }); onStage(baker, SX + 0.3, -1.4, STAGEF, t, 'happy'); glow(baker, '#ff8a1a', pulse(t, 1)); fx.weather('confetti', { density: 0.5, top: 3.6 });
     cam([7.0, 3.2, 0.0], [7.4, 3.7, 0.0], [SX + 1, 2.0, 0], [SX + 1, 2.2, 0], u, 52); FOCUS = V3(SX + 1, 3.2, 0); } },
   // 14a. "[Click.] Right in the middle, the power went out." lights flutter after the click
   { s: 27.30, e: 28.50, f(lt, u, t) { const on = !(t > 27.38 && t < 27.5) && !(t > 27.7 && t < 27.78) && !(t > 28.0 && t < 28.2); dusk(14, 0); stageOn('party'); party(t, on ? 'happy' : 'nervous'); if (on) crowdGlow(ptsA.map(a => a[0]), t, 1); onGround(noah, 6.6, 3.4, FACE, t, 'smile', KIDS);
@@ -244,44 +244,44 @@ const SHOTS = [
   { s: 29.35, e: 30.42, f(lt, u, t) { dark(9, 0); MOON = true; for (const [i, x, z] of ptsN.slice(0, 10)) { const k = aud(i, x + Math.sin(t * 7 + i) * 0.3, z + Math.cos(t * 6 + i * 2) * 0.3, t, 'shock', FACE + Math.sin(t * 5 + i)); hands(k, t + i, 0.8); k.g.position.y = Math.abs(Math.sin(t * 9 + i)) * 0.12; } lit(9, 3, 0, 10);
     cam([13.0, 1.6, 0.0], [12.0, 1.7, 0.0], [7, 1.3, 0], [7, 1.3, 0], u, 52, 0.01, t); FOCUS = V3(8, 1.4, 0); } },
   // 15b. "nobody was happy," worried faces, no glow
-  { s: 30.42, e: 31.48, f(lt, u, t) { dark(7, 0); MOON = true; aud(3, 7.0, 0.9, t, 'nervous'); aud(4, 7.0, -0.7, t, 'shock'); aud(5, 6.4, 2.0, t, 'nervous'); crowd[3].armL.rotation.z = -2.0; crowd[4].armR.rotation.z = 2.0; lit(10, 2.6, 0, 18);
-    cam([10.4, 1.9, 0.5], [10.0, 1.9, 0.3], [7, 1.7, 0.2], [7, 1.7, 0.2], u, 42); FOCUS = V3(7, 1.8, 0.2); } },
+  { s: 30.42, e: 31.48, f(lt, u, t) { dark(7, 0); MOON = true; aud(3, 7.0, 0.9, t, 'nervous'); aud(4, 7.0, -0.7, t, 'shock'); crowd[3].armL.rotation.z = -2.0; crowd[4].armR.rotation.z = 2.0; lit(10, 2.6, 0, 18);
+    cam([11.5, 1.8, 0.2], [11.1, 1.8, 0.2], [7.0, 1.7, 0.1], [7.0, 1.7, 0.1], u, 40); FOCUS = V3(7, 1.8, 0.1); } },
   // 15c. "and nobody glowed." wide dark plaza
   { s: 31.48, e: 32.76, f(lt, u, t) { dark(9, 0); MOON = true; crowdAt(ptsN.slice(0, 12), t, 'nervous'); onGround(noah, 6.2, -0.1, FACE, t, 'nervous', KIDS); lit(10, 3, 0, 10);
     cam([17.5, 2.4, 0.0], [17.0, 2.6, 0.0], [6, 1.2, 0], [6, 1.2, 0], u, 50, 0, t); FOCUS = V3(8, 1.4, 0); } },
   // 16a. "Up on stage," tilt up to the stage in the dark
-  { s: 32.76, e: 33.86, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(grandma, SX - 0.4, 0.4, STAGEF, t, 'shock', GRM); lit(SX - 3, 3, 0.5, 18);
+  { s: 32.76, e: 33.86, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(grandma, SX - 0.4, 0.4, STAGEF, t, 'shock', GRM); lit(SX - 3, 3, 0.5, 7);
     gFall.visible = false; cam([6.0, 1.3, 0.0], [7.0, 1.5, 0.0], [SX, 1.5, 0.3], [SX, 2.0, 0.3], u, 44); FOCUS = V3(SX, 1.9, 0.3); } },
   // 16b. "Grandma had dropped her glasses." the glasses fall
-  { s: 33.86, e: 35.48, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(grandma, SX - 0.4, 0.4, STAGEF, t, 'shock', GRM); lit(SX - 3.5, 3, 0.5, 18);
-    const a = t - 34.34; gFace.visible = a < 0; if (a >= 0) { const y0 = 2.55, fl = ST + 0.06, tf = Math.sqrt(2 * (y0 - fl) / 9.8); let y = y0 - 4.9 * a * a; if (a > tf) y = fl + Math.abs(Math.sin((a - tf) * 14)) * 0.12 * Math.exp(-(a - tf) * 6); gFall.visible = true; gFall.position.set(lerp(SX - 0.7, SX - 1.0, Math.min(1, a / tf)), y, 0.7); gFall.rotation.set(a < tf ? a * 5 : 1.5, STAGEF, 0.3); if (a > tf + 0.02 && a < tf + 0.06) fx.sound(34.34 + tf, 'CLINK!', V3(SX - 1.0, ST + 0.3, 0.7), { size: 0.7 }); }
+  { s: 33.86, e: 35.48, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(grandma, SX - 0.4, 0.4, STAGEF, t, 'shock', GRM); lit(SX - 3.5, 3, 0.5, 7);
+    const a = t - 34.34; gFace.visible = a < 0; if (a >= 0) { const y0 = 2.45, fl = ST + 0.06, tf = Math.sqrt(2 * (y0 - fl) / 9.8); let y = y0 - 4.9 * a * a; if (a > tf) y = fl + Math.abs(Math.sin((a - tf) * 14)) * 0.12 * Math.exp(-(a - tf) * 6); gFall.visible = true; gFall.position.set(lerp(SX - 0.69, SX - 1.0, Math.min(1, a / tf)), y, lerp(0.4, 0.7, Math.min(1, a / tf))); gFall.rotation.set(a < tf ? a * 5 : 1.5, STAGEF, 0.3); if (a > tf + 0.02 && a < tf + 0.06) fx.sound(34.34 + tf, 'CLINK!', V3(SX - 1.0, ST + 0.3, 0.7), { size: 0.7 }); }
     cam([SX - 5.2, 1.9, -0.1], [SX - 4.9, 1.9, 0.0], [SX - 0.8, 1.6, 0.4], [SX - 0.8, 1.5, 0.5], u, 40); FOCUS = V3(SX - 0.6, 1.6, 0.4); } },
   // 17. "She couldn't see a thing." groping
   { s: 35.48, e: 36.78, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(grandma, SX - 0.4, 0.4, STAGEF + 0.3 * Math.sin(lt * 4), t, 'nervous', GRM); grandma.armL.rotation.x = -1.5; grandma.armR.rotation.x = -1.4 + Math.sin(lt * 5) * 0.2; grandma.armL.rotation.z = -0.3; grandma.armR.rotation.z = 0.3; grandma.headG.rotation.y = Math.sin(lt * 3) * 0.5; grandma.g.position.x -= 0.0;
-    gFall.visible = true; gFall.position.set(SX - 1.0, ST + 0.06, 0.7); gFall.rotation.set(1.5, STAGEF, 0.3); lit(SX - 3.2, 3, 0.5, 18);
+    gFall.visible = true; gFall.position.set(SX - 1.0, ST + 0.06, 0.7); gFall.rotation.set(1.5, STAGEF, 0.3); lit(SX - 3.2, 3, 0.5, 7);
     cam([SX - 3.6, 1.8, 0.8], [SX - 3.3, 1.8, 0.7], [SX - 0.5, 1.75, 0.4], [SX - 0.5, 1.75, 0.4], u, 38); FOCUS = V3(SX - 0.5, 1.8, 0.4); } },
   // 18a. "I crawled up in the dark," crawling across the stage to where the glasses lie
   { s: 36.78, e: 38.0, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; const k = ease(clamp(lt / 1.15)); const z = lerp(-3.8, -0.2, k);
     place(noah, SX - 1.0, ST, z, 0, KIDS); noah.setExpr('nervous'); crawl(noah, lt * 7); onStage(grandma, SX - 0.4, 0.4, STAGEF + 0.3, t, 'nervous', GRM); grandma.armL.rotation.x = -1.4; grandma.armR.rotation.x = -1.4;
-    gFall.visible = true; gFall.position.set(SX - 1.0, ST + 0.06, 0.7); gFall.rotation.set(1.5, STAGEF, 0.3); lit(SX - 4, 3, -1.5, 22);
-    cam([SX - 7.5, 1.3, -0.4], [SX - 7.1, 1.3, -0.6], [SX - 1.0, 0.9, -1.3], [SX - 1.0, 0.9, -1.1], u, 40); FOCUS = V3(SX - 1.0, 1.0, z + 0.6); } },
+    gFall.visible = true; gFall.position.set(SX - 1.0, ST + 0.06, 0.7); gFall.rotation.set(1.5, STAGEF, 0.3); lit(SX - 4, 3, -1.5, 7);
+    cam([SX - 5.5, 1.2, -4.8], [SX - 5.5, 1.2, -1.2], [SX - 1.0, 0.9, -3.4], [SX - 1.0, 0.9, 0.2], u, 44); FOCUS = V3(SX - 1.0, 1.0, z + 0.5); } },
   // 18b. "found them," holds the glasses up
-  { s: 38.0, e: 38.6, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(noah, SX - 1.0, 0.2, STAGEF, t, 'happy', KIDS); noah.hold(gHand, 'R'); noah.armR.rotation.x = -2.8 * easeOutBack(clamp(lt / 0.3), 1.5); gHand.rotation.set(0, 0, 0); gHand.position.set(0, 0, 0);
-    onStage(grandma, SX - 0.4, -0.6, STAGEF + 0.3, t, 'nervous', GRM); lit(SX - 4, 3, 1.6, 22);
-    cam([SX - 4.2, 1.6, 1.4], [SX - 3.9, 1.7, 1.2], [SX - 1.0, 1.7, 0.2], [SX - 1.0, 1.9, 0.2], u, 40); FOCUS = V3(SX - 1.0, 1.9, 0.2); } },
+  { s: 38.0, e: 38.6, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(noah, SX - 1.0, 0.2, STAGEF, t, 'happy', KIDS); noah.hold(gHand, 'R'); noah.armR.rotation.x = -2.2 * easeOutBack(clamp(lt / 0.3), 1.5); gHand.rotation.set(0, 0, 0); gHand.position.set(0, 0, 0);
+    onStage(grandma, SX - 0.4, -0.6, STAGEF + 0.3, t, 'nervous', GRM); lit(SX - 4, 3, 1.6, 7);
+    cam([SX - 4.8, 1.6, 1.4], [SX - 4.5, 1.7, 1.2], [SX - 1.0, 1.9, 0.3], [SX - 1.0, 2.1, 0.3], u, 40); FOCUS = V3(SX - 1.0, 1.9, 0.2); } },
   // 18c. "and put them on her face." Noah reaches up; the glasses land on her face at "face"
   { s: 38.6, e: 39.97, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; const k = ease(clamp((t - 38.6) / 0.45));
     onStage(noah, lerp(SX - 1.0, SX - 0.75, k), lerp(0.2, 0.0, k), FACE, t, 'happy', KIDS);
     onStage(grandma, SX - 0.15, 0.0, STAGEF, t, 'nervous', GRM); grandma.headG.rotation.x = 0.3; grandma.armL.rotation.x = -0.4; grandma.armR.rotation.x = -0.4;
     const on = t >= 39.28; gFace.visible = on; if (!on) { noah.hold(gHand, 'R'); noah.armR.rotation.x = -2.4 * easeOutBack(clamp((t - 38.7) / 0.4), 1.2); noah.armR.rotation.z = 0.0; gHand.position.set(0, 0.0, 0.0); gHand.rotation.set(-1.0, 0, 0); } else { noah.armR.rotation.x = -2.4; grandma.setExpr('happy'); grandma.headG.rotation.x = 0.1; }
-    if (on) fx.sparkles(39.28, [SX - 0.5, 2.3, 0], { size: 0.5, color: '#ffffff', n: 8 }); lit(SX - 4, 3, 1.0, 20);
+    if (on) fx.sparkles(39.28, [SX - 0.5, 2.3, 0], { size: 0.5, color: '#ffffff', n: 8 }); lit(SX - 4, 3, 1.0, 7);
     cam([SX - 1.6, 1.5, -4.8], [SX - 1.3, 1.55, -4.5], [SX - 0.45, 1.6, 0], [SX - 0.45, 1.65, 0], u, 36); FOCUS = V3(SX - 0.45, 1.6, 0); } },
-  // 19a. "She laughed,"
-  { s: 39.97, e: 40.66, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; onStage(noah, SX - 0.75, 0.0, FACE, t, 'happy', KIDS); onStage(grandma, SX - 0.15, 0.0, STAGEF, t, 'grin', GRM); grandma.headG.rotation.z = Math.sin(t * 22) * 0.07; grandma.headG.rotation.x = 0.1 + Math.sin(t * 22) * 0.05;
-    fx.sound(40.12, 'HA HA!', grandma, { source: 'mouth', size: 0.6 }); lit(SX - 4, 3, 1.0, 20);
-    cam([SX - 1.6, 1.5, -4.8], [SX - 1.3, 1.55, -4.5], [SX - 0.45, 1.6, 0], [SX - 0.45, 1.65, 0], u, 36); FOCUS = V3(SX - 0.45, 1.6, 0); } },
+  // 19a. "She laughed," three-quarter front medium close-up of Grandma
+  { s: 39.97, e: 40.66, f(lt, u, t) { dark(14, 0); MOON = true; stageOn(null); partyLights.visible = false; onStage(noah, SX - 0.75, -1.0, FACE, t, 'happy', KIDS); onStage(grandma, SX - 0.15, 0.2, STAGEF, t, 'grin', GRM); grandma.headG.rotation.z = Math.sin(t * 22) * 0.07; grandma.headG.rotation.x = 0.1 + Math.sin(t * 22) * 0.05;
+    fx.sound(40.12, 'HA HA!', grandma, { source: 'mouth', size: 1.0, side: 1 }); lit(SX - 4, 3, 1.6, 7);
+    cam([SX - 3.4, 1.9, 1.8], [SX - 3.2, 1.9, 1.7], [SX - 0.15, 2.3, 0.2], [SX - 0.15, 2.3, 0.2], u, 38); FOCUS = V3(SX - 0.15, 2.4, 0.2); } },
   // 19b. "and hugged me." hug
-  { s: 40.66, e: 41.49, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; hug(t, lt, 0); lit(SX - 4, 3, 1.0, 20);
+  { s: 40.66, e: 41.49, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; hug(t, lt, 0); lit(SX - 4, 3, 1.0, 7);
     cam([SX - 1.0, 1.5, -4.8], [SX - 0.7, 1.55, -4.5], [SX - 0.45, 1.6, 0], [SX - 0.45, 1.65, 0], u, 36); FOCUS = V3(SX - 0.45, 1.6, 0); } },
   // 20a. "And then, I glowed." the hug, gold floods in
   { s: 41.49, e: 42.30, f(lt, u, t) { dark(14, 0); MOON = true; stageOn('party'); partyLights.visible = false; hug(t, lt + 1, 0); const k = sm(41.86, 42.22, t);
@@ -305,16 +305,16 @@ const SHOTS = [
     cam([SX - 4.6, 0.55, -1.8], [SX - 4.3, 0.7, -1.4], [SX - 0.9, 1.55, 0], [SX - 0.9, 1.7, 0], u, 46); FOCUS = V3(SX - 0.9, 1.5, 0); } },
   // 22. "Brighter than the whole town." wide: gold light floods the plaza
   { s: 45.70, e: 47.18, f(lt, u, t) { dark(12, 0); MOON = true; stageOn('party'); partyLights.visible = false; party(t, 'happy'); onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); noah.armL.rotation.z = -0.9; noah.armR.rotation.z = 0.9; onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'happy', GRM); onStage(baker, SX + 0.4, -1.5, STAGEF, t, 'shock'); onStage(mailman, SX + 0.4, 1.5, STAGEF, t, 'shock');
-    const k = sm(45.7, 46.3, t); glow(noah, '#ffcc33', pulse(t), { size: 5, solid: '#ffcf3a' }); goldL.position.set(SX - 0.9, 3.5, 0); goldL.intensity = 200 + 160 * k; hemi.intensity = 0.6 + 0.5 * k; fx.rings(45.8, [SX - 0.9, 1.0, 0], { size: 2.5, color: '#ffd25a', n: 3, flat: true }); fx.sparkles(46.3, [SX - 0.9, 3.0, 0], { size: 1.6, color: '#ffe066', n: 30 }); fx.screenFlash(46.26, { alpha: 0.18, color: '#ffe9a0' });
-    cam([6.0, 2.0, 0.0], [6.6, 3.4, 0.0], [SX + 1, 2.0, 0], [SX + 1, 2.0, 0], u, 54); FOCUS = V3(SX + 1, 3.2, 0); } },
+    const k = sm(45.7, 46.3, t); glow(noah, '#ffcc33', pulse(t), { size: 5, solid: '#ffcf3a' }); goldL.position.set(SX - 0.9, 3.5, 0); goldL.intensity = 100 + 20 * k; hemi.intensity = 0.6; BLOOM = 0.5; crowd[6].g.visible = crowd[11].g.visible = false; fx.rings(45.8, [SX - 0.9, 1.0, 0], { size: 2.5, color: '#ffd25a', n: 3, flat: true }); fx.sparkles(46.3, [SX - 0.9, 3.0, 0], { size: 1.6, color: '#ffe066', n: 30 }); fx.screenFlash(46.26, { alpha: 0.05, color: '#ffe9a0' });
+    cam([7.0, 3.0, 0.0], [7.3, 3.2, 0.0], [SX - 0.9, 1.8, 0], [SX - 0.9, 1.8, 0], u, 54); FOCUS = V3(SX - 0.9, 2.0, 0); } },
   // 23a. "The party lit back up," the lights come on again
-  { s: 47.18, e: 48.44, f(lt, u, t) { const on = t >= 47.54; dusk(14, 0); stageOn('party'); if (!on) { dark(14, 0); partyLights.visible = false; } party(t, 'happy'); onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'happy', GRM); onStage(baker, SX + 0.4, -1.5, STAGEF, t, 'happy'); onStage(mailman, SX + 0.4, 1.5, STAGEF, t, 'happy');
-    const gk = 1 - sm(47.2, 48.2, t); glow(noah, '#ffcc33', gk, { size: 5, solid: '#ffcf3a' }); goldL.position.set(SX - 0.9, 3.5, 0); goldL.intensity = 360 * gk; if (on) { crowdGlow(ptsA.map(a => a[0]), t, sm(47.54, 47.9, t)); glow(grandma, discoCol(t), sm(47.54, 47.9, t)); glow(baker, '#ff8a1a', sm(47.6, 47.9, t)); glow(mailman, '#2f7bff', sm(47.6, 47.9, t)); fx.sparkles(47.54, [SX, 5.5, 0], { size: 1.6, color: '#ffffff', n: 24 }); lit(9, 3, 0, 14); }
-    cam([7.0, 3.2, 0.0], [7.3, 3.5, 0.0], [SX + 1, 2.0, 0], [SX + 1, 2.1, 0], u, 54); FOCUS = V3(SX + 1, 3.2, 0); } },
+  { s: 47.18, e: 48.44, f(lt, u, t) { const on = t >= 47.54; dusk(14, 0); stageOn('party'); if (!on) { dark(14, 0); partyLights.visible = false; } party(t, 'happy'); crowd[6].g.visible = crowd[11].g.visible = false; onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'happy', GRM); onStage(baker, SX + 0.4, -1.5, STAGEF, t, 'happy'); onStage(mailman, SX + 0.4, 1.5, STAGEF, t, 'happy');
+    const gk = 1 - sm(47.2, 48.2, t); glow(noah, '#ffcc33', gk, { size: 5, solid: '#ffcf3a' }); goldL.position.set(SX - 0.9, 3.5, 0); goldL.intensity = 120 * gk; if (on) { crowdGlow(ptsA.map(a => a[0]), t, sm(47.54, 47.9, t)); glow(grandma, discoCol(t), sm(47.54, 47.9, t)); glow(baker, '#ff8a1a', sm(47.6, 47.9, t)); glow(mailman, '#2f7bff', sm(47.6, 47.9, t)); fx.sparkles(47.54, [SX, 5.5, 0], { size: 1.6, color: '#ffffff', n: 24 }); lit(9, 3, 0, 14); }
+    cam([7.0, 3.0, 0.0], [7.3, 3.2, 0.0], [SX - 0.9, 1.8, 0], [SX - 0.9, 1.8, 0], u, 54); FOCUS = V3(SX - 0.9, 2.0, 0); } },
   // 23b. "and everyone cheered." arms up, confetti
   { s: 48.44, e: 49.56, f(lt, u, t) { dusk(14, 0); stageOn('party'); party(t, 'grin'); for (const [i] of ptsA) hands(crowd[i], t + i, 0.8), crowd[i].g.position.y = Math.abs(Math.sin(t * 8 + i)) * 0.15; crowdGlow(ptsA.map(a => a[0]), t, 1);
     onStage(grandma, SX - 0.5, 0.8, STAGEF, t, 'grin', GRM); hands(grandma, t, 0.7); glow(grandma, discoCol(t), 1); onStage(baker, SX + 0.4, -1.5, STAGEF, t, 'grin'); hands(baker, t + 1); glow(baker, '#ff8a1a', 1); onStage(mailman, SX + 0.4, 1.5, STAGEF, t, 'grin'); hands(mailman, t + 2); glow(mailman, '#2f7bff', 1);
-    onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); hands(noah, t + 3, 0.7); fx.weather('confetti', { density: 1.2 }); fx.pop(48.74, 'YAY!', V3(SX, 5.0, 0), { size: 1.1 }); lit(9, 3, 0, 14);
+    onStage(noah, SX - 0.9, 0.0, STAGEF, t, 'happy', KIDS); hands(noah, t + 3, 0.7); fx.weather('confetti', { density: 0.6, top: 3.6 }); fx.pop(48.74, 'YAY!', V3(SX, 5.0, 0), { size: 1.1 }); lit(9, 3, 0, 14);
     cam([7.0, 3.2, 0.0], [7.3, 3.5, 0.0], [SX + 1, 2.0, 0], [SX + 1, 2.1, 0], u, 54); FOCUS = V3(SX + 1, 3.2, 0); } },
   // 24. "Grandma glowed like a disco ball again." close
   { s: 49.56, e: 51.82, f(lt, u, t) { dusk(14, 0); stageOn(null); onStage(grandma, SX - 0.5, 0.0, STAGEF, t, 'happy', GRM); gFace.visible = true; hands(grandma, t, 0.4); grandma.armL.rotation.z = -1.4 + Math.sin(t * 5) * 0.3; grandma.armR.rotation.z = 1.4 - Math.sin(t * 5 + 1) * 0.3;
@@ -327,16 +327,19 @@ const SHOTS = [
   // 25b. "I don't glow when I'm happy." (Noah looks at his hands: nothing)
   { s: 53.4, e: 54.06, f(lt, u, t) { dusk(8, 0); onGround(noah, 6.4, 0.0, FACE, t, 'happy', KIDS); noah.armL.rotation.x = -0.9; noah.armR.rotation.x = -0.9; noah.headG.rotation.x = 0.35; fx.weather('confetti', { density: 0.5 }); lit(9.6, 2.6, 0.4, 12);
     cam([9.6, 1.2, 0.3], [9.2, 1.2, 0.2], [6.4, 1.1, 0.0], [6.4, 1.1, 0.0], u, 38); FOCUS = V3(6.4, 1.3, 0); } },
-  // 26. "I glow when I make someone else happy." Noah gives the kid a cookie; both glow
-  { s: 54.06, e: 55.6, f(lt, u, t) { dusk(8, 0); onGround(noah, 6.4, -0.2, FACE - 0.6, t, 'happy', KIDS); noah.hold(cookie, 'R'); const g = sm(54.0, 54.6, t); noah.armR.rotation.x = -1.4; cookie.position.set(0, 0.0, 0.1); cookie.rotation.set(0, 0, 0); if (t > 54.6) { noah.armR.rotation.x = -1.4; }
-    onGround(kid, 6.7, 1.15, PI - 0.5, t, t > 54.6 ? 'grin' : 'smile', 0.85); kid.armL.rotation.x = -1.1; const kg = sm(54.7, 55.1, t); glow(kid, '#7aff9c', kg * pulse(t), { size: 2.8, li: 0.7 }); glow(noah, '#ffcc33', sm(54.86, 55.3, t) * pulse(t), { size: 4.0, li: 1.1, solid: '#ffcf3a' });
-    if (t > 54.86) fx.sparkles(54.86, [6.4, 2.5, -0.2], { size: 0.9, color: '#ffd25a', n: 20 }); lit(9.6, 2.6, 0.4, 10);
-    cam([9.4, 1.4, 2.8], [9.2, 1.4, 2.5], [6.5, 1.1, 0.4], [6.5, 1.15, 0.4], u, 42); FOCUS = V3(6.5, 1.3, 0.4); } },
+  // 26. "I glow when I make someone else happy." Noah passes the kid a cookie at 55.12; both glow
+  { s: 54.06, e: 55.6, f(lt, u, t) { dusk(8, 0); onGround(noah, 6.4, -0.2, 0.55, t, 'happy', KIDS); onGround(kid, 6.7, 1.0, PI - 0.5, t, t > 55.0 ? 'grin' : 'smile', 0.85);
+    noah.armR.rotation.x = -1.2; noah.armR.rotation.z = 0.0; kid.armL.rotation.x = -1.2;
+    if (t < 55.12) { noah.hold(cookie, 'R'); cookie.position.set(0, 0, 0.08); } else { kid.hold(cookie, 'L'); cookie.position.set(0, 0, 0.08); noah.armR.rotation.x = -0.5; }
+    cookie.visible = true; cookie.rotation.set(0, 0, 0); cookie.scale.setScalar(1.6);
+    glow(kid, '#7aff9c', sm(55.12, 55.45, t) * pulse(t), { size: 2.8, li: 0.7 }); glow(noah, '#ffcc33', sm(55.2, 55.55, t) * pulse(t), { size: 4.0, li: 1.1, solid: '#ffcf3a' });
+    if (t > 55.2) fx.sparkles(55.2, [6.4, 2.5, -0.2], { size: 0.9, color: '#ffd25a', n: 20 }); lit(9.0, 2.6, -1.0, 10);
+    cam([8.6, 1.3, -2.6], [8.5, 1.3, -2.4], [6.55, 1.2, 0.45], [6.55, 1.2, 0.45], u, 40); FOCUS = V3(6.55, 1.3, 0.4); } },
   // 27. loop: rise, white-out, land exactly on the hook
   { s: 55.6, e: END, f(lt, u, t) { const hk = t - END; lineup(hk, END);
     const A = HOOK_CAM, ez = 1 - ease((lt - 0.4) / 0.4);
-    if (lt < 0.4) { FLASH = ease((lt - 0.12) / 0.28); const r = ease(lt / 0.4); cam([A[0][0], A[0][1] + 0, A[0][2]], [A[0][0] - 0.3, A[0][1] + 2.0, A[0][2] + 1.2], A[2], [5, 2.2, 0], r, 46); }
-    else { FLASH = 1 - ease((lt - 0.4) / 0.3); cam([A[0][0] - 0.3 * ez, A[0][1] + 2.0 * ez, A[0][2] + 1.2 * ez], A[0], [5, 2.2 * ez + A[2][1] * (1 - ez), 0], A[2], 0, 46); }
+    if (lt < 0.4) { FLASH = ease((lt - 0.12) / 0.28); const r = ease(lt / 0.4); cam([A[0][0], A[0][1] + 0, A[0][2]], [A[0][0] - 0.3, A[0][1] + 2.0, A[0][2] + 1.2], A[2], [5, 2.2, 0], r, 52); }
+    else { FLASH = 1 - ease((lt - 0.4) / 0.3); cam([A[0][0] - 0.3 * ez, A[0][1] + 2.0 * ez, A[0][2] + 1.2 * ez], A[0], [5, 2.2 * ez + A[2][1] * (1 - ez), 0], A[2], 0, 52); }
     FOCUS = V3(5, 1.5, 0.5); } },
 ];
 function postDraw(t) { if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }

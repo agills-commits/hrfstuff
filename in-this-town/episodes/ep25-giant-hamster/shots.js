@@ -124,6 +124,7 @@ function makeBean() { const g = new THREE.Group(); scene.add(g); g.visible = fal
 function makeHeartRing() { return null; }
 
 const tank = makeTank(), fish = makeFish(), bus = makeBus(), pony = makePony(), cat = makeCat('#8d8d94'), cat2 = makeCat('#3b3b40'), tiny = makeCat('#d9a35f'), truck = makeTruck();
+const stool = newSet(); box(1.4, 0.9, 1.0, '#c08a4a', 0, 0.45, 0, stool);
 const ladder = makeLadder(6.4), tape = makeTape(), bean = makeBean();
 const sedan = inst('sedan', 1.5); scene.add(sedan); sedan.visible = false; specials.push(sedan);
 /* makeCat is shared by the three cats; makeDog from ep07 style */
@@ -179,17 +180,3 @@ function afterShot(t) { moon.visible = false; sunDisk.visible = false;
   for (const o of [sedan, tank, truck, bus, ladder]) if (o.visible && o.position.distanceTo(camera.position) < 1.3) o.visible = false; }
 
 // ===================== reusable staging =====================
-const HOOKP = [4.8, 3.4, 41], HOOKL = [-7.5, 3.0, 41], HOOKF = 54;
-function doorHook(t, k) { /* k = 0..1: how far Eli has grown (the hook and the last shot are fully grown) */
-  env(-6, 41); setTOD('day', V([-6, 0, 41]));
-  const E = lerp(KID, 1.5, k), ey = SWK;
-  place(eli, -6.5, ey, 41, Math.PI / 2, E); eli.setExpr(k > 0.5 ? 'nervous' : 'smile');
-  eli.armL.rotation.z = -1.1 - 0.1 * Math.sin(t * 7); eli.armR.rotation.z = 1.1 + 0.1 * Math.sin(t * 7); eli.armL.rotation.x = -0.4; eli.armR.rotation.x = -0.4; eli.headG.rotation.y = -1.45 * k; eli.headG.rotation.z = 0.12 * k;
-  const hs = 11;
-  hamAt(peanut, -16, 0, 29, Math.PI / 2 + 0.55, hs); hamIdle(peanut, t, { noBlink: true }); peanut.arms[0].rotation.set(-0.2, 0.5, 0); peanut.arms[1].rotation.set(-0.2, -0.5, 0);
-}
-const PUNCH = [];
-const SHOTS = [
- { s: 0, e: 30, f(lt, u, t) { env(-3, 41); cam([-1, 1.4, 38], [-1, 1.4, 38], [-4, 0.7, 41], [-4, 0.7, 41], 0, 40); hamAt(peanut, -4, SWK, 41, Math.PI / 2 - 0.4, 1.0); hamIdle(peanut, t); place(eli, -5, SWK, 39.5, Math.PI / 2, KID); } },
- { s: 30, e: 60, f(lt, u, t) { doorHook(t, 1); cam(HOOKP, HOOKP, HOOKL, HOOKL, 0, HOOKF); } },
-];

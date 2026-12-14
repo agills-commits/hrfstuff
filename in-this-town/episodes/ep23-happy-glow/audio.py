@@ -79,7 +79,7 @@ def powerdown(dur=0.9):
 T.place(sparkle(86), 0.1, 0.3); T.place(sparkle(88), 1.9, 0.4)
 T.place(sparkle(84), 3.38, 0.5); T.place(sparkle(91), 4.92, 0.5)
 for i in range(9): T.place(chime(note(84 + [0, 4, 7, 12, 7, 4, 0, 9, 5][i]), 0.5), 6.1 + i * 0.22, 0.28)
-T.place(bark(430, 0.2, 1.0), 9.08, 0.85); T.place(bark(470, 0.2, 1.1), 9.32, 0.7); T.place(sparkle(89), 9.1, 0.5)
+T.place(bark(430, 0.2, 1.0), 9.45, 0.5); T.place(bark(470, 0.2, 1.1), 9.68, 0.5); T.place(sparkle(89), 9.4, 0.35)
 T.place(sparkle(82), 9.96, 0.45)
 # --- Noah tries and fails
 T.place(zap(0.2, False), 12.98, 0.35); T.place(zap(0.2, False), 16.44, 0.3)
@@ -92,7 +92,7 @@ T.place(zap(0.3, True), 24.7, 0.5); T.place(click(), 24.95, 0.5); T.place(zap(0.
 T.place(horn(0.4, 600), 25.7, 0.3); T.place(sparkle(86), 25.9, 0.4)
 T.place(click(0.06), 27.30, 1.0)
 for a in [27.38, 27.5, 27.7, 27.78, 28.0, 28.2]: T.place(click(), a, 0.5)
-T.place(powerdown(1.0), 28.5, 0.8); T.place(thud(0.5, 55), 28.55, 0.6)
+T.place(powerdown(1.0), 28.5, 0.6); T.place(thud(0.5, 55), 28.55, 0.45)
 for a in [29.4, 29.7, 30.0, 30.5]: T.place(gasp(0.5), a, 0.45)
 T.place(gasp(0.6), 33.9, 0.45)
 T.place(clink(0.5), 34.96, 0.8); T.place(clink(0.3), 35.1, 0.4)
@@ -104,10 +104,10 @@ for i, a in enumerate([40.12, 40.3, 40.48]): T.place(chime(note(84 + [0, 4, 0][i
 T.place(whoosh(0.7, 300, 3500), 41.6, 0.55); T.place(sparkle(91), 42.18, 0.9); T.place(bells(0.7), 42.2, 0.6); T.place(chime(note(96), 1.4), 42.2, 0.5)
 T.place(sparkle(93), 44.88, 0.6)
 T.place(whoosh(0.9, 300, 4000), 45.7, 0.6); T.place(sparkle(95), 46.3, 0.8); T.place(bells(0.8), 46.3, 0.5)
-T.place(zap(0.4, True), 47.54, 0.6); T.place(sparkle(88), 47.55, 0.7); T.place(bells(0.7), 47.6, 0.5)
+T.place(zap(0.4, True), 47.54, 0.45); T.place(sparkle(88), 47.55, 0.7); T.place(bells(0.7), 47.6, 0.5)
 T.place(crowd_cheer(1.8), 48.7, 0.6); T.place(clap(), 48.8, 0.4); T.place(clap(), 49.0, 0.3)
 for i in range(9): T.place(chime(note(84 + [0, 4, 7, 12, 7, 4, 0, 9, 5][i]), 0.5), 50.2 + i * 0.22, 0.28)
-T.place(sparkle(91), 54.86, 0.7); T.place(bells(0.6), 54.9, 0.5)
+T.place(sparkle(91), 55.2, 0.7); T.place(bells(0.6), 55.2, 0.5)
 T.place(whoosh(0.5, 400, 4000), 56.0, 0.6)                      # loop rise
 
 # --- music: channel theme; tense under the blackout
