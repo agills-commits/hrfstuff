@@ -212,9 +212,9 @@ const SHOTS = [
   // 1. HOOK: huge Peanut hugs grown-up Eli, who cannot fit his own door
   { s: 0, e: 1.5, f(lt, u, t) { doorHook(t); cam(HOOKP, HOOKP, HOOKL, HOOKL, 0, HOOKF); DOF = 0.5; fx.pop(0.55, 'SQUISH!', V([-6.6, 6.4, 39.2]), { size: 0.9 }); } },
   // 2. "In this town, pets grow as big as the love you give them."
-  { s: 1.5, e: 3.05, f(lt, u, t) { env(1, 33); cam([-1.7, 1.5, 28.6], [-1.3, 1.5, 28.9], [1.0, 1.0, 33.4], [1.0, 1.0, 33.4], u, 42);
-      const k = crowd[0]; pf(k, 0.1, RDY, 33.4, KID, -1.7, 28.6); k.setExpr('happy'); k.armL.rotation.set(-0.9, 0, -0.2); k.armR.rotation.set(-0.9, 0, 0.3);
-      const g = sm(1.7, 2.9, t); dogAt(pup, 1.4, RDY, 32.9, Math.PI - 0.7, lerp(0.7, 1.7, g), t); fx.sparkles(2.05, V([1.2, 1.7, 33.0]), { size: 0.7, color: '#ff8fb3' }); fx.sparkles(2.55, V([1.5, 2.1, 32.8]), { size: 0.8, color: '#ffb3c8' }); } },
+  { s: 1.5, e: 3.05, f(lt, u, t) { env(1, 33); cam([-2.0, 1.5, 28.4], [-1.6, 1.5, 28.7], [0.1, 0.9, 33.2], [0.1, 0.9, 33.2], u, 50);
+      const k = crowd[0]; pf(k, 0.8, RDY, 33.6, KID, -2.0, 28.4); k.setExpr('happy'); k.armL.rotation.set(-0.9, 0, -0.2); k.armR.rotation.set(-0.9, 0, 0.3);
+      const g = sm(1.7, 2.9, t); dogAt(pup, -1.0, RDY, 33.0, yawTo(-1.0, 33.0, -2.0, 28.4), lerp(0.7, 1.7, g), t); fx.sparkles(2.05, V([-0.6, 1.8, 33.0]), { size: 0.7, color: '#ff8fb3' }); fx.sparkles(2.55, V([-0.8, 2.3, 32.8]), { size: 0.8, color: '#ffb3c8' }); } },
   // 3. "Miss Lee's goldfish is the size of a car."
   { s: 3.05, e: 5.39, f(lt, u, t) { env(0, 50); cam([0.8, 3.6, 34.5], [0.6, 3.5, 35.2], [0.7, 1.3, 50], [0.7, 1.4, 50], u, 50);
       tank.visible = true; tank.position.set(-1.6, RDY, 50); tank.scale.setScalar(0.92); const fw = Math.sin(t * 1.6) * 0.5; fish.visible = true; fish.position.set(-1.6 + fw, 2.5 + Math.sin(t * 3) * 0.08, 50); fish.rotation.y = Math.cos(t * 1.6) > 0 ? Math.PI / 2 : -Math.PI / 2; fish.userData.tail.rotation.y = Math.sin(t * 9) * 0.5; fish.scale.setScalar(1.35); fish.children[0].material = mat('#ff8a1f', { emissive: '#7a3000', emissiveIntensity: 0.6 });

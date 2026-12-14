@@ -1,6 +1,215 @@
-KEY = new Set([]);
-const END = 56.66; const PUNCH = [];
-{ const h = makeHouse(0, 0); const bb = new THREE.Box3().setFromObject(h); console.log('HOUSE', JSON.stringify(bb.min), JSON.stringify(bb.max));
- for (let k=0;k<4;k++){ const hh=makeHouse(0,k); const b=new THREE.Box3().setFromObject(hh); console.log('H',k,b.min.x.toFixed(2),b.max.x.toFixed(2),b.min.z.toFixed(2),b.max.z.toFixed(2),b.max.y.toFixed(2)); }
- for (const n of ['tree_pine','tree_oak','bush_large']) { const o=inst(n,1); const b=new THREE.Box3().setFromObject(o); console.log(n,b.min.y.toFixed(2),b.max.y.toFixed(2),b.max.x.toFixed(2)); } }
-const SHOTS=[{s:0,e:END,f(lt,u,t){setTOD('day',V([0,0,0])); camera.position.set(0,2,10); camera.lookAt(0,1,0);}}];
+// ---------- Ep 27: Snowball Mail (every shot is a pure function of t) ----------
+KEY = new Set(['SNOWBALL', 'MESSAGE', 'READ', 'GRANDPA\'S', 'HAT', 'MAYOR\'S', 'VOTE', 'SISTER\'S', 'HI', 'FINN', 'MEAN', 'KAI', 'SORRY', 'THREW', 'MAILMAN', 'ACCEPTED', 'ANOTHER', 'DOG', 'ATE', 'TOWN', 'EVERYONE', 'BIGGEST', 'HOUSE', 'HILL', 'DOOR', 'WATCH', 'PORCH', 'GIANT', 'WORD', 'TINY', 'FACE', 'TOO', 'BEST', 'ANYWAY', 'HARD', 'COULD', 'KAI\'S', 'ME']);
+const END = 56.66;
+const KID = 0.8, SM = 0.62, OX = 900;
+HANDHELD = 1;
+const specials = [];
+
+// ---------- small helpers (all local coordinates; OX shifts the whole set far from the old town) ----------
+const sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const LT = (t, a, b) => clamp((t - a) / (b - a));
+const Wv = (x, y, z) => new THREE.Vector3(x + OX, y, z);
+const WA = p => [p[0] + OX, p[1], p[2]];
+function place(c, x, y, z, ry, s = 1) { c.at(x + OX, y, z, ry); c.g.scale.setScalar(s); c.sc = s; return c; }
+function CM(p0, p1, l0, l1, u, fov = 46, shake = 0, t = 0) { cam(WA(p0), WA(p1), WA(l0), WA(l1), u, fov, shake, t); }
+const hillY = z => 9 * sm(28, 68, z);
+const HEAD = (y, s) => y + 1.88 * s; /* head centre height for a character at height y and scale s */
+function face2(x, z, tx, z2, cx, cz, w = 0.55) { /* yaw: look at a partner, turned toward the camera by w */
+  const a = [tx - x, z2 - z], b = [cx - x, cz - z]; const la = Math.hypot(...a) || 1, lb = Math.hypot(...b) || 1;
+  return Math.atan2(a[0] / la * (1 - w) + b[0] / lb * w, a[1] / la * (1 - w) + b[1] / lb * w); }
+const LERP3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+let FLASH = 0;
+function postDraw(t) { camera.updateMatrixWorld(); if (FLASH > 0) { ctx.fillStyle = `rgba(255,255,255,${FLASH})`; ctx.fillRect(0, 0, W, H); } }
+function idle(c, t, a = 1, ph = 0) { c.headG.rotation.z += Math.sin(t * 1.7 + ph) * 0.04 * a; c.headG.rotation.y += Math.sin(t * 1.1 + ph) * 0.06 * a; c.armL.rotation.z += Math.sin(t * 1.3 + ph) * 0.03 * a; c.hips.position.y += Math.sin(t * 2.1 + ph) * 0.006; }
+
+// ---------- the snowy world ----------
+function snowDay(fx_) { setTOD('day', Wv(...fx_)); skyMat.uniforms.top.value.set(0x9fb6d2); skyMat.uniforms.bot.value.set(0xe6eef7); scene.fog.color.set(0xe3ecf6); hemi.color.set(0xffffff); hemi.groundColor.set(0xdbe6f4); hemi.intensity = 1.75; sun.intensity = 2.0; sun.color.set(0xfff6e8); }
+const gGeo = new THREE.PlaneGeometry(340, 300, 170, 150); gGeo.rotateX(-Math.PI / 2);
+{ const p = gGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hillY(p.getZ(i) + 40)); gGeo.computeVertexNormals(); }
+const groundM = new THREE.Mesh(gGeo, new THREE.MeshStandardMaterial({ map: noiseTex('#f6f9ff', ['#e6eef9', '#ffffff', '#dce7f6'], 256, 70, 8), roughness: 0.95 }));
+groundM.position.set(OX, 0, 40); groundM.receiveShadow = true; scene.add(groundM);
+{ const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 40), new THREE.MeshStandardMaterial({ color: 0xdfe8f4, roughness: 1 })); road.rotation.x = -Math.PI / 2; road.position.set(OX, 0.03, 16); road.receiveShadow = true; scene.add(road); }
+function snowRoof(h, kind) { /* a white cap on the roof ridge, measured from the model */ }
+const HSE = [];
+function house(x, z, ry, kind, y = 0) { const h = makeHouse(0, kind); h.position.set(x + OX, y, z); h.rotation.y = ry; scene.add(h); HSE.push(h); return h; }
+house(-13, 14, Math.PI / 2, 0); house(13, 14, -Math.PI / 2, 3); house(-13, 27, Math.PI / 2, 3); house(13, 27, -Math.PI / 2, 0);
+house(-13, 40, Math.PI / 2, 0, 0.4);
+const kaiHouse = house(0, -6, 0, 3);
+const finnHouse = house(-8.5, 88, Math.PI / 2, 0, 9);
+{ const r = rng(27); const kinds = ['tree_pine', 'tree_pine', 'tree_oak', 'tree_pine']; for (let i = 0; i < 70; i++) { let x = (r() < 0.5 ? -1 : 1) * (19 + r() * 50), z = -20 + r() * 150; if (z > 74 && Math.abs(x) < 24) continue;
+  const tr = inst(kinds[i % 4], 4.2 + r() * 2.4); tr.position.set(x + OX, hillY(z) - 0.1, z); tr.rotation.y = r() * 6; scene.add(tr); } }
+/* snow piles by the houses and in the street */
+const pileMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 1, emissive: 0x8899bb, emissiveIntensity: 0.22 });
+function pile(x, z, r, h = r * 0.6, y = null) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), pileMat); m.scale.set(r, h, r); m.position.set(x + OX, y == null ? hillY(z) : y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; }
+for (const [x, z, r] of [[-8.3, 8, 1.2], [8.6, 9, 1.4], [-8.4, 20, 1.0], [8.5, 21, 1.3], [-8.3, 33, 1.2], [-6.2, 3, 0.9], [6.5, 3.5, 1.1], [8.5, 32, 1.0]]) pile(x, z, r);
+const snowPileF = pile(-3.4, 15.4, 0.7, 0.45); /* Finn's ball pile */
+
+// ---------- cast ----------
+function scarf(c, col) { box(0.88, 0.17, 0.5, col, 0, 0.84, 0, c.hips); box(0.17, 0.5, 0.1, col, 0.22, 0.58, 0.25, c.hips); }
+const finn = makeChar({ name: 'Finn', shirt: '#e63946', sleeve: '#e63946', pants: '#2c3e63', hair: '#5b3a1e', hairStyle: 'short', expr: 'smile', skin: '#f1c27d', shoes: '#3b2a20' });
+const kai = makeChar({ name: 'Kai', shirt: '#2f80ed', sleeve: '#2f80ed', pants: '#2c2f4a', hair: '#1d1d1d', hairStyle: 'spiky', expr: 'smile', skin: '#a8703c', shoes: '#d62839' });
+const grandpa = makeChar({ name: 'Grandpa', shirt: '#8d6e63', sleeve: '#8d6e63', pants: '#4a4e69', hair: '#dcdcdc', hairStyle: 'neat', glasses: true, expr: 'smile', skin: '#f1c7a0', shoes: '#4a3a30' });
+const mayor = makeChar({ name: 'Mayor', shirt: '#7a1f3d', sleeve: '#7a1f3d', pants: '#22222a', sash: '#ffd23f', hair: '#9b9b9b', hairStyle: 'neat', expr: 'smug', skin: '#f3c79f', shoes: '#15151a', faceExtra: { mustache: true } });
+const sister = makeChar({ name: 'Sister', shirt: '#ff8fab', sleeve: '#ff8fab', pants: '#6d597a', hair: '#7a4a28', hairStyle: 'bun', expr: 'happy', skin: '#f1c27d', shoes: '#f4f4f4' });
+const mailman = makeChar({ name: 'Mailman', shirt: '#4a78c4', sleeve: '#4a78c4', pants: '#2c3e63', hat: 'cap', hatColor: '#2f4f9a', hair: '#3b2b20', expr: 'smile', skin: '#e0ac69', shoes: '#1d1d1d' });
+box(0.55, 0.42, 0.2, '#8a5a34', 0.1, 0.1, 0.3, mailman.hips); box(0.62, 0.1, 0.24, '#6d4c41', 0.1, 0.3, 0.3, mailman.hips);
+scarf(finn, '#ffd23f'); scarf(kai, '#ffffff'); scarf(grandpa, '#c0392b'); scarf(sister, '#8fc7e6'); scarf(mailman, '#d9d9d9');
+/* the mayor's hat is its own object so it can be knocked off */
+const mHat = new THREE.Group(); { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.5, 16), mat('#1b1b22')); c.position.y = 0.25; mHat.add(c); const br = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 16), mat('#1b1b22')); mHat.add(br); box(0.53, 0.08, 0.53, '#c0392b', 0, 0.07, 0, mHat); mHat.traverse(m => { if (m.isMesh) m.castShadow = true; }); }
+scene.add(mHat); mHat.visible = false; specials.push(mHat);
+/* snow blobs that stick to a character after a hit */
+function addSnow(c) { const g = new THREE.Group(); const mk = (r, sx, sy, sz, x, y, z, par) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 8), pileMat); m.scale.set(sx, sy, sz); m.position.set(x, y, z); m.castShadow = true; par.add(m); return m; };
+  c.snowBody = []; c.snowHead = [];
+  c.snowBody.push(mk(0.2, 1.2, 0.5, 0.5, 0.0, 0.62, 0.23, c.hips), mk(0.15, 1, 0.6, 0.5, -0.22, 0.34, 0.23, c.hips), mk(0.2, 1.3, 0.5, 1.1, -0.44, 0.88, 0, c.hips), mk(0.2, 1.3, 0.5, 1.1, 0.44, 0.88, 0, c.hips), mk(0.16, 1, 0.6, 0.8, 0.0, 0.88, -0.22, c.hips));
+  c.snowHead.push(mk(0.22, 1.2, 0.45, 1.05, 0, 0.34, -0.04, c.headG), mk(0.12, 1, 0.6, 1, 0.2, 0.3, 0.1, c.headG)); for (const m of [...c.snowBody, ...c.snowHead]) m.visible = false; }
+for (const c of [finn, kai, grandpa, sister, mailman]) addSnow(c); for (let i = 0; i < 40; i++) addSnow(crowd[i]);
+function snowOn(c, head = false, body = 2) { c.snowBody.forEach((m, i) => { m.visible = i < body; }); c.snowHead.forEach(m => { m.visible = head; }); }
+/* the dog */
+function makeDog(fur, earC, snoutC) {
+  const g = new THREE.Group(); scene.add(g);
+  const piv = new THREE.Group(); piv.position.set(0, 0.42, -0.35); g.add(piv);
+  box(0.5, 0.46, 0.95, fur, 0, 0.08, 0.45, piv);
+  const head = new THREE.Group(); head.position.set(0, 0.42, 1.0); piv.add(head);
+  box(0.42, 0.4, 0.42, fur, 0, 0.1, 0, head); box(0.22, 0.17, 0.24, snoutC, 0, 0.02, 0.3, head); box(0.09, 0.07, 0.07, '#222', 0, 0.09, 0.43, head);
+  for (const s of [-1, 1]) { box(0.07, 0.08, 0.04, '#1d1d1d', s * 0.11, 0.2, 0.21, head); }
+  const tongue = box(0.07, 0.02, 0.14, '#ff7a93', 0, -0.07, 0.36, head);
+  const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * 0.22, 0.3, -0.02); head.add(e); box(0.1, 0.3, 0.2, earC, s * 0.04, -0.12, 0, e); return e; });
+  const tail = new THREE.Group(); tail.position.set(0, 0.26, -0.04); piv.add(tail); box(0.09, 0.09, 0.42, fur, 0, 0.0, -0.2, tail); tail.rotation.x = -0.7;
+  const legs = [[-1, 1], [1, 1], [-1, 0], [1, 0]].map(([s, f]) => { const l = new THREE.Group(); l.position.set(s * 0.17, -0.1, f ? 0.72 : 0.12); piv.add(l); box(0.14, 0.34, 0.14, fur, 0, -0.17, 0, l); box(0.15, 0.05, 0.19, snoutC, 0, -0.34, 0.02, l); return l; });
+  g.userData = { piv, head, tail, ears, legs, tongue }; g.visible = false; specials.push(g); return g;
+}
+function dogReset(d) { const u = d.userData; u.piv.rotation.set(0, 0, 0); u.piv.position.y = 0.42; u.head.rotation.set(0, 0, 0); u.head.position.set(0, 0.42, 1.0); u.tail.rotation.set(-0.7, 0, 0); for (const l of u.legs) l.rotation.set(0, 0, 0); for (const e of u.ears) e.rotation.set(0, 0, 0); u.tongue.visible = false; d.scale.setScalar(1); d.rotation.set(0, 0, 0); }
+function dogIdle(d, t, wag = 1) { const u = d.userData; u.tail.rotation.y = Math.sin(t * 13) * 0.7 * wag; u.ears[0].rotation.z = Math.sin(t * 4) * 0.12; u.ears[1].rotation.z = -Math.sin(t * 4 + 1) * 0.12; }
+function dogAt(d, x, y, z, ry, s = 1) { d.visible = true; d.position.set(x + OX, y, z); d.rotation.y = ry; d.scale.setScalar(s); return d; }
+const dog = makeDog('#c98a4b', '#7a4a28', '#f6e3c0');
+
+// ---------- snowballs and their messages ----------
+const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0x8899bb, emissiveIntensity: 0.25 });
+const balls = []; for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), ballMat); m.castShadow = true; m.visible = false; scene.add(m); m.userData.free = true; balls.push(m); specials.push(m); }
+let ballI = 0;
+function ballFree(x, y, z, r = 0.15) { const m = balls[ballI++ % balls.length]; if (m.parent !== scene) scene.add(m); m.visible = true; m.scale.setScalar(r); m.position.set(x + OX, y, z); m.rotation.set(0, 0, 0); return m; }
+function ballHeld(c, side = 'R', r = 0.15) { const m = balls[ballI++ % balls.length]; m.visible = true; m.scale.setScalar(r / c.sc); m.userData.free = false; c.hold(m, side); m.position.set(0, -0.04, 0.09); m.rotation.set(0, 0, 0); return m; }
+const gBall = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ map: noiseTex('#f7faff', ['#e3ecf8', '#ffffff', '#d5e1f2'], 256, 3, 16), roughness: 1, emissive: 0x7f90b0, emissiveIntensity: 0.22 }));
+gBall.castShadow = true; gBall.receiveShadow = true; gBall.visible = false; scene.add(gBall); specials.push(gBall);
+const GR = 3.6;
+/* message labels: a paper tag that unrolls from the snowball and always faces the camera (placed in afterShot) */
+const LBP = {}; const ACTL = [];
+function mkLabels(key, lines, w, h, o, n = 1) { LBP[key] = []; for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: textTex(lines, o), toneMapped: false, fog: false })); m.visible = false; m.userData.free = true; scene.add(m); specials.push(m); LBP[key].push(m); } }
+const PAPER = { bg: '#fff3c8', fg: '#9c1c1c', border: '#7a4a22', weight: 900 };
+mkLabels('HAT', ['WEAR A HAT'], 2.0, 0.62, { ...PAPER, w: 640, h: 200, size: 104 }, 2);
+mkLabels('VOTE', ['VOTE FOR ME'], 2.2, 0.62, { ...PAPER, w: 704, h: 200, size: 100 }, 2);
+mkLabels('HI', ['HI'], 1.2, 0.7, { ...PAPER, w: 384, h: 224, size: 150 }, 2);
+mkLabels('SORRY', ['SORRY'], 1.7, 0.62, { ...PAPER, w: 544, h: 200, size: 118 }, 10);
+mkLabels('GSORRY', ['SORRY'], 6.4, 2.1, { ...PAPER, w: 1024, h: 336, size: 250 }, 1);
+mkLabels('METOO', ['ME TOO'], 1.9, 0.62, { ...PAPER, w: 608, h: 200, size: 112 }, 2);
+/* lbl(key, slot, x, y, z, size, k): k 0..1 is the unroll (paper grows from a line to full height) */
+function lbl(key, i, x, y, z, s = 1, k = 1) { const m = LBP[key][i]; if (k <= 0.01) return m; m.visible = true; m.position.set(x + OX, y, z); const e = easeOutBack(k, 1.3); m.scale.set(s * (0.55 + 0.45 * clamp(k * 1.6)), Math.max(0.02, s * e), 1); ACTL.push(m); return m; }
+
+// ---------- motion helpers ----------
+const easeIn = u => { u = clamp(u); return u * u; };
+/* overhand throw: arm winds back from tw, whips forward and releases at tr, then follows through */
+function throwArm(c, t, tw, tr) {
+  const a = t < tw ? 0 : t < tr - 0.2 ? lerp(0, 1.15, easeInOutBack(LT(t, tw, tr - 0.2), 1.0)) : t < tr ? lerp(1.15, -2.2, easeIn(LT(t, tr - 0.2, tr))) : lerp(-2.2, -1.6, ease(LT(t, tr, tr + 0.5)));
+  c.armR.rotation.x = a; c.hips.rotation.y += (t < tr - 0.2 ? 0.35 * ease(LT(t, tw, tr - 0.2)) : 0.35 * (1 - ease(LT(t, tr - 0.2, tr + 0.15)))) * 0.8; c.hips.rotation.x += (a < 0 ? -0.1 : 0.05); c.legL.rotation.x = 0.15; c.legR.rotation.x = -0.25; return a; }
+function releasePos(c, t, tw, tr) { const sv = [c.armR.rotation.x, c.hips.rotation.y, c.hips.rotation.x]; const hy = c.hips.rotation.y, hx = c.hips.rotation.x; c.hips.rotation.y = 0; c.hips.rotation.x = 0; throwArm(c, tr, tw, tr); c.g.updateMatrixWorld(true); const p = new THREE.Vector3(); c.handR.getWorldPosition(p); c.armR.rotation.x = sv[0]; c.hips.rotation.y = hy; c.hips.rotation.x = hx; return [p.x - OX, p.y, p.z]; }
+function flyBall(S, T, u, arc = 0.4, r = 0.15) { const p = LERP3(S, T, u); p[1] += arc * Math.sin(Math.PI * u); const b = ballFree(p[0], p[1], p[2], r); b.rotation.set(u * 9, 0, u * 5); return b; }
+/* catmull-rom through [t, v] keys (smooth rolling speed) */
+function catmull(keys, t) { if (t <= keys[0][0]) return keys[0][1]; if (t >= keys[keys.length - 1][0]) return keys[keys.length - 1][1]; let i = 0; while (t > keys[i + 1][0]) i++;
+  const k0 = keys[Math.max(0, i - 1)], k1 = keys[i], k2 = keys[i + 1], k3 = keys[Math.min(keys.length - 1, i + 2)]; const u = (t - k1[0]) / (k2[0] - k1[0]);
+  const m1 = (k2[1] - k0[1]) / (k2[0] - k0[0]) * (k2[0] - k1[0]), m2 = (k3[1] - k1[1]) / (k3[0] - k1[0]) * (k2[0] - k1[0]);
+  const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * k1[1] + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * k2[1] + (u3 - u2) * m2; }
+const GZ = [[36.2, 88], [36.8, 77], [37.3, 59], [37.75, 42], [38.3, 27], [38.9, 14], [39.8, 7.5], [40.72, 3.2], [41.3, 2.1], [42.0, 2.0], [60, 2.0]];
+const gz = t => catmull(GZ, t);
+function giantAt(t, x = 0) { const z = gz(t); gBall.visible = true; gBall.scale.setScalar(GR); gBall.position.set(x + OX, hillY(z) + GR * (z > 28 ? 1.04 : 1), z); gBall.rotation.set(-z / GR, 0, 0); return z; }
+
+// ---------- Kai's porch (broken apart when the giant snowball arrives, 40.72) ----------
+const TC = 40.72;
+const porch = { deck: new THREE.Group(), roof: new THREE.Group(), pl: new THREE.Group(), pr: new THREE.Group(), steps: new THREE.Group() };
+{ const wood = '#9a6a3e', dark = '#6d4a2a';
+  box(5.0, 0.3, 2.6, wood, 0, 0.15, 0, porch.deck); box(5.1, 0.06, 2.7, '#f4f8ff', 0, 0.33, 0, porch.deck); box(4.8, 0.25, 0.1, dark, 0, 0.45, 1.25, porch.deck);
+  box(5.6, 0.22, 3.1, '#b5543a', 0, 0, 0, porch.roof); box(5.7, 0.16, 3.2, '#f4f8ff', 0, 0.19, 0, porch.roof);
+  box(0.25, 2.3, 0.25, dark, 0, 1.15, 0, porch.pl); box(0.25, 2.3, 0.25, dark, 0, 1.15, 0, porch.pr);
+  box(2.0, 0.16, 0.6, wood, 0, 0.08, 0, porch.steps); box(2.0, 0.16, 0.6, wood, 0, 0.24, -0.5, porch.steps); }
+const porchParts = Object.values(porch); for (const p of porchParts) { scene.add(p); p.visible = false; specials.push(p); p.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); }
+const KZ = -2.75; /* Kai's house front wall */
+const kaiDoor = new THREE.Group(); box(1.5, 2.4, 0.1, '#2f6fb5', 0, 1.2, 0, kaiDoor); box(0.14, 0.14, 0.14, '#ffd23f', 0.5, 1.2, 0.1, kaiDoor); box(1.8, 0.2, 0.14, '#f4f8ff', 0, 2.5, 0, kaiDoor); kaiDoor.position.set(OX, 0.1, KZ + 0.05); scene.add(kaiDoor);
+function porchAt(t) { const tau = t - TC; for (const p of porchParts) { p.visible = true; p.position.set(0, 0, 0); p.rotation.set(0, 0, 0); }
+  porch.deck.position.set(OX, 0.1, KZ + 1.35); porch.roof.position.set(OX, 2.75, KZ + 1.5); porch.pl.position.set(OX - 2.3, 0.4, KZ + 2.2); porch.pr.position.set(OX + 2.3, 0.4, KZ + 2.2); porch.steps.position.set(OX, 0.0, KZ + 3.0);
+  if (tau <= 0) return;
+  const e = ease(tau / 0.5), er = easeOutBack(tau / 0.9, 1.1);
+  /* roof: blasted up and over to the left, lands on its side */
+  { const tt = Math.min(tau, 1.15); const x = -4.6 * (1 - Math.exp(-tt * 2.6)); const y0 = 2.75 + 7.0 * tt - 0.5 * 20 * tt * tt; const y = Math.max(y0, 0.55 + 0.35 * Math.abs(Math.cos(tt * 4)) * Math.max(0, 1.15 - tt));
+    porch.roof.position.set(OX + x, tau < 1.15 ? y : 0.55, KZ + 1.5 - 0.7 * e); porch.roof.rotation.z = 0.5 * Math.min(1, tau / 1.1) + (tau < 1.1 ? 2.4 * tau : 0); porch.roof.rotation.z = tau < 1.1 ? 2.6 * tau * (1 - tau / 1.6) : 0.52; }
+  /* posts topple outward */
+  porch.pl.rotation.z = 1.5 * easeIn(tau / 0.8) * (tau < 0.8 ? 1 : 1) + (tau > 0.8 ? 0.04 * settle(tau - 0.8, 14, 6) : 0); porch.pr.rotation.z = -1.5 * easeIn((tau - 0.1) / 0.8) + (tau > 0.9 ? 0.04 * settle(tau - 0.9, 14, 6) : 0);
+  porch.pl.position.x -= 0.5 * e; porch.pr.position.x += 0.5 * e;
+  /* deck cracks and tips, steps hop away */
+  porch.deck.rotation.z = -0.22 * e; porch.deck.rotation.x = 0.1 * e + 0.02 * settle(tau, 12, 5); porch.deck.position.y = 0.1 - 0.1 * e; porch.deck.position.x += 0.4 * e;
+  { const h = Math.max(0, Math.sin(Math.min(1, tau / 0.7) * Math.PI)) * 1.2; porch.steps.position.set(OX + 4.2 * e, h * 0.8, KZ + 3.0 - 1.0 * e); porch.steps.rotation.set(0.4 * e, 0.6 * e, 0.3 * e); } }
+
+// ---------- per-frame reset and post ----------
+const _cp = new THREE.Vector3(), _wp = new THREE.Vector3();
+function frameReset(t) {
+  ACTL.length = 0; ballI = 0; dogReset(dog); mHat.visible = false;
+  for (const c of chars) { if (c.snowBody) { for (const m of c.snowBody) m.visible = false; for (const m of c.snowHead) m.visible = false; } }
+  for (const m of balls) { m.userData.free = true; }
+  kaiDoor.visible = true;
+}
+function afterShot(t) {
+  moon.visible = false; sunDisk.visible = false; camera.updateMatrixWorld();
+  for (const m of ACTL) { m.lookAt(camera.position); }
+  /* nothing comes within 1.3 m of the lens */
+  for (const c of chars) { if (!c.g.visible) continue; c.g.getWorldPosition(_wp); if (_wp.distanceTo(camera.position) < 1.3) c.g.visible = false; }
+  for (const m of [...balls, ...ACTL]) { if (!m.visible) continue; m.getWorldPosition(_wp); if (_wp.distanceTo(camera.position) < 1.3) m.visible = false; }
+}
+
+// ===================== staging helpers =====================
+const wind = () => fx.weather('snow', { density: 1 });
+function hatOn() { mHat.visible = true; mayor.g.updateMatrixWorld(true); mayor.headG.localToWorld(mHat.position.set(0, 0.3, 0)); mayor.headG.getWorldQuaternion(mHat.quaternion); mHat.scale.setScalar(mayor.g.scale.x); mHat.rotation.order = 'XYZ'; }
+function handOf(c) { c.g.updateMatrixWorld(true); const p = new THREE.Vector3(); c.handR.getWorldPosition(p); return [p.x - OX, p.y, p.z]; }
+
+// ===================== the hook (also the loop tail): Grandpa's snowball flies to Finn, WEAR A HAT unrolled above it =====================
+const HK = { p: [-9.0, 1.6, 15.85], l: [0, 0.95, 15.85], fov: 46 };
+const HTR = -0.3, HTH = 0.45;
+function hookScene(h, T0) {
+  place(grandpa, 0, 0, 14.4, face2(0, 14.4, 0, 17.3, -9, 15.85, 0.55), 1); place(finn, 0, 0, 17.3, face2(0, 17.3, 0, 14.4, -9, 15.85, 0.55), KID);
+  throwArm(grandpa, h, -0.85, HTR); grandpa.setExpr('smug'); finn.setExpr(h > HTH ? 'shock' : 'smile');
+  const S = releasePos(grandpa, h, -0.85, HTR), T = [-0.25, 1.22, 17.0]; let bp;
+  if (h < HTR) { ballHeld(grandpa, 'R'); bp = handOf(grandpa); } else if (h < HTH) { const b = flyBall(S, T, (h - HTR) / (HTH - HTR), 0.25); bp = [b.position.x - OX, b.position.y, b.position.z]; } else bp = T;
+  if (h > HTH) { snowOn(finn, false, 1); finn.hips.rotation.x = -0.18 * Math.sin(Math.min(1, (h - HTH) / 0.2) * Math.PI) * 0.8; finn.g.position.z += 0.12 * ease((h - HTH) / 0.15); }
+  let L; if (h < HTH) L = [bp[0], bp[1] + 0.66, bp[2]]; else L = LERP3([T[0], T[1] + 0.66, T[2]], [0, 2.45, 17.3], ease(LT(h, HTH, HTH + 0.55)));
+  lbl('HAT', 0, L[0], L[1], L[2], 0.9, LT(h, -0.5, -0.2));
+  fx.sound(T0 + HTH, 'SPLAT!', Wv(-0.25, 1.1, 17.0), { size: 0.7 });
+}
+const hookCam = (u, t) => CM(HK.p, [HK.p[0] + 0.8, HK.p[1] - 0.05, HK.p[2] + 0.05], HK.l, HK.l, u, HK.fov);
+// ===================== the shots =====================
+const PUNCH = [18.0, 41.0, 50.0];
+const CAMS = {};
+const SHOTS = [
+  /* 1. hook 0-1.5 */
+  { s: 0, e: 1.5, f(lt, u, t) { HANDHELD = sm(0, 0.9, t); snowDay([0, 0, 15]); wind(); hookScene(t, 0); hookCam(ease(u * 0.8), t); } },
+  /* 2. Finn reads it 1.5-4.24 */
+  { s: 1.5, e: 4.24, f(lt, u, t) { snowDay([0, 0, 17]); wind(); place(finn, 0, 0, 17.3, face2(0, 17.3, 0, 14.4, -5.6, 17.4, 0.7), KID); place(grandpa, 0, 0, 14.4, 0, 1);
+      finn.setExpr(lt < 0.6 ? 'shock' : 'nervous'); snowOn(finn, false, 1); lookUp(finn, 0.38 * ease(LT(lt, 0.3, 0.8))); finn.hips.rotation.x = -0.05 + settle(lt, 9, 4) * 0.05; idle(finn, t, 0.7);
+      const k = lt < 0.2 ? 0 : 1; lbl('HAT', 0, 0, 2.5, 17.3, 0.82, 1);
+      CM([-5.6, 1.5, 17.5], [-5.1, 1.5, 17.5], [0, 1.15, 17.3], [0, 1.15, 17.3], u, 40); } },
+  /* 3. Grandpa's snowballs say WEAR A HAT 4.24-6.15 */
+  { s: 4.24, e: 6.15, f(lt, u, t) { snowDay([0, 0, 14]); wind(); const ry = lerp(-1.25, -0.25, ease(LT(t, 5.45, 5.72))); place(grandpa, 0, 0, 14.4, ry, 1); grandpa.setExpr(t < 5.4 ? 'smile' : 'smug');
+      const tr = 5.98; if (t < 5.0) { grandpa.armL.rotation.x = -0.9; grandpa.armR.rotation.x = -0.9 + Math.sin(t * 9) * 0.12; grandpa.armR.rotation.z = -0.2; } else if (t < 5.55) { grandpa.armR.rotation.x = lerp(-0.9, -1.3, ease(LT(t, 5.0, 5.2))); grandpa.armR.rotation.z = -0.3; } else throwArm(grandpa, t, 5.55, tr);
+      grandpa.headG.rotation.y = -(ry + 1.25) * 0.85; idle(grandpa, t, 0.5);
+      if (t < tr) ballHeld(grandpa, 'R'); else { const S = releasePos(grandpa, t, 5.55, tr); flyBall(S, [S[0], S[1] - 0.3, S[2] + 7], (t - tr) / 0.3, 0.1); }
+      lbl('HAT', 1, 0, 2.95, 14.4, 0.82 * (t < tr ? 1 : 1 - ease(LT(t, tr, tr + 0.12))), LT(t, 4.9, 5.3));
+      CM([-5.3, 1.7, 13.4], [-4.9, 1.7, 13.6], [0, 1.6, 14.6], [0, 1.6, 14.6], u, 40); } },
+  /* 4. the mayor's say VOTE FOR ME 6.15-7.88 */
+  { s: 6.15, e: 7.88, f(lt, u, t) { snowDay([0, 0, 14]); wind(); const ry = lerp(1.35, 2.95, ease(LT(t, 7.2, 7.55))); place(mayor, 0, 0, 14.4, ry, 1); mayor.setExpr('smug');
+      if (t < 7.1) { mayor.armR.rotation.x = -1.2; mayor.armR.rotation.z = -0.2; mayor.armL.rotation.x = -0.3; } else throwArm(mayor, t, 7.1, 7.62);
+      mayor.headG.rotation.y = (ry - 1.35) * 0.85; idle(mayor, t, 0.5); hatOn();
+      if (t < 7.62) ballHeld(mayor, 'R'); else { const S = releasePos(mayor, t, 7.1, 7.62); flyBall(S, [S[0], S[1] - 0.3, S[2] - 7], (t - 7.62) / 0.3, 0.1); }
+      lbl('VOTE', 0, 0, 3.5, 14.4, 0.82 * (t < 7.62 ? 1 : 1 - ease(LT(t, 7.62, 7.75))), LT(t, 6.3, 6.7));
+      CM([6.0, 1.9, 13.2], [5.6, 1.9, 13.4], [0, 1.75, 14.4], [0, 1.75, 14.4], u, 44); } },
+  /* 5. sister's just say HI 7.88-9.79 */
+  { s: 7.88, e: 9.79, f(lt, u, t) { snowDay([0, 0, 14]); wind(); place(sister, 0, 0, 14.4, -1.0, SM); sister.setExpr(t < 8.9 ? 'happy' : 'grin'); ballHeld(sister, 'R', 0.13); sister.armR.rotation.x = -1.1; sister.armR.rotation.z = -0.15;
+      sister.armL.rotation.z = t > 9.05 ? -2.4 + Math.sin(t * 14) * 0.35 : -0.15; idle(sister, t, 0.8); sister.g.position.y += Math.abs(Math.sin(t * 5)) * 0.03;
+      lbl('HI', 0, 0, 1.95, 14.4, 0.85, LT(t, 8.0, 8.4));
+      CM([-3.6, 1.0, 13.3], [-3.3, 1.0, 13.45], [0, 0.98, 14.4], [0, 0.98, 14.4], u, 42); } },
+];
