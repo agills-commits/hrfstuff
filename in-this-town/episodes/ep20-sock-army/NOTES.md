@@ -61,3 +61,9 @@ Smell (fx.smell) is used for real stink only; squish/crash/boom/rumble/meow are 
 - Saturday shot: clothesline moved behind Jake, sparkles on the sock in his hand.
 - Ending: sock raised to y 0.29 over the fist (0.55 would fail the 0.3 prop check), camera pulled back; legs kick in clear air.
 - Audio: MEOW at 27.35; BOOM ducked about 8 dB after 41.30. "Last night" got a blue fill; Jake-foot look shifted 0.15 toward the sock.
+
+## Fix round 2
+- Ending sock: new holdSockW/samSock helpers place the sock in world terms (face to the lens, lying across Sam's raised fist, legs out past the thumb into clear air, scale 0.72, legs kick from 56.9); smell removed from the ending; camera pulled back to about [5.6,1.5,4.2] so face, fist and sock are all above the caption band.
+- Hamper rebuilt hollow (four walls, floor, darker inside, cobweb strands across one corner); the pan to Jake starts at 14.8.
+- Shot 7 has FOCUS on Sam until 11.0; the clean sock hangs from Jake's fist at 50.3 to 51.26.
+- New lesson: for a prop that must sit at a specific world orientation in a posed hand, set its position/quaternion from the hand's world matrix (hand.worldToLocal, inverse hand quaternion) instead of guessing local rotations.
