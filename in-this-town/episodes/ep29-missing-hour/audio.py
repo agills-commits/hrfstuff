@@ -56,7 +56,7 @@ for k in range(10): T.place(clank(), 74.6 + k * 0.16, 0.2)
 T.place(creak(2.0, 110), 76.3, 0.5); T.place(rumble(3.0), 76.3, 0.6)
 # reveal
 T.place(whoosh(2.5, 200, 2500), 77.9, 0.5)
-T.place(chime(1046, 3.0), 78.6, 0.45); T.place(chime(1568, 3.0), 78.8, 0.35); T.place(chime(2093, 3.0), 79.1, 0.3)
+T.place(chime(1046, 3.0), 79.4, 0.25); T.place(chime(1568, 3.0), 79.6, 0.2); T.place(chime(2093, 3.0), 79.9, 0.17)
 # town wakes
 T.place(coo(), 81.6, 0.4); T.place(flap(), 81.9, 0.4); T.place(chime(1568, 1.0), 82.9, 0.25)
 T.place(whoosh(0.4, 400, 3000), 84.9, 0.35)
@@ -64,4 +64,8 @@ T.place(whoosh(0.3, 800, 2500), 86.5, 0.3)
 T.place(whoosh(0.7, 300, 4000), 88.4, 0.5)
 T.place(tick(), 89.45, 0.5)
 mystery.musicbox(T, 0, END, reveal=78.6)
+# duck the music (about 8 dB) under 'Far away' 78.5 to 79.5
+g = np.ones(len(T.music)); a, b = int(78.3 * SR), int(79.7 * SR)
+g[a:b] = 0.4; g[a - int(0.2 * SR):a] = np.linspace(1, 0.4, int(0.2 * SR)); g[b:b + int(0.3 * SR)] = np.linspace(0.4, 1, int(0.3 * SR))
+T.music *= g
 T.write(D)

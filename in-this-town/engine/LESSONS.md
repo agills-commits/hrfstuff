@@ -112,3 +112,5 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - A held-up sign sized from the gap between the hands balloons as the arms pass horizontal. Use a fixed scale and show the sign only once the hands are above the head (ep26).
 - Set a character's pose (head rotation and so on) BEFORE you read a world position off it with localToWorld in the same frame, or the prop aims at last frame's pose and snaps (ep27 dog ball).
 - Crowds placed around a giant character: keep their heads clear of its paws and limbs at the key word; check stills at the start, middle and end of the shot (ep25).
+- faster_whisper can fail to decode files here (PyAV mismatch, "metadata_errors"): convert to a 16 kHz wav with ffmpeg, read it with the wave module, and pass the numpy array to transcribe().
+- Mystery reveals: chimes and music swells must start after the reveal line's words, or duck the music about 8 dB under them; a reveal line masked by its own sting was the top audio fix on Dec 15.
