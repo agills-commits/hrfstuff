@@ -115,3 +115,16 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - faster_whisper can fail to decode files here (PyAV mismatch, "metadata_errors"): convert to a 16 kHz wav with ffmpeg, read it with the wave module, and pass the numpy array to transcribe().
 - Mystery reveals: chimes and music swells must start after the reveal line's words, or duck the music about 8 dB under them; a reveal line masked by its own sting was the top audio fix on Dec 15.
 - Never run two Chromium jobs at once (a render plus render.js check or stills): the render's browser can be closed mid-chunk and the whole render fails. Builders check and take stills only while no make.sh is running.
+
+## From the Dec 14 mystery run (ep28 to ep32)
+- Reveals: the biggest shot needs the secret at scale AND faces; a far camera with tiny figures scored low every time. Fill about half the frame height and keep faces above the caption band by lowering the look-at y.
+- Crowds in 9:16: line them up in depth toward the landmark and let each member turn to face camera on arrival; a row across the frame is too wide.
+- A horizontal bar at hand height (crank, rail) crosses the face in front cameras: raise the camera above it or go 3/4 side.
+- Translucent beam cylinders wash the frame milky when the camera is inside or close: turn them off in close shots and let a lamp plus sparkles carry the moment.
+- DOF blurs close faces into dots: DOF 0 to 0.15 when the face is the point.
+- A wiping or reaching arm must be on the camera side; if you mirror the camera, keep the same arm (mirroring and switching arms cancel out).
+- PointLight 50+ blows out stone and kids; for towers and lanterns use 5 to 15 plus a flat additive halo behind the object.
+- Partly cropped background signs break the on-screen text rule: hide the sign for that shot or frame it fully.
+- Mirror text: draw the word on a canvas with translate(w,0) scale(-1,1); a reflection is a second char with scale.y = -s at y = 2*waterY - feetY.
+- Pose props by a hand's world position (handPos plus showAt facing camera) for flat items; a prop whose origin is already at the hand needs local position (0,0,0).
+- Two identical places far apart with one builder function and a flag (mirror, lit) keeps "same town" exact and cheap; hide the far one except in its shots.
