@@ -423,7 +423,7 @@ const SHOTS_C = [
   /* 30. the bell wasn't broken 69.53-71.3 */
   { s: 69.53, e: 71.3, f(lt, u, t) { revealLight(1); const R = [69.7, 70.4]; bellSwing(t, R, 0.55, 2.4, 8.5); wind(0.6); for (const r of R) if (t > r) ringFx(r, 1.4); CM('S', [3.6, 12.2, 11.0], [2.6, 13.4, 9.0], [0, 15.0, 0], [0, 15.4, 0], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true }); } },
   /* 31. they were home too: friendly faces 71.3-72.64 */
-  { s: 71.3, e: 72.64, f(lt, u, t) { revealLight(0.8); wind(0.8); CM('S', [-2.8, 1.1, 4.4], [-2.2, 1.15, 4.4], [0.2, 1.5, 11.0], [0.2, 1.6, 11.5], u, 46); for (let i = 0; i < 8; i++) { const r = snowMove(i, t, { look: true }); } for (let i = 0; i < 4; i++) { const r = snowmen[i], d = r.userData; d.arms[0].rotation.z = 0.4 + 0.25 * Math.sin(t * 6 + i); d.arms[1].rotation.z = -0.4 - 0.25 * Math.sin(t * 6 + i + 1); } } },
+  { s: 71.3, e: 72.64, f(lt, u, t) { revealLight(0.8); wind(0.8); DOF = 0.15; CM('S', [0.9, 1.0, 21.0], [0.4, 1.05, 19.6], [0.0, 1.55, 10.5], [0.0, 1.55, 10.5], u, 46); for (let i = 0; i < 8; i++) { const r = snowMove(i, t, { look: true }); } for (let i = 0; i < 4; i++) { const r = snowmen[i], d = r.userData; d.arms[0].rotation.z = 0.4 + 0.25 * Math.sin(t * 6 + i); d.arms[1].rotation.z = -0.4 - 0.25 * Math.sin(t * 6 + i + 1); } } },
   /* 32. June looked at me 72.64-74.14 */
   { s: 72.64, e: 74.14, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'smile', je: 'happy' }); june.headG.rotation.y = 0.9 * ease(LT(t, 72.7, 73.3)); june.headG.rotation.x = 0.0; owen.headG.rotation.y = 0.1; CM('S', [-4.8, 1.35, 23.9], [-5.4, 1.3, 23.9], [-12.45, 1.1, 23.65], [-12.45, 1.1, 23.65], u, 34); } },
   /* 33. I looked at the book 74.14-75.4 */
