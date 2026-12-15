@@ -31,7 +31,8 @@ function signTex(txt, mirror, bg, fg, w = 640, h = 192) {
   SIGN_TEXT.push(txt + (mirror ? ' (mirrored)' : ''));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
-function plane(w, h, tex, parent, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); return m; }
+const SIGNS = [];
+function plane(w, h, tex, parent, x, y, z, ry) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 })); m.position.set(x, y, z); m.rotation.y = ry; parent.add(m); SIGNS.push(m); return m; }
 
 // ---------- the world: a round lake with a town on its north shore (z > 0 is town) ----------
 const LR = 22;                  /* lake radius */

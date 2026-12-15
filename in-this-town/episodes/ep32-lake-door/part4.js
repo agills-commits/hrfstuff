@@ -23,7 +23,7 @@ const SHOTS2 = [
       CM([7.2, -3.0, 8.2], [6.6, -3.1, 7.6], [0, -3.9, 0.6], [0, -3.9, 0.6], u, 44); } },
   /* 20b. From the other side 49.1-50.6 */
   { s: 49.1, e: 50.6, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, bumpAt(t));
-      P(elsie, -0.3, -3.3, 2.8, -1.0, 8); floaty(elsie, t, 0.3); elsie.setExpr('shock'); P(ben, 0.9, -3.3, 2.9, 0, 8); floaty(ben, t, 0.3); ben.setExpr('nervous'); fx.pop(49.4, 'KNOCK!', Wv(0.2, -4.0, -1.0), { size: 0.5 }); fx.shake(49.4, 0.05, 0.2);
+      P(elsie, -0.3, -3.3, 2.8, -1.0, 8); floaty(elsie, t, 0.3); elsie.setExpr('shock'); P(ben, 0.9, -3.3, 2.9, 0, 8); floaty(ben, t, 0.3); ben.setExpr('nervous'); fx.shake(49.4, 0.05, 0.2);
       CM([-1.4, -1.8, 7.0], [-0.8, -1.8, 6.4], [-0.3, -1.95, 2.8], [-0.3, -1.95, 2.8], u, 36); } },
   /* 21. Ben grabbed my hand 50.6-52.2 */
   { s: 50.6, e: 52.2, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, 0);
@@ -31,8 +31,8 @@ const SHOTS2 = [
       grip(ben, 'L', elsie.handR.getWorldPosition(new THREE.Vector3()));
       CM([0, -2.3, 9.0], [0, -2.4, 8.2], [0, -2.5, 2.0], [0, -2.5, 2.0], u, 38); } },
   /* 22. I grabbed the handle 52.2-53.74 */
-  { s: 52.2, e: 53.74, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, 0); silverMat.emissive.set(0xff8a2a); warmLight.intensity = 14; diveElsie(t); elsie.setExpr('strain');
-      P(ben, -0.1, -2.2, 1.6, 0, -1.5); ben.setExpr('nervous'); floaty(ben, t, 0.3); grip(ben, 'L', elsie.handL.getWorldPosition(new THREE.Vector3()));
+  { s: 52.2, e: 53.74, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, 0); silverMat.emissive.set(0xff8a2a); warmLight.intensity = 6; diveElsie(t); elsie.setExpr('strain');
+      P(ben, -1.4, -2.2, 1.6, 0, -1.5); ben.setExpr('nervous'); floaty(ben, t, 0.3); ben.g.position.x -= 0.0;
       CM([3.6, -3.3, 2.8], [3.0, -3.5, 2.4], [0, -4.5, -1.4], [0, -4.5, -1.4], u, 34); } },
   /* 23. The door opened up, not down 53.74-55.55 */
   { s: 53.74, e: 55.55, f(lt, u, t) { night(); UNDER = true; GLOW = 1; const a = ease(LT(t, 54.0, 55.3)); setDoor(a); silverMat.emissive.set(0xff8a2a); diveElsie(t); elsie.setExpr('shock');
@@ -70,30 +70,30 @@ const SHOTS3 = [
   /* 29. TOYS 64.9-66.22 */
   { s: 64.9, e: 66.22, f(lt, u, t) { dayB(); signShot(3, u); } },
   /* 30. And on the shore stood a girl, dripping wet 66.22-68.7 */
-  { s: 66.22, e: 68.7, f(lt, u, t) { dayB(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); dripOn(twin, t); CM([0.3, 1.3, 15.2], [0.2, 1.4, 16.6], [0, 1.4, 23.1], [0, 1.4, 23.1], u, 38); } },
+  { s: 66.22, e: 68.7, f(lt, u, t) { dayB(); hideSigns(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); dripOn(twin, t); CM([0.3, 1.3, 15.2], [0.2, 1.4, 16.6], [0, 1.4, 23.1], [0, 1.4, 23.1], u, 38); } },
   /* 31. with my face, my hair 68.7-70.6 */
-  { s: 68.7, e: 70.6, f(lt, u, t) { dayB(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); dripOn(twin, t); CM([0.5, 1.7, 19.0], [0.3, 1.65, 19.8], [0, 1.5, 23.1], [0, 1.5, 23.1], u, 28); } },
+  { s: 68.7, e: 70.6, f(lt, u, t) { dayB(); hideSigns(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); dripOn(twin, t); CM([0.5, 1.7, 19.0], [0.3, 1.65, 19.8], [0, 1.5, 23.1], [0, 1.5, 23.1], u, 28); } },
   /* 32. my swimsuit 70.6-72.5 */
-  { s: 70.6, e: 72.5, f(lt, u, t) { dayB(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); dripOn(twin, t); CM([-1.4, 0.9, 18.6], [-0.8, 1.0, 19.6], [0, 0.95, 23.1], [0, 0.95, 23.1], u, 36); } },
+  { s: 70.6, e: 72.5, f(lt, u, t) { dayB(); hideSigns(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); dripOn(twin, t); CM([-1.4, 0.9, 18.6], [-0.8, 1.0, 19.6], [0, 0.95, 23.1], [0, 0.95, 23.1], u, 36); } },
   /* 33. She waved 72.5-74.1 */
-  { s: 72.5, e: 74.1, f(lt, u, t) { dayB(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); wave(twin, t, 72.7, 'L'); dripOn(twin, t); CM([0.3, 1.2, 16.2], [0.3, 1.3, 17.4], [0, 1.4, 23.1], [0, 1.4, 23.1], u, 34); } },
+  { s: 72.5, e: 74.1, f(lt, u, t) { dayB(); hideSigns(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); wave(twin, t, 72.7, 'L'); dripOn(twin, t); CM([0.3, 1.2, 16.2], [0.3, 1.3, 17.4], [0, 1.4, 23.1], [0, 1.4, 23.1], u, 34); } },
   /* 34. And I waved back, a little late 74.1-75.83 */
   { s: 74.1, e: 75.83, f(lt, u, t) { dayB(); meetScene(t); elsie.setExpr('smile'); wave(twin, t, 72.7, 'L'); wave(elsie, t, 74.25, 'R'); CM([-7.4, 1.4, 22.0], [-6.6, 1.4, 22.0], [0, 1.2, 22.0], [0, 1.2, 22.0], u, 36); } },
   /* 35. That's when I understood 75.83-77.9 */
   { s: 75.83, e: 77.9, f(lt, u, t) { dayB(); meetScene(t); P(elsie, 0, -0.14, 21.25, -2.2, 19.2); elsie.setExpr('shock'); elsie.headG.rotation.x = -0.05; wave(twin, t, 72.7, 'L'); CM([-2.9, 1.5, 18.4], [-2.5, 1.5, 19.0], [0, 1.3, 21.25], [0, 1.3, 21.25], u, 34); } },
   /* 36. REVEAL: She isn't my reflection. I'm hers. 77.9-80.3 */
-  { s: 77.9, e: 80.3, f(lt, u, t) { dayB(); revealScene(t); CM([-9.4, 1.3, 22], [-8.2, 1.25, 22], [0, 1.25, 22], [0, 1.25, 22], u, 38); } },
+  { s: 77.9, e: 80.3, f(lt, u, t) { dayB(); revealScene(t); CM([-7.0, 1.3, 22], [-6.2, 1.28, 22], [0, 1.3, 22], [0, 1.3, 22], u, 36); } },
   /* 37. loop tail: rise, white-out, land on the hook 80.3-END */
   { s: 80.3, e: END, f(lt, u, t) { const T0 = END - 1 / 24;
-      if (t < 80.75) { dayB(); revealScene(t); const k = ease(LT(t, 80.3, 80.75)); CM([-8.2, 1.25, 22], [-6.5, 6.5, 22], [0, 1.25, 22], [0, 2.5, 22], k, 38); FLASH = ease(LT(t, 80.5, 80.75)); }
+      if (t < 80.75) { dayB(); revealScene(t); const k = ease(LT(t, 80.3, 80.75)); CM([-6.2, 1.28, 22], [-6.5, 6.5, 22], [0, 1.3, 22], [0, 2.5, 22], k, 36); FLASH = ease(LT(t, 80.5, 80.75)); }
       else { hookScene(t - T0); hookCam(t - T0); FLASH = 1 - ease(LT(t, 80.75, 81.0)); } } },
 ];
 function twinPose(t) { twin.setExpr('smile'); twin.headG.rotation.z = 0.05 * Math.sin(t * 1.4); twin.hips.position.y += 0.01 * Math.sin(t * 2); }
 function meetScene(t) { P(elsie, 0, -0.14, 21.25, -1.5, 22.75); P(twin, 0, 0.02, 22.75, -1.5, 21.25); twinPose(t); dripOn(twin, t); elsie.hips.position.y += 0.01 * Math.sin(t * 2.2); }
 function revealScene(t) {
-  P(elsie, 0, -0.14, 21.25, -1.5, 22.75); P(twin, 0, 0.02, 22.75, -1.5, 21.25); elsie.setExpr('shock'); twin.setExpr('shock'); elsie.headG.rotation.y = -0.35; twin.headG.rotation.y = 0.35;
+  P(elsie, 0, -0.14, 21.5, 0, 22.5); P(twin, 0, 0.02, 22.5, 0, 21.5); elsie.setExpr('shock'); twin.setExpr('shock'); elsie.headG.rotation.y = -0.6; twin.headG.rotation.y = 0.6;
   wave(elsie, t, 77.6, 'R'); wave(twin, t - 0.3, 77.6, 'L'); dripOn(twin, t);
-  if (t > 79.4) { fx.rings(79.4, Wv(0, 0.08, 22), { flat: true, size: 2.0, color: '#bff3ff', n: 2 }); fx.sparkles(79.4, Wv(0, 1.2, 22), { size: 1.6 }); }
+  fx.sparkles(79.4, Wv(0, 1.2, 22), { size: 1.6 });
   fx.shake(79.4, 0.06, 0.4);
 }
 SHOTS.push(...SHOTS2, ...SHOTS3);

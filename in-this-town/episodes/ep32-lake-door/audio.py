@@ -55,7 +55,7 @@ for tt in (14.6, 15.2, 15.8, 41.0, 41.6, 42.2, 42.8, 43.3): T.place(splash(0.3, 
 # knocks on the door (fx pops at 48.4, 48.9, 49.4)
 for tt in (48.4, 48.9, 49.4): T.place(knock(), tt, 0.9)
 # the door opens up
-T.place(groan(1.7), 54.0, 0.85); T.place(rumble(1.8), 54.0, 0.5); T.place(whoosh(0.5, 300, 4000), 55.0, 0.5)
+T.place(groan(1.1), 54.0, 0.85); T.place(rumble(1.1), 54.0, 0.5); T.place(whoosh(0.5, 300, 4000), 55.6, 0.5)
 # falling through the sky, then the splash
 T.place(whoosh(2.6, 150, 3500), 55.6, 0.5); T.place(whoosh(1.0, 400, 5000), 57.2, 0.35)
 T.place(splash(0.9, 0.9), 58.38, 0.8); T.place(splash(0.7, 0.8), 58.42, 0.6)

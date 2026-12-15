@@ -1,7 +1,8 @@
 // ---------- per-frame reset, post and poses ----------
 let MOON = null, UNDER = false;
 const _wp = new THREE.Vector3(), _hp = new THREE.Vector3();
-function frameReset(t) { ROLL = 0; FLASH = 0; GLOW = 0; DOORA = 0; DOORBUMP = 0; MOON = null; UNDER = false; scene.fog.near = 80; scene.fog.far = 420; warmLight.intensity = 0; reflLight.intensity = 0; silverMat.emissive.set(0x6a7380); for (const d of drips) d.visible = false; puddle.visible = false; }
+function hideSigns() { for (const m of SIGNS) if (m.parent && m.parent.parent && m.parent.parent.position.x === OB) m.visible = false; }
+function frameReset(t) { for (const m of SIGNS) m.visible = true; ROLL = 0; FLASH = 0; GLOW = 0; DOORA = 0; DOORBUMP = 0; MOON = null; UNDER = false; scene.fog.near = 80; scene.fog.far = 420; warmLight.intensity = 0; reflLight.intensity = 0; silverMat.emissive.set(0x6a7380); for (const d of drips) d.visible = false; puddle.visible = false; }
 function afterShot(t) {
   camera.updateMatrixWorld(); moon.visible = !!MOON; sunDisk.visible = false;
   if (MOON) { const d = V(MOON).normalize(); moon.position.copy(camera.position).add(d.multiplyScalar(1100)); moon.scale.setScalar(1.5); }
