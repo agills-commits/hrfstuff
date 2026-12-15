@@ -23,11 +23,11 @@ const SHOTS_A = [
   /* 10. it rang one extra time 21.1-22.65 */
   { s: 21.1, e: 22.65, f(lt, u, t) { roomScene(t, {}); owen.setExpr(t < 21.5 ? 'nervous' : 'happy'); owen.armR.rotation.x = t > 21.0 ? -1.6 : -1.0; owen.armR.rotation.z = -0.1; owen.headG.rotation.x = -0.1; ropeJig(t, [21.52]); if (t > 21.5) fx.ripples(21.52, Wz('R', 2.7, 3.4, -2.2), { source: 'center', size: 1.2, color: '#ffe9a8', n: 2, life: 0.8 }); ROOMF(u); } },
   /* 11. Monday: 213 22.65-25.6 */
-  { s: 22.65, e: 25.6, f(lt, u, t) { roomScene(t, { write: true, day: 'MON', num: '213', frac: LT(t, 23.9, 25.2) }); owen.setExpr('smile'); pencilToHand(owen, 'L'); BOOKCAM(u); } },
+  { s: 22.65, e: 25.6, f(lt, u, t) { roomScene(t, { write: true, day: 'MON', num: '213', frac: LT(t, 23.6, 24.7) }); owen.setExpr('smile'); pencilToHand(owen, 'L'); BOOKCAM(u); } },
   /* 12. Owen frowns 25.6-26.83 */
   { s: 25.6, e: 26.83, f(lt, u, t) { roomScene(t, { write: true, day: 'MON', num: '213' }); owen.setExpr('nervous'); owen.armL.rotation.x = -0.6; owen.armL.rotation.z = 0.0; pencilToHand(owen, 'L'); owen.headG.rotation.z = 0.12; ROOMF(u); } },
   /* 13. Tuesday: 215 26.83-29.18 */
-  { s: 26.83, e: 29.18, f(lt, u, t) { roomScene(t, { write: true, day: 'TUE', num: '215', frac: LT(t, 27.9, 28.8) }); owen.setExpr(t < 28.4 ? 'smile' : 'shock'); pencilToHand(owen, 'L'); BOOKCAM(u); } },
+  { s: 26.83, e: 29.18, f(lt, u, t) { roomScene(t, { write: true, day: 'TUE', num: '215', frac: LT(t, 27.3, 28.2) }); owen.setExpr(t < 28.4 ? 'smile' : 'shock'); pencilToHand(owen, 'L'); BOOKCAM(u); } },
   /* 14. Wednesday: twenty extra, 232 29.18-31.57 */
   { s: 29.18, e: 31.57, f(lt, u, t) { roomScene(t, { write: true, day: 'WED', num: '232', frac: LT(t, 29.9, 31.0) }); owen.setExpr(t < 30.0 ? 'smile' : 'shock'); pencilToHand(owen, 'L'); ropeJig(t, [29.5, 29.7, 29.9, 30.1, 30.3, 30.5]); BOOKCAM(u); } },
   /* 15. nobody new had moved in 31.57-33.7: Owen thinks */

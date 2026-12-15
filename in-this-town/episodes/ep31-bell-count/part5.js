@@ -7,7 +7,7 @@ function camXZ() { return [camera.position.x - OX, camera.position.z]; }
 function snowMove(i, t, o = {}) {
   const [px, pz] = SP(i), [qx, qz] = QP(i); const u = LT(t, MV0(i), ARR(i)); const e = sm(0, 1, u);
   const x = lerp(px, qx, e), z = lerp(pz, qz, e); const ry0 = snowHeading(i); const moving = u > 0 && u < 1;
-  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.3, ARR(i) + 0.85)) : 0; const ryT = Math.atan2(0.2 - qx, 22.0 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
+  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.05, ARR(i) + 0.45)) : 0; const ryT = Math.atan2(0.2 - qx, 22.0 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
   const hop = u >= 1 ? 0.3 * Math.max(0, Math.sin(Math.PI * LT(t, ARR(i) + 0.3, ARR(i) + 0.75))) : 0;
   const wake = t > 62.0 && t < MV0(i) ? Math.max(0, Math.sin(Math.PI * LT(t, 62.0 + 0.1 * i, MV0(i) + 0.3))) * 0.25 : 0;
   return snowAt(i, x, z, ry, t, moving ? 1 : wake, 0, hop);
@@ -44,7 +44,7 @@ const SHOTS_B = [
       CM('S', [1.9, 1.3, 38.2], [1.1, 1.3, 30.8], [1.6, 0.75, 44.5], [0.8, 0.75, 36.6], u, 40); } },
   /* 23. every kid builds their snowman 50.18-52.5 */
   { s: 50.18, e: 52.5, f(lt, u, t) { dayTown([0, 0, 22]); wind(0.9); for (let i = 0; i < 8; i++) snowStill(i, t, SYAW[i]); CM('S', [-5.5, 1.5, 37], [-2.5, 1.5, 35], [0.0, 1.2, 19], [0.5, 1.2, 20], u, 50); } },
-  { s: 52.5, e: 53.8, f(lt, u, t) { dayTown([0, 0, 28]); wind(0.9); for (let i = 0; i < 8; i++) snowStill(i, t, i === 7 ? 0.25 : SYAW[i], i === 7 ? 0.0 : 0); CM('S', [-0.7, 1.35, 34.2], [-1.0, 1.4, 33.6], [-2.0, 1.55, 30.45], [-2.0, 1.55, 30.45], u, 36); } },
+  { s: 52.5, e: 53.8, f(lt, u, t) { dayTown([0, 0, 28]); DOF = 0; wind(0.9); for (let i = 0; i < 8; i++) snowStill(i, t, i === 7 ? 0.2 : SYAW[i]); const [sx, sz] = SP(7); CM('S', [sx + 0.9, 1.4, sz + 3.4], [sx + 0.6, 1.4, sz + 3.0], [sx, 1.6, sz], [sx, 1.6, sz], u, 36); } },
   /* 24. all of them facing the tower 53.8-57.19 */
   { s: 53.8, e: 57.19, f(lt, u, t) { dayTown([0, 0, 20]); wind(0.9); for (let i = 0; i < 8; i++) snowStill(i, t, snowHeading(i)); CM('S', [9.5, 1.2, 33], [8.2, 1.2, 26], [0.5, 1.6, 17], [0.0, 2.2, 13], u, 46); } },
   /* 25. on Christmas Eve we hid behind the bakery 57.19-58.6 (sign) */

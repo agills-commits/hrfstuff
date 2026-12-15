@@ -7,7 +7,7 @@ const SHOTS_C = [
   { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [-2.6, 1.15, 5.0], [-2.9, 1.15, 5.4], [-4.3, 1.55, 8.7], [-3.3, 1.6, 7.6], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
   /* 29. the reveal 63.9-69.53: the line under the glowing tower */
   { s: 63.9, e: 69.53, f(lt, u, t) { revealLight(1); HANDHELD = 0.6; const rings = RIN; const sw = bellSwing(t, rings, 0.55, 2.4, 8.5); const k = sm(67.3, 67.9, t) * 0.0; wind(0.7);
-      DOF = 0.15; CM('S', [0.2, 0.9, 23.0], [0.2, 0.95, 21.4], [0.0, 2.6, 4.0], [0.0, 3.0, 4.0], u, 70); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
+      DOF = 0.15; CM('S', [-0.9, 1.0, 20.5], [-0.7, 1.05, 19.0], [0.0, 6.6, 4.0], [0.0, 7.0, 4.0], u, 54); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
       for (let i = 0; i < 8; i++) { ringFx(RIN[i], 1.8 + 0.0, i === 0); } for (let r = 67.5; r < 69.2; r += 0.2) bellPiv.rotation.x += 0; } },
   /* 30. the bell wasn't broken 69.53-71.3 */
   { s: 69.53, e: 71.3, f(lt, u, t) { revealLight(1); const R = [69.7, 70.4]; bellSwing(t, R, 0.55, 2.4, 8.5); wind(0.6); for (const r of R) if (t > r) ringFx(r, 1.4); CM('S', [3.6, 12.2, 11.0], [2.6, 13.4, 9.0], [0, 15.0, 0], [0, 15.4, 0], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true }); } },
