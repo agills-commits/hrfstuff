@@ -344,7 +344,7 @@ const SHOTS1 = [
       place(baker, -25.5, 0, 1.3, -1.4); baker.setExpr(t > 4.84 ? 'nervous' : 'smile'); wobble(baker, t, amp); baker.armR.rotation.z = 0.6 * amp; baker.armL.rotation.z = -0.6 * amp;
       place(mayor, -22.5, 0, -0.4, -1.45); mayor.setExpr(t > 4.84 ? 'shock' : 'smile'); wobble(mayor, t, amp); mayor.armL.rotation.set(-2.6 * amp, 0, -0.1);
       fx.shake(4.84, 0.5, 1.1); for (const [x, z] of [[-12, -9], [-4, 9], [6, -9]]) fx.impact(4.9, Wv(x, 0.2, z), { kind: 'dust', size: 1.2 });
-      CM([-33.5, 1.9, -0.3], [-31.5, 2.0, -0.2], [-12, 3.4, 0.3], [-12, 3.4, 0.3], u, 50); } },
+      CM([-33.5, 1.9, -0.3], [-31.5, 2.0, -0.2], [-12, 2.0, 0.3], [-12, 2.0, 0.3], u, 50); } },
   /* 3. houses tilt 5.96-7.1 */
   { s: 5.96, e: 7.1, f(lt, u, t) { snowTown(0, [-14, 0, 8]); quake(t, 1, sm(6.1, 6.6, t) * 0.3); fx.shake(6.2, 0.35, 0.8);
       CM([-25, 1.9, -3.6], [-19, 2.2, -3.6], [-10, 3.4, 12.5], [-8, 3.4, 12.5], u, 52); } },
@@ -395,7 +395,7 @@ const SHOTS2 = [
       CM([-6.6, 1.55, -0.2], [-6.0, 1.55, -0.1], [-3, 1.19, 0.3], [-3, 1.19, 0.3], u, 40); } },
   /* 14. one, our sun never moves 35.58-38.04 */
   { s: 35.58, e: 38.04, f(lt, u, t) { snowTown(0, [8, 0, 0]); const p = sm(36.2, 36.8, t); standNora(nora, 8, 0, yawTo(8, 0, 1.5, -4) + 0.3, KID); nora.armR.rotation.set(-2.9 * p, 0, -0.35 * p); nora.setExpr('smile'); nora.headG.rotation.x = -0.3 * p; idle(nora, t, 0.4);
-      CM([1.5, 0.8, -4.2], [1.9, 0.85, -4.2], [18.5, 4.6, 3.2], [19.5, 5.0, 3.6], u, 54); } },
+      CM([1.5, 0.8, -4.2], [1.9, 0.85, -4.2], [18.5, 3.5, 3.2], [19.5, 3.9, 3.6], u, 54); } },
   /* 15. a giant gold letter under the snow 38.04-40.4 */
   { s: 38.04, e: 40.4, f(lt, u, t) { snowTown(0, [12, 2, 32]); letterA.visible = true; const dg = Math.sin(t * 9); standNora(nora, 10.6, 31.6, yawTo(10.6, 31.6, 14, 33), KID); nora.hips.rotation.x = 0.55; nora.armL.rotation.x = -1.0 + 0.5 * dg; nora.armR.rotation.x = -1.0 - 0.5 * dg; nora.setExpr('smile'); nora.headG.rotation.x = 0.2;
       for (let k = 0; k < 5; k++) fx.dust(38.4 + k * 0.4, Wv(11.6, hillY(32) + 0.3, 32.2), { size: 0.35 });
@@ -418,7 +418,7 @@ const SHOTS3 = [
       place(nora, 0.7, hillY(z), z, 0, KID); walk(nora, ph, 0.5); const f = holdFlash(nora, 'R'); nora.armR.rotation.x = -1.1; f.rotation.x = 1.1; nora.armL.rotation.x = Math.sin(ph) * 0.3; nora.setExpr('smile');
       place(sam, -0.3, hillY(z - 1.1), z - 1.1, 0, SAMK); walk(sam, ph + 1, 0.5); sam.setExpr('smile');
       fillL.intensity = 22; fillL.position.set(OX + 1.0, hillY(z) + 2.2, z + 3.2);
-      CM([-6.2, hillY(z) + 1.4, z - 0.2], [-6.2, hillY(z) + 1.4, z - 0.2], [0.2, hillY(z) + 1.25, z - 0.3], [0.2, hillY(z) + 1.25, z - 0.3], 0, 46); } },
+      CM([-6.2, hillY(z) + 1.4, z - 0.2], [-6.2, hillY(z) + 1.4, z - 0.2], [0.2, hillY(z) + 0.85, z - 0.3], [0.2, hillY(z) + 0.85, z - 0.3], 0, 46); } },
   /* 20. cold and smooth, like glass 50.77-54.18 */
   { s: 50.77, e: 54.18, f(lt, u, t) { snowTown(1, [0, 6, 43]); wallOn(); frostPane.visible = true; drawFrost(0); standNora(nora, 0, 44.15, 0, KID); nora.armR.rotation.set(-1.5, 0, -0.12); nora.setExpr(t > 52.6 ? 'happy' : 'nervous'); nora.headG.rotation.y = 0.1; idle(nora, t, 0.25); nora.armR.rotation.x = -1.5; nora.armR.rotation.z = -0.12;
       standNora(sam, -1.5, 43.7, 0.25, SAMK); sam.setExpr('smile'); sam.headG.rotation.y = -0.1; idle(sam, t, 0.4, 2); BLOOM = 0.4;
@@ -429,7 +429,7 @@ const SHOTS3 = [
       standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.armR.rotation.x = 0; sam.g.updateMatrixWorld(true); aimArm(sam, sam.armR, wp); sam.headG.rotation.y = -0.9; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
       standNora(nora, 1.9, 43.5, -0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
       fillL.intensity = 12; fillL.position.set(OX - 2.0, 10, 41.0); lampL.intensity = 40 * sm(55.0, 56.6, t); lampL.position.set(OX + 0.2, 8.6, 47.0);
-      CM([-3.4, 8.1, 41.6], [-3.0, 8.1, 42.0], [0.3, 7.9, 44.4], [0.3, 7.9, 44.4], u, 38); } },
+      CM([-3.4, 8.1, 41.6], [-3.0, 8.1, 42.0], [0.3, 7.65, 44.4], [0.3, 7.65, 44.4], u, 38); } },
   /* 22. a giant bedroom 57.1-59.28 */
   { s: 57.1, e: 59.28, f(lt, u, t) { roomMood(); roomG.visible = true; fx.weather('snow', { density: 0.5 }); POV = 1; POVR = 0.9 + 0.12 * sm(57.1, 58.4, t); DOF = 0.5;
       CM([0.5, 8.4, 40.0], [0.2, 8.6, 41.5], [-40, 20, 700], [-130, 60, 700], u, 56); } },
@@ -488,19 +488,3 @@ const SHOTS4 = [
       else { HANDHELD = 0; hookScene(t - (END - 1 / 24)); hookCam(0, t); FLASH = 1 - ease(LT(lt, 0.45, 0.7)); } } },
 ];
 const SHOTS = [...SHOTS1, ...SHOTS2, ...SHOTS3, ...SHOTS4];
-/* debug-only shots at t >= 200 (not in the final build) */
-const DBGS = {
-  0: () => { snowTown(0, [0, 6, 44]); frostBand.visible = true; glints.visible = true; standNora(nora, 6, 43.5, 0.4, KID); CM([-16, 9.0, 36], [-16, 9.0, 36], [8, 7.5, 44], [8, 7.5, 44], 0, 46); },
-  1: () => { snowTown(0, [8, 0, 0]); standNora(nora, 8, 0, 0, 0.6, KID); CM([1.5, 0.8, -4.2], [1.5, 0.8, -4.2], [18.5, 4.6, 3.2], [18.5, 4.6, 3.2], 0, 54); },
-  2: () => { snowTown(0, [12, 2, 32]); standNora(nora, 9.7, 30.6, 1, KID); CM([5, 2.5, 22], [5, 2.5, 22], [12, hillY(32) + 1.5, 32], [12, hillY(32) + 1.5, 32], 0, 46); },
-};
-DBGS[3] = () => { warm(); roomG.visible = true; mayaHands(1, 0); cam(WA([0, 40, -330]), WA([0, 40, -330]), WA([0, 20, 60]), WA([0, 20, 60]), 0, 55); DOF = 0; };
-DBGS[4] = () => { warm(); roomG.visible = true; mayaHands(0.55, 0); cam(WA([-60, 60, -300]), WA([-60, 60, -300]), WA([30, 30, 60]), WA([30, 30, 60]), 0, 55); DOF = 0; };
-DBGS[5] = () => { warm(); roomG.visible = true; mayaHands(0.7, 0); cam(WA([-8, 12, 0]), WA([-8, 12, 0]), WA([60, 26, 0]), WA([60, 26, 0]), 0, 58); DOF = 0.3; };
-DBGS[6] = () => { warm(); roomG.visible = true; mayaHands(1, 70); cam(WA([0, 120, -1100]), WA([0, 120, -1100]), WA([0, 40, 100]), WA([0, 40, 100]), 0, 50); DOF = 0; };
-DBGS[7] = () => { warm(); roomG.visible = true; mayaHands(0.3, 0); cam(WA([180, 60, -330]), WA([180, 60, -330]), WA([70, 60, 40]), WA([70, 60, 40]), 0, 55); DOF = 0; };
-DBGS[8] = () => { warm(); roomG.visible = true; mayaHands(0.6, 0); cam(WA([-40, 20, 0]), WA([-40, 20, 0]), WA([80, 38, 0]), WA([80, 38, 0]), 0, 62); DOF = 0; };
-DBGS[9] = () => { mood(0, [0, 0, -300]); bedroom.visible = true; CM([-6, 6, -296], [-6, 6, -296], [1, 1, -300], [1, 1, -300], 0, 60); };
-DBGS[10] = () => { mood(0, [0, 0, -300]); bedroom.visible = true; CM([0, 8, -290], [0, 8, -290], [1, 0, -300], [1, 0, -300], 0, 70); };
-let DBGI = 0;
-SHOTS.push({ s: 200, e: 400, f(lt, u, t) { DBGS[Math.round(t - 200)](); } });

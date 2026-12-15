@@ -12,7 +12,7 @@ const SHOTS3 = [
       place(nora, 0.7, hillY(z), z, 0, KID); walk(nora, ph, 0.5); const f = holdFlash(nora, 'R'); nora.armR.rotation.x = -1.1; f.rotation.x = 1.1; nora.armL.rotation.x = Math.sin(ph) * 0.3; nora.setExpr('smile');
       place(sam, -0.3, hillY(z - 1.1), z - 1.1, 0, SAMK); walk(sam, ph + 1, 0.5); sam.setExpr('smile');
       fillL.intensity = 22; fillL.position.set(OX + 1.0, hillY(z) + 2.2, z + 3.2);
-      CM([-6.2, hillY(z) + 1.4, z - 0.2], [-6.2, hillY(z) + 1.4, z - 0.2], [0.2, hillY(z) + 1.25, z - 0.3], [0.2, hillY(z) + 1.25, z - 0.3], 0, 46); } },
+      CM([-6.2, hillY(z) + 1.4, z - 0.2], [-6.2, hillY(z) + 1.4, z - 0.2], [0.2, hillY(z) + 0.85, z - 0.3], [0.2, hillY(z) + 0.85, z - 0.3], 0, 46); } },
   /* 20. cold and smooth, like glass 50.77-54.18 */
   { s: 50.77, e: 54.18, f(lt, u, t) { snowTown(1, [0, 6, 43]); wallOn(); frostPane.visible = true; drawFrost(0); standNora(nora, 0, 44.15, 0, KID); nora.armR.rotation.set(-1.5, 0, -0.12); nora.setExpr(t > 52.6 ? 'happy' : 'nervous'); nora.headG.rotation.y = 0.1; idle(nora, t, 0.25); nora.armR.rotation.x = -1.5; nora.armR.rotation.z = -0.12;
       standNora(sam, -1.5, 43.7, 0.25, SAMK); sam.setExpr('smile'); sam.headG.rotation.y = -0.1; idle(sam, t, 0.4, 2); BLOOM = 0.4;
@@ -23,7 +23,7 @@ const SHOTS3 = [
       standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.armR.rotation.x = 0; sam.g.updateMatrixWorld(true); aimArm(sam, sam.armR, wp); sam.headG.rotation.y = -0.9; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
       standNora(nora, 1.9, 43.5, -0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
       fillL.intensity = 12; fillL.position.set(OX - 2.0, 10, 41.0); lampL.intensity = 40 * sm(55.0, 56.6, t); lampL.position.set(OX + 0.2, 8.6, 47.0);
-      CM([-3.4, 8.1, 41.6], [-3.0, 8.1, 42.0], [0.3, 7.9, 44.4], [0.3, 7.9, 44.4], u, 38); } },
+      CM([-3.4, 8.1, 41.6], [-3.0, 8.1, 42.0], [0.3, 7.65, 44.4], [0.3, 7.65, 44.4], u, 38); } },
   /* 22. a giant bedroom 57.1-59.28 */
   { s: 57.1, e: 59.28, f(lt, u, t) { roomMood(); roomG.visible = true; fx.weather('snow', { density: 0.5 }); POV = 1; POVR = 0.9 + 0.12 * sm(57.1, 58.4, t); DOF = 0.5;
       CM([0.5, 8.4, 40.0], [0.2, 8.6, 41.5], [-40, 20, 700], [-130, 60, 700], u, 56); } },

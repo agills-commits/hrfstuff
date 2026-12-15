@@ -36,7 +36,7 @@ const SHOTS2 = [
       CM([-6.6, 1.55, -0.2], [-6.0, 1.55, -0.1], [-3, 1.19, 0.3], [-3, 1.19, 0.3], u, 40); } },
   /* 14. one, our sun never moves 35.58-38.04 */
   { s: 35.58, e: 38.04, f(lt, u, t) { snowTown(0, [8, 0, 0]); const p = sm(36.2, 36.8, t); standNora(nora, 8, 0, yawTo(8, 0, 1.5, -4) + 0.3, KID); nora.armR.rotation.set(-2.9 * p, 0, -0.35 * p); nora.setExpr('smile'); nora.headG.rotation.x = -0.3 * p; idle(nora, t, 0.4);
-      CM([1.5, 0.8, -4.2], [1.9, 0.85, -4.2], [18.5, 4.6, 3.2], [19.5, 5.0, 3.6], u, 54); } },
+      CM([1.5, 0.8, -4.2], [1.9, 0.85, -4.2], [18.5, 3.5, 3.2], [19.5, 3.9, 3.6], u, 54); } },
   /* 15. a giant gold letter under the snow 38.04-40.4 */
   { s: 38.04, e: 40.4, f(lt, u, t) { snowTown(0, [12, 2, 32]); letterA.visible = true; const dg = Math.sin(t * 9); standNora(nora, 10.6, 31.6, yawTo(10.6, 31.6, 14, 33), KID); nora.hips.rotation.x = 0.55; nora.armL.rotation.x = -1.0 + 0.5 * dg; nora.armR.rotation.x = -1.0 - 0.5 * dg; nora.setExpr('smile'); nora.headG.rotation.x = 0.2;
       for (let k = 0; k < 5; k++) fx.dust(38.4 + k * 0.4, Wv(11.6, hillY(32) + 0.3, 32.2), { size: 0.35 });

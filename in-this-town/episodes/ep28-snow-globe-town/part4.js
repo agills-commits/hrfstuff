@@ -13,7 +13,7 @@ const SHOTS1 = [
       place(baker, -25.5, 0, 1.3, -1.4); baker.setExpr(t > 4.84 ? 'nervous' : 'smile'); wobble(baker, t, amp); baker.armR.rotation.z = 0.6 * amp; baker.armL.rotation.z = -0.6 * amp;
       place(mayor, -22.5, 0, -0.4, -1.45); mayor.setExpr(t > 4.84 ? 'shock' : 'smile'); wobble(mayor, t, amp); mayor.armL.rotation.set(-2.6 * amp, 0, -0.1);
       fx.shake(4.84, 0.5, 1.1); for (const [x, z] of [[-12, -9], [-4, 9], [6, -9]]) fx.impact(4.9, Wv(x, 0.2, z), { kind: 'dust', size: 1.2 });
-      CM([-33.5, 1.9, -0.3], [-31.5, 2.0, -0.2], [-12, 3.4, 0.3], [-12, 3.4, 0.3], u, 50); } },
+      CM([-33.5, 1.9, -0.3], [-31.5, 2.0, -0.2], [-12, 2.0, 0.3], [-12, 2.0, 0.3], u, 50); } },
   /* 3. houses tilt 5.96-7.1 */
   { s: 5.96, e: 7.1, f(lt, u, t) { snowTown(0, [-14, 0, 8]); quake(t, 1, sm(6.1, 6.6, t) * 0.3); fx.shake(6.2, 0.35, 0.8);
       CM([-25, 1.9, -3.6], [-19, 2.2, -3.6], [-10, 3.4, 12.5], [-8, 3.4, 12.5], u, 52); } },
