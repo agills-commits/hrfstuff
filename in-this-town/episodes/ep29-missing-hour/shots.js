@@ -298,7 +298,7 @@ const S2 = [
       pillow.position.set(-3.1, 0.95, -3.4); pillow.rotation.set(0, 0, -0.6); noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
       CB([-2.4, 2.9, -0.9], [-2.4, 2.7, -1.2], [-2.4, 0.4, -3.4], [-2.4, 0.4, -3.4], u, 42); } },
   /* 14. "It always says, Don't be late." 25.62-28.16: he holds the note up in front of his face */
-  { s: 25.62, e: 28.16, f(lt, u, t) { roomT(BZ, [-0.5, 0, -1.2], 0.6, 1.4); CB([-0.4, 1.6, 1.5], [-0.4, 1.6, 1.3], [-0.25, 1.6, -1.2], [-0.25, 1.6, -1.2], u, 40);
+  { s: 25.62, e: 28.16, f(lt, u, t) { roomT(BZ, [-0.5, 0, -1.2], 0.6, 1.4); CB([-0.4, 1.6, 1.5], [-0.4, 1.6, 1.3], [-0.25, 1.42, -1.2], [-0.25, 1.42, -1.2], u, 46);
       pB(theo, -0.5, 0, -1.2, 0.0); theo.setExpr('deadpan'); const k = ease(LT(t, 25.7, 26.2)); theo.armR.rotation.set(-2.3 * k, 0, -0.5 * k); theo.armL.rotation.z = -0.15; theo.headG.rotation.z = -0.08 + Math.sin(t * 1.4) * 0.03; holdNote(theo, 'R', 0, 0.27, 0.12); } },
   /* 15. "Late for what?" 28.16-28.95 */
   { s: 28.16, e: 28.95, f(lt, u, t) { roomT(BZ, [-0.5, 0, -1.2], 0.6, 1.4); CB([-0.6, 1.5, 1.8], [-0.55, 1.5, 1.6], [-0.5, 1.3, -1.2], [-0.5, 1.32, -1.2], u, 38);

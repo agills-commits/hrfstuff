@@ -26,7 +26,7 @@ const lampA = new THREE.PointLight(0xffc27a, 0, 16, 2); scene.add(lampA);
 const lampB = new THREE.PointLight(0xffd9a0, 0, 12, 2); scene.add(lampB);
 const towerLamp = new THREE.PointLight(0xffd890, 0, 60, 1.6); scene.add(towerLamp);
 function lamp(L, zn, x, y, z, i = 30, col = 0xffc27a, dist = 16) { L.position.set(x + ZX[zn], y, z); L.intensity = i; L.color.set(col); L.distance = dist; }
-function tLamp(i, y = 14.5, z = 1.5) { towerLamp.position.set(OX, y, z); towerLamp.intensity = i; }
+function tLamp(i, y = 14.5, z = 1.5) { towerLamp.position.set(OX, y, z); towerLamp.intensity = i * 0.09; }
 function nightTown(fx_ = [0, 0, 20], gE = 0.34) { setTOD('night', Wv(...fx_)); skyMat.uniforms.top.value.set(0x0a1236); skyMat.uniforms.bot.value.set(0x34488f); scene.fog.color.set(0x1d2756); scene.fog.near = 50; scene.fog.far = 330; hemi.color.set(0x9db0f0); hemi.groundColor.set(0x3a4670); hemi.intensity = 1.35; sun.intensity = 1.5; groundM0.emissive.set(0x4a5a90); groundM0.emissiveIntensity = gE; tLamp(0); }
 function duskTown(fx_ = [0, 0, 20]) { setTOD('sunset', Wv(...fx_)); skyMat.uniforms.top.value.set(0x35307a); skyMat.uniforms.bot.value.set(0xf09a78); scene.fog.color.set(0xd79a92); scene.fog.near = 60; scene.fog.far = 360; hemi.color.set(0xffd2c0); hemi.groundColor.set(0x8a7a96); hemi.intensity = 1.5; sun.intensity = 1.6; groundM0.emissive.set(0x7a6a90); groundM0.emissiveIntensity = 0.25; tLamp(0); }
 function dayTown(fx_ = [0, 0, 20], dawn = false) { setTOD('day', Wv(...fx_)); skyMat.uniforms.top.value.set(dawn ? 0x8fa4d0 : 0x9fb6d2); skyMat.uniforms.bot.value.set(dawn ? 0xf2dccf : 0xe6eef7); scene.fog.color.set(dawn ? 0xeedcd6 : 0xe3ecf6); scene.fog.near = 80; scene.fog.far = 420; hemi.color.set(0xffffff); hemi.groundColor.set(0xdbe6f4); hemi.intensity = 1.75; sun.intensity = 2.0; sun.color.set(dawn ? 0xffe2c8 : 0xfff6e8); groundM0.emissiveIntensity = 0.0; tLamp(0); }
@@ -51,9 +51,9 @@ function mkHouse(x, z, ry, o = {}) {
   sbox(w + 0.2, 0.2, d + 0.2, snowCol, 0, 0.1, 0, g).castShadow = false;
   scene.add(g); return g;
 }
-const HOUSES = [[-10, 40, Math.PI / 2], [10, 44, -Math.PI / 2], [-10, 54, Math.PI / 2], [10, 58, -Math.PI / 2], [-10, 68, Math.PI / 2], [10, 72, -Math.PI / 2], [-10, 82, Math.PI / 2], [10, 86, -Math.PI / 2], [-27, 24, Math.PI / 2], [24, 22, -Math.PI / 2], [26, 6, -Math.PI / 2], [-26, 6, Math.PI / 2]];
+const TOWNH = [[-10, 40, Math.PI / 2], [10, 44, -Math.PI / 2], [-10, 54, Math.PI / 2], [10, 58, -Math.PI / 2], [-10, 68, Math.PI / 2], [10, 72, -Math.PI / 2], [-10, 82, Math.PI / 2], [10, 86, -Math.PI / 2], [-27, 24, Math.PI / 2], [24, 22, -Math.PI / 2], [26, 6, -Math.PI / 2], [-26, 6, Math.PI / 2]];
 const hcols = ['#c9855f', '#d9b36a', '#8fb0c4', '#c46a6a', '#9bb383', '#d98f6a'];
-HOUSES.forEach(([x, z, ry], i) => mkHouse(x, z, ry, { col: hcols[i % 6], roof: ['#7a3d2d', '#4c5a7a', '#6a4a3a'][i % 3], w: 5 + (i % 3) * 0.6, d: 5 + ((i + 1) % 3) * 0.5, h: 3.2 + (i % 2) * 0.4 }));
+TOWNH.forEach(([x, z, ry], i) => mkHouse(x, z, ry, { col: hcols[i % 6], roof: ['#7a3d2d', '#4c5a7a', '#6a4a3a'][i % 3], w: 5 + (i % 3) * 0.6, d: 5 + ((i + 1) % 3) * 0.5, h: 3.2 + (i % 2) * 0.4 }));
 /* bakery: west side of the square, front (with the BAKERY sign) faces the square (+x) */
 const bakery = new THREE.Group(); bakery.position.set(-15 + OX, 0, 18); scene.add(bakery);
 { sbox(7, 4.2, 8, '#e8cfa3', 0, 2.1, 0, bakery); const r = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4), mat('#8a3f2c')); r.rotation.y = Math.PI / 4; r.scale.set(5.2, 2.1, 6.2); r.position.y = 5.2; r.castShadow = true; bakery.add(r);
