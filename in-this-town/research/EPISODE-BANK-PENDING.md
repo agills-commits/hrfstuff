@@ -50,3 +50,43 @@
 - File: episodes/ep27-snowball-mail/ep27-snowball-mail.mp4 (56.7 s, B2 voice)
 - Caption: What if every snowball came with a message you had to read?
 - Hashtags: #InThisWorld #SnowDay #Snowball #StoryTime
+
+# Batch of Dec 14 (mystery format, Leo on ElevenLabs v4, original mystery music)
+
+| Ep | Title | Stage | Review | Length |
+|---|---|---|---|---|
+| ep28 | Snow Globe Town | Ready to post | 8/10 (round 2, last item fixed by hand) | 89.0 s |
+| ep29 | The Missing Hour | Ready to post | 8.5/10 | 89.6 s |
+| ep30 | Lost and Found | Ready to post | 8.5/10 (beam fixed by hand) | 84.0 s |
+| ep31 | The Bell Count | Ready to post | 8.5/10 | 82.0 s |
+| ep32 | The Lake Door | Ready to post | 8/10 | 81.1 s |
+
+## ep28 Snow Globe Town
+- File: episodes/ep28-snow-globe-town/ep28-snow-globe-town.mp4. Music: mystery.pulse, hit at the giant hand (73.3).
+- Twist: the town is inside a girl's snow globe; Grandpa always knew.
+- Caption: Would you want to know if your whole town was inside a snow globe?
+- Hashtags: #InThisWorld #SnowGlobe #Mystery #ChristmasStory
+
+## ep29 The Missing Hour
+- File: episodes/ep29-missing-hour/ep29-missing-hour.mp4. Music: mystery.musicbox, hit on the sunrise (78.6).
+- Twist: the town skips 3 o'clock because Theo secretly cranks the sun up every night, like his dad before him.
+- Caption: Would you pull the crank every night, even if nobody ever knew?
+- Hashtags: #InThisWorld #Mystery #PlotTwist #StoryTime
+
+## ep30 Lost and Found
+- File: episodes/ep30-lost-and-found/ep30-lost-and-found.mp4. Music: mystery.pulse, hit on the name tag (81.3).
+- Twist: Miss Pim is Lily, seventy years older.
+- Caption: If the lost and found had a box with your name on it, would you open it?
+- Hashtags: #InThisWorld #Mystery #PlotTwist #StoryTime
+
+## ep31 The Bell Count
+- File: episodes/ep31-bell-count/ep31-bell-count.mp4. Music: mystery.musicbox, hit on the bell (63.9).
+- Twist: the extra rings are the snowmen, who are home too.
+- Caption: Should the snowmen get counted too?
+- Hashtags: #InThisWorld #Snowman #Mystery #ChristmasEve
+
+## ep32 The Lake Door
+- File: episodes/ep32-lake-door/ep32-lake-door.mp4. Music: mystery.pulse, hit on "I'm hers" (79.4).
+- Twist: Elsie is the reflection.
+- Caption: Which Elsie is the real one?
+- Hashtags: #InThisWorld #Mystery #PlotTwist #MirrorWorld
