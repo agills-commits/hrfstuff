@@ -25,7 +25,7 @@ const SHOTS_B = [
       CM('S', [0.2, 1.5, 8.4], [0.1, 1.5, 7.8], [0.05, 1.25, 2.5], [0.05, 1.25, 2.5], u, 40); } },
   /* 21. snuck into the back room 35.5-37.43 */
   { s: 35.5, e: 37.43, f(lt, u, t) { inShop([0, 1, 0], 18); const d = Math.min(1, (t - 35.5) / 1.55);
-      walkZ(lily, 'I', [[2.3, 0.2], [3.1, -1.4], [3.15, -3.2]], d * 3.4, 0, KID); walkZ(max, 'I', [[1.5, 0.9], [2.4, -0.8], [3.0, -2.2]], d * 3.0, 0, KID);
+      walkZ(lily, 'I', [[2.3, 0.2], [3.1, -1.4], [3.85, -3.2]], d * 3.4, 0, KID); walkZ(max, 'I', [[1.5, 0.9], [2.4, -0.8], [3.0, -2.2]], d * 3.0, 0, KID);
       for (const c of [lily, max]) { c.hips.rotation.x = 0.22; c.hips.position.y -= 0.1; c.headG.rotation.y = Math.sin(t * 2.4) * 0.7; c.headG.rotation.x = -0.1; c.setExpr('nervous'); }
       if (d >= 1) { lily.legL.rotation.x = lily.legR.rotation.x = 0; lily.armL.rotation.x = lily.armR.rotation.x = 0; }
       IR.userData.door.rotation.y = 1.4 * ease(SPOT(t, 36.85, 37.3)); ponySwing(lily, t);

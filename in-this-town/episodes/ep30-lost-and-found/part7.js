@@ -26,7 +26,7 @@ const SHOTS_A = [
   { s: 8.3, e: 10.08, f(lt, u, t) { setSigns(true, true); streetDay([0, 0, 4]); lineItems(0, undefined, t); CM('S', [0, 2.7, 12.4], [0, 2.9, 10.9], [0, 3.2, 0], [0, 3.2, 0], u, 52); } },
   /* 7. There's only one rule. 10.08-12.3 */
   { s: 10.08, e: 12.3, f(lt, u, t) { setSigns(false, true); streetDay([1, 0, 1]); lineItems(0, undefined, t); place(pim, 'S', 0.55, 0.2, 0.75, 0.15, PIMS); pim.setExpr('smile'); pim.hips.rotation.x = 0.04; pim.armL.rotation.x = -0.3 + Math.sin(t * 1.4) * 0.05; pim.armR.rotation.x = -0.5; pim.armR.rotation.z = -0.1; TALK(pim, t, 0.2); idle(pim, t, 0.8);
-      CM('S', [0.8, 1.75, 6.4], [0.9, 1.7, 5.9], [1.2, 1.55, 1.0], [1.2, 1.55, 1.0], u, 50); } },
+      CM('S', [0.8, 1.4, 6.4], [0.9, 1.35, 5.9], [1.2, 1.2, 1.0], [1.2, 1.2, 1.0], u, 50); } },
   /* 8. Never ask Miss Pim where things come from. 12.3-14.42 */
   { s: 12.3, e: 14.42, f(lt, u, t) { streetDay([0, 0, 1]); lineItems(0, undefined, t); place(pim, 'S', 0.0, 0.2, 0.6, 0, PIMS); pim.setExpr(t < 13.2 ? 'smile' : 'smug'); pim.headG.rotation.z = 0.12 * ease(SPOT(t, 12.6, 13.2)); idle(pim, t, 0.8); pim.armL.rotation.x = -0.25; pim.armR.rotation.x = -0.25;
       if (t > 13.0 && t < 13.2) fx.sparkles(13.0, [0, 1.3, -0.3], { size: 0.8, n: 10, life: 0.9 });

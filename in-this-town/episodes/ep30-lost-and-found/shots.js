@@ -1,6 +1,6 @@
 // ---------- Ep 30: Lost and Found (mystery; every shot is a pure function of t) ----------
 KEY = new Set(['LOST', 'GLOVE', 'TOOTH', 'KITE', 'FOUND', 'RULE', 'LILY', 'RING', 'GRANDMA\'S', 'BICYCLE', 'TOMORROW', 'ROOM', 'TOWN', 'DATE', 'YEAR', 'NAME', 'MAX', 'TEDDY', 'CARD', 'DRAWING', 'YET', 'PHOTO', 'HAND', 'EARLY', 'DOORWAY', 'FRECKLES', 'LAUGH', 'THERE', 'TEN', 'SEVENTY', 'AGAIN', 'TAG', 'PIM', 'MITTENS', 'MARBLES', 'AGO']);
-const END = 82.8;
+const END = 84.0;
 const KID = 0.8, PIMS = 0.94;
 const OX = 900, IX = 1000, HX = 1100; /* street, shop interior, back-room hall (x offsets) */
 HANDHELD = 1;
@@ -305,7 +305,7 @@ const SHOTS_A = [
   { s: 8.3, e: 10.08, f(lt, u, t) { setSigns(true, true); streetDay([0, 0, 4]); lineItems(0, undefined, t); CM('S', [0, 2.7, 12.4], [0, 2.9, 10.9], [0, 3.2, 0], [0, 3.2, 0], u, 52); } },
   /* 7. There's only one rule. 10.08-12.3 */
   { s: 10.08, e: 12.3, f(lt, u, t) { setSigns(false, true); streetDay([1, 0, 1]); lineItems(0, undefined, t); place(pim, 'S', 0.55, 0.2, 0.75, 0.15, PIMS); pim.setExpr('smile'); pim.hips.rotation.x = 0.04; pim.armL.rotation.x = -0.3 + Math.sin(t * 1.4) * 0.05; pim.armR.rotation.x = -0.5; pim.armR.rotation.z = -0.1; TALK(pim, t, 0.2); idle(pim, t, 0.8);
-      CM('S', [0.8, 1.75, 6.4], [0.9, 1.7, 5.9], [1.2, 1.55, 1.0], [1.2, 1.55, 1.0], u, 50); } },
+      CM('S', [0.8, 1.4, 6.4], [0.9, 1.35, 5.9], [1.2, 1.2, 1.0], [1.2, 1.2, 1.0], u, 50); } },
   /* 8. Never ask Miss Pim where things come from. 12.3-14.42 */
   { s: 12.3, e: 14.42, f(lt, u, t) { streetDay([0, 0, 1]); lineItems(0, undefined, t); place(pim, 'S', 0.0, 0.2, 0.6, 0, PIMS); pim.setExpr(t < 13.2 ? 'smile' : 'smug'); pim.headG.rotation.z = 0.12 * ease(SPOT(t, 12.6, 13.2)); idle(pim, t, 0.8); pim.armL.rotation.x = -0.25; pim.armR.rotation.x = -0.25;
       if (t > 13.0 && t < 13.2) fx.sparkles(13.0, [0, 1.3, -0.3], { size: 0.8, n: 10, life: 0.9 });
@@ -356,14 +356,14 @@ const SHOTS_B = [
       CM('S', [0.2, 1.5, 8.4], [0.1, 1.5, 7.8], [0.05, 1.25, 2.5], [0.05, 1.25, 2.5], u, 40); } },
   /* 21. snuck into the back room 35.5-37.43 */
   { s: 35.5, e: 37.43, f(lt, u, t) { inShop([0, 1, 0], 18); const d = Math.min(1, (t - 35.5) / 1.55);
-      walkZ(lily, 'I', [[2.3, 0.2], [3.1, -1.4], [3.15, -3.2]], d * 3.4, 0, KID); walkZ(max, 'I', [[1.5, 0.9], [2.4, -0.8], [3.0, -2.2]], d * 3.0, 0, KID);
+      walkZ(lily, 'I', [[2.3, 0.2], [3.1, -1.4], [3.85, -3.2]], d * 3.4, 0, KID); walkZ(max, 'I', [[1.5, 0.9], [2.4, -0.8], [3.0, -2.2]], d * 3.0, 0, KID);
       for (const c of [lily, max]) { c.hips.rotation.x = 0.22; c.hips.position.y -= 0.1; c.headG.rotation.y = Math.sin(t * 2.4) * 0.7; c.headG.rotation.x = -0.1; c.setExpr('nervous'); }
       if (d >= 1) { lily.legL.rotation.x = lily.legR.rotation.x = 0; lily.armL.rotation.x = lily.armR.rotation.x = 0; }
       IR.userData.door.rotation.y = 1.4 * ease(SPOT(t, 36.85, 37.3)); ponySwing(lily, t);
       CM('I', [-0.9, 1.75, 3.7], [0.0, 1.65, 3.2], [2.4, 1.2, -1.2], [3.0, 1.2, -1.6], u, 48); } },
 ];
 // ===================== shots 22 to 45: the back room =====================
-function inHall(fx_ = [0, 2, 8], i = 22) { hallLight(fx_); lamp(lampA, 'H', 0, 3.2, Math.max(2, fx_[2]), i, 0xffc27a, 20); }
+function inHall(fx_ = [0, 2, 8], i = 22) { beamOn(false); hallLight(fx_); lamp(lampA, 'H', 0, 3.2, Math.max(2, fx_[2]), i, 0xffc27a, 20); }
 function beamOn(on = true) { heroBox.beam.visible = on; }
 const LB = { x: -3.65, z: 13 }; /* the LILY box on the shelf */
 function lilyBoxOnShelf(on) { const h = heroBox.lily; h.b.visible = h.lab.visible = h.tape.visible = on; }
@@ -374,10 +374,10 @@ function boxCam(u, zoom = 0) { CM('H', [-0.8, 1.5, 16.9 - zoom], [-0.8, 1.5, 16.
 const PIMD = [0, 0, 0.9];
 const SHOTS_C = [
   /* 22. It was bigger than the shop 37.43-39.4 */
-  { s: 37.43, e: 39.4, f(lt, u, t) { inHall([0, 2, 8]); lamp(lampB, 'H', 0, 2.4, 3, 20, 0xffc27a, 12); place(lily, 'H', 0.6, 0, 2.5, 0.05, KID); place(max, 'H', -0.6, 0, 2.7, -0.05, KID); lily.setExpr('shock'); max.setExpr('shock'); lookUp(lily, 0.35 * ease(SPOT(t, 37.7, 38.4))); lookUp(max, 0.4 * ease(SPOT(t, 37.8, 38.5))); ponySwing(lily, t);
+  { s: 37.43, e: 39.0, f(lt, u, t) { inHall([0, 2, 8]); lamp(lampB, 'H', 0, 2.4, 3, 20, 0xffc27a, 12); place(lily, 'H', 0.6, 0, 2.5, 0.05, KID); place(max, 'H', -0.6, 0, 2.7, -0.05, KID); lily.setExpr('shock'); max.setExpr('shock'); lookUp(lily, 0.35 * ease(SPOT(t, 37.7, 38.4))); lookUp(max, 0.4 * ease(SPOT(t, 37.8, 38.5))); ponySwing(lily, t);
       CM('H', [0.1, 1.45, -1.9], [0.1, 1.55, 0.0], [0, 3.4, 30], [0, 4.6, 36], u, 55); } },
   /* 23. Bigger than the whole town 39.4-41.17 (the big wide) */
-  { s: 39.4, e: 41.17, f(lt, u, t) { inHall([0, 2, 12], 26); const dd = 0.5 + (t - 39.4) * 1.2; walkZ(lily, 'H', [[-0.95, 15.5], [-0.95, 40]], dd, 0, KID); walkZ(max, 'H', [[-0.05, 15.2], [-0.05, 40]], dd, 0, KID); lily.setExpr('shock'); max.setExpr('shock'); lily.headG.rotation.x = -0.3; max.headG.rotation.x = -0.3;
+  { s: 39.0, e: 41.17, f(lt, u, t) { inHall([0, 2, 12], 26); const dd = 0.5 + (t - 39.0) * 1.2; walkZ(lily, 'H', [[-0.95, 15.5], [-0.95, 40]], dd, 0, KID); walkZ(max, 'H', [[-0.05, 15.2], [-0.05, 40]], dd, 0, KID); lily.setExpr('shock'); max.setExpr('shock'); lily.headG.rotation.x = -0.3; max.headG.rotation.x = -0.3;
       CM('H', [0.2, 2.2, 1.2], [0.2, 5.0, 1.2], [0, 11.5, 90], [0, 15.5, 90], u, 62); } },
   /* 24. every box had a date on it 41.17-42.4 */
   { s: 41.17, e: 42.4, f(lt, u, t) { inHall([0, 2, 7], 28); CM('H', [-0.2, 1.45, 2.4], [-0.2, 1.45, 10.0], [-3.2, 1.25, 4.6], [-3.2, 1.25, 12.0], u, 46); } },
@@ -392,7 +392,7 @@ const SHOTS_C = [
   { s: 47.28, e: 48.4, f(lt, u, t) { inHall([-1.5, 2, 11], 24); place(max, 'H', -2.0, 0, 11.5, 0.15, KID); place(lily, 'H', -0.8, 0, 11.2, -0.1, KID); const k = ease(SPOT(t, 47.5, 47.95)); max.armL.rotation.z = -1.5 * k; max.headG.rotation.y = 0.5 * k; max.setExpr('grin'); lily.setExpr('happy'); lily.headG.rotation.y = 0.5 * k; idle(lily, t, 0.5); ponySwing(lily, t); beamOn(true);
       CM('H', [0.6, 1.55, 16.0], [0.4, 1.55, 15.6], [-1.4, 1.4, 11.3], [-1.4, 1.4, 11.3], u, 54); } },
   /* 28. a box with my name on it 48.4-50.44 */
-  { s: 48.4, e: 50.44, f(lt, u, t) { inHall([-2, 2, 12], 30); lamp(lampB, 'H', -1.8, 2.8, 12.6, 28, 0xffe0a0, 8); fx.sparkles(49.0, [-3.0 + HX, 2.3, 13.6], { size: 0.45, n: 8, life: 0.9 }); CM('H', [-0.8, 1.4, 9.8], [-1.3, 1.35, 10.9], [-3.2, 1.05, 13], [-3.2, 1.05, 13], u, 44); } },
+  { s: 48.4, e: 50.44, f(lt, u, t) { inHall([-2, 2, 12], 30); beamOn(true); lamp(lampB, 'H', -1.8, 2.8, 12.6, 28, 0xffe0a0, 8); fx.sparkles(49.0, [-3.0 + HX, 2.3, 13.6], { size: 0.45, n: 8, life: 0.9 }); CM('H', [-0.8, 1.4, 9.8], [-1.3, 1.35, 10.9], [-3.2, 1.05, 13], [-3.2, 1.05, 13], u, 44); } },
   /* 29. teddy bear 50.44-52.3 */
   { s: 50.44, e: 52.3, f(lt, u, t) { inHall([-2, 2, 12]); openBoxScene(t); lily.armR.rotation.z = 2.3 * easeOutBack(SPOT(t, 50.6, 51.1), 1.2); lily.armR.rotation.x = -0.2; lily.setExpr('happy'); boxCam(u);
       if (t > 50.6) { const hp = handPos(lily, 'R'); showAt(teddy, hp, 2.0, [0, 0.5, 0.0]); } } },
@@ -443,12 +443,12 @@ const SHOTS_C = [
 ];
 /* 44-45. the name tag: back side first, then it swings round to LILY */
 function tagScene(t) { hallBack.visible = true; inHall([0, 2, 4], 20); lamp(lampB, 'H', 0.6, 1.6, 5.4, 38, 0xfff0d0, 7); place(pim, 'H', 0, 0, 3.9, 0.0, PIMS); pim.setExpr('smile'); pim.armR.rotation.x = -0.1; pim.armL.rotation.x = -0.1; pim.hips.rotation.x = 0.02;
-  const sp = ease(SPOT(t, 80.0, 80.45)); const pv = tagG.userData.pivot; pv.rotation.y = Math.PI * (1 - easeOutBack(SPOT(t, 80.0, 80.5), 1.7)); pv.rotation.z = 0.05 * Math.sin(t * 2.6) * (1 - sp * 0.6) + 0.12 * settle(t - 80.4, 9, 4); pv.rotation.x = 0.03 * Math.sin(t * 2.1); }
+  const sp = ease(SPOT(t, 80.75, 81.25)); const pv = tagG.userData.pivot; pv.rotation.y = Math.PI * (1 - easeOutBack(SPOT(t, 80.75, 81.25), 1.7)); pv.rotation.z = 0.05 * Math.sin(t * 2.6) * (1 - sp * 0.6) + 0.12 * settle(t - 81.2, 9, 4); pv.rotation.x = 0.03 * Math.sin(t * 2.1); }
 const SHOTS_D = [
-  { s: 79.3, e: 82.1, f(lt, u, t) { tagScene(t); CM('H', [0.0, 1.0, 6.25], [0.0, 1.0, 5.9], [0.0, 1.0, 4.2], [0.0, 1.0, 4.2], u, 38); if (t > 80.3 && t < 80.7) fx.sparkles(80.35, [0.0 + HX, 1.0, 4.2], { size: 0.45, n: 10, life: 0.9 }); } },
+  { s: 79.3, e: 83.3, f(lt, u, t) { tagScene(t); CM('H', [0.0, 1.0, 6.25], [0.0, 1.0, 5.9], [0.0, 1.0, 4.2], [0.0, 1.0, 4.2], u, 38); if (t > 81.05 && t < 81.5) fx.sparkles(81.1, [0.0 + HX, 1.0, 4.2], { size: 0.45, n: 10, life: 0.9 }); } },
   /* loop tail 82.1-END: slow rise on the tag, white-out, land on the hook */
-  { s: 82.1, e: END, f(lt, u, t) { if (t < 82.45) { HANDHELD = 1 - ease(SPOT(t, 82.1, 82.25)); tagScene(t); const k = ease(SPOT(t, 82.1, 82.45)); CM('H', [0.0, 1.0, 5.95], [0.0, 1.2, 6.25], [0.0, 1.0, 4.2], [0.0, 1.1, 4.2], k, 38); FLASH = ease(SPOT(t, 82.22, 82.45)); }
-      else { HANDHELD = 0; hookScene(0); hookCam(0, t); FLASH = 1 - ease(SPOT(t, 82.45, 82.8)); } } },
+  { s: 83.3, e: END, f(lt, u, t) { if (t < 83.65) { HANDHELD = 1 - ease(SPOT(t, 83.3, 83.45)); tagScene(t); const k = ease(SPOT(t, 83.3, 83.65)); CM('H', [0.0, 1.0, 5.95], [0.0, 1.2, 6.25], [0.0, 1.0, 4.2], [0.0, 1.1, 4.2], k, 38); FLASH = ease(SPOT(t, 83.42, 83.65)); }
+      else { HANDHELD = 0; hookScene(0); hookCam(0, t); FLASH = 1 - ease(SPOT(t, 83.65, 84.0)); } } },
 ];
 const PUNCH = [];
 const SHOTS = [...SHOTS_A, ...SHOTS_B, ...SHOTS_C, ...SHOTS_D];

@@ -5,7 +5,7 @@ from audiolib import *
 import mystery
 
 D = os.path.dirname(os.path.abspath(__file__))
-END = 82.8
+END = 84.0
 T = Track(END)
 r = np.random.RandomState(30)
 
@@ -71,8 +71,8 @@ for k in range(3): T.place(step(0.35), 63.7 + k * 0.5)
 T.place(paper(0.3), 69.2, 0.3)
 T.place(chime(2093, 1.6), 70.14, 0.45); T.place(sparkle(0.9, 88), 70.2, 0.5)
 T.place(chime(1568, 1.2), 76.95, 0.3)                                # the ring changes hands
-T.place(whoosh(0.5, 500, 3000), 80.0, 0.35)                          # the tag spins
-T.place(sparkle(1.0, 91), 80.35, 0.6)
-T.place(whoosh(0.35, 400, 3500), 82.2, 0.4)                          # loop whoosh
-mystery.pulse(T, 0.0, END, reveal=80.7)
+T.place(whoosh(0.5, 500, 3000), 80.75, 0.35)                          # the tag spins
+T.place(sparkle(1.0, 91), 81.1, 0.6)
+T.place(whoosh(0.35, 400, 3500), 83.4, 0.4)                          # loop whoosh
+mystery.pulse(T, 0.0, END, reveal=81.28)
 T.write(D)

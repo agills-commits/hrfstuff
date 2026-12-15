@@ -1,6 +1,6 @@
 // ---------- Ep 30: Lost and Found (mystery; every shot is a pure function of t) ----------
 KEY = new Set(['LOST', 'GLOVE', 'TOOTH', 'KITE', 'FOUND', 'RULE', 'LILY', 'RING', 'GRANDMA\'S', 'BICYCLE', 'TOMORROW', 'ROOM', 'TOWN', 'DATE', 'YEAR', 'NAME', 'MAX', 'TEDDY', 'CARD', 'DRAWING', 'YET', 'PHOTO', 'HAND', 'EARLY', 'DOORWAY', 'FRECKLES', 'LAUGH', 'THERE', 'TEN', 'SEVENTY', 'AGAIN', 'TAG', 'PIM', 'MITTENS', 'MARBLES', 'AGO']);
-const END = 82.8;
+const END = 84.0;
 const KID = 0.8, PIMS = 0.94;
 const OX = 900, IX = 1000, HX = 1100; /* street, shop interior, back-room hall (x offsets) */
 HANDHELD = 1;
