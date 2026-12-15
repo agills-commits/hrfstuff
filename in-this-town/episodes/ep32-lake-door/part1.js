@@ -36,8 +36,9 @@ function plane(w, h, tex, parent, x, y, z, ry) { const m = new THREE.Mesh(new TH
 // ---------- the world: a round lake with a town on its north shore (z > 0 is town) ----------
 const LR = 22;                  /* lake radius */
 const stoneTex = noiseTex('#8d939b', ['#7b8189', '#a0a6ae', '#6f757d'], 128, 1, 4);
-const sandMat = new THREE.MeshStandardMaterial({ map: noiseTex('#d8c48e', ['#c9b57e', '#e3d19c', '#bfa96f'], 128, 1 / 3, 4), roughness: 1, side: THREE.DoubleSide });
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x3fb7c9, transparent: true, opacity: 0.4, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+const sandMat = new THREE.MeshStandardMaterial({ map: noiseTex('#a99a6c', ['#9a8b5e', '#b8a97a', '#8a7c54'], 128, 1 / 3, 4), roughness: 1, side: THREE.DoubleSide });
+const beachMat = new THREE.MeshStandardMaterial({ map: noiseTex('#e3d3a0', ['#d6c590', '#efe0b0', '#cdbb84'], 128, 1 / 3, 4), roughness: 1 });
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x2a97d0, transparent: true, opacity: 0.5, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const silverMat = new THREE.MeshStandardMaterial({ color: 0xe9eff7, metalness: 0.5, roughness: 0.22, emissive: 0x6a7380, emissiveIntensity: 0.6 });
 const shopDefs = [
   ['BAKERY', '#f2d2a2', '#8a4b2a', '#fff3d6', -12], ['BOOKS', '#a8c8e8', '#2d4a8a', '#ffe9a8', -4],
@@ -51,9 +52,9 @@ function buildTown(o, isA) {
   const gg = new THREE.ShapeGeometry(shp, 64); gg.rotateX(-Math.PI / 2);
   const gm = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 })); gm.receiveShadow = true; g.add(gm);
   /* sand ring at the water's edge */
-  const ring = new THREE.Mesh(new THREE.RingGeometry(LR - 0.15, LR + 1.2, 64), sandMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; ring.receiveShadow = true; g.add(ring);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(LR - 0.15, LR + 1.2, 64), beachMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; ring.receiveShadow = true; g.add(ring);
   /* lake basin with a gentle shelf near the shore, flat floor at -6 */
-  const prof = [[LR, 0], [LR - 0.8, -0.35], [LR - 1.7, -0.8], [LR - 2.7, -1.6], [15, -3.6], [12, -5.6], [11, -6], [0.01, -6]].map(p => new THREE.Vector2(p[0], p[1]));
+  const prof = [[LR, 0], [LR - 0.6, -0.12], [LR - 2.2, -0.18], [LR - 3.0, -1.0], [LR - 4.5, -2.0], [15, -3.6], [12, -5.6], [11, -6], [0.01, -6]].map(p => new THREE.Vector2(p[0], p[1]));
   const basin = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), sandMat); basin.receiveShadow = true; g.add(basin);
   { const r = rng(5); const rockM = mat('#7d8791'); for (let i = 0; i < 16; i++) { const a = r() * 6.28, d = 3 + r() * 8; const rk = new THREE.Mesh(new THREE.SphereGeometry(0.4 + r() * 0.5, 7, 5), rockM); rk.position.set(Math.cos(a) * d, -5.9, Math.sin(a) * d - 2); rk.scale.y = 0.6; if (Math.hypot(rk.position.x, rk.position.z + 1.5) < 4) rk.position.x += 5; g.add(rk); }
     const weedM = mat('#3f9a56'); for (let i = 0; i < 26; i++) { const a = r() * 6.28, d = 5 + r() * 6; const h = 0.8 + r() * 1.4; const w = box(0.12, h, 0.12, weedM, Math.cos(a) * d, -6 + h / 2, Math.sin(a) * d - 2, g); w.rotation.z = (r() - 0.5) * 0.3; } }
@@ -90,7 +91,7 @@ makeInterior(OA, 0, 340, 340); makeInterior(OB, 0, 340, 340);
 // ---------- the door at the bottom of the lake (town A) ----------
 const DOOR = { z: -1.5, y: -6 };
 const doorG = new THREE.Group(); doorG.position.set(OA, DOOR.y, DOOR.z); scene.add(doorG);
-const stoneM = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9 }), darkStone = new THREE.MeshStandardMaterial({ color: 0x5f666f, roughness: 0.9 });
+const stoneM = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9, emissive: 0xb0bccc, emissiveIntensity: 0.45 }), darkStone = new THREE.MeshStandardMaterial({ color: 0x6f7780, roughness: 0.9, emissive: 0x8a96a6, emissiveIntensity: 0.3 });
 { box(5.0, 0.7, 0.7, darkStone, 0, 0.35, -3.0, doorG); box(5.0, 0.7, 0.7, darkStone, 0, 0.35, 3.0, doorG); box(0.7, 0.7, 5.4, darkStone, -2.15, 0.35, 0, doorG); box(0.7, 0.7, 5.4, darkStone, 2.15, 0.35, 0, doorG); }
 const holeLight = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 5.4), new THREE.MeshBasicMaterial({ color: 0xf2ffff, fog: false })); holeLight.rotation.x = -Math.PI / 2; holeLight.position.y = 0.1; doorG.add(holeLight); holeLight.visible = false;
 const hinge = new THREE.Group(); hinge.position.set(0, 0.62, -2.6); doorG.add(hinge);
@@ -116,7 +117,7 @@ function mkGirl(name) {
   const c = makeChar({ name, shirt: '#ef476f', sleeve: '#f1c27d', pants: '#f1c27d', shoes: '#f1c27d', stripe: '#ffffff', hair: '#7a4a28', hairStyle: 'short', expr: 'smile', skin: '#f1c27d' });
   suit(c, '#ef476f', '#ffffff'); box(0.15, 0.5, 0.15, '#7a4a28', 0, 0.0, -0.42, c.headG).rotation.x = 0.25; box(0.2, 0.1, 0.2, '#ffd23f', 0, 0.2, -0.36, c.headG); return c;
 }
-const elsie = mkGirl('Elsie'), twin = mkGirl('Twin'), refl = mkGirl('');
+const elsie = mkGirl('Elsie'), twin = mkGirl('Elsie'), refl = mkGirl('Elsie'); refl.name = ''; /* same name length so the hair tufts match */
 const ben = makeChar({ name: 'Ben', shirt: '#ffb703', sleeve: '#ffb703', pants: '#264653', hair: '#2a1d14', hairStyle: 'short', expr: 'smile', skin: '#c68642', shoes: '#264653' });
 { box(0.68, 0.07, 0.62, '#2b6cb0', 0, 0.3, -0.02, ben.headG); for (const x of [-0.14, 0.14]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 14), mat('#9fd8f0', { roughness: 0.1 })); l.rotation.x = Math.PI / 2; l.position.set(x, 0.3, 0.32); ben.headG.add(l); } }
 const grandma = makeChar({ name: 'Grandma', shirt: '#9b6fb0', sleeve: '#9b6fb0', pants: '#5a4a6a', hair: '#e8e8e8', hairStyle: 'bun', glasses: true, expr: 'smile', skin: '#f1c7a0', shoes: '#4a3a30' });

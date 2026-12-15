@@ -4,7 +4,7 @@ const SHOTS_A = [
   /* 1. hook: the bell tower glows, the bell rings once at "eight" 0-3.4 */
   { s: 0, e: 3.4, f(lt, u, t) { HANDHELD = 0; hookScene(t); cmHook(t, t); HANDHELD = sm(0.1, 0.9, t) * 0.8; } },
   /* 2. once for every person who's home: lit street, neighbours at their doors 3.4-5.1 */
-  { s: 3.4, e: 5.1, f(lt, u, t) { nightTown([0, 2, 46]); wind(0.8); villagers(t, 4, true); CM('S', [4.0, 1.5, 34.0], [3.2, 1.5, 38.5], [-7.5, 2.0, 46], [-7.5, 2.0, 52], u, 46); } },
+  { s: 3.4, e: 5.1, f(lt, u, t) { nightTown([0, 2, 46]); wind(0.8); villagers(t, 4, true); CM('S', [-0.8, 1.45, 36.8], [-1.0, 1.45, 38.2], [-7.0, 1.55, 41.2], [-7.0, 1.6, 41.8], u, 40); } },
   /* 3. bell rings: a few chimes 5.1-6.33 */
   { s: 5.1, e: 6.33, f(lt, u, t) { const R = [5.25, 5.62, 5.99]; towerNight(t, R, 85, 0.7); wind(0.8); for (const r of R) if (t > r - 0.02) ringFx(r, 1.6); CM('S', [-4, 6.5, 17], [-3, 8.5, 15], [0, 15.2, 0], [0, 15.4, 0], u, 44); } },
   /* 4. 212 rings, a blurred fast run 6.33-8.81 */
@@ -33,5 +33,5 @@ const SHOTS_A = [
   /* 15. nobody new had moved in 31.57-33.7: Owen thinks */
   { s: 31.57, e: 33.7, f(lt, u, t) { roomScene(t, {}); owen.setExpr('nervous'); owen.armL.rotation.x = -1.9; owen.armL.rotation.z = -0.1; earPencil.visible = true; owen.headG.rotation.z = 0.1 * ease(LT(t, 31.7, 32.4)); owen.headG.rotation.y = 0.2 * Math.sin(t * 1.2); ROOMF(u); } },
   /* 16. nobody had a baby: the quiet street 33.7-35.21 */
-  { s: 33.7, e: 35.21, f(lt, u, t) { nightTown([0, 2, 52]); wind(0.9); villagers(t, 3, false); CM('S', [5.5, 1.7, 36], [3.5, 1.7, 40], [-4, 2.4, 60], [-1.5, 2.4, 64], u, 42); } },
+  { s: 33.7, e: 35.21, f(lt, u, t) { nightTown([0, 2, 52]); wind(0.9); villagers(t, 4, false); CM('S', [3.4, 1.5, 62.5], [2.6, 1.5, 59.5], [-8.0, 2.0, 55.0], [-8.0, 2.2, 52.0], u, 46); } },
 ];

@@ -67,9 +67,9 @@ function snowAt(i, x, z, ry, t, walkAmt = 0, headYaw = 0, hop = 0) {
   r.position.set(x + OX, Math.abs(Math.sin(ph)) * 0.07 * walkAmt + hop, z); r.rotation.set(0, ry, Math.sin(ph) * 0.13 * walkAmt); r.scale.setScalar(u.s);
   u.head.rotation.set(0.04 * Math.sin(t * 2 + i), headYaw + 0.05 * Math.sin(t * 1.3 + i), Math.sin(ph + 1) * 0.06 * walkAmt);
   u.arms[0].rotation.z = 0.35 * Math.sin(ph) * walkAmt; u.arms[1].rotation.z = -0.35 * Math.sin(ph) * walkAmt; u.body.rotation.z = 0; return r; }
-const QZ = i => 5.2 + 1.85 * i;
-const QP = i => [(i % 2 ? 0.85 : -0.85) * (1 - 0.05 * i), QZ(i)];
-const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.6 + 0.6 * i];
+const QZ = i => 5.2 + 1.7 * i;
+const QP = i => [(i % 2 ? 2.0 : -2.0) * (1 - 0.03 * i), QZ(i)];
+const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.0 + 0.3 * i];
 const ARR = i => 65.0 + 0.38 * i; /* arrival times at the line, one by one */
 /* pre-night snowman spots (in the square, scattered, each kid's own) and morning facing */
 const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
@@ -102,7 +102,7 @@ const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
 makeInterior(RX, 0, 8.4, 6.4);
 
 // ---------- a kitchen (KX) with a fridge full of carrots ----------
-const fridgeMat = new THREE.MeshStandardMaterial({ color: 0xcfd6de, roughness: 0.6, metalness: 0.0 });
+const fridgeMat = new THREE.MeshStandardMaterial({ color: 0x9aa6b4, roughness: 0.7, metalness: 0.0 });
 const carrots = [];
 { const K = new THREE.Group(); K.position.set(KX, 0, 0); scene.add(K);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshStandardMaterial({ map: noiseTex('#d9d2c2', ['#cfc7b4', '#e4ddcd'], 256, 6, 32), roughness: 0.8 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.03; K.add(floor);
@@ -111,7 +111,7 @@ const carrots = [];
   /* fridge: body (white, tinted per shot), open door hinged at its left edge, glowing inside */
   const F = new THREE.Group(); F.position.set(0, 0, -1.7); K.add(F); K.userData.F = F;
   sbox(1.5, 2.5, 0.1, fridgeMat, 0, 1.25, -0.45, F); sbox(0.1, 2.5, 1.0, fridgeMat, -0.7, 1.25, 0, F); sbox(0.1, 2.5, 1.0, fridgeMat, 0.7, 1.25, 0, F); sbox(1.5, 0.1, 1.0, fridgeMat, 0, 2.5, 0, F); sbox(1.5, 0.1, 1.0, fridgeMat, 0, 0.02, 0, F);
-  sbox(1.3, 2.3, 0.02, '#fff6e2', 0, 1.25, -0.39, F, { emissive: 0xfff2c8, emissiveIntensity: 0.25, sharp: true });
+  
   for (const y of [0.55, 1.15, 1.75]) sbox(1.3, 0.04, 0.9, '#cfd8e4', 0, y, 0.0, F, { sharp: true });
   sbox(1.28, 0.28, 0.5, '#bfe0f0', 0, 0.28, 0.1, F);
   const door = new THREE.Group(); door.position.set(-0.75, 0, 0.5); F.add(door); sbox(1.5, 2.5, 0.12, fridgeMat, 0.75, 1.25, 0.0, door); sbox(0.05, 0.9, 0.08, '#9aa4b0', 1.35, 1.3, 0.1, door, { metalness: 0.5 }); door.rotation.y = -1.9; K.userData.door = door;

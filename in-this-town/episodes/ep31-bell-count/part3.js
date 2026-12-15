@@ -9,7 +9,7 @@ scene.add(handBook); specials.push(handBook); scene.add(heldPencil); specials.pu
 function frameReset(t) {
   HALO_ON = false; earPencil.visible = true; for (const l of [lampA, lampB, towerLamp, fridgeLight]) l.intensity = 0;
   bellPiv.rotation.x = 0; HANDHELD = 1; FLASH = 0; groundM0.emissiveIntensity = 0.3; bakery.userData.sign.visible = true; window.__R.userData.rope.position.y = 0;
-  for (const c of carrots) c.visible = false; window.__K.userData.door.rotation.y = -1.9; fridgeMat.color.set(0xcfd6de);
+  for (const c of carrots) c.visible = false; window.__K.userData.door.rotation.y = -1.9; fridgeMat.color.set(0x9aa6b4);
 }
 function afterShot(t) {
   moon.visible = false; sunDisk.visible = false; camera.updateMatrixWorld();
@@ -29,7 +29,7 @@ const wind = (d = 1) => fx.weather('snow', { density: d });
 
 // ---------- scene builders ----------
 /* villagers stand at their lit doors */
-const VDOOR = [[-6.4, 41.1, -Math.PI / 2], [6.4, 44.9, Math.PI / 2], [-6.4, 55.1, -Math.PI / 2], [6.4, 59.0, Math.PI / 2]];
+const VDOOR = [[-6.4, 41.1, Math.PI / 2], [6.4, 44.9, -Math.PI / 2], [-6.4, 55.1, Math.PI / 2], [6.4, 59.0, -Math.PI / 2]];
 function villagers(t, n = 4, wave = true) { for (let i = 0; i < n; i++) { const [x, z, ry] = VDOOR[i]; const v = vill[i]; place(v, 'S', x, 0, z, ry, 0.95); v.setExpr('happy'); idle(v, t, 0.8, i); if (wave && (i + Math.floor(t * 0.6)) % 2 === 0) { v.armR.rotation.z = 2.4 + Math.sin(t * 9 + i) * 0.3; } } }
 /* the tower at night, bell ready */
 function towerNight(h, rings = [], lampI = 70, haloOp = 0.55, fast = null) { haloOp *= 0.4;
@@ -53,7 +53,7 @@ function roomScene(t, o = {}) {
 function pencilToHand(c, side = 'L') { earPencil.visible = false; const hp = handPos(c, side); showAt(heldPencil, hp.clone().add(new THREE.Vector3(0, -0.02, 0.06)), 1.3, [0.9, 0.3, 0]); }
 /* kitchen: carrots on the shelf; idx list = which exist; vt = vanish time per carrot (index into carrots) */
 function fridgeShot(t, idx, vt) {
-  roomLight('K', [0, 1.2, -1.7]); hemi.intensity = 0.55; sun.intensity = 0.3; fridgeLight.position.set(KX, 1.5, -1.0); fridgeLight.intensity = 4; lamp(lampA, 'K', 0.0, 2.8, 0.8, 3, 0xffe2b8, 9);
+  roomLight('K', [0, 1.2, -1.7]); hemi.intensity = 0.7; sun.intensity = 0.4; fridgeLight.position.set(KX, 1.5, -1.0); fridgeLight.intensity = 1.2; BLOOM = 0; lamp(lampA, 'K', 0.0, 2.8, 0.8, 3, 0xffe2b8, 9);
   for (const i of idx) { const c = carrots[i]; const v = vt[i]; const k = 1 - clamp((t - v) / 0.18); if (k <= 0) continue; c.visible = true; c.scale.setScalar(Math.max(0.01, k * k)); if (t > v - 0.01 && t < v + 0.2 && !c.userData.fired) { } }
   for (const i of idx) { const v = vt[i]; if (v < 90 && t > v - 0.02) { const c = carrots[i]; const p = new THREE.Vector3(KX + c.position.x, 1.3, -1.7 + c.position.z); fx.sparkles(v, p, { size: 0.55, n: 10, life: 0.8 }); } }
 }

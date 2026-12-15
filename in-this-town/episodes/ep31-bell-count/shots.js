@@ -113,8 +113,8 @@ for (const [x, z, r] of [[-6.2, 36, 1.2], [6.5, 38, 1.4], [-6, 50, 1.0], [6.4, 5
 /* footprints: round little prints from the houses to the square */
 const PRINTS = []; { const path = [[8.0, 80], [4.2, 68], [2.5, 56], [0.8, 46], [-0.4, 38], [0.3, 30], [1.0, 22], [0.2, 14]]; let cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); const total = cum[cum.length - 1];
   for (let s = 0, k = 0; s < total; s += 0.85, k++) { let i = 1; while (i < path.length - 1 && cum[i] < s) i++; const u = (s - cum[i - 1]) / (cum[i] - cum[i - 1]); const dx = path[i][0] - path[i - 1][0], dz = path[i][1] - path[i - 1][1], L = Math.hypot(dx, dz); const x = lerp(path[i - 1][0], path[i][0], u) + (-dz / L) * (k % 2 ? 0.28 : -0.28), z = lerp(path[i - 1][1], path[i][1], u) + (dx / L) * (k % 2 ? 0.28 : -0.28); PRINTS.push([x, z]); } }
-const printM = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshStandardMaterial({ color: 0x8394b8, roughness: 1, emissive: 0x2a3a60, emissiveIntensity: 0.35, polygonOffset: true, polygonOffsetFactor: -2 }), PRINTS.length);
-{ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); PRINTS.forEach(([x, z], i) => { m4.compose(new THREE.Vector3(x + OX, 0.045, z), q, new THREE.Vector3(0.2, 0.2, 1)); printM.setMatrixAt(i, m4); }); printM.instanceMatrix.needsUpdate = true; }
+const printM = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshStandardMaterial({ color: 0x6c7ea8, roughness: 1, emissive: 0x1a2a50, emissiveIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }), PRINTS.length);
+{ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); PRINTS.forEach(([x, z], i) => { m4.compose(new THREE.Vector3(x + OX, 0.045, z), q, new THREE.Vector3(0.26, 0.3, 1)); printM.setMatrixAt(i, m4); }); printM.instanceMatrix.needsUpdate = true; }
 scene.add(printM); specials.push(printM);
 // ---------- cast ----------
 function scarf(c, col) { box(0.88, 0.17, 0.5, col, 0, 0.84, 0, c.hips); box(0.17, 0.5, 0.1, col, 0.22, 0.58, 0.25, c.hips); }
@@ -185,9 +185,9 @@ function snowAt(i, x, z, ry, t, walkAmt = 0, headYaw = 0, hop = 0) {
   r.position.set(x + OX, Math.abs(Math.sin(ph)) * 0.07 * walkAmt + hop, z); r.rotation.set(0, ry, Math.sin(ph) * 0.13 * walkAmt); r.scale.setScalar(u.s);
   u.head.rotation.set(0.04 * Math.sin(t * 2 + i), headYaw + 0.05 * Math.sin(t * 1.3 + i), Math.sin(ph + 1) * 0.06 * walkAmt);
   u.arms[0].rotation.z = 0.35 * Math.sin(ph) * walkAmt; u.arms[1].rotation.z = -0.35 * Math.sin(ph) * walkAmt; u.body.rotation.z = 0; return r; }
-const QZ = i => 5.2 + 1.85 * i;
-const QP = i => [(i % 2 ? 0.85 : -0.85) * (1 - 0.05 * i), QZ(i)];
-const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.6 + 0.6 * i];
+const QZ = i => 5.2 + 1.7 * i;
+const QP = i => [(i % 2 ? 2.0 : -2.0) * (1 - 0.03 * i), QZ(i)];
+const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.0 + 0.3 * i];
 const ARR = i => 65.0 + 0.38 * i; /* arrival times at the line, one by one */
 /* pre-night snowman spots (in the square, scattered, each kid's own) and morning facing */
 const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
@@ -220,7 +220,7 @@ const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
 makeInterior(RX, 0, 8.4, 6.4);
 
 // ---------- a kitchen (KX) with a fridge full of carrots ----------
-const fridgeMat = new THREE.MeshStandardMaterial({ color: 0xcfd6de, roughness: 0.6, metalness: 0.0 });
+const fridgeMat = new THREE.MeshStandardMaterial({ color: 0x9aa6b4, roughness: 0.7, metalness: 0.0 });
 const carrots = [];
 { const K = new THREE.Group(); K.position.set(KX, 0, 0); scene.add(K);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshStandardMaterial({ map: noiseTex('#d9d2c2', ['#cfc7b4', '#e4ddcd'], 256, 6, 32), roughness: 0.8 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.03; K.add(floor);
@@ -229,7 +229,7 @@ const carrots = [];
   /* fridge: body (white, tinted per shot), open door hinged at its left edge, glowing inside */
   const F = new THREE.Group(); F.position.set(0, 0, -1.7); K.add(F); K.userData.F = F;
   sbox(1.5, 2.5, 0.1, fridgeMat, 0, 1.25, -0.45, F); sbox(0.1, 2.5, 1.0, fridgeMat, -0.7, 1.25, 0, F); sbox(0.1, 2.5, 1.0, fridgeMat, 0.7, 1.25, 0, F); sbox(1.5, 0.1, 1.0, fridgeMat, 0, 2.5, 0, F); sbox(1.5, 0.1, 1.0, fridgeMat, 0, 0.02, 0, F);
-  sbox(1.3, 2.3, 0.02, '#fff6e2', 0, 1.25, -0.39, F, { emissive: 0xfff2c8, emissiveIntensity: 0.25, sharp: true });
+  
   for (const y of [0.55, 1.15, 1.75]) sbox(1.3, 0.04, 0.9, '#cfd8e4', 0, y, 0.0, F, { sharp: true });
   sbox(1.28, 0.28, 0.5, '#bfe0f0', 0, 0.28, 0.1, F);
   const door = new THREE.Group(); door.position.set(-0.75, 0, 0.5); F.add(door); sbox(1.5, 2.5, 0.12, fridgeMat, 0.75, 1.25, 0.0, door); sbox(0.05, 0.9, 0.08, '#9aa4b0', 1.35, 1.3, 0.1, door, { metalness: 0.5 }); door.rotation.y = -1.9; K.userData.door = door;
@@ -257,7 +257,7 @@ scene.add(handBook); specials.push(handBook); scene.add(heldPencil); specials.pu
 function frameReset(t) {
   HALO_ON = false; earPencil.visible = true; for (const l of [lampA, lampB, towerLamp, fridgeLight]) l.intensity = 0;
   bellPiv.rotation.x = 0; HANDHELD = 1; FLASH = 0; groundM0.emissiveIntensity = 0.3; bakery.userData.sign.visible = true; window.__R.userData.rope.position.y = 0;
-  for (const c of carrots) c.visible = false; window.__K.userData.door.rotation.y = -1.9; fridgeMat.color.set(0xcfd6de);
+  for (const c of carrots) c.visible = false; window.__K.userData.door.rotation.y = -1.9; fridgeMat.color.set(0x9aa6b4);
 }
 function afterShot(t) {
   moon.visible = false; sunDisk.visible = false; camera.updateMatrixWorld();
@@ -277,7 +277,7 @@ const wind = (d = 1) => fx.weather('snow', { density: d });
 
 // ---------- scene builders ----------
 /* villagers stand at their lit doors */
-const VDOOR = [[-6.4, 41.1, -Math.PI / 2], [6.4, 44.9, Math.PI / 2], [-6.4, 55.1, -Math.PI / 2], [6.4, 59.0, Math.PI / 2]];
+const VDOOR = [[-6.4, 41.1, Math.PI / 2], [6.4, 44.9, -Math.PI / 2], [-6.4, 55.1, Math.PI / 2], [6.4, 59.0, -Math.PI / 2]];
 function villagers(t, n = 4, wave = true) { for (let i = 0; i < n; i++) { const [x, z, ry] = VDOOR[i]; const v = vill[i]; place(v, 'S', x, 0, z, ry, 0.95); v.setExpr('happy'); idle(v, t, 0.8, i); if (wave && (i + Math.floor(t * 0.6)) % 2 === 0) { v.armR.rotation.z = 2.4 + Math.sin(t * 9 + i) * 0.3; } } }
 /* the tower at night, bell ready */
 function towerNight(h, rings = [], lampI = 70, haloOp = 0.55, fast = null) { haloOp *= 0.4;
@@ -301,7 +301,7 @@ function roomScene(t, o = {}) {
 function pencilToHand(c, side = 'L') { earPencil.visible = false; const hp = handPos(c, side); showAt(heldPencil, hp.clone().add(new THREE.Vector3(0, -0.02, 0.06)), 1.3, [0.9, 0.3, 0]); }
 /* kitchen: carrots on the shelf; idx list = which exist; vt = vanish time per carrot (index into carrots) */
 function fridgeShot(t, idx, vt) {
-  roomLight('K', [0, 1.2, -1.7]); hemi.intensity = 0.55; sun.intensity = 0.3; fridgeLight.position.set(KX, 1.5, -1.0); fridgeLight.intensity = 4; lamp(lampA, 'K', 0.0, 2.8, 0.8, 3, 0xffe2b8, 9);
+  roomLight('K', [0, 1.2, -1.7]); hemi.intensity = 0.7; sun.intensity = 0.4; fridgeLight.position.set(KX, 1.5, -1.0); fridgeLight.intensity = 1.2; BLOOM = 0; lamp(lampA, 'K', 0.0, 2.8, 0.8, 3, 0xffe2b8, 9);
   for (const i of idx) { const c = carrots[i]; const v = vt[i]; const k = 1 - clamp((t - v) / 0.18); if (k <= 0) continue; c.visible = true; c.scale.setScalar(Math.max(0.01, k * k)); if (t > v - 0.01 && t < v + 0.2 && !c.userData.fired) { } }
   for (const i of idx) { const v = vt[i]; if (v < 90 && t > v - 0.02) { const c = carrots[i]; const p = new THREE.Vector3(KX + c.position.x, 1.3, -1.7 + c.position.z); fx.sparkles(v, p, { size: 0.55, n: 10, life: 0.8 }); } }
 }
@@ -322,7 +322,7 @@ const SHOTS_A = [
   /* 1. hook: the bell tower glows, the bell rings once at "eight" 0-3.4 */
   { s: 0, e: 3.4, f(lt, u, t) { HANDHELD = 0; hookScene(t); cmHook(t, t); HANDHELD = sm(0.1, 0.9, t) * 0.8; } },
   /* 2. once for every person who's home: lit street, neighbours at their doors 3.4-5.1 */
-  { s: 3.4, e: 5.1, f(lt, u, t) { nightTown([0, 2, 46]); wind(0.8); villagers(t, 4, true); CM('S', [4.0, 1.5, 34.0], [3.2, 1.5, 38.5], [-7.5, 2.0, 46], [-7.5, 2.0, 52], u, 46); } },
+  { s: 3.4, e: 5.1, f(lt, u, t) { nightTown([0, 2, 46]); wind(0.8); villagers(t, 4, true); CM('S', [-0.8, 1.45, 36.8], [-1.0, 1.45, 38.2], [-7.0, 1.55, 41.2], [-7.0, 1.6, 41.8], u, 40); } },
   /* 3. bell rings: a few chimes 5.1-6.33 */
   { s: 5.1, e: 6.33, f(lt, u, t) { const R = [5.25, 5.62, 5.99]; towerNight(t, R, 85, 0.7); wind(0.8); for (const r of R) if (t > r - 0.02) ringFx(r, 1.6); CM('S', [-4, 6.5, 17], [-3, 8.5, 15], [0, 15.2, 0], [0, 15.4, 0], u, 44); } },
   /* 4. 212 rings, a blurred fast run 6.33-8.81 */
@@ -351,7 +351,7 @@ const SHOTS_A = [
   /* 15. nobody new had moved in 31.57-33.7: Owen thinks */
   { s: 31.57, e: 33.7, f(lt, u, t) { roomScene(t, {}); owen.setExpr('nervous'); owen.armL.rotation.x = -1.9; owen.armL.rotation.z = -0.1; earPencil.visible = true; owen.headG.rotation.z = 0.1 * ease(LT(t, 31.7, 32.4)); owen.headG.rotation.y = 0.2 * Math.sin(t * 1.2); ROOMF(u); } },
   /* 16. nobody had a baby: the quiet street 33.7-35.21 */
-  { s: 33.7, e: 35.21, f(lt, u, t) { nightTown([0, 2, 52]); wind(0.9); villagers(t, 3, false); CM('S', [5.5, 1.7, 36], [3.5, 1.7, 40], [-4, 2.4, 60], [-1.5, 2.4, 64], u, 42); } },
+  { s: 33.7, e: 35.21, f(lt, u, t) { nightTown([0, 2, 52]); wind(0.9); villagers(t, 4, false); CM('S', [3.4, 1.5, 62.5], [2.6, 1.5, 59.5], [-8.0, 2.0, 55.0], [-8.0, 2.2, 52.0], u, 46); } },
 ];
 // ---------- snowmen choreography ----------
 const MV0 = i => 62.95 + 0.05 * i;
@@ -361,15 +361,15 @@ const angD = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI)
 function camXZ() { return [camera.position.x - OX, camera.position.z]; }
 function snowMove(i, t, o = {}) {
   const [px, pz] = SP(i), [qx, qz] = QP(i); const u = LT(t, MV0(i), ARR(i)); const e = sm(0, 1, u);
-  const x = lerp(px, qx, e), z = lerp(pz, qz, e); const ry = snowHeading(i); const moving = u > 0 && u < 1;
-  let hy = 0; if (u >= 1 && o.look) { const [cx, cz] = camXZ(); hy = clamp(angD(Math.atan2(cx - x, cz - z) - ry), -1.35, 1.35) * ease(LT(t, ARR(i) + 0.15, ARR(i) + 0.75)); }
-  const hop = u >= 1 ? 0.28 * Math.max(0, Math.sin(Math.PI * LT(t, ARR(i), ARR(i) + 0.38))) : 0;
+  const x = lerp(px, qx, e), z = lerp(pz, qz, e); const ry0 = snowHeading(i); const moving = u > 0 && u < 1;
+  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.3, ARR(i) + 0.85)) : 0; const ryT = Math.atan2(0 - qx, 30 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
+  const hop = u >= 1 ? 0.3 * Math.max(0, Math.sin(Math.PI * LT(t, ARR(i) + 0.3, ARR(i) + 0.75))) : 0;
   const wake = t > 62.0 && t < MV0(i) ? Math.max(0, Math.sin(Math.PI * LT(t, 62.0 + 0.1 * i, MV0(i) + 0.3))) * 0.25 : 0;
-  return snowAt(i, x, z, ry + (u >= 1 ? 0 : 0), t, moving ? 1 : wake, hy, hop);
+  return snowAt(i, x, z, ry, t, moving ? 1 : wake, 0, hop);
 }
 function snowStill(i, t, ry, headYaw = 0) { const [px, pz] = SP(i); return snowAt(i, px, pz, ry, t, 0, headYaw, 0); }
 function bookHold(c, t, s = 0.9, tilt = -0.6) {
-  c.armL.rotation.set(-1.25, 0, 0.45); c.armR.rotation.set(-1.25, 0, -0.45); const a = handPos(c, 'L'), b = handPos(c, 'R'); const m = a.clone().add(b).multiplyScalar(0.5); m.y += 0.12; const ry = c.g.rotation.y;
+  c.armL.rotation.set(-0.95, 0, 0.5); c.armR.rotation.set(-0.95, 0, -0.5); const a = handPos(c, 'L'), b = handPos(c, 'R'); const m = a.clone().add(b).multiplyScalar(0.5); m.y -= 0.02; const ry = c.g.rotation.y;
   handBook.visible = true; handBook.position.copy(m); handBook.scale.setScalar(s * (c.sc || 1) / 0.8); handBook.rotation.set(tilt, ry + Math.PI, 0, 'YXZ'); return m; }
 const SIGN_W = () => { bakery.updateMatrixWorld(true); return bakery.userData.sign.getWorldPosition(new THREE.Vector3()); };
 const KIDS = { o: [-12.4, 23.0], j: [-12.5, 24.3] };
@@ -378,21 +378,21 @@ function kidsCorner(t, o = {}) {
   place(owen, 'S', KIDS.o[0], 0, KIDS.o[1], kidRy + 0.0, KID); place(june, 'S', KIDS.j[0], 0, KIDS.j[1], kidRy + 0.1, KID);
   owen.setExpr(o.oe || 'nervous'); june.setExpr(o.je || 'nervous');
   owen.hips.rotation.x = 0.12; june.hips.rotation.x = 0.12; owen.headG.rotation.x = o.oHx || 0; june.headG.rotation.x = 0; idle(owen, t, 0.5); idle(june, t, 0.5, 1.5);
-  if (o.book) bookHold(owen, t); else { owen.armR.rotation.x = -0.3; june.armL.rotation.x = -0.2; }
+  if (o.book) bookHold(owen, t, 0.55, -0.9); else { owen.armR.rotation.x = -0.3; june.armL.rotation.x = -0.2; }
 }
 /* the last kind of flash: tower hook after white-out */
 const SHOTS_B = [
   /* 17. strange things were happening: a dawn mist, dark windows 35.21-37.52 */
   { s: 35.21, e: 37.52, f(lt, u, t) { dayTown([0, 2, 52], true); scene.fog.near = 16; scene.fog.far = 150; scene.fog.color.set(0xd9dcec); hemi.intensity = 1.2; wind(0.7); CM('S', [2.0, 0.55, 33], [0.7, 0.75, 47], [-1, 1.2, 60], [0, 1.4, 66], u, 48); } },
   /* 18. carrots vanishing from fridges 37.52-38.9: fridge one */
-  { s: 37.52, e: 38.9, f(lt, u, t) { fridgeShot(t, [0, 1, 2, 3, 4, 5], [38.0, 38.22, 38.44, 99, 99, 99]); CM('K', [0.35, 1.3, 1.5], [0.15, 1.3, 1.1], [0.0, 1.0, -1.7], [0.0, 1.05, -1.7], u, 38); } },
+  { s: 37.52, e: 38.9, f(lt, u, t) { fridgeShot(t, [0, 1, 2, 3, 4, 5], [38.0, 38.22, 38.44, 99, 99, 99]); CM('K', [0.5, 1.35, 2.3], [0.3, 1.35, 2.0], [0.0, 0.95, -1.7], [0.0, 1.0, -1.7], u, 44); } },
   /* 19. and the other fridge 38.9-40.24 */
-  { s: 38.9, e: 40.24, f(lt, u, t) { fridgeMat.color.set(0xb8d4c0); fridgeShot(t, [3, 4, 5], [0, 0, 0, 39.3, 39.55, 39.8]); CM('K', [-0.8, 1.3, 1.5], [-0.5, 1.3, 1.2], [0.1, 1.0, -1.7], [0.0, 1.05, -1.7], u, 38); } },
+  { s: 38.9, e: 40.24, f(lt, u, t) { fridgeMat.color.set(0x8fb0a0); fridgeShot(t, [3, 4, 5], [0, 0, 0, 39.3, 39.55, 39.8]); CM('K', [-0.9, 1.35, 2.2], [-0.5, 1.35, 1.9], [0.1, 0.95, -1.7], [0.0, 1.0, -1.7], u, 44); } },
   /* 20. scarves vanishing from clotheslines 40.24-41.4 */
   { s: 40.24, e: 41.4, f(lt, u, t) { lineShot(t, 0, [40.7, 40.92, 41.12, 41.3]); CM('S', [-39.0, 2.0, 71.0], [-36.2, 2.0, 71.0], [-37.6, 1.7, 62], [-35.2, 1.7, 62], u, 50); } },
   { s: 41.4, e: 42.61, f(lt, u, t) { lineShot(t, 3.2, [41.65, 41.85, 42.05, 42.25]); CM('S', [-32.6, 2.0, 74.0], [-35.2, 2.0, 74.0], [-34.0, 1.7, 65.2], [-36.6, 1.7, 65.2], u, 50); } },
   /* 21. round little footprints 42.61-46.23 */
-  { s: 42.61, e: 46.23, f(lt, u, t) { dayTown([0, 0, 50], true); printM.visible = true; wind(0.8); CM('S', [4.2, 0.6, 66], [1.6, 0.9, 54], [3.2, 0.1, 58], [0.6, 0.1, 44], u, 46); } },
+  { s: 42.61, e: 46.23, f(lt, u, t) { dayTown([0, 0, 50], true); printM.visible = true; wind(0.8); CM('S', [4.4, 1.0, 66], [1.8, 1.2, 54], [3.0, 0.0, 57], [0.6, 0.0, 44], u, 46); } },
   /* 22. June and I followed them 46.23-50.18 */
   { s: 46.23, e: 50.18, f(lt, u, t) { dayTown([0, 0, 38], true); printM.visible = true; wind(0.8); const d = (t - 46.23) * 1.9; walkPath(owen, [[1.15, 44.5], [0.35, 36.6]], d); owen.g.position.x += OX; walkPath(june, [[2.15, 44.5], [1.35, 36.6]], d); june.g.position.x += OX; owen.g.scale.setScalar(KID); june.g.scale.setScalar(KID);
       owen.setExpr('nervous'); june.setExpr('smile'); owen.headG.rotation.y = 0.25 * Math.sin(t * 0.9); june.headG.rotation.y = -0.2 * Math.sin(t * 0.8 + 1);
@@ -402,37 +402,38 @@ const SHOTS_B = [
   { s: 52.5, e: 53.8, f(lt, u, t) { dayTown([0, 0, 28]); wind(0.9); for (let i = 0; i < 8; i++) snowStill(i, t, i === 7 ? 0.25 : SYAW[i], i === 7 ? 0.0 : 0); CM('S', [-0.7, 1.35, 34.2], [-1.0, 1.4, 33.6], [-2.0, 1.55, 30.45], [-2.0, 1.55, 30.45], u, 36); } },
   /* 24. all of them facing the tower 53.8-57.19 */
   { s: 53.8, e: 57.19, f(lt, u, t) { dayTown([0, 0, 20]); wind(0.9); for (let i = 0; i < 8; i++) snowStill(i, t, snowHeading(i)); CM('S', [9.5, 1.2, 33], [8.2, 1.2, 26], [0.5, 1.6, 17], [0.0, 2.2, 13], u, 46); } },
-  /* 25. on Christmas Eve we hid behind the bakery 57.19-59.4 */
-  { s: 57.19, e: 59.4, f(lt, u, t) { duskTown([-6, 0, 20]); wind(0.9); lamp(lampA, 'S', -8.0, 3.2, 21, 5, 0xffd9a0, 14); FOCUS = SIGN_W(); const d = (t - 57.19) * 1.6; walkPath(owen, [[-5.5, 28.0], [-12.4, 23.0]], d); owen.g.position.x += OX; walkPath(june, [[-4.3, 28.6], [-12.5, 24.3]], d); june.g.position.x += OX; owen.g.scale.setScalar(KID); june.g.scale.setScalar(KID);
-      CM('S', [3.0, 1.9, 22.5], [2.0, 1.9, 23.5], [-11.4, 3.3, 18.5], [-11.4, 3.3, 18.5], u, 42); } },
+  /* 25. on Christmas Eve we hid behind the bakery 57.19-58.6 (sign) */
+  { s: 57.19, e: 58.6, f(lt, u, t) { duskTown([-6, 0, 20]); wind(0.9); lamp(lampA, 'S', -8.0, 3.2, 21, 5, 0xffd9a0, 14); FOCUS = SIGN_W(); CM('S', [3.0, 1.9, 22.0], [2.0, 1.9, 22.8], [-11.4, 3.2, 18.2], [-11.4, 3.2, 18.2], u, 42); } },
+  { s: 58.6, e: 59.4, f(lt, u, t) { duskTown([-6, 0, 22]); wind(0.9); lamp(lampA, 'S', -8.0, 2.2, 22, 4, 0xffd9a0, 12); bakery.userData.sign.visible = false; const d = (t - 58.6) * 3.0; walkPath(owen, [[-7.4, 25.4], [-12.4, 23.0]], d); owen.g.position.x += OX; walkPath(june, [[-6.6, 26.7], [-12.5, 24.3]], d); june.g.position.x += OX; owen.g.scale.setScalar(KID); june.g.scale.setScalar(KID); owen.setExpr('nervous'); june.setExpr('nervous'); bookHold(owen, t, 0.55, -0.9);
+      CM('S', [-3.0, 1.3, 20.0], [-3.6, 1.3, 20.6], [-9.2, 1.0, 24.6], [-10.2, 1.0, 24.0], u, 40); } },
   /* 26. and waited 59.4-61.38 */
   { s: 59.4, e: 61.38, f(lt, u, t) { duskTown([-8, 0, 20]); wind(1); bakery.userData.sign.visible = false; lamp(lampA, 'S', -9.4, 2.2, 21.0, 4, 0xffd9a0, 10); kidsCorner(t, { book: true, oe: t < 60.4 ? 'nervous' : 'smile', je: t < 60.4 ? 'nervous' : 'smile', oHx: 0.1 * Math.sin(t * 2) });
-      owen.headG.rotation.y = -0.12 + 0.1 * Math.sin(t * 0.9); CM('S', [-5.5, 1.2, 23.4], [-6.3, 1.2, 23.6], [-12.4, 1.1, 23.7], [-12.4, 1.1, 23.7], u, 36); } },
+      owen.headG.rotation.y = -0.12 + 0.1 * Math.sin(t * 0.9); CM('S', [-6.0, 1.25, 23.2], [-6.6, 1.25, 23.5], [-12.4, 1.0, 23.65], [-12.4, 1.0, 23.65], u, 36); } },
 ];
 const RIN = [0, 1, 2, 3, 4, 5, 6, 7].map(i => ARR(i));
-function revealLight(k = 1) { nightTown([0, 4, 14]); tLamp(110 * k, 15.0, 2.5); haloAt(0, 15.6, -2.5, 14, 0.4 * k); glowFloor(0, 9, 15, 0.5 * k); }
+function revealLight(k = 1) { nightTown([0, 4, 14]); lamp(lampA, 'S', 0, 3.2, 9.5, 14 * k, 0xffd890, 30); tLamp(110 * k, 15.0, 2.5); haloAt(0, 15.6, -2.5, 14, 0.4 * k); glowFloor(0, 9, 15, 0.5 * k); }
 const SHOTS_C = [
   /* 27. at eight o'clock: the clock 61.38-62.7 */
   { s: 61.38, e: 62.7, f(lt, u, t) { towerNight(t, [61.52], 90, 0.8); wind(1); if (t > 61.5) fx.ripples(61.52, [OX, 10.2, 2.9], { source: 'center', size: 2.2, color: '#ffe9a8', n: 3, life: 0.9 }); CM('S', [3.4, 1.8, 11.5], [2.4, 2.4, 10.0], [0, 9.3, 2.5], [0, 10.0, 2.5], u, 46); } },
   /* 28. the snowmen moved 62.7-63.9 */
-  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [0.5, 0.95, 4.8], [0.3, 1.0, 5.3], [0.0, 1.4, 20], [0.0, 1.5, 20], u, 56); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
+  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [-1.6, 0.95, 6.8], [-1.0, 1.0, 7.4], [0.6, 1.5, 15], [0.4, 1.5, 15], u, 50); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
   /* 29. the reveal 63.9-69.53: the line under the glowing tower */
   { s: 63.9, e: 69.53, f(lt, u, t) { revealLight(1); HANDHELD = 0.6; const rings = RIN; const sw = bellSwing(t, rings, 0.55, 2.4, 8.5); const k = sm(67.3, 67.9, t) * 0.0; wind(0.7);
-      CM('S', [-1.4, 0.4, 31.5], [0.3, 0.5, 26.0], [0.0, 7.4, 5.0], [0.0, 8.6, 4.0], u, 62); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
+      CM('S', [-0.4, 0.35, 28.0], [0.1, 0.45, 23.5], [0.0, 7.0, 5.0], [0.0, 8.0, 4.0], u, 60); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
       for (let i = 0; i < 8; i++) { ringFx(RIN[i], 1.8 + 0.0, i === 0); } for (let r = 67.5; r < 69.2; r += 0.2) bellPiv.rotation.x += 0; } },
   /* 30. the bell wasn't broken 69.53-71.3 */
   { s: 69.53, e: 71.3, f(lt, u, t) { revealLight(1); const R = [69.7, 70.4]; bellSwing(t, R, 0.55, 2.4, 8.5); wind(0.6); for (const r of R) if (t > r) ringFx(r, 1.4); CM('S', [3.6, 12.2, 11.0], [2.6, 13.4, 9.0], [0, 15.0, 0], [0, 15.4, 0], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true }); } },
   /* 31. they were home too: friendly faces 71.3-72.64 */
   { s: 71.3, e: 72.64, f(lt, u, t) { revealLight(0.8); wind(0.8); CM('S', [-2.8, 1.1, 4.4], [-2.2, 1.15, 4.4], [0.2, 1.5, 11.0], [0.2, 1.6, 11.5], u, 46); for (let i = 0; i < 8; i++) { const r = snowMove(i, t, { look: true }); } for (let i = 0; i < 4; i++) { const r = snowmen[i], d = r.userData; d.arms[0].rotation.z = 0.4 + 0.25 * Math.sin(t * 6 + i); d.arms[1].rotation.z = -0.4 - 0.25 * Math.sin(t * 6 + i + 1); } } },
   /* 32. June looked at me 72.64-74.14 */
-  { s: 72.64, e: 74.14, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'smile', je: 'happy' }); june.headG.rotation.y = -0.9 * ease(LT(t, 72.7, 73.3)); june.headG.rotation.x = 0.0; owen.headG.rotation.y = 0.1; CM('S', [-8.2, 1.35, 23.9], [-8.8, 1.3, 23.9], [-12.45, 1.25, 23.7], [-12.45, 1.25, 23.7], u, 34); } },
+  { s: 72.64, e: 74.14, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'smile', je: 'happy' }); june.headG.rotation.y = 0.9 * ease(LT(t, 72.7, 73.3)); june.headG.rotation.x = 0.0; owen.headG.rotation.y = 0.1; CM('S', [-4.8, 1.35, 23.9], [-5.4, 1.3, 23.9], [-12.45, 1.1, 23.65], [-12.45, 1.1, 23.65], u, 34); } },
   /* 33. I looked at the book 74.14-75.4 */
-  { s: 74.14, e: 75.4, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'happy', je: 'happy' }); owen.headG.rotation.x = 0.55 * ease(LT(t, 74.2, 74.7)); owen.headG.rotation.y = 0.0; june.headG.rotation.y = -0.7; CM('S', [-8.4, 1.4, 23.6], [-9.0, 1.35, 23.7], [-12.4, 1.05, 23.5], [-12.4, 1.05, 23.5], u, 34); } },
+  { s: 74.14, e: 75.4, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'happy', je: 'happy' }); owen.headG.rotation.x = 0.55 * ease(LT(t, 74.2, 74.7)); owen.headG.rotation.y = 0.0; june.headG.rotation.y = 0.7; CM('S', [-5.2, 1.4, 23.6], [-5.8, 1.35, 23.7], [-12.4, 1.0, 23.65], [-12.4, 1.0, 23.65], u, 34); } },
   /* 34. then I picked up my pencil 75.4-77.66 */
-  { s: 75.4, e: 77.66, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'smile', je: 'happy' }); owen.headG.rotation.x = 0.4; june.headG.rotation.y = -0.7;
+  { s: 75.4, e: 77.66, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'smile', je: 'happy' }); owen.headG.rotation.x = 0.4; june.headG.rotation.y = 0.7;
       /* the pencil leaves the ear at 75.8 and goes to the right hand */
       if (t < 75.8) { owen.armR.rotation.set(-0.3 - 1.6 * ease(LT(t, 75.45, 75.78)), 0, -0.15 - 0.5 * ease(LT(t, 75.45, 75.78))); } else { earPencil.visible = false; const hp = handPos(owen, 'R'); showAt(heldPencil, hp.clone().add(new THREE.Vector3(0, 0.0, 0.05)), 1.3, [1.1, owen.g.rotation.y, 0]); }
-      CM('S', [-8.4, 1.5, 23.6], [-9.0, 1.45, 23.6], [-12.4, 1.0, 23.4], [-12.4, 1.0, 23.4], u, 34); } },
+      CM('S', [-5.0, 1.5, 23.4], [-5.6, 1.45, 23.4], [-12.4, 0.95, 23.55], [-12.4, 0.95, 23.55], u, 34); } },
   /* 35. the new number, back at the desk 77.66-81.3 (page held at least 1.8 s) */
   { s: 77.66, e: 81.3, f(lt, u, t) { deskEnd(t); BOOKCAM(u); } },
 ];
