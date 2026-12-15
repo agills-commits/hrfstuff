@@ -4,10 +4,10 @@ const SHOTS_C = [
   /* 27. at eight o'clock: the clock 61.38-62.7 */
   { s: 61.38, e: 62.7, f(lt, u, t) { towerNight(t, [61.52], 90, 0.8); wind(1); if (t > 61.5) fx.ripples(61.52, [OX, 10.2, 2.9], { source: 'center', size: 2.2, color: '#ffe9a8', n: 3, life: 0.9 }); CM('S', [3.4, 1.8, 11.5], [2.4, 2.4, 10.0], [0, 9.3, 2.5], [0, 10.0, 2.5], u, 46); } },
   /* 28. the snowmen moved 62.7-63.9 */
-  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [-1.6, 0.95, 6.8], [-1.0, 1.0, 7.4], [0.6, 1.5, 15], [0.4, 1.5, 15], u, 50); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
+  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [2.0, 0.95, 7.5], [1.4, 1.0, 8.0], [0.0, 1.5, 17], [0.0, 1.5, 17], u, 50); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
   /* 29. the reveal 63.9-69.53: the line under the glowing tower */
   { s: 63.9, e: 69.53, f(lt, u, t) { revealLight(1); HANDHELD = 0.6; const rings = RIN; const sw = bellSwing(t, rings, 0.55, 2.4, 8.5); const k = sm(67.3, 67.9, t) * 0.0; wind(0.7);
-      CM('S', [-0.4, 0.35, 28.0], [0.1, 0.45, 23.5], [0.0, 7.0, 5.0], [0.0, 8.0, 4.0], u, 60); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
+      DOF = 0.15; CM('S', [0.2, 0.9, 23.0], [0.2, 0.95, 21.4], [0.0, 2.6, 4.0], [0.0, 3.0, 4.0], u, 70); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
       for (let i = 0; i < 8; i++) { ringFx(RIN[i], 1.8 + 0.0, i === 0); } for (let r = 67.5; r < 69.2; r += 0.2) bellPiv.rotation.x += 0; } },
   /* 30. the bell wasn't broken 69.53-71.3 */
   { s: 69.53, e: 71.3, f(lt, u, t) { revealLight(1); const R = [69.7, 70.4]; bellSwing(t, R, 0.55, 2.4, 8.5); wind(0.6); for (const r of R) if (t > r) ringFx(r, 1.4); CM('S', [3.6, 12.2, 11.0], [2.6, 13.4, 9.0], [0, 15.0, 0], [0, 15.4, 0], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true }); } },
@@ -31,6 +31,6 @@ function deskEnd(t) { roomScene(t, { write: true, day: 'XMAS EVE', num: '252', f
 const TAILH = END - 1 / 24;
 SHOTS_C.push({ s: 81.3, e: END + 0.001, f(lt, u, t) {
   if (t < 81.64) { const k = ease(LT(t, 81.3, 81.64)); HANDHELD = 1 - ease(LT(t, 81.3, 81.4)); deskEnd(t); (DOF = 0, CM('R', [-0.6, 2.9, 1.7], [-0.6, 3.2, 2.1], [-0.6, 0.85, -1.2], [-0.6, 1.0, -1.2], k, 37)); FLASH = ease(LT(t, 81.4, 81.64)); }
-  else { HANDHELD = 0; const h = t - TAILH; hookScene(h); cmHook(h, t); FLASH = 1 - ease(LT(t, 81.64, 82.0)); } } });
+  else { HANDHELD = 0; const h = t - TAILH; hookScene(h); cmHook(h, t); FLASH = 1 - ease(LT(t, 81.64, 81.95)); } } });
 const PUNCH = [];
 const SHOTS = [...SHOTS_A, ...SHOTS_B, ...SHOTS_C];

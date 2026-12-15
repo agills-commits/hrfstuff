@@ -58,7 +58,7 @@ function mkSnowman(i) {
   const hk = i % 4; if (hk === 0) { const hc = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 14), coalM); hc.position.y = 0.4; head.add(hc); const br = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 16), coalM); br.position.y = 0.26; head.add(br); }
   else if (hk === 1) { const bn = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(SCARFC[(i + 3) % 8])); bn.scale.set(1.05, 0.9, 1.05); bn.position.y = 0.12; head.add(bn); sph(mat('#f4f4f4'), 0.07, 0, 0.4, 0, head); }
   else if (hk === 2) { for (const s of [-1, 1]) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.3, 5), mat('#5a3a22')); tw.position.set(s * 0.1, 0.4, 0); tw.rotation.z = s * -0.3; head.add(tw); } }
-  root.userData = { head, body, arms, s: 0.88 + (i % 3) * 0.1, i }; root.visible = false; scene.add(root); specials.push(root); snowmen.push(root); return root;
+  root.userData = { head, body, arms, s: 0.95 + (i % 3) * 0.1, i }; root.visible = false; scene.add(root); specials.push(root); snowmen.push(root); return root;
 }
 for (let i = 0; i < 8; i++) mkSnowman(i);
 /* pose a snowman: x,z world-local; ry = body yaw; walk = waddle amount 0..1; hop = extra bounce; headYaw relative to body */
@@ -67,10 +67,9 @@ function snowAt(i, x, z, ry, t, walkAmt = 0, headYaw = 0, hop = 0) {
   r.position.set(x + OX, Math.abs(Math.sin(ph)) * 0.07 * walkAmt + hop, z); r.rotation.set(0, ry, Math.sin(ph) * 0.13 * walkAmt); r.scale.setScalar(u.s);
   u.head.rotation.set(0.04 * Math.sin(t * 2 + i), headYaw + 0.05 * Math.sin(t * 1.3 + i), Math.sin(ph + 1) * 0.06 * walkAmt);
   u.arms[0].rotation.z = 0.35 * Math.sin(ph) * walkAmt; u.arms[1].rotation.z = -0.35 * Math.sin(ph) * walkAmt; u.body.rotation.z = 0; return r; }
-const QZ = i => 5.2 + 1.7 * i;
-const QP = i => [(i % 2 ? 2.0 : -2.0) * (1 - 0.03 * i), QZ(i)];
-const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.0 + 0.3 * i];
+const QP = i => [(i % 2 ? 1.25 : -1.25) * (1 - 0.05 * i), 5.5 + 1.45 * i];
 const ARR = i => 65.0 + 0.38 * i; /* arrival times at the line, one by one */
+const SP = i => { const [qx, qz] = QP(i); const d = 2.3 * (ARR(i) - 62.95), lat = (i % 2 ? 1 : -1) * (3.2 + 0.3 * (i % 3)); return [qx + lat, qz + Math.sqrt(Math.max(1, d * d - lat * lat))]; };
 /* pre-night snowman spots (in the square, scattered, each kid's own) and morning facing */
 const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
 

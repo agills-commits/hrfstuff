@@ -107,6 +107,9 @@ const frostBand = (() => { const N = 96, pos = [], uv = [], idx = []; for (let i
 { const sg = new THREE.Group(); sg.position.set(OX, -0.1, 0); const sm_ = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   for (const [p0, pl, t0, tl] of [[1.15, 0.1, 0.55, 0.9], [1.34, 0.035, 0.55, 0.9], [1.95, 0.07, 0.6, 0.8], [0.45, 0.06, 0.6, 0.85], [2.6, 0.045, 0.7, 0.7]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(R - 0.2, 6, 12, p0, pl, t0, tl), sm_); m.renderOrder = 5; sg.add(m); }
   scene.add(sg); specials.push(sg); frostBand.userData.streaks = sg; }
+{ const dg = new THREE.Group(); dg.position.set(OX, 0, 0); const dm = new THREE.MeshLambertMaterial({ color: 0xf4f8ff });
+  for (let i = 0; i < 40; i++) { const a = (-0.32 + 0.64 * i / 39) * 1 + 0 , ax = Math.sin(a) * (R - 1.1), az = Math.cos(a) * (R - 1.1); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), dm); m.scale.set(1.5, 0.45 + 0.12 * Math.sin(i * 1.7), 1.0); m.position.set(ax, hillY(az) + 0.1, az); m.rotation.y = a; dg.add(m); }
+  scene.add(dg); specials.push(dg); frostBand.userData.drift = dg; }
 const SUNP = [190, 105, 40];
 const sunBall = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), new THREE.MeshBasicMaterial({ color: 0xfff0b4, fog: false })); sunBall.position.set(OX + SUNP[0], SUNP[1], SUNP[2]); scene.add(sunBall);
 const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,170,0.9)'); gr.addColorStop(0.35, 'rgba(255,220,120,0.35)'); gr.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -325,7 +328,7 @@ function wobble(c, t, a) { c.g.position.x += Math.sin(t * 31) * 0.03 * a; c.g.po
 function standNora(c, x, z, ry, s = KID) { return place(c, x, hillY(z), z, ry, s); }
 function ruler(c, k = 1.25, side = 'R', z = 0.15) { /* ruler held upright: arm pitched forward by k, the ruler turned back by k */ const r = holdRuler(c, side); (side === 'R' ? c.armR : c.armL).rotation.set(-k, 0, side === 'R' ? z : -z); r.rotation.x = k; return r; }
 
-const wallOn = () => { frostBand.visible = true; frostBand.userData.streaks.visible = true; glints.visible = true; };
+const wallOn = () => { frostBand.visible = true; frostBand.userData.streaks.visible = true; frostBand.userData.drift.visible = true; glints.visible = true; };
 /* warm night: dark sky, the town windows lit, everything lit by the bedside lamp (outside and inside shots after the reveal) */
 function warm(focus = [0, 0, 0]) { mood(1, focus); hemi.color.set(0xffe4c8); hemi.groundColor.set(0x6a5a60); hemi.intensity = 1.45; sun.color.set(0xffdcb0); sun.intensity = 1.2; camKey.intensity = 1.1; camKey.color.set(0xfff0dc); SUNK = 1; scene.fog.near = 2500; scene.fog.far = 9000; BLOOM = 1; stars.visible = false; }
 const lookZ = (c, t, k = 0.4) => { c.headG.rotation.x = k; };
@@ -375,12 +378,12 @@ const SHOTS2 = [
   { s: 20.66, e: 24.29, f(lt, u, t) { snowTown(0, [3, 6, 40]); wallOn(); const dig = sm(21.4, 22.2, t);
       standNora(nora, 3.6, 41.2, 0.25, KID); nora.hips.rotation.x = 0.42 * dig; nora.hips.position.y -= 0.12 * dig; nora.armR.rotation.x = -0.9 * dig - 0.3; nora.armL.rotation.x = -0.4 * dig; nora.headG.rotation.x = 0.35 * dig; nora.setExpr('smile'); idle(nora, t, 0.6);
       rulerStuck.visible = true; rulerStuck.position.set(OX + 4.9, hillY(43.6) + 0.35, 43.4); rulerStuck.rotation.set(0, 0.5, 0);
-      CM([-5.5, 7.3, 38.0], [-4.5, 7.4, 38.6], [4.6, 7.3, 44.2], [5.6, 7.4, 44.6], u, 44); } },
+      CM([-5.5, 7.3, 38.0], [-4.5, 7.4, 38.6], [3.8, 7.3, 42.6], [3.8, 7.4, 43.0], u, 44); } },
   /* 10. an invisible wall, you can see the sky through it 24.29-27.0 */
   { s: 24.29, e: 27.0, f(lt, u, t) { snowTown(0, [0, 6, 44]); wallOn(); const reach = sm(25.4, 26.1, t);
       standNora(nora, 0, 43.9, 0, KID); nora.armR.rotation.x = -1.45 * reach; nora.armR.rotation.z = 0.05; nora.armL.rotation.x = -0.3; nora.setExpr(reach > 0.5 ? 'shock' : 'smile'); nora.headG.rotation.x = -0.12 * reach; idle(nora, t, 0.4);
       fx.rings(26.05, Wv(0.1, 7.55, 45.3), { size: 0.9, color: '#d8f0ff', n: 4 });
-      CM([-4.4, 8.3, 43.0], [-3.8, 8.35, 43.2], [0.5, 7.5, 45.0], [0.9, 7.8, 46.0], u, 46); } },
+      CM([-3.2, 8.2, 40.8], [-3.2, 8.2, 40.8], [0.9, 7.6, 44.9], [0.9, 7.6, 44.9], u, 46); } },
   /* 11. can't walk through it 27.0-29.41 */
   { s: 27.0, e: 29.41, f(lt, u, t) { snowTown(0, [0, 6, 44]); wallOn(); const ph = t * 7.5;
       standNora(nora, 0, 43.9, 0, KID); walk(nora, ph, 0.5); nora.hips.rotation.x = 0.28; nora.armL.rotation.x = -1.2; nora.armR.rotation.x = -1.2; nora.setExpr(t > 28.0 ? 'strain' : 'nervous'); nora.g.position.z += 0.07 * Math.sin(ph * 1.2);
@@ -422,14 +425,14 @@ const SHOTS3 = [
   /* 20. cold and smooth, like glass 50.77-54.18 */
   { s: 50.77, e: 54.18, f(lt, u, t) { snowTown(1, [0, 6, 43]); wallOn(); frostPane.visible = true; drawFrost(0); standNora(nora, 0, 44.15, 0, KID); nora.armR.rotation.set(-1.5, 0, -0.12); nora.setExpr(t > 52.6 ? 'happy' : 'nervous'); nora.headG.rotation.y = 0.1; idle(nora, t, 0.25); nora.armR.rotation.x = -1.5; nora.armR.rotation.z = -0.12;
       standNora(sam, -1.5, 43.7, 0.25, SAMK); sam.setExpr('smile'); sam.headG.rotation.y = -0.1; idle(sam, t, 0.4, 2); BLOOM = 0.4;
-      fillL.intensity = 12; fillL.position.set(OX + 2.5, 10, 41.5); fx.puff(51.4, Wv(0.3, 8.1, 44.0), { size: 0.3, colors: ['#ffffff', '#dfeeff'], n: 8, life: 1.2 }); fx.puff(53.0, Wv(0.3, 8.1, 44.0), { size: 0.3, colors: ['#ffffff', '#dfeeff'], n: 8, life: 1.2 });
-      CM([3.4, 8.3, 41.6], [3.0, 8.3, 41.9], [0.2, 7.9, 44.5], [0.2, 7.9, 44.5], u, 40); } },
+      fillL.intensity = 12; fillL.position.set(OX + 2.5, 10, 41.5);
+      CM([3.2, 8.2, 44.9], [3.2, 8.2, 44.9], [0.0, 7.9, 44.4], [0.0, 7.9, 44.4], u, 40); } },
   /* 21. Sam wiped away the frost 54.18-57.1 */
   { s: 54.18, e: 57.1, f(lt, u, t) { snowTown(1, [0, 6, 43]); wallOn(); roomG.visible = true; frostPane.visible = true; const k = ease(LT(t, 54.5, 56.5)); drawFrost(k);
-      standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.armR.rotation.x = 0; sam.g.updateMatrixWorld(true); aimArm(sam, sam.armR, wp); sam.headG.rotation.y = -0.9; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
-      standNora(nora, 1.9, 43.5, -0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
+      standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.armR.rotation.x = 0; sam.g.updateMatrixWorld(true); aimArm(sam, sam.armL, wp); sam.headG.rotation.y = 0.9; DOF = 0.3; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
+      standNora(nora, -1.9, 43.5, 0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
       fillL.intensity = 12; fillL.position.set(OX - 2.0, 10, 41.0); lampL.intensity = 40 * sm(55.0, 56.6, t); lampL.position.set(OX + 0.2, 8.6, 47.0);
-      CM([-3.4, 8.1, 41.6], [-3.0, 8.1, 42.0], [0.3, 7.65, 44.4], [0.3, 7.65, 44.4], u, 38); } },
+      CM([3.4, 8.1, 41.6], [3.0, 8.1, 42.0], [-0.9, 7.65, 44.4], [-0.9, 7.65, 44.4], u, 38); } },
   /* 22. a giant bedroom 57.1-59.28 */
   { s: 57.1, e: 59.28, f(lt, u, t) { roomMood(); roomG.visible = true; fx.weather('snow', { density: 0.5 }); POV = 1; POVR = 0.9 + 0.12 * sm(57.1, 58.4, t); DOF = 0.5;
       CM([0.5, 8.4, 40.0], [0.2, 8.6, 41.5], [-40, 20, 700], [-130, 60, 700], u, 56); } },
@@ -443,9 +446,9 @@ const SHOTS3 = [
   { s: 64.67, e: 69.2, f(lt, u, t) { roomMood(); roomG.visible = true; POV = 1; POVR = 1.0; DOF = 0.4;
       CM([-4, 9, 40], [-8, 9, 41], [-330, 70, 790], [-30, 70, 790], u, 40); } },
   /* 26a. the gold letter 69.2-70.9 */
-  { s: 69.2, e: 70.9, f(lt, u, t) { snowTown(1, [12, 2, 32]); letterA.visible = true; placeG(nora, 10.0, 0, 30.2, yawTo(10, 30.2, 14, 33), KID); placeG(sam, 11.3, 0, 29.4, yawTo(11.3, 29.4, 14, 33), SAMK); nora.setExpr('smile'); sam.setExpr('smile');
-      nora.position; const f = holdFlash(nora, 'R'); nora.armR.rotation.x = -1.2; f.rotation.x = 1.2; f.rotation.y = 0.35; fillL.intensity = 35; fillL.position.set(OX + 11, hillY(31) + 2.8, 29.8);
-      place(nora, 10.0, hillY(30.2), 30.2, yawTo(10, 30.2, 14, 33), KID); place(sam, 11.3, hillY(29.4), 29.4, yawTo(11.3, 29.4, 14, 33), SAMK);
+  { s: 69.2, e: 70.9, f(lt, u, t) { snowTown(1, [12, 2, 32]); letterA.visible = true; placeG(nora, 9.0, 0, 30.2, yawTo(9, 30.2, 14, 33), KID); placeG(sam, 11.3, 0, 29.4, yawTo(11.3, 29.4, 14, 33), SAMK); nora.setExpr('smile'); sam.setExpr('smile');
+      nora.position; const f = holdFlash(nora, 'R'); nora.armR.rotation.x = -1.2; f.rotation.x = 1.2; f.rotation.y = 0.35; fillL.intensity = 12; fillL.position.set(OX + 8, hillY(27) + 2.8, 26.5);
+      place(nora, 9.0, hillY(30.2), 30.2, yawTo(9, 30.2, 14, 33), KID); place(sam, 11.3, hillY(29.4), 29.4, yawTo(11.3, 29.4, 14, 33), SAMK);
       CM([4.5, hillY(26) + 1.7, 24.5], [5.5, hillY(26) + 1.9, 25.0], [12.3, hillY(32) + 1.4, 32], [12.6, hillY(32) + 1.6, 32.3], u, 48); } },
   /* 26b. the name painted on the bottom of our world 70.9-73.28 */
   { s: 70.9, e: 73.28, f(lt, u, t) { roomMood(); roomG.visible = true; DOF = 0.7; BLOOM = 0.5; glints.visible = false; sunHalo.visible = false;

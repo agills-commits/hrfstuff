@@ -7,7 +7,7 @@ function camXZ() { return [camera.position.x - OX, camera.position.z]; }
 function snowMove(i, t, o = {}) {
   const [px, pz] = SP(i), [qx, qz] = QP(i); const u = LT(t, MV0(i), ARR(i)); const e = sm(0, 1, u);
   const x = lerp(px, qx, e), z = lerp(pz, qz, e); const ry0 = snowHeading(i); const moving = u > 0 && u < 1;
-  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.3, ARR(i) + 0.85)) : 0; const ryT = Math.atan2(0 - qx, 30 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
+  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.3, ARR(i) + 0.85)) : 0; const ryT = Math.atan2(0.2 - qx, 22.0 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
   const hop = u >= 1 ? 0.3 * Math.max(0, Math.sin(Math.PI * LT(t, ARR(i) + 0.3, ARR(i) + 0.75))) : 0;
   const wake = t > 62.0 && t < MV0(i) ? Math.max(0, Math.sin(Math.PI * LT(t, 62.0 + 0.1 * i, MV0(i) + 0.3))) * 0.25 : 0;
   return snowAt(i, x, z, ry, t, moving ? 1 : wake, 0, hop);
@@ -37,7 +37,7 @@ const SHOTS_B = [
   { s: 40.24, e: 41.4, f(lt, u, t) { lineShot(t, 0, [40.7, 40.92, 41.12, 41.3]); CM('S', [-39.0, 2.0, 71.0], [-36.2, 2.0, 71.0], [-37.6, 1.7, 62], [-35.2, 1.7, 62], u, 50); } },
   { s: 41.4, e: 42.61, f(lt, u, t) { lineShot(t, 3.2, [41.65, 41.85, 42.05, 42.25]); CM('S', [-32.6, 2.0, 74.0], [-35.2, 2.0, 74.0], [-34.0, 1.7, 65.2], [-36.6, 1.7, 65.2], u, 50); } },
   /* 21. round little footprints 42.61-46.23 */
-  { s: 42.61, e: 46.23, f(lt, u, t) { dayTown([0, 0, 50], true); printM.visible = true; wind(0.8); CM('S', [4.4, 1.0, 66], [1.8, 1.2, 54], [3.0, 0.0, 57], [0.6, 0.0, 44], u, 46); } },
+  { s: 42.61, e: 46.23, f(lt, u, t) { dayTown([0, 0, 50], true); printM.visible = true; wind(0.8); CM('S', [4.4, 1.8, 66], [1.8, 2.0, 54], [3.0, 0.0, 57], [0.6, 0.0, 44], u, 46); } },
   /* 22. June and I followed them 46.23-50.18 */
   { s: 46.23, e: 50.18, f(lt, u, t) { dayTown([0, 0, 38], true); printM.visible = true; wind(0.8); const d = (t - 46.23) * 1.9; walkPath(owen, [[1.15, 44.5], [0.35, 36.6]], d); owen.g.position.x += OX; walkPath(june, [[2.15, 44.5], [1.35, 36.6]], d); june.g.position.x += OX; owen.g.scale.setScalar(KID); june.g.scale.setScalar(KID);
       owen.setExpr('nervous'); june.setExpr('smile'); owen.headG.rotation.y = 0.25 * Math.sin(t * 0.9); june.headG.rotation.y = -0.2 * Math.sin(t * 0.8 + 1);

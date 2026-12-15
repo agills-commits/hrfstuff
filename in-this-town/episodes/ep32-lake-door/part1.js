@@ -36,9 +36,10 @@ function plane(w, h, tex, parent, x, y, z, ry) { const m = new THREE.Mesh(new TH
 // ---------- the world: a round lake with a town on its north shore (z > 0 is town) ----------
 const LR = 22;                  /* lake radius */
 const stoneTex = noiseTex('#8d939b', ['#7b8189', '#a0a6ae', '#6f757d'], 128, 1, 4);
-const sandMat = new THREE.MeshStandardMaterial({ map: noiseTex('#a99a6c', ['#9a8b5e', '#b8a97a', '#8a7c54'], 128, 1 / 3, 4), roughness: 1, side: THREE.DoubleSide });
+const sandMat = new THREE.MeshStandardMaterial({ map: noiseTex('#8c9670', ['#7c8660', '#9ba680', '#6f7a56'], 128, 1 / 3, 4), roughness: 1, side: THREE.DoubleSide });
 const beachMat = new THREE.MeshStandardMaterial({ map: noiseTex('#e3d3a0', ['#d6c590', '#efe0b0', '#cdbb84'], 128, 1 / 3, 4), roughness: 1 });
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x2a97d0, transparent: true, opacity: 0.5, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+const waterTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#cfe9f5'; g.fillRect(0, 0, 256, 256); const r = rng(21); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 38; i++) { const x = r() * 256, y = r() * 256, w = 14 + r() * 26; g.globalAlpha = 0.5 + r() * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 5, x + w, y); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(18, 18); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const waterMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x1f8fe6, transparent: true, opacity: 0.55, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const silverMat = new THREE.MeshStandardMaterial({ color: 0xe9eff7, metalness: 0.5, roughness: 0.22, emissive: 0x6a7380, emissiveIntensity: 0.6 });
 const shopDefs = [
   ['BAKERY', '#f2d2a2', '#8a4b2a', '#fff3d6', -12], ['BOOKS', '#a8c8e8', '#2d4a8a', '#ffe9a8', -4],
@@ -64,7 +65,7 @@ function buildTown(o, isA) {
     for (let k = -13; k <= 13; k++) { m4.makeTranslation(k * 1.6, 0.02, 3); fm.setMatrixAt(k + 13, m4); } fm.castShadow = true; g.add(fm);
     box(43, 0.05, 0.05, '#f5f0e6', 0, WL + 0.1, 3, g); }
   /* dock into the lake from the town shore */
-  { box(2.6, 0.2, 10, '#9a6b3e', 0, 0.1, 18, g, { sharp: true }); for (const [x, z] of [[-1.15, 13.3], [1.15, 13.3], [-1.15, 22.5], [1.15, 22.5]]) box(0.22, 1.0, 0.22, '#5b3a1e', x, 0.5, z, g);
+  if (isA) { box(2.6, 0.2, 10, '#9a6b3e', 0, 0.1, 18, g, { sharp: true }); for (const [x, z] of [[-1.15, 13.3], [1.15, 13.3], [-1.15, 22.5], [1.15, 22.5]]) box(0.22, 1.0, 0.22, '#5b3a1e', x, 0.5, z, g);
     for (let i = 0; i < 7; i++) box(2.62, 0.02, 0.06, '#7d5430', 0, 0.205, 13.4 + i * 1.5, g, { sharp: true }); }
   /* boardwalk, shops, houses, trees */
   box(60, 0.12, 4, '#b08a5a', 0, 0.06, 25.5, g, { sharp: true });
@@ -104,6 +105,7 @@ const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(5.5, 40), new THREE.Mes
 glowDisc.rotation.x = -Math.PI / 2; glowDisc.position.set(OA, WL + 0.04, DOOR.z); glowDisc.renderOrder = 12; scene.add(glowDisc);
 const glowLight = new THREE.PointLight(0x40ffd8, 0, 22, 1.6); glowLight.position.set(OA, -2.2, DOOR.z); scene.add(glowLight);
 specials.push(glowCol, glowDisc);
+const reflLight = new THREE.PointLight(0xcfeeff, 0, 8, 1.4); reflLight.position.set(OA, -1.0, 11.8); scene.add(reflLight);
 
 // ---------- clouds for the sky above town B ----------
 const cloudG = new THREE.Group(); scene.add(cloudG); cloudG.position.x = OB;

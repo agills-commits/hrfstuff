@@ -36,9 +36,10 @@ function plane(w, h, tex, parent, x, y, z, ry) { const m = new THREE.Mesh(new TH
 // ---------- the world: a round lake with a town on its north shore (z > 0 is town) ----------
 const LR = 22;                  /* lake radius */
 const stoneTex = noiseTex('#8d939b', ['#7b8189', '#a0a6ae', '#6f757d'], 128, 1, 4);
-const sandMat = new THREE.MeshStandardMaterial({ map: noiseTex('#a99a6c', ['#9a8b5e', '#b8a97a', '#8a7c54'], 128, 1 / 3, 4), roughness: 1, side: THREE.DoubleSide });
+const sandMat = new THREE.MeshStandardMaterial({ map: noiseTex('#8c9670', ['#7c8660', '#9ba680', '#6f7a56'], 128, 1 / 3, 4), roughness: 1, side: THREE.DoubleSide });
 const beachMat = new THREE.MeshStandardMaterial({ map: noiseTex('#e3d3a0', ['#d6c590', '#efe0b0', '#cdbb84'], 128, 1 / 3, 4), roughness: 1 });
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x2a97d0, transparent: true, opacity: 0.5, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+const waterTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#cfe9f5'; g.fillRect(0, 0, 256, 256); const r = rng(21); g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 38; i++) { const x = r() * 256, y = r() * 256, w = 14 + r() * 26; g.globalAlpha = 0.5 + r() * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 5, x + w, y); g.stroke(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(18, 18); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const waterMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x1f8fe6, transparent: true, opacity: 0.55, roughness: 0.15, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const silverMat = new THREE.MeshStandardMaterial({ color: 0xe9eff7, metalness: 0.5, roughness: 0.22, emissive: 0x6a7380, emissiveIntensity: 0.6 });
 const shopDefs = [
   ['BAKERY', '#f2d2a2', '#8a4b2a', '#fff3d6', -12], ['BOOKS', '#a8c8e8', '#2d4a8a', '#ffe9a8', -4],
@@ -64,7 +65,7 @@ function buildTown(o, isA) {
     for (let k = -13; k <= 13; k++) { m4.makeTranslation(k * 1.6, 0.02, 3); fm.setMatrixAt(k + 13, m4); } fm.castShadow = true; g.add(fm);
     box(43, 0.05, 0.05, '#f5f0e6', 0, WL + 0.1, 3, g); }
   /* dock into the lake from the town shore */
-  { box(2.6, 0.2, 10, '#9a6b3e', 0, 0.1, 18, g, { sharp: true }); for (const [x, z] of [[-1.15, 13.3], [1.15, 13.3], [-1.15, 22.5], [1.15, 22.5]]) box(0.22, 1.0, 0.22, '#5b3a1e', x, 0.5, z, g);
+  if (isA) { box(2.6, 0.2, 10, '#9a6b3e', 0, 0.1, 18, g, { sharp: true }); for (const [x, z] of [[-1.15, 13.3], [1.15, 13.3], [-1.15, 22.5], [1.15, 22.5]]) box(0.22, 1.0, 0.22, '#5b3a1e', x, 0.5, z, g);
     for (let i = 0; i < 7; i++) box(2.62, 0.02, 0.06, '#7d5430', 0, 0.205, 13.4 + i * 1.5, g, { sharp: true }); }
   /* boardwalk, shops, houses, trees */
   box(60, 0.12, 4, '#b08a5a', 0, 0.06, 25.5, g, { sharp: true });
@@ -104,6 +105,7 @@ const glowDisc = new THREE.Mesh(new THREE.CircleGeometry(5.5, 40), new THREE.Mes
 glowDisc.rotation.x = -Math.PI / 2; glowDisc.position.set(OA, WL + 0.04, DOOR.z); glowDisc.renderOrder = 12; scene.add(glowDisc);
 const glowLight = new THREE.PointLight(0x40ffd8, 0, 22, 1.6); glowLight.position.set(OA, -2.2, DOOR.z); scene.add(glowLight);
 specials.push(glowCol, glowDisc);
+const reflLight = new THREE.PointLight(0xcfeeff, 0, 8, 1.4); reflLight.position.set(OA, -1.0, 11.8); scene.add(reflLight);
 
 // ---------- clouds for the sky above town B ----------
 const cloudG = new THREE.Group(); scene.add(cloudG); cloudG.position.x = OB;
@@ -125,13 +127,13 @@ box(0.9, 0.2, 0.5, '#ffffff', 0, 0.82, 0, grandma.hips);
 // ---------- per-frame reset, post and poses ----------
 let MOON = null, UNDER = false;
 const _wp = new THREE.Vector3(), _hp = new THREE.Vector3();
-function frameReset(t) { ROLL = 0; FLASH = 0; GLOW = 0; DOORA = 0; DOORBUMP = 0; MOON = null; UNDER = false; scene.fog.near = 80; scene.fog.far = 420; warmLight.intensity = 0; silverMat.emissive.set(0x6a7380); for (const d of drips) d.visible = false; puddle.visible = false; }
+function frameReset(t) { ROLL = 0; FLASH = 0; GLOW = 0; DOORA = 0; DOORBUMP = 0; MOON = null; UNDER = false; scene.fog.near = 80; scene.fog.far = 420; warmLight.intensity = 0; reflLight.intensity = 0; silverMat.emissive.set(0x6a7380); for (const d of drips) d.visible = false; puddle.visible = false; }
 function afterShot(t) {
   camera.updateMatrixWorld(); moon.visible = !!MOON; sunDisk.visible = false;
   if (MOON) { const d = V(MOON).normalize(); moon.position.copy(camera.position).add(d.multiplyScalar(1100)); moon.scale.setScalar(1.5); }
-  if (UNDER) { scene.fog.color.set(0x1b7f93); scene.fog.near = 1.5; scene.fog.far = 30; }
+  if (UNDER) { scene.fog.color.set(0x14667a); scene.fog.near = 2; scene.fog.far = 32; BLOOM = 0; glowDisc.visible = false; }
   hinge.rotation.x = -DOORA * 1.75 - DOORBUMP; holeLight.visible = DOORA > 0.02;
-  const gl = GLOW; glowCol.visible = gl > 0; glowDisc.visible = gl > 0; glowCol.material.opacity = 0.12 * gl; glowDisc.material.opacity = 0.42 * gl; glowLight.intensity = 70 * gl;
+  const gl = GLOW; glowCol.visible = gl > 0; glowDisc.visible = gl > 0; glowCol.material.opacity = 0.12 * gl; glowDisc.material.opacity = 0.42 * gl; glowLight.intensity = (UNDER ? 25 : 70) * gl; glowCol.material.opacity *= UNDER ? 0.4 : 1;
   if (ROLL) camera.rotateZ(ROLL);
   camera.updateMatrixWorld();
   for (const c of chars) { if (!c.g.visible) continue; c.g.getWorldPosition(_wp); if (_wp.distanceTo(camera.position) < 1.2) c.g.visible = false; }
@@ -161,7 +163,7 @@ function hookScene(h) {
   dayA(); P(elsie, 1.7, -1.15, 4.3, 0, -1.5); tread(elsie, h, 0, 0.6); elsie.headG.rotation.x = 0.55; elsie.setExpr('smile');
 }
 function hookCam(h) {
-  const u = ease(clamp(h / 3.3)); let p = LERP3([3, 13, 9.5], [2, 11.4, 8.2], u); if (h < 0) { const k = -h / 0.4; p = [p[0] + 3 * k, p[1] + 7 * k, p[2] + 4 * k]; }
+  const u = ease(clamp(h / 3.3)); let p = LERP3([0.8, 11, 8], [0.4, 9.6, 7], u); if (h < 0) { const k = -h / 0.4; p = [p[0] + 3 * k, p[1] + 7 * k, p[2] + 4 * k]; }
   CM(p, p, [0, -3.3, -1.2], [0, -3.3, -1.2], 0, 42);
 }
 
@@ -185,7 +187,7 @@ const SHOTS = [
   /* 6. I'm Elsie, best swimmer in town 11.37-14.41 */
   { s: 11.37, e: 14.41, f(lt, u, t) { dayA(); elsieStand(t); elsie.setExpr('happy'); const k = ease(LT(t, 12.9, 13.3)); elsie.armR.rotation.z = 0.2 + 2.2 * k * (t > 14.0 ? 0 : 1); elsie.armR.rotation.x = -0.2 * k; elsie.headG.rotation.x = -0.12 * k; idle(elsie, t, 1); dripOn(elsie, t, 0.2); CM([0.6, 1.75, 9.3], [0.3, 1.8, 10.0], [0, 1.45, 13.4], [0, 1.45, 13.4], u, 36); } },
   /* 7. Every summer I swim out to the rope 14.41-16.6 */
-  { s: 14.41, e: 16.6, f(lt, u, t) { dayA(); const z = lerp(10.5, 4.9, ease(u)); P(elsie, 0, -1.15, z, 0, 0); tread(elsie, t, 0, 1.3); elsie.headG.rotation.y = -0.5; ripples(0, z, 14.2, 16.6, 1.0); CM([-7.5, 1.5, 10.5], [-6.5, 1.4, 7.5], [0, 0.6, 9], [0, 0.6, 6.3], u, 42); } },
+  { s: 14.41, e: 16.6, f(lt, u, t) { dayA(); const z = lerp(10.5, 4.9, ease(u)); P(elsie, 0, -1.15, z, 0, 0); tread(elsie, t, 0, 1.3); elsie.headG.rotation.y = -0.5; ripples(0, z, 14.2, 16.6, 1.0); CM([-7.5, 1.5, 10.5], [-6.5, 1.4, 7.0], [0, 0.4, 10.2], [0, 0.4, 5.6], u, 42); } },
   /* 8. ... and look down 16.6-17.94 */
   { s: 16.6, e: 17.94, f(lt, u, t) { dayA(); P(elsie, 0.2, -1.15, 4.3, 0.2, -3); tread(elsie, t, 0, 0.5); elsie.headG.rotation.x = 0.75 * ease(LT(t, 16.7, 17.3)); CM([-0.6, 2.4, 8.4], [-0.2, 2.8, 7.2], [0, -3.4, -0.6], [0, -3.4, -0.9], u, 40); } },
   /* 9. Old stone, and a silver handle 17.94-20.3 */
@@ -211,7 +213,7 @@ const SHOTS = [
       const pose = (c, tt) => { c.setExpr(tt > 38.3 ? 'happy' : 'smile'); c.headG.rotation.x = 0.35 * (1 - ease(LT(tt, 37.6, 38.2))); wave(c, tt, 38.4, 'R'); idle(c, tt, 0.8); };
       P(elsie, 0, 0.2, 13.4, 0, 0); pose(elsie, t);
       P(refl, 0, 2 * WL - 0.2, 13.4, 0, 0); refl.g.scale.set(KID, -KID, KID); pose(refl, t - 0.5);
-      CM([0, 1.3, 6.2], [0, 1.1, 7.6], [0, -0.35, 13.4], [0, -0.35, 13.4], u, 44); } },
+      reflLight.intensity = 24; CM([0, 1.4, 5.6], [0, 1.2, 6.8], [0, -0.1, 13.4], [0, -0.1, 13.4], u, 46); } },
 ];
 // ===================== the shots (part 2: night swim, the door, the other side) =====================
 function swimPair(t, z, y = -1.15, face = [0, -20]) { P(ben, -0.8, y, z, face[0] - 0.8, face[1]); P(elsie, 0.8, y, z, face[0] + 0.8, face[1]); tread(ben, t, 1.3); tread(elsie, t, 0); }
@@ -224,36 +226,36 @@ function diveElsie(t, side = 'R') {
 }
 const SHOTS2 = [
   /* 17. Last night, my friend Ben and I swam out past the rope 40.52-43.98 */
-  { s: 40.52, e: 43.98, f(lt, u, t) { night(); MOON = [0.4, 0.28, -1]; GLOW = 0.55 * glowAt(t) * 0 + 0.0; const z = lerp(8.0, 0.2, ease(u)); swimPair(t, z); ben.setExpr('happy'); ripples(-0.8, z, 40.3, 44, 0.9); ripples(0.8, z, 40.55, 44, 0.9); ben.headG.rotation.y = -0.4; elsie.headG.rotation.y = -0.4; CM([-7, 1.5, 9.8], [-5.2, 1.4, 6.0], [0, 0.6, 4.5], [0, 0.6, 2.2], u, 44); } },
+  { s: 40.52, e: 43.98, f(lt, u, t) { night(); MOON = [0.4, 0.28, -1]; GLOW = 0.55 * glowAt(t) * 0 + 0.0; const z = lerp(8.0, 0.2, ease(u)); swimPair(t, z); ben.setExpr('happy'); ripples(-0.8, z, 40.3, 44, 0.9); ripples(0.8, z, 40.55, 44, 0.9); ben.headG.rotation.y = -0.4; elsie.headG.rotation.y = -0.4; CM([-8.5, 1.9, 10.5], [-6.8, 1.7, 7.0], [0, 0.2, 5.0], [0, 0.2, 2.2], u, 44); } },
   /* 18. The water glowed 43.98-45.7 */
   { s: 43.98, e: 45.7, f(lt, u, t) { night(); GLOW = 1; swimPair(t, -0.9, -1.15, [0, 20]); ben.setExpr('shock'); elsie.setExpr('shock'); ben.headG.rotation.x = 0.5; elsie.headG.rotation.x = 0.5; ripples(-0.8, -0.9, 43.8, 45.7, 0.8); ripples(0.8, -0.9, 44.0, 45.7, 0.8); CM([0, 7.5, 5.0], [0, 6.6, 3.2], [0, -1.0, -1.0], [0, -1.0, -1.2], u, 44); } },
   /* 19. The door was warm 45.7-47.21 */
-  { s: 45.7, e: 47.21, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0); warmLight.intensity = 40 * ease(LT(t, 46.1, 46.6)); silverMat.emissive.set(0xff8a2a);
+  { s: 45.7, e: 47.21, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0); warmLight.intensity = 14 * ease(LT(t, 46.1, 46.6)); silverMat.emissive.set(0xff8a2a);
       diveElsie(t); elsie.setExpr('happy'); P(ben, -0.9, -2.8, 0.2, 0, -1.5); floaty(ben, t, 0.3); ben.setExpr('nervous');
       CM([4.2, -3.3, 2.6], [3.4, -3.8, 1.8], [0, -4.7, -1.2], [0, -4.8, -1.4], u, 44); } },
   /* 20a. And then, someone knocked 47.21-49.1 */
   { s: 47.21, e: 49.1, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, bumpAt(t));
       const back = ease(LT(t, 47.9, 48.5)); P(elsie, 0.3 - 0.6 * back, -3.6 + 0.4 * back, 1.6 + 1.2 * back, 0, -1.5); floaty(elsie, t, 0.4); elsie.setExpr('shock'); P(ben, 1.0 - 0.3 * back, -3.5 + 0.4 * back, 1.2 + 1.6 * back, 0, -1.5); floaty(ben, t, 0.4); ben.setExpr('shock');
       for (const k of [47.95, 48.55, 49.1]) fx.pop(k, 'KNOCK!', Wv(0, -4.2, -1.5), { size: 0.7 }); fx.shake(47.95, 0.05, 0.2);
-      CM([5.0, -2.9, 4.4], [4.4, -3.0, 4.0], [0, -4.1, -0.2], [0, -4.1, -0.2], u, 44); } },
+      CM([7.2, -3.0, 8.2], [6.6, -3.1, 7.6], [0, -3.9, 0.6], [0, -3.9, 0.6], u, 44); } },
   /* 20b. From the other side 49.1-50.6 */
   { s: 49.1, e: 50.6, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, bumpAt(t));
-      P(elsie, -0.3, -3.3, 2.8, 0.2, -1.5); floaty(elsie, t, 0.3); elsie.setExpr('shock'); P(ben, 0.9, -3.3, 2.9, 0, -1.5); floaty(ben, t, 0.3); ben.setExpr('nervous'); fx.pop(49.1, 'KNOCK!', Wv(0.2, -4.0, -1.0), { size: 0.5 });
-      CM([-1.4, -2.9, 6.8], [-0.7, -2.95, 6.3], [-0.2, -3.0, 2.8], [-0.2, -3.0, 2.8], u, 36); } },
+      P(elsie, -0.3, -3.3, 2.8, -1.0, 8); floaty(elsie, t, 0.3); elsie.setExpr('shock'); P(ben, 0.9, -3.3, 2.9, 0, 8); floaty(ben, t, 0.3); ben.setExpr('nervous'); fx.pop(49.1, 'KNOCK!', Wv(0.2, -4.0, -1.0), { size: 0.5 });
+      CM([-1.4, -1.8, 7.0], [-0.8, -1.8, 6.4], [-0.3, -1.95, 2.8], [-0.3, -1.95, 2.8], u, 36); } },
   /* 21. Ben grabbed my hand 50.6-52.2 */
   { s: 50.6, e: 52.2, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, 0);
       P(elsie, -0.5, -3.3, 2.0, 0, 8); floaty(elsie, t, 0.2); elsie.armR.rotation.set(-0.3, 0, 0.45); elsie.setExpr('nervous'); P(ben, 0.6, -3.3, 2.0, 0, 8); floaty(ben, t, 0.2); const g = ease(LT(t, 51.0, 51.5)); ben.armL.rotation.set(-0.2, 0, -0.5 - 0.0 * g); ben.setExpr('nervous');
       grip(ben, 'L', elsie.handR.getWorldPosition(new THREE.Vector3()));
-      CM([0, -2.3, 6.2], [0, -2.4, 5.4], [0, -2.5, 2.0], [0, -2.5, 2.0], u, 38); } },
+      CM([0, -2.3, 9.0], [0, -2.4, 8.2], [0, -2.5, 2.0], [0, -2.5, 2.0], u, 38); } },
   /* 22. I grabbed the handle 52.2-53.74 */
-  { s: 52.2, e: 53.74, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, 0); silverMat.emissive.set(0xff8a2a); warmLight.intensity = 40; diveElsie(t); elsie.setExpr('strain');
+  { s: 52.2, e: 53.74, f(lt, u, t) { night(); UNDER = true; GLOW = 1; setDoor(0, 0); silverMat.emissive.set(0xff8a2a); warmLight.intensity = 14; diveElsie(t); elsie.setExpr('strain');
       P(ben, -0.1, -2.2, 1.6, 0, -1.5); ben.setExpr('nervous'); floaty(ben, t, 0.3); grip(ben, 'L', elsie.handL.getWorldPosition(new THREE.Vector3()));
-      CM([1.8, -3.5, 1.6], [1.3, -3.7, 1.2], [0, -4.5, -1.5], [0, -4.5, -1.5], u, 34); } },
+      CM([3.6, -3.3, 2.8], [3.0, -3.5, 2.4], [0, -4.5, -1.4], [0, -4.5, -1.4], u, 34); } },
   /* 23. The door opened up, not down 53.74-55.55 */
   { s: 53.74, e: 55.55, f(lt, u, t) { night(); UNDER = true; GLOW = 1; const a = ease(LT(t, 54.0, 55.3)); setDoor(a); silverMat.emissive.set(0xff8a2a); diveElsie(t); elsie.setExpr('shock');
       P(ben, -0.1, -2.2, 1.6, 0, -1.5); floaty(ben, t, 0.5); ben.setExpr('shock'); grip(ben, 'L', elsie.handL.getWorldPosition(new THREE.Vector3()));
       if (t > 55.2) FLASH = ease(LT(t, 55.2, 55.5)); fx.shake(54.05, 0.06, 0.5);
-      CM([6.0, -2.4, 5.4], [5.4, -2.2, 5.0], [0, -3.6, -2.4], [0, -3.4, -3.0], u, 46); } },
+      CM([4.6, -3.4, 3.8], [5.6, -2.5, 4.2], [0, -4.6, -1.5], [0, -3.2, -3.8], u, 46); } },
   /* 24. we fell into the sky 55.55-58.14 (camera upside down) */
   { s: 55.55, e: 58.14, f(lt, u, t) { dayB(); ROLL = Math.PI * (1 - ease(LT(t, 57.3, 58.1))); FLASH = 1 - ease(LT(t, 55.55, 55.9)); fallScene(t); } },
 ];
@@ -273,11 +275,11 @@ const SHOTS3 = [
       fx.rings(58.38, Wv(0.9, WL + 0.03, 10), { flat: true, size: 1.6, color: '#ffffff', n: 3 }); fx.rings(58.4, Wv(-0.9, WL + 0.03, 10), { flat: true, size: 1.6, color: '#ffffff', n: 3 });
       fx.impact(58.38, Wv(0.9, WL, 10), { kind: 'splat', color: '#cfeeff', size: 1.1 }); fx.impact(58.4, Wv(-0.9, WL, 10), { kind: 'splat', color: '#cfeeff', size: 1.1 }); fx.shake(58.4, 0.12, 0.4);
       ripples(0.9, 10, 58.9, 60.1, 0.9); ripples(-0.9, 10, 59.0, 60.1, 0.9);
-      CM([0, 0.8, 3.2], [0, 1.0, 3.9], [0, 1.0, 10], [0, 1.2, 10], u, 42); } },
+      CM([0, 0.9, 3.0], [0, 1.0, 3.7], [0, -0.1, 10], [0, 0.1, 10], u, 42); } },
   /* 26. a town just like ours 60.1-61.51 */
   { s: 60.1, e: 61.51, f(lt, u, t) { dayB(); const k = ease(LT(t, 60.1, 60.7)); P(elsie, 0.9, -1.15, 8.5, lerp(0.9, 0.9, 1), lerp(0, 30, k) + 0.0); P(ben, -0.9, -1.15, 8.5, -0.9, lerp(0, 30, k)); tread(elsie, t, 0); tread(ben, t, 1.3); elsie.setExpr('smile'); ben.setExpr('smile');
       ripples(0.9, 8.5, 60.1, 61.5, 0.9); ripples(-0.9, 8.5, 60.2, 61.5, 0.9);
-      CM([0, 1.3, 0.5], [0, 2.2, -2.5], [0, 4.2, 30], [0, 4.2, 30], u, 54); } },
+      CM([0, 1.3, 0.5], [0, 2.2, -2.5], [0, 1.6, 30], [0, 2.2, 30], u, 54); } },
   /* 27. Same houses, same bakery 61.51-63.5 */
   { s: 61.51, e: 63.5, f(lt, u, t) { dayB(); signShot(0, u); } },
   /* 28. But every sign was the right way round: CAFE 63.5-64.9 */
@@ -293,20 +295,20 @@ const SHOTS3 = [
   /* 33. She waved 72.5-74.1 */
   { s: 72.5, e: 74.1, f(lt, u, t) { dayB(); P(twin, 0, 0.02, 23.1, 0, 10); twinPose(t); wave(twin, t, 72.7, 'L'); dripOn(twin, t); CM([0.3, 1.2, 16.2], [0.3, 1.3, 17.4], [0, 1.4, 23.1], [0, 1.4, 23.1], u, 34); } },
   /* 34. And I waved back, a little late 74.1-75.83 */
-  { s: 74.1, e: 75.83, f(lt, u, t) { dayB(); meetScene(t); elsie.setExpr('smile'); wave(twin, t, 72.7, 'L'); wave(elsie, t, 74.9, 'R'); CM([-8.4, 1.5, 22.0], [-7.6, 1.5, 22.0], [0, 1.2, 22.0], [0, 1.2, 22.0], u, 38); } },
+  { s: 74.1, e: 75.83, f(lt, u, t) { dayB(); meetScene(t); elsie.setExpr('smile'); wave(twin, t, 72.7, 'L'); wave(elsie, t, 74.9, 'R'); CM([-7.4, 1.4, 22.0], [-6.6, 1.4, 22.0], [0, 1.2, 22.0], [0, 1.2, 22.0], u, 36); } },
   /* 35. That's when I understood 75.83-77.9 */
-  { s: 75.83, e: 77.9, f(lt, u, t) { dayB(); meetScene(t); elsie.headG.rotation.y = 0; elsie.setExpr('shock'); elsie.headG.rotation.x = -0.05; wave(twin, t, 72.7, 'L'); CM([-2.7, 1.45, 18.2], [-2.3, 1.45, 18.8], [0, 1.25, 20.9], [0, 1.25, 20.9], u, 34); } },
+  { s: 75.83, e: 77.9, f(lt, u, t) { dayB(); meetScene(t); P(elsie, 0, -0.14, 21.25, -2.2, 19.2); elsie.setExpr('shock'); elsie.headG.rotation.x = -0.05; wave(twin, t, 72.7, 'L'); CM([-2.9, 1.5, 18.4], [-2.5, 1.5, 19.0], [0, 1.3, 21.25], [0, 1.3, 21.25], u, 34); } },
   /* 36. REVEAL: She isn't my reflection. I'm hers. 77.9-80.3 */
-  { s: 77.9, e: 80.3, f(lt, u, t) { dayB(); revealScene(t); CM([-12.5, 1.9, 22], [-10.8, 1.8, 22], [0, 1.45, 22], [0, 1.45, 22], u, 44); } },
+  { s: 77.9, e: 80.3, f(lt, u, t) { dayB(); revealScene(t); CM([-11.5, 1.5, 22], [-9.8, 1.4, 22], [0, 1.3, 22], [0, 1.3, 22], u, 42); } },
   /* 37. loop tail: rise, white-out, land on the hook 80.3-END */
   { s: 80.3, e: END, f(lt, u, t) { const T0 = END - 1 / 24;
-      if (t < 80.75) { dayB(); revealScene(t); const k = ease(LT(t, 80.3, 80.75)); CM([-10.8, 1.8, 22], [-9.0, 6.5, 22], [0, 1.45, 22], [0, 2.5, 22], k, 44); FLASH = ease(LT(t, 80.5, 80.75)); }
+      if (t < 80.75) { dayB(); revealScene(t); const k = ease(LT(t, 80.3, 80.75)); CM([-9.8, 1.4, 22], [-8.0, 6.5, 22], [0, 1.3, 22], [0, 2.5, 22], k, 42); FLASH = ease(LT(t, 80.5, 80.75)); }
       else { hookScene(t - T0); hookCam(t - T0); FLASH = 1 - ease(LT(t, 80.75, 81.0)); } } },
 ];
 function twinPose(t) { twin.setExpr('smile'); twin.headG.rotation.z = 0.05 * Math.sin(t * 1.4); twin.hips.position.y += 0.01 * Math.sin(t * 2); }
-function meetScene(t) { P(elsie, 0, -0.14, 20.9, 0, 23.1); P(twin, 0, 0.02, 23.1, 0, 20.9); twinPose(t); dripOn(twin, t); elsie.hips.position.y += 0.01 * Math.sin(t * 2.2); }
+function meetScene(t) { P(elsie, 0, -0.14, 21.25, 0, 22.75); P(twin, 0, 0.02, 22.75, 0, 21.25); twinPose(t); dripOn(twin, t); elsie.hips.position.y += 0.01 * Math.sin(t * 2.2); }
 function revealScene(t) {
-  P(elsie, 0, -0.14, 20.9, 0, 22); P(twin, 0, 0.02, 23.1, 0, 22); elsie.setExpr('shock'); twin.setExpr('shock');
+  P(elsie, 0, -0.14, 21.25, 0, 22.75); P(twin, 0, 0.02, 22.75, 0, 21.25); elsie.setExpr('shock'); twin.setExpr('shock');
   wave(elsie, t, 77.6, 'R'); wave(twin, t - 0.3, 77.6, 'L'); dripOn(twin, t);
   if (t > 79.4) { fx.rings(79.4, Wv(0, 0.08, 22), { flat: true, size: 3.2, color: '#ffffff', n: 3 }); fx.sparkles(79.4, Wv(0, 1.2, 22), { size: 1.6 }); }
   fx.shake(79.4, 0.06, 0.4);

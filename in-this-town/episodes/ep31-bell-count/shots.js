@@ -114,7 +114,7 @@ for (const [x, z, r] of [[-6.2, 36, 1.2], [6.5, 38, 1.4], [-6, 50, 1.0], [6.4, 5
 const PRINTS = []; { const path = [[8.0, 80], [4.2, 68], [2.5, 56], [0.8, 46], [-0.4, 38], [0.3, 30], [1.0, 22], [0.2, 14]]; let cum = [0]; for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1])); const total = cum[cum.length - 1];
   for (let s = 0, k = 0; s < total; s += 0.85, k++) { let i = 1; while (i < path.length - 1 && cum[i] < s) i++; const u = (s - cum[i - 1]) / (cum[i] - cum[i - 1]); const dx = path[i][0] - path[i - 1][0], dz = path[i][1] - path[i - 1][1], L = Math.hypot(dx, dz); const x = lerp(path[i - 1][0], path[i][0], u) + (-dz / L) * (k % 2 ? 0.28 : -0.28), z = lerp(path[i - 1][1], path[i][1], u) + (dx / L) * (k % 2 ? 0.28 : -0.28); PRINTS.push([x, z]); } }
 const printM = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 16), new THREE.MeshStandardMaterial({ color: 0x6c7ea8, roughness: 1, emissive: 0x1a2a50, emissiveIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -2 }), PRINTS.length);
-{ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); PRINTS.forEach(([x, z], i) => { m4.compose(new THREE.Vector3(x + OX, 0.045, z), q, new THREE.Vector3(0.26, 0.3, 1)); printM.setMatrixAt(i, m4); }); printM.instanceMatrix.needsUpdate = true; }
+{ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)); PRINTS.forEach(([x, z], i) => { m4.compose(new THREE.Vector3(x + OX, 0.045, z), q, new THREE.Vector3(0.15, 0.2, 1)); printM.setMatrixAt(i, m4); }); printM.instanceMatrix.needsUpdate = true; }
 scene.add(printM); specials.push(printM);
 // ---------- cast ----------
 function scarf(c, col) { box(0.88, 0.17, 0.5, col, 0, 0.84, 0, c.hips); box(0.17, 0.5, 0.1, col, 0.22, 0.58, 0.25, c.hips); }
@@ -176,7 +176,7 @@ function mkSnowman(i) {
   const hk = i % 4; if (hk === 0) { const hc = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 14), coalM); hc.position.y = 0.4; head.add(hc); const br = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 16), coalM); br.position.y = 0.26; head.add(br); }
   else if (hk === 1) { const bn = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(SCARFC[(i + 3) % 8])); bn.scale.set(1.05, 0.9, 1.05); bn.position.y = 0.12; head.add(bn); sph(mat('#f4f4f4'), 0.07, 0, 0.4, 0, head); }
   else if (hk === 2) { for (const s of [-1, 1]) { const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.3, 5), mat('#5a3a22')); tw.position.set(s * 0.1, 0.4, 0); tw.rotation.z = s * -0.3; head.add(tw); } }
-  root.userData = { head, body, arms, s: 0.88 + (i % 3) * 0.1, i }; root.visible = false; scene.add(root); specials.push(root); snowmen.push(root); return root;
+  root.userData = { head, body, arms, s: 0.95 + (i % 3) * 0.1, i }; root.visible = false; scene.add(root); specials.push(root); snowmen.push(root); return root;
 }
 for (let i = 0; i < 8; i++) mkSnowman(i);
 /* pose a snowman: x,z world-local; ry = body yaw; walk = waddle amount 0..1; hop = extra bounce; headYaw relative to body */
@@ -185,10 +185,9 @@ function snowAt(i, x, z, ry, t, walkAmt = 0, headYaw = 0, hop = 0) {
   r.position.set(x + OX, Math.abs(Math.sin(ph)) * 0.07 * walkAmt + hop, z); r.rotation.set(0, ry, Math.sin(ph) * 0.13 * walkAmt); r.scale.setScalar(u.s);
   u.head.rotation.set(0.04 * Math.sin(t * 2 + i), headYaw + 0.05 * Math.sin(t * 1.3 + i), Math.sin(ph + 1) * 0.06 * walkAmt);
   u.arms[0].rotation.z = 0.35 * Math.sin(ph) * walkAmt; u.arms[1].rotation.z = -0.35 * Math.sin(ph) * walkAmt; u.body.rotation.z = 0; return r; }
-const QZ = i => 5.2 + 1.7 * i;
-const QP = i => [(i % 2 ? 2.0 : -2.0) * (1 - 0.03 * i), QZ(i)];
-const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.0 + 0.3 * i];
+const QP = i => [(i % 2 ? 1.25 : -1.25) * (1 - 0.05 * i), 5.5 + 1.45 * i];
 const ARR = i => 65.0 + 0.38 * i; /* arrival times at the line, one by one */
+const SP = i => { const [qx, qz] = QP(i); const d = 2.3 * (ARR(i) - 62.95), lat = (i % 2 ? 1 : -1) * (3.2 + 0.3 * (i % 3)); return [qx + lat, qz + Math.sqrt(Math.max(1, d * d - lat * lat))]; };
 /* pre-night snowman spots (in the square, scattered, each kid's own) and morning facing */
 const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
 
@@ -362,7 +361,7 @@ function camXZ() { return [camera.position.x - OX, camera.position.z]; }
 function snowMove(i, t, o = {}) {
   const [px, pz] = SP(i), [qx, qz] = QP(i); const u = LT(t, MV0(i), ARR(i)); const e = sm(0, 1, u);
   const x = lerp(px, qx, e), z = lerp(pz, qz, e); const ry0 = snowHeading(i); const moving = u > 0 && u < 1;
-  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.3, ARR(i) + 0.85)) : 0; const ryT = Math.atan2(0 - qx, 30 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
+  const tf = u >= 1 ? ease(LT(t, ARR(i) + 0.3, ARR(i) + 0.85)) : 0; const ryT = Math.atan2(0.2 - qx, 22.0 - qz); const ry = ry0 + angD(ryT - ry0) * tf;
   const hop = u >= 1 ? 0.3 * Math.max(0, Math.sin(Math.PI * LT(t, ARR(i) + 0.3, ARR(i) + 0.75))) : 0;
   const wake = t > 62.0 && t < MV0(i) ? Math.max(0, Math.sin(Math.PI * LT(t, 62.0 + 0.1 * i, MV0(i) + 0.3))) * 0.25 : 0;
   return snowAt(i, x, z, ry, t, moving ? 1 : wake, 0, hop);
@@ -392,7 +391,7 @@ const SHOTS_B = [
   { s: 40.24, e: 41.4, f(lt, u, t) { lineShot(t, 0, [40.7, 40.92, 41.12, 41.3]); CM('S', [-39.0, 2.0, 71.0], [-36.2, 2.0, 71.0], [-37.6, 1.7, 62], [-35.2, 1.7, 62], u, 50); } },
   { s: 41.4, e: 42.61, f(lt, u, t) { lineShot(t, 3.2, [41.65, 41.85, 42.05, 42.25]); CM('S', [-32.6, 2.0, 74.0], [-35.2, 2.0, 74.0], [-34.0, 1.7, 65.2], [-36.6, 1.7, 65.2], u, 50); } },
   /* 21. round little footprints 42.61-46.23 */
-  { s: 42.61, e: 46.23, f(lt, u, t) { dayTown([0, 0, 50], true); printM.visible = true; wind(0.8); CM('S', [4.4, 1.0, 66], [1.8, 1.2, 54], [3.0, 0.0, 57], [0.6, 0.0, 44], u, 46); } },
+  { s: 42.61, e: 46.23, f(lt, u, t) { dayTown([0, 0, 50], true); printM.visible = true; wind(0.8); CM('S', [4.4, 1.8, 66], [1.8, 2.0, 54], [3.0, 0.0, 57], [0.6, 0.0, 44], u, 46); } },
   /* 22. June and I followed them 46.23-50.18 */
   { s: 46.23, e: 50.18, f(lt, u, t) { dayTown([0, 0, 38], true); printM.visible = true; wind(0.8); const d = (t - 46.23) * 1.9; walkPath(owen, [[1.15, 44.5], [0.35, 36.6]], d); owen.g.position.x += OX; walkPath(june, [[2.15, 44.5], [1.35, 36.6]], d); june.g.position.x += OX; owen.g.scale.setScalar(KID); june.g.scale.setScalar(KID);
       owen.setExpr('nervous'); june.setExpr('smile'); owen.headG.rotation.y = 0.25 * Math.sin(t * 0.9); june.headG.rotation.y = -0.2 * Math.sin(t * 0.8 + 1);
@@ -416,10 +415,10 @@ const SHOTS_C = [
   /* 27. at eight o'clock: the clock 61.38-62.7 */
   { s: 61.38, e: 62.7, f(lt, u, t) { towerNight(t, [61.52], 90, 0.8); wind(1); if (t > 61.5) fx.ripples(61.52, [OX, 10.2, 2.9], { source: 'center', size: 2.2, color: '#ffe9a8', n: 3, life: 0.9 }); CM('S', [3.4, 1.8, 11.5], [2.4, 2.4, 10.0], [0, 9.3, 2.5], [0, 10.0, 2.5], u, 46); } },
   /* 28. the snowmen moved 62.7-63.9 */
-  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [-1.6, 0.95, 6.8], [-1.0, 1.0, 7.4], [0.6, 1.5, 15], [0.4, 1.5, 15], u, 50); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
+  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [2.0, 0.95, 7.5], [1.4, 1.0, 8.0], [0.0, 1.5, 17], [0.0, 1.5, 17], u, 50); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
   /* 29. the reveal 63.9-69.53: the line under the glowing tower */
   { s: 63.9, e: 69.53, f(lt, u, t) { revealLight(1); HANDHELD = 0.6; const rings = RIN; const sw = bellSwing(t, rings, 0.55, 2.4, 8.5); const k = sm(67.3, 67.9, t) * 0.0; wind(0.7);
-      CM('S', [-0.4, 0.35, 28.0], [0.1, 0.45, 23.5], [0.0, 7.0, 5.0], [0.0, 8.0, 4.0], u, 60); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
+      DOF = 0.15; CM('S', [0.2, 0.9, 23.0], [0.2, 0.95, 21.4], [0.0, 2.6, 4.0], [0.0, 3.0, 4.0], u, 70); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
       for (let i = 0; i < 8; i++) { ringFx(RIN[i], 1.8 + 0.0, i === 0); } for (let r = 67.5; r < 69.2; r += 0.2) bellPiv.rotation.x += 0; } },
   /* 30. the bell wasn't broken 69.53-71.3 */
   { s: 69.53, e: 71.3, f(lt, u, t) { revealLight(1); const R = [69.7, 70.4]; bellSwing(t, R, 0.55, 2.4, 8.5); wind(0.6); for (const r of R) if (t > r) ringFx(r, 1.4); CM('S', [3.6, 12.2, 11.0], [2.6, 13.4, 9.0], [0, 15.0, 0], [0, 15.4, 0], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true }); } },
@@ -443,6 +442,6 @@ function deskEnd(t) { roomScene(t, { write: true, day: 'XMAS EVE', num: '252', f
 const TAILH = END - 1 / 24;
 SHOTS_C.push({ s: 81.3, e: END + 0.001, f(lt, u, t) {
   if (t < 81.64) { const k = ease(LT(t, 81.3, 81.64)); HANDHELD = 1 - ease(LT(t, 81.3, 81.4)); deskEnd(t); (DOF = 0, CM('R', [-0.6, 2.9, 1.7], [-0.6, 3.2, 2.1], [-0.6, 0.85, -1.2], [-0.6, 1.0, -1.2], k, 37)); FLASH = ease(LT(t, 81.4, 81.64)); }
-  else { HANDHELD = 0; const h = t - TAILH; hookScene(h); cmHook(h, t); FLASH = 1 - ease(LT(t, 81.64, 82.0)); } } });
+  else { HANDHELD = 0; const h = t - TAILH; hookScene(h); cmHook(h, t); FLASH = 1 - ease(LT(t, 81.64, 81.95)); } } });
 const PUNCH = [];
 const SHOTS = [...SHOTS_A, ...SHOTS_B, ...SHOTS_C];

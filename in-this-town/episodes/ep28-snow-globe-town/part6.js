@@ -16,14 +16,14 @@ const SHOTS3 = [
   /* 20. cold and smooth, like glass 50.77-54.18 */
   { s: 50.77, e: 54.18, f(lt, u, t) { snowTown(1, [0, 6, 43]); wallOn(); frostPane.visible = true; drawFrost(0); standNora(nora, 0, 44.15, 0, KID); nora.armR.rotation.set(-1.5, 0, -0.12); nora.setExpr(t > 52.6 ? 'happy' : 'nervous'); nora.headG.rotation.y = 0.1; idle(nora, t, 0.25); nora.armR.rotation.x = -1.5; nora.armR.rotation.z = -0.12;
       standNora(sam, -1.5, 43.7, 0.25, SAMK); sam.setExpr('smile'); sam.headG.rotation.y = -0.1; idle(sam, t, 0.4, 2); BLOOM = 0.4;
-      fillL.intensity = 12; fillL.position.set(OX + 2.5, 10, 41.5); fx.puff(51.4, Wv(0.3, 8.1, 44.0), { size: 0.3, colors: ['#ffffff', '#dfeeff'], n: 8, life: 1.2 }); fx.puff(53.0, Wv(0.3, 8.1, 44.0), { size: 0.3, colors: ['#ffffff', '#dfeeff'], n: 8, life: 1.2 });
-      CM([3.4, 8.3, 41.6], [3.0, 8.3, 41.9], [0.2, 7.9, 44.5], [0.2, 7.9, 44.5], u, 40); } },
+      fillL.intensity = 12; fillL.position.set(OX + 2.5, 10, 41.5);
+      CM([3.2, 8.2, 44.9], [3.2, 8.2, 44.9], [0.0, 7.9, 44.4], [0.0, 7.9, 44.4], u, 40); } },
   /* 21. Sam wiped away the frost 54.18-57.1 */
   { s: 54.18, e: 57.1, f(lt, u, t) { snowTown(1, [0, 6, 43]); wallOn(); roomG.visible = true; frostPane.visible = true; const k = ease(LT(t, 54.5, 56.5)); drawFrost(k);
-      standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.armR.rotation.x = 0; sam.g.updateMatrixWorld(true); aimArm(sam, sam.armR, wp); sam.headG.rotation.y = -0.9; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
-      standNora(nora, 1.9, 43.5, -0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
+      standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.armR.rotation.x = 0; sam.g.updateMatrixWorld(true); aimArm(sam, sam.armL, wp); sam.headG.rotation.y = 0.9; DOF = 0.3; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
+      standNora(nora, -1.9, 43.5, 0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
       fillL.intensity = 12; fillL.position.set(OX - 2.0, 10, 41.0); lampL.intensity = 40 * sm(55.0, 56.6, t); lampL.position.set(OX + 0.2, 8.6, 47.0);
-      CM([-3.4, 8.1, 41.6], [-3.0, 8.1, 42.0], [0.3, 7.65, 44.4], [0.3, 7.65, 44.4], u, 38); } },
+      CM([3.4, 8.1, 41.6], [3.0, 8.1, 42.0], [-0.9, 7.65, 44.4], [-0.9, 7.65, 44.4], u, 38); } },
   /* 22. a giant bedroom 57.1-59.28 */
   { s: 57.1, e: 59.28, f(lt, u, t) { roomMood(); roomG.visible = true; fx.weather('snow', { density: 0.5 }); POV = 1; POVR = 0.9 + 0.12 * sm(57.1, 58.4, t); DOF = 0.5;
       CM([0.5, 8.4, 40.0], [0.2, 8.6, 41.5], [-40, 20, 700], [-130, 60, 700], u, 56); } },
@@ -37,9 +37,9 @@ const SHOTS3 = [
   { s: 64.67, e: 69.2, f(lt, u, t) { roomMood(); roomG.visible = true; POV = 1; POVR = 1.0; DOF = 0.4;
       CM([-4, 9, 40], [-8, 9, 41], [-330, 70, 790], [-30, 70, 790], u, 40); } },
   /* 26a. the gold letter 69.2-70.9 */
-  { s: 69.2, e: 70.9, f(lt, u, t) { snowTown(1, [12, 2, 32]); letterA.visible = true; placeG(nora, 10.0, 0, 30.2, yawTo(10, 30.2, 14, 33), KID); placeG(sam, 11.3, 0, 29.4, yawTo(11.3, 29.4, 14, 33), SAMK); nora.setExpr('smile'); sam.setExpr('smile');
-      nora.position; const f = holdFlash(nora, 'R'); nora.armR.rotation.x = -1.2; f.rotation.x = 1.2; f.rotation.y = 0.35; fillL.intensity = 35; fillL.position.set(OX + 11, hillY(31) + 2.8, 29.8);
-      place(nora, 10.0, hillY(30.2), 30.2, yawTo(10, 30.2, 14, 33), KID); place(sam, 11.3, hillY(29.4), 29.4, yawTo(11.3, 29.4, 14, 33), SAMK);
+  { s: 69.2, e: 70.9, f(lt, u, t) { snowTown(1, [12, 2, 32]); letterA.visible = true; placeG(nora, 9.0, 0, 30.2, yawTo(9, 30.2, 14, 33), KID); placeG(sam, 11.3, 0, 29.4, yawTo(11.3, 29.4, 14, 33), SAMK); nora.setExpr('smile'); sam.setExpr('smile');
+      nora.position; const f = holdFlash(nora, 'R'); nora.armR.rotation.x = -1.2; f.rotation.x = 1.2; f.rotation.y = 0.35; fillL.intensity = 12; fillL.position.set(OX + 8, hillY(27) + 2.8, 26.5);
+      place(nora, 9.0, hillY(30.2), 30.2, yawTo(9, 30.2, 14, 33), KID); place(sam, 11.3, hillY(29.4), 29.4, yawTo(11.3, 29.4, 14, 33), SAMK);
       CM([4.5, hillY(26) + 1.7, 24.5], [5.5, hillY(26) + 1.9, 25.0], [12.3, hillY(32) + 1.4, 32], [12.6, hillY(32) + 1.6, 32.3], u, 48); } },
   /* 26b. the name painted on the bottom of our world 70.9-73.28 */
   { s: 70.9, e: 73.28, f(lt, u, t) { roomMood(); roomG.visible = true; DOF = 0.7; BLOOM = 0.5; glints.visible = false; sunHalo.visible = false;

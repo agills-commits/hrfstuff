@@ -107,6 +107,9 @@ const frostBand = (() => { const N = 96, pos = [], uv = [], idx = []; for (let i
 { const sg = new THREE.Group(); sg.position.set(OX, -0.1, 0); const sm_ = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
   for (const [p0, pl, t0, tl] of [[1.15, 0.1, 0.55, 0.9], [1.34, 0.035, 0.55, 0.9], [1.95, 0.07, 0.6, 0.8], [0.45, 0.06, 0.6, 0.85], [2.6, 0.045, 0.7, 0.7]]) { const m = new THREE.Mesh(new THREE.SphereGeometry(R - 0.2, 6, 12, p0, pl, t0, tl), sm_); m.renderOrder = 5; sg.add(m); }
   scene.add(sg); specials.push(sg); frostBand.userData.streaks = sg; }
+{ const dg = new THREE.Group(); dg.position.set(OX, 0, 0); const dm = new THREE.MeshLambertMaterial({ color: 0xf4f8ff });
+  for (let i = 0; i < 40; i++) { const a = (-0.32 + 0.64 * i / 39) * 1 + 0 , ax = Math.sin(a) * (R - 1.1), az = Math.cos(a) * (R - 1.1); const m = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), dm); m.scale.set(1.5, 0.45 + 0.12 * Math.sin(i * 1.7), 1.0); m.position.set(ax, hillY(az) + 0.1, az); m.rotation.y = a; dg.add(m); }
+  scene.add(dg); specials.push(dg); frostBand.userData.drift = dg; }
 const SUNP = [190, 105, 40];
 const sunBall = new THREE.Mesh(new THREE.SphereGeometry(20, 32, 20), new THREE.MeshBasicMaterial({ color: 0xfff0b4, fog: false })); sunBall.position.set(OX + SUNP[0], SUNP[1], SUNP[2]); scene.add(sunBall);
 const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,170,0.9)'); gr.addColorStop(0.35, 'rgba(255,220,120,0.35)'); gr.addColorStop(1, 'rgba(255,200,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();

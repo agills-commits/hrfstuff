@@ -16,12 +16,12 @@ const SHOTS2 = [
   { s: 20.66, e: 24.29, f(lt, u, t) { snowTown(0, [3, 6, 40]); wallOn(); const dig = sm(21.4, 22.2, t);
       standNora(nora, 3.6, 41.2, 0.25, KID); nora.hips.rotation.x = 0.42 * dig; nora.hips.position.y -= 0.12 * dig; nora.armR.rotation.x = -0.9 * dig - 0.3; nora.armL.rotation.x = -0.4 * dig; nora.headG.rotation.x = 0.35 * dig; nora.setExpr('smile'); idle(nora, t, 0.6);
       rulerStuck.visible = true; rulerStuck.position.set(OX + 4.9, hillY(43.6) + 0.35, 43.4); rulerStuck.rotation.set(0, 0.5, 0);
-      CM([-5.5, 7.3, 38.0], [-4.5, 7.4, 38.6], [4.6, 7.3, 44.2], [5.6, 7.4, 44.6], u, 44); } },
+      CM([-5.5, 7.3, 38.0], [-4.5, 7.4, 38.6], [3.8, 7.3, 42.6], [3.8, 7.4, 43.0], u, 44); } },
   /* 10. an invisible wall, you can see the sky through it 24.29-27.0 */
   { s: 24.29, e: 27.0, f(lt, u, t) { snowTown(0, [0, 6, 44]); wallOn(); const reach = sm(25.4, 26.1, t);
       standNora(nora, 0, 43.9, 0, KID); nora.armR.rotation.x = -1.45 * reach; nora.armR.rotation.z = 0.05; nora.armL.rotation.x = -0.3; nora.setExpr(reach > 0.5 ? 'shock' : 'smile'); nora.headG.rotation.x = -0.12 * reach; idle(nora, t, 0.4);
       fx.rings(26.05, Wv(0.1, 7.55, 45.3), { size: 0.9, color: '#d8f0ff', n: 4 });
-      CM([-4.4, 8.3, 43.0], [-3.8, 8.35, 43.2], [0.5, 7.5, 45.0], [0.9, 7.8, 46.0], u, 46); } },
+      CM([-3.2, 8.2, 40.8], [-3.2, 8.2, 40.8], [0.9, 7.6, 44.9], [0.9, 7.6, 44.9], u, 46); } },
   /* 11. can't walk through it 27.0-29.41 */
   { s: 27.0, e: 29.41, f(lt, u, t) { snowTown(0, [0, 6, 44]); wallOn(); const ph = t * 7.5;
       standNora(nora, 0, 43.9, 0, KID); walk(nora, ph, 0.5); nora.hips.rotation.x = 0.28; nora.armL.rotation.x = -1.2; nora.armR.rotation.x = -1.2; nora.setExpr(t > 28.0 ? 'strain' : 'nervous'); nora.g.position.z += 0.07 * Math.sin(ph * 1.2);

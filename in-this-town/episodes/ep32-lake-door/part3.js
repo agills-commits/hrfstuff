@@ -16,7 +16,7 @@ const SHOTS = [
   /* 6. I'm Elsie, best swimmer in town 11.37-14.41 */
   { s: 11.37, e: 14.41, f(lt, u, t) { dayA(); elsieStand(t); elsie.setExpr('happy'); const k = ease(LT(t, 12.9, 13.3)); elsie.armR.rotation.z = 0.2 + 2.2 * k * (t > 14.0 ? 0 : 1); elsie.armR.rotation.x = -0.2 * k; elsie.headG.rotation.x = -0.12 * k; idle(elsie, t, 1); dripOn(elsie, t, 0.2); CM([0.6, 1.75, 9.3], [0.3, 1.8, 10.0], [0, 1.45, 13.4], [0, 1.45, 13.4], u, 36); } },
   /* 7. Every summer I swim out to the rope 14.41-16.6 */
-  { s: 14.41, e: 16.6, f(lt, u, t) { dayA(); const z = lerp(10.5, 4.9, ease(u)); P(elsie, 0, -1.15, z, 0, 0); tread(elsie, t, 0, 1.3); elsie.headG.rotation.y = -0.5; ripples(0, z, 14.2, 16.6, 1.0); CM([-7.5, 1.5, 10.5], [-6.5, 1.4, 7.5], [0, 0.6, 9], [0, 0.6, 6.3], u, 42); } },
+  { s: 14.41, e: 16.6, f(lt, u, t) { dayA(); const z = lerp(10.5, 4.9, ease(u)); P(elsie, 0, -1.15, z, 0, 0); tread(elsie, t, 0, 1.3); elsie.headG.rotation.y = -0.5; ripples(0, z, 14.2, 16.6, 1.0); CM([-7.5, 1.5, 10.5], [-6.5, 1.4, 7.0], [0, 0.4, 10.2], [0, 0.4, 5.6], u, 42); } },
   /* 8. ... and look down 16.6-17.94 */
   { s: 16.6, e: 17.94, f(lt, u, t) { dayA(); P(elsie, 0.2, -1.15, 4.3, 0.2, -3); tread(elsie, t, 0, 0.5); elsie.headG.rotation.x = 0.75 * ease(LT(t, 16.7, 17.3)); CM([-0.6, 2.4, 8.4], [-0.2, 2.8, 7.2], [0, -3.4, -0.6], [0, -3.4, -0.9], u, 40); } },
   /* 9. Old stone, and a silver handle 17.94-20.3 */
@@ -42,5 +42,5 @@ const SHOTS = [
       const pose = (c, tt) => { c.setExpr(tt > 38.3 ? 'happy' : 'smile'); c.headG.rotation.x = 0.35 * (1 - ease(LT(tt, 37.6, 38.2))); wave(c, tt, 38.4, 'R'); idle(c, tt, 0.8); };
       P(elsie, 0, 0.2, 13.4, 0, 0); pose(elsie, t);
       P(refl, 0, 2 * WL - 0.2, 13.4, 0, 0); refl.g.scale.set(KID, -KID, KID); pose(refl, t - 0.5);
-      CM([0, 1.3, 6.2], [0, 1.1, 7.6], [0, -0.35, 13.4], [0, -0.35, 13.4], u, 44); } },
+      reflLight.intensity = 24; CM([0, 1.4, 5.6], [0, 1.2, 6.8], [0, -0.1, 13.4], [0, -0.1, 13.4], u, 46); } },
 ];

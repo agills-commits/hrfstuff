@@ -41,7 +41,7 @@ function wobble(c, t, a) { c.g.position.x += Math.sin(t * 31) * 0.03 * a; c.g.po
 function standNora(c, x, z, ry, s = KID) { return place(c, x, hillY(z), z, ry, s); }
 function ruler(c, k = 1.25, side = 'R', z = 0.15) { /* ruler held upright: arm pitched forward by k, the ruler turned back by k */ const r = holdRuler(c, side); (side === 'R' ? c.armR : c.armL).rotation.set(-k, 0, side === 'R' ? z : -z); r.rotation.x = k; return r; }
 
-const wallOn = () => { frostBand.visible = true; frostBand.userData.streaks.visible = true; glints.visible = true; };
+const wallOn = () => { frostBand.visible = true; frostBand.userData.streaks.visible = true; frostBand.userData.drift.visible = true; glints.visible = true; };
 /* warm night: dark sky, the town windows lit, everything lit by the bedside lamp (outside and inside shots after the reveal) */
 function warm(focus = [0, 0, 0]) { mood(1, focus); hemi.color.set(0xffe4c8); hemi.groundColor.set(0x6a5a60); hemi.intensity = 1.45; sun.color.set(0xffdcb0); sun.intensity = 1.2; camKey.intensity = 1.1; camKey.color.set(0xfff0dc); SUNK = 1; scene.fog.near = 2500; scene.fog.far = 9000; BLOOM = 1; stars.visible = false; }
 const lookZ = (c, t, k = 0.4) => { c.headG.rotation.x = k; };

@@ -1,13 +1,13 @@
 // ---------- per-frame reset, post and poses ----------
 let MOON = null, UNDER = false;
 const _wp = new THREE.Vector3(), _hp = new THREE.Vector3();
-function frameReset(t) { ROLL = 0; FLASH = 0; GLOW = 0; DOORA = 0; DOORBUMP = 0; MOON = null; UNDER = false; scene.fog.near = 80; scene.fog.far = 420; warmLight.intensity = 0; silverMat.emissive.set(0x6a7380); for (const d of drips) d.visible = false; puddle.visible = false; }
+function frameReset(t) { ROLL = 0; FLASH = 0; GLOW = 0; DOORA = 0; DOORBUMP = 0; MOON = null; UNDER = false; scene.fog.near = 80; scene.fog.far = 420; warmLight.intensity = 0; reflLight.intensity = 0; silverMat.emissive.set(0x6a7380); for (const d of drips) d.visible = false; puddle.visible = false; }
 function afterShot(t) {
   camera.updateMatrixWorld(); moon.visible = !!MOON; sunDisk.visible = false;
   if (MOON) { const d = V(MOON).normalize(); moon.position.copy(camera.position).add(d.multiplyScalar(1100)); moon.scale.setScalar(1.5); }
-  if (UNDER) { scene.fog.color.set(0x1b7f93); scene.fog.near = 1.5; scene.fog.far = 30; }
+  if (UNDER) { scene.fog.color.set(0x14667a); scene.fog.near = 2; scene.fog.far = 32; BLOOM = 0; glowDisc.visible = false; }
   hinge.rotation.x = -DOORA * 1.75 - DOORBUMP; holeLight.visible = DOORA > 0.02;
-  const gl = GLOW; glowCol.visible = gl > 0; glowDisc.visible = gl > 0; glowCol.material.opacity = 0.12 * gl; glowDisc.material.opacity = 0.42 * gl; glowLight.intensity = 70 * gl;
+  const gl = GLOW; glowCol.visible = gl > 0; glowDisc.visible = gl > 0; glowCol.material.opacity = 0.12 * gl; glowDisc.material.opacity = 0.42 * gl; glowLight.intensity = (UNDER ? 25 : 70) * gl; glowCol.material.opacity *= UNDER ? 0.4 : 1;
   if (ROLL) camera.rotateZ(ROLL);
   camera.updateMatrixWorld();
   for (const c of chars) { if (!c.g.visible) continue; c.g.getWorldPosition(_wp); if (_wp.distanceTo(camera.position) < 1.2) c.g.visible = false; }
@@ -37,7 +37,7 @@ function hookScene(h) {
   dayA(); P(elsie, 1.7, -1.15, 4.3, 0, -1.5); tread(elsie, h, 0, 0.6); elsie.headG.rotation.x = 0.55; elsie.setExpr('smile');
 }
 function hookCam(h) {
-  const u = ease(clamp(h / 3.3)); let p = LERP3([3, 13, 9.5], [2, 11.4, 8.2], u); if (h < 0) { const k = -h / 0.4; p = [p[0] + 3 * k, p[1] + 7 * k, p[2] + 4 * k]; }
+  const u = ease(clamp(h / 3.3)); let p = LERP3([0.8, 11, 8], [0.4, 9.6, 7], u); if (h < 0) { const k = -h / 0.4; p = [p[0] + 3 * k, p[1] + 7 * k, p[2] + 4 * k]; }
   CM(p, p, [0, -3.3, -1.2], [0, -3.3, -1.2], 0, 42);
 }
 
