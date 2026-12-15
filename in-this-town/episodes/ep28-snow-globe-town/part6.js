@@ -23,7 +23,7 @@ const SHOTS3 = [
       standNora(sam, 0.2, 43.9, 0, SAMK); sam.setExpr('smile'); const wp = wipeWorld(k); sam.g.updateMatrixWorld(true); aimArm(sam, sam.armR, wp); sam.headG.rotation.y = 0.9; DOF = 0.3; sam.headG.rotation.x = 0.05; BLOOM = 0.4;
       standNora(nora, -1.9, 43.5, 0.2, KID); nora.setExpr('shock'); nora.headG.rotation.y = -0.2; idle(nora, t, 0.4);
       fillL.intensity = 12; fillL.position.set(OX - 2.0, 10, 41.0); lampL.intensity = 40 * sm(55.0, 56.6, t); lampL.position.set(OX + 0.2, 8.6, 47.0);
-      CM([3.4, 8.1, 41.6], [3.0, 8.1, 42.0], [-0.9, 7.65, 44.4], [0.0, 8.1, 44.8], u, 38); } },
+      CM([3.4, 8.1, 41.6], [3.0, 8.1, 42.0], [-0.9, 7.65, 44.4], [-0.9, 7.65, 44.4], u, 38); } },
   /* 22. a giant bedroom 57.1-59.28 */
   { s: 57.1, e: 59.28, f(lt, u, t) { roomMood(); roomG.visible = true; fx.weather('snow', { density: 0.5 }); POV = 1; POVR = 0.9 + 0.12 * sm(57.1, 58.4, t); DOF = 0.5;
       CM([0.5, 8.4, 40.0], [0.2, 8.6, 41.5], [-40, 20, 700], [-130, 60, 700], u, 56); } },

@@ -28,7 +28,7 @@ const SHOTS_C = [
   { s: 47.28, e: 48.4, f(lt, u, t) { inHall([-1.5, 2, 11], 24); place(max, 'H', -2.0, 0, 11.5, 0.15, KID); place(lily, 'H', -0.8, 0, 11.2, -0.1, KID); const k = ease(SPOT(t, 47.5, 47.95)); max.armL.rotation.z = -1.5 * k; max.headG.rotation.y = 0.5 * k; max.setExpr('grin'); lily.setExpr('happy'); lily.headG.rotation.y = 0.5 * k; idle(lily, t, 0.5); ponySwing(lily, t); beamOn(true);
       CM('H', [0.6, 1.55, 16.0], [0.4, 1.55, 15.6], [-1.4, 1.4, 11.3], [-1.4, 1.4, 11.3], u, 54); } },
   /* 28. a box with my name on it 48.4-50.44 */
-  { s: 48.4, e: 50.44, f(lt, u, t) { inHall([-2, 2, 12], 30); beamOn(true); lamp(lampB, 'H', -1.8, 2.8, 12.6, 28, 0xffe0a0, 8); fx.sparkles(49.0, [-3.0 + HX, 2.3, 13.6], { size: 0.45, n: 8, life: 0.9 }); CM('H', [-0.8, 1.4, 9.8], [-1.3, 1.35, 10.9], [-3.2, 1.05, 13], [-3.2, 1.05, 13], u, 44); } },
+  { s: 48.4, e: 50.44, f(lt, u, t) { inHall([-2, 2, 12], 30); beamOn(false); lamp(lampB, 'H', -1.8, 2.8, 12.6, 28, 0xffe0a0, 8); fx.sparkles(49.0, [-3.0 + HX, 2.3, 13.6], { size: 0.45, n: 8, life: 0.9 }); CM('H', [-0.8, 1.4, 9.8], [-1.3, 1.35, 10.9], [-3.2, 1.05, 13], [-3.2, 1.05, 13], u, 44); } },
   /* 29. teddy bear 50.44-52.3 */
   { s: 50.44, e: 52.3, f(lt, u, t) { inHall([-2, 2, 12]); openBoxScene(t); lily.armR.rotation.z = 2.3 * easeOutBack(SPOT(t, 50.6, 51.1), 1.2); lily.armR.rotation.x = -0.2; lily.setExpr('happy'); boxCam(u);
       if (t > 50.6) { const hp = handPos(lily, 'R'); showAt(teddy, hp, 2.0, [0, 0.5, 0.0]); } } },
