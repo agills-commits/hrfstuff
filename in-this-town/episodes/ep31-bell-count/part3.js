@@ -9,7 +9,7 @@ scene.add(handBook); specials.push(handBook); scene.add(heldPencil); specials.pu
 function frameReset(t) {
   HALO_ON = false; earPencil.visible = true; for (const l of [lampA, lampB, towerLamp, fridgeLight]) l.intensity = 0;
   bellPiv.rotation.x = 0; HANDHELD = 1; FLASH = 0; groundM0.emissiveIntensity = 0.3; bakery.userData.sign.visible = true; window.__R.userData.rope.position.y = 0;
-  for (const c of carrots) c.visible = false; window.__K.userData.door.rotation.y = -1.9; fridgeMat.color.set(0xf4f6f8);
+  for (const c of carrots) c.visible = false; window.__K.userData.door.rotation.y = -1.9; fridgeMat.color.set(0xcfd6de);
 }
 function afterShot(t) {
   moon.visible = false; sunDisk.visible = false; camera.updateMatrixWorld();
@@ -33,8 +33,8 @@ const VDOOR = [[-6.4, 41.1, -Math.PI / 2], [6.4, 44.9, Math.PI / 2], [-6.4, 55.1
 function villagers(t, n = 4, wave = true) { for (let i = 0; i < n; i++) { const [x, z, ry] = VDOOR[i]; const v = vill[i]; place(v, 'S', x, 0, z, ry, 0.95); v.setExpr('happy'); idle(v, t, 0.8, i); if (wave && (i + Math.floor(t * 0.6)) % 2 === 0) { v.armR.rotation.z = 2.4 + Math.sin(t * 9 + i) * 0.3; } } }
 /* the tower at night, bell ready */
 function towerNight(h, rings = [], lampI = 70, haloOp = 0.55, fast = null) { haloOp *= 0.4;
-  nightTown([0, 6, 12]); tLamp(lampI); haloAt(0, 15.6, 2.0, 12, haloOp); const a = bellSwing(h, rings); if (fast) bellPiv.rotation.x = fast; return a; }
-const cmHook = (h, t) => { const k = sm(0, 3.4, Math.max(0, h)); CM('S', [3.5, 0.9, 24.5], [2.4, 1.3, 20.5], [0, 13.2, 0], [0, 13.6, 0], k, 46); };
+  nightTown([0, 6, 12]); tLamp(lampI); haloAt(0, 15.6, -2.5, 12, haloOp); const a = bellSwing(h, rings); if (fast) bellPiv.rotation.x = fast; return a; }
+const cmHook = (h, t) => { const k = sm(0, 3.4, Math.max(0, h)); CM('S', [3.2, 1.0, 19.5], [2.2, 1.3, 16.5], [0, 13.4, 0], [0, 13.8, 0], k, 46); };
 function hookScene(h, T0 = 0) { towerNight(h, [-0.7, 2.82], 75, 0.6); if (h > 2.4) ringFx(2.82, 2.2, true); }
 /* --- rope pull for Owen's room (the rope jiggles with the bell) --- */
 function ropeJig(t, times) { let a = 0; for (const t0 of times) { const d = t - t0; if (d > 0 && d < 1.0) a += 0.22 * Math.exp(-4 * d) * Math.abs(Math.sin(9 * d)); } window.__R.userData.rope.position.y = -a; }
@@ -53,7 +53,7 @@ function roomScene(t, o = {}) {
 function pencilToHand(c, side = 'L') { earPencil.visible = false; const hp = handPos(c, side); showAt(heldPencil, hp.clone().add(new THREE.Vector3(0, -0.02, 0.06)), 1.3, [0.9, 0.3, 0]); }
 /* kitchen: carrots on the shelf; idx list = which exist; vt = vanish time per carrot (index into carrots) */
 function fridgeShot(t, idx, vt) {
-  roomLight('K', [0, 1.2, -1.7]); fridgeLight.position.set(KX, 1.5, -1.0); fridgeLight.intensity = 22; lamp(lampA, 'K', 0.0, 2.8, 0.8, 10, 0xffe2b8, 9);
+  roomLight('K', [0, 1.2, -1.7]); hemi.intensity = 0.55; sun.intensity = 0.3; fridgeLight.position.set(KX, 1.5, -1.0); fridgeLight.intensity = 4; lamp(lampA, 'K', 0.0, 2.8, 0.8, 3, 0xffe2b8, 9);
   for (const i of idx) { const c = carrots[i]; const v = vt[i]; const k = 1 - clamp((t - v) / 0.18); if (k <= 0) continue; c.visible = true; c.scale.setScalar(Math.max(0.01, k * k)); if (t > v - 0.01 && t < v + 0.2 && !c.userData.fired) { } }
   for (const i of idx) { const v = vt[i]; if (v < 90 && t > v - 0.02) { const c = carrots[i]; const p = new THREE.Vector3(KX + c.position.x, 1.3, -1.7 + c.position.z); fx.sparkles(v, p, { size: 0.55, n: 10, life: 0.8 }); } }
 }
@@ -64,4 +64,7 @@ function lineShot(t, zl, vt) {
   lineScarves.forEach(s => { if (s.userData.z !== zl) return; const k = s.userData.k; const v = vt[k]; if (t > v - 0.02) fx.sparkles(v, new THREE.Vector3(-36 + OX - 2.3 + 1.5 * k, 2.0, 62 + zl), { size: 0.6, n: 10, life: 0.8 }); });
 }
 
-const BOOKCAM = u => CM('R', [-0.5, 2.8, 1.5], [-0.6, 2.6, 1.15], [-0.55, 0.9, -1.2], [-0.6, 0.85, -1.2], u, 34);
+const BOOKCAM = u => { DOF = 0; CM('R', [-0.6, 2.9, 1.7], [-0.62, 2.7, 1.35], [-0.6, 0.9, -1.2], [-0.62, 0.85, -1.2], u, 37); };
+
+const ROOMF = u => CM('R', [1.7, 1.45, 1.0], [1.35, 1.4, 0.7], [0.3, 0.98, -2.2], [0.3, 1.0, -2.2], u, 36);
+const ROOMW = u => CM('R', [2.0, 1.5, 2.3], [1.6, 1.45, 2.0], [0.2, 0.95, -2.0], [0.2, 1.0, -2.0], u, 40);

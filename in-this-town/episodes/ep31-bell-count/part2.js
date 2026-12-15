@@ -27,9 +27,9 @@ const oldPageTex = (() => { const c = document.createElement('canvas'); c.width 
   ['211', '212', '212', '212', '212', '212', '211'].forEach((n, i) => { g.beginPath(); g.moveTo(30, 36 + i * 70 + 36); g.lineTo(482, 36 + i * 70 + 36); g.stroke(); g.fillText(n, 256, 38 + i * 70); }); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 function mkBook(s = 1) { /* pages face local +z; the group is tilted by the caller */
   const g = new THREE.Group(); box(1.62 * s, 1.14 * s, 0.08 * s, '#7a2b24', 0, 0, -0.06 * s, g); box(1.5 * s, 1.04 * s, 0.05 * s, '#f1e6c4', 0, 0, -0.01 * s, g);
-  const mL = new THREE.MeshStandardMaterial({ map: oldPageTex, roughness: 0.9, emissive: 0xfff0c0, emissiveMap: oldPageTex, emissiveIntensity: 0.35 });
+  const mL = new THREE.MeshStandardMaterial({ map: oldPageTex, roughness: 0.9, emissive: 0xfff0c0, emissiveMap: oldPageTex, emissiveIntensity: 0.1 });
   const L = new THREE.Mesh(new THREE.PlaneGeometry(0.74 * s, 1.0 * s), mL); L.position.set(-0.38 * s, 0, 0.02 * s); g.add(L);
-  const mR = new THREE.MeshStandardMaterial({ map: pageTex('TODAY', '212'), roughness: 0.9, emissive: 0xfff0c0, emissiveMap: pageTex('TODAY', '212'), emissiveIntensity: 0.35 });
+  const mR = new THREE.MeshStandardMaterial({ map: pageTex('TODAY', '212'), roughness: 0.9, emissive: 0xfff0c0, emissiveMap: pageTex('TODAY', '212'), emissiveIntensity: 0.1 });
   const R = new THREE.Mesh(new THREE.PlaneGeometry(0.74 * s, 1.0 * s), mR); R.position.set(0.38 * s, 0, 0.02 * s); g.add(R);
   box(0.03 * s, 1.04 * s, 0.05 * s, '#5a1f1a', 0, 0, 0.0, g); g.userData.R = R; return g; }
 function bookPage(bk, day, num, frac = 1) { const m = bk.userData.R.material; const t = pageTex(day, num, frac); m.map = t; m.emissiveMap = t; m.needsUpdate = true; }
@@ -69,7 +69,7 @@ function snowAt(i, x, z, ry, t, walkAmt = 0, headYaw = 0, hop = 0) {
   u.arms[0].rotation.z = 0.35 * Math.sin(ph) * walkAmt; u.arms[1].rotation.z = -0.35 * Math.sin(ph) * walkAmt; u.body.rotation.z = 0; return r; }
 const QZ = i => 5.2 + 1.85 * i;
 const QP = i => [(i % 2 ? 0.85 : -0.85) * (1 - 0.05 * i), QZ(i)];
-const SP = i => [[-6.4, -3.2, 3.6, 6.8, -5.4, 0.8, 5.8, -2.0][i], QZ(i) + 5.3 + i];
+const SP = i => [[-3.2, 2.6, -2.4, 3.4, -3.4, 1.6, -3.0, 2.8][i], QZ(i) + 4.6 + 0.6 * i];
 const ARR = i => 65.0 + 0.38 * i; /* arrival times at the line, one by one */
 /* pre-night snowman spots (in the square, scattered, each kid's own) and morning facing */
 const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
@@ -102,7 +102,7 @@ const SYAW = [0.4, 2.2, -1.1, 3.0, -2.4, 1.1, 4.0, -0.3];
 makeInterior(RX, 0, 8.4, 6.4);
 
 // ---------- a kitchen (KX) with a fridge full of carrots ----------
-const fridgeMat = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, roughness: 0.35, metalness: 0.2 });
+const fridgeMat = new THREE.MeshStandardMaterial({ color: 0xcfd6de, roughness: 0.6, metalness: 0.0 });
 const carrots = [];
 { const K = new THREE.Group(); K.position.set(KX, 0, 0); scene.add(K);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshStandardMaterial({ map: noiseTex('#d9d2c2', ['#cfc7b4', '#e4ddcd'], 256, 6, 32), roughness: 0.8 })); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.03; K.add(floor);
@@ -110,7 +110,8 @@ const carrots = [];
   sbox(6.2, 3.4, 0.2, wm, 0, 1.7, -2.6, K, { sharp: true }); sbox(6.2, 3.4, 0.2, wm, 0, 1.7, 2.6, K, { sharp: true }); sbox(0.2, 3.4, 5.2, wm, -3.1, 1.7, 0, K, { sharp: true }); sbox(0.2, 3.4, 5.2, wm, 3.1, 1.7, 0, K, { sharp: true }); sbox(6.2, 0.2, 5.2, '#d8cdb0', 0, 3.4, 0, K, { sharp: true });
   /* fridge: body (white, tinted per shot), open door hinged at its left edge, glowing inside */
   const F = new THREE.Group(); F.position.set(0, 0, -1.7); K.add(F); K.userData.F = F;
-  sbox(1.5, 2.5, 1.0, fridgeMat, 0, 1.25, 0, F); sbox(1.3, 2.3, 0.04, '#fff6e2', 0, 1.25, 0.46, F, { emissive: 0xfff2c8, emissiveIntensity: 0.9, sharp: true });
+  sbox(1.5, 2.5, 0.1, fridgeMat, 0, 1.25, -0.45, F); sbox(0.1, 2.5, 1.0, fridgeMat, -0.7, 1.25, 0, F); sbox(0.1, 2.5, 1.0, fridgeMat, 0.7, 1.25, 0, F); sbox(1.5, 0.1, 1.0, fridgeMat, 0, 2.5, 0, F); sbox(1.5, 0.1, 1.0, fridgeMat, 0, 0.02, 0, F);
+  sbox(1.3, 2.3, 0.02, '#fff6e2', 0, 1.25, -0.39, F, { emissive: 0xfff2c8, emissiveIntensity: 0.25, sharp: true });
   for (const y of [0.55, 1.15, 1.75]) sbox(1.3, 0.04, 0.9, '#cfd8e4', 0, y, 0.0, F, { sharp: true });
   sbox(1.28, 0.28, 0.5, '#bfe0f0', 0, 0.28, 0.1, F);
   const door = new THREE.Group(); door.position.set(-0.75, 0, 0.5); F.add(door); sbox(1.5, 2.5, 0.12, fridgeMat, 0.75, 1.25, 0.0, door); sbox(0.05, 0.9, 0.08, '#9aa4b0', 1.35, 1.3, 0.1, door, { metalness: 0.5 }); door.rotation.y = -1.9; K.userData.door = door;
