@@ -56,11 +56,11 @@ const S4 = [
       CK([2.6, FY + 1.8, 0.2], [1.6, FY + 2.0, 0.6], [0.2, FY + 5.0, 14], [0.2, FY + 6.0, 20], u, 58); } },
   /* 38. "Someone has to pull it up." 70.72-72.37 */
   { s: 70.72, e: 72.37, f(lt, u, t) { const th = crankScene(t); const k = ease(LT(t, 70.9, 71.7)); const ph = THETA0 + 0.55 / CR; const w = 0.6 * (1 - k); const x = CX + CR * Math.cos(ph) + 1.5 * w, z = CZ - CR * Math.sin(ph) - 1.2 * w; pK(theo, x, FY, z, ph); theo.setExpr('deadpan');
-      theo.armL.rotation.set(-1.4 * k, 0, 0.05); theo.armR.rotation.set(-1.4 * k, 0, -0.05); theo.hips.rotation.x = 0.18 * k; walk(theo, t * 4, 0.4 * (1 - k)); frontCam([x, z, ph], 3.3, 0.4, FY + 2.5, FY + 1.0, 44); } },
+      theo.armL.rotation.set(-1.4 * k, 0, 0.05); theo.armR.rotation.set(-1.4 * k, 0, -0.05); theo.hips.rotation.x = 0.18 * k; walk(theo, t * 4, 0.4 * (1 - k)); frontCam([x, z, ph], 1.6, 2.4, FY + 3.0, FY + 0.9, 46); } },
   /* 39. "My hands already knew the crank." 72.37-74.60: close on the hands */
-  { s: 72.37, e: 74.6, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 0); theo.setExpr('deadpan'); frontCam(P, 2.6 - 0.4 * u, 0.35, FY + 2.4, FY + 1.0, 46); } },
+  { s: 72.37, e: 74.6, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 0); theo.setExpr('deadpan'); frontCam(P, 1.6 - 0.3 * u, 2.4, FY + 3.0, FY + 0.9, 46); } },
   /* 40. "I'd done this every night." 74.60-76.29: time-lapse of the routine */
   { s: 74.6, e: 76.29, f(lt, u, t) { const th = crankScene(t); theoAtBar(t, th, 0.3); theo.setExpr('deadpan'); const a = lerp(0.0, 0.75, u); CK([CX + 9 * Math.sin(a), FY + 9.5, CZ + 9 * Math.cos(a)], [CX + 9 * Math.sin(a), FY + 9.5, CZ + 9 * Math.cos(a)], [CX, FY + 1.0, CZ], [CX, FY + 1.0, CZ], 0, 54); } },
   /* 41. "I pulled with everything I had." 76.29-78.59 */
-  { s: 76.29, e: 78.59, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 1); theo.setExpr('strain'); fx.speedLines(76.4, null, { dur: 0.5, color: '#ffe9b0', n: 30 }); frontCam(P, 2.9, -0.7, FY + 2.4, FY + 1.0, 46); } },
+  { s: 76.29, e: 78.59, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 1); theo.setExpr('strain'); fx.speedLines(76.4, null, { dur: 0.5, color: '#ffe9b0', n: 30 }); frontCam(P, 1.8, 2.5, FY + 3.0, FY + 0.9, 46); } },
 ];
