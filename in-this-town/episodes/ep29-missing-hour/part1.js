@@ -27,8 +27,8 @@ function clockTex(h, m) {
   for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, big = i % 5 === 0; g.strokeStyle = '#222'; g.lineWidth = big ? 8 : 3; g.beginPath(); g.moveTo(256 + Math.sin(a) * (big ? 205 : 222), 256 - Math.cos(a) * (big ? 205 : 222)); g.lineTo(256 + Math.sin(a) * 236, 256 - Math.cos(a) * 236); g.stroke(); }
   g.fillStyle = '#222'; g.font = '900 58px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let n = 1; n <= 12; n++) { const a = n / 12 * Math.PI * 2; g.fillText(String(n), 256 + Math.sin(a) * 162, 256 - Math.cos(a) * 162); }
-  const hand = (a, len, w) => { g.strokeStyle = '#111'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(256 - Math.sin(a) * 24, 256 + Math.cos(a) * 24); g.lineTo(256 + Math.sin(a) * len, 256 - Math.cos(a) * len); g.stroke(); };
-  hand(((h % 12) + m / 60) / 12 * Math.PI * 2, 112, 26); hand(m / 60 * Math.PI * 2, 178, 16);
+  const hand = (a, len, w, col = '#111') => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(256 - Math.sin(a) * 24, 256 + Math.cos(a) * 24); g.lineTo(256 + Math.sin(a) * len, 256 - Math.cos(a) * len); g.stroke(); };
+  hand(((h % 12) + m / 60) / 12 * Math.PI * 2, 100, 28); hand(m / 60 * Math.PI * 2, 190, 14, '#d02a1a');
   g.fillStyle = '#c0392b'; g.beginPath(); g.arc(256, 256, 17, 0, 7); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return clockCache[k] = t;
 }
@@ -48,7 +48,7 @@ const noteTex = handTex(["DON'T BE", 'LATE'], 512, 400, 118);
 // ---------- the clock tower (replaces the stock one) ----------
 tower.visible = false;
 const TWR = new THREE.Group(); TWR.position.set(0, 0, -30); town.add(TWR);
-const FY = 31.3; /* crank-room floor height */
+let FLOORB, SWALLS; const FY = 31.3; /* crank-room floor height */
 { const st = '#e6d7b0', st2 = '#cdbb90', wood = '#8a5a34';
   box(11, 1, 11, st2, 0, 0.5, 0, TWR, { sharp: true }); box(9, 22, 9, st, 0, 12, 0, TWR, { sharp: true });
   for (const y of [5, 9, 20.6]) box(9.5, 0.45, 9.5, st2, 0, y, 0, TWR, { sharp: true });
@@ -56,10 +56,10 @@ const FY = 31.3; /* crank-room floor height */
   for (const [x, z] of [[-4.3, -4.3], [4.3, -4.3], [-4.3, 4.3], [4.3, 4.3]]) box(1, 5, 1, st, x, 25.6, z, TWR, { sharp: true });
   box(10.4, 0.6, 10.4, '#b5651d', 0, 28.4, 0, TWR, { sharp: true });
   { const cb = new THREE.Mesh(new THREE.CylinderGeometry(11.7, 7.35, 2.2, 4), mat(st2)); cb.rotation.y = Math.PI / 4; cb.position.y = 29.8; cb.castShadow = true; TWR.add(cb); }
-  box(16.8, 0.6, 16.8, st2, 0, FY - 0.3, 0, TWR, { sharp: true });
+  FLOORB = box(16.8, 0.6, 16.8, st2, 0, FY - 0.3, 0, TWR, { sharp: true });
   const wm = '#cdb98e';
   box(16.6, 14, 0.7, wm, 0, FY + 7, -8, TWR, { sharp: true }); box(0.7, 14, 16.6, wm, -8, FY + 7, 0, TWR, { sharp: true }); box(0.7, 14, 16.6, wm, 8, FY + 7, 0, TWR, { sharp: true });
-  box(4.2, 14, 0.7, wm, -5.9, FY + 7, 8, TWR, { sharp: true }); box(4.2, 14, 0.7, wm, 5.9, FY + 7, 8, TWR, { sharp: true });
+  SWALLS = [box(4.2, 14, 0.7, wm, -5.9, FY + 7, 8, TWR, { sharp: true }), box(4.2, 14, 0.7, wm, 5.9, FY + 7, 8, TWR, { sharp: true })];
   for (const [x, z] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) { box(1.2, 14.8, 1.2, '#b79f6c', x, FY + 7.2, z, TWR, { sharp: true }); }
   box(16.9, 0.5, 0.9, '#b5651d', 0, FY + 14.4, -8, TWR, { sharp: true }); box(0.9, 0.5, 16.9, '#b5651d', -8, FY + 14.4, 0, TWR, { sharp: true }); box(0.9, 0.5, 16.9, '#b5651d', 8, FY + 14.4, 0, TWR, { sharp: true });
   box(16.9, 0.5, 0.9, '#b5651d', 0, FY + 14.4, 8, TWR, { sharp: true });
@@ -90,7 +90,7 @@ const CX = -2.0; const cap = new THREE.Group(); cap.position.set(CX, FY, CZ); TW
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; box(0.5, 0.6, 0.7, brass, Math.sin(a) * 2.7, 9.9, Math.cos(a) * 2.7, cap, { sharp: true }).rotation.y = a; }
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.5, 0.9, 20), mat(iron, { metalness: 0.5 })); cone.position.y = 10.6; cap.add(cone);
 }
-const bars = new THREE.Group(); bars.position.y = 1.25; cap.add(bars);
+const bars = new THREE.Group(); bars.position.y = 0.9; cap.add(bars);
 { box(8.4, 0.34, 0.34, '#7a5230', 0, 0, 0, bars, { sharp: true }); box(0.34, 0.34, 8.4, '#7a5230', 0, 0, 0, bars, { sharp: true });
   for (const [x, z] of [[4.2, 0], [-4.2, 0], [0, 4.2], [0, -4.2]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), mat('#5a3a1a')); k.position.set(x, 0, z); bars.add(k); } }
 /* worn circular path on the floor */

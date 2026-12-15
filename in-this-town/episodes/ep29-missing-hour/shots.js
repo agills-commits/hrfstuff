@@ -27,8 +27,8 @@ function clockTex(h, m) {
   for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, big = i % 5 === 0; g.strokeStyle = '#222'; g.lineWidth = big ? 8 : 3; g.beginPath(); g.moveTo(256 + Math.sin(a) * (big ? 205 : 222), 256 - Math.cos(a) * (big ? 205 : 222)); g.lineTo(256 + Math.sin(a) * 236, 256 - Math.cos(a) * 236); g.stroke(); }
   g.fillStyle = '#222'; g.font = '900 58px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let n = 1; n <= 12; n++) { const a = n / 12 * Math.PI * 2; g.fillText(String(n), 256 + Math.sin(a) * 162, 256 - Math.cos(a) * 162); }
-  const hand = (a, len, w) => { g.strokeStyle = '#111'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(256 - Math.sin(a) * 24, 256 + Math.cos(a) * 24); g.lineTo(256 + Math.sin(a) * len, 256 - Math.cos(a) * len); g.stroke(); };
-  hand(((h % 12) + m / 60) / 12 * Math.PI * 2, 112, 26); hand(m / 60 * Math.PI * 2, 178, 16);
+  const hand = (a, len, w, col = '#111') => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(256 - Math.sin(a) * 24, 256 + Math.cos(a) * 24); g.lineTo(256 + Math.sin(a) * len, 256 - Math.cos(a) * len); g.stroke(); };
+  hand(((h % 12) + m / 60) / 12 * Math.PI * 2, 100, 28); hand(m / 60 * Math.PI * 2, 190, 14, '#d02a1a');
   g.fillStyle = '#c0392b'; g.beginPath(); g.arc(256, 256, 17, 0, 7); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return clockCache[k] = t;
 }
@@ -48,7 +48,7 @@ const noteTex = handTex(["DON'T BE", 'LATE'], 512, 400, 118);
 // ---------- the clock tower (replaces the stock one) ----------
 tower.visible = false;
 const TWR = new THREE.Group(); TWR.position.set(0, 0, -30); town.add(TWR);
-const FY = 31.3; /* crank-room floor height */
+let FLOORB, SWALLS; const FY = 31.3; /* crank-room floor height */
 { const st = '#e6d7b0', st2 = '#cdbb90', wood = '#8a5a34';
   box(11, 1, 11, st2, 0, 0.5, 0, TWR, { sharp: true }); box(9, 22, 9, st, 0, 12, 0, TWR, { sharp: true });
   for (const y of [5, 9, 20.6]) box(9.5, 0.45, 9.5, st2, 0, y, 0, TWR, { sharp: true });
@@ -56,10 +56,10 @@ const FY = 31.3; /* crank-room floor height */
   for (const [x, z] of [[-4.3, -4.3], [4.3, -4.3], [-4.3, 4.3], [4.3, 4.3]]) box(1, 5, 1, st, x, 25.6, z, TWR, { sharp: true });
   box(10.4, 0.6, 10.4, '#b5651d', 0, 28.4, 0, TWR, { sharp: true });
   { const cb = new THREE.Mesh(new THREE.CylinderGeometry(11.7, 7.35, 2.2, 4), mat(st2)); cb.rotation.y = Math.PI / 4; cb.position.y = 29.8; cb.castShadow = true; TWR.add(cb); }
-  box(16.8, 0.6, 16.8, st2, 0, FY - 0.3, 0, TWR, { sharp: true });
+  FLOORB = box(16.8, 0.6, 16.8, st2, 0, FY - 0.3, 0, TWR, { sharp: true });
   const wm = '#cdb98e';
   box(16.6, 14, 0.7, wm, 0, FY + 7, -8, TWR, { sharp: true }); box(0.7, 14, 16.6, wm, -8, FY + 7, 0, TWR, { sharp: true }); box(0.7, 14, 16.6, wm, 8, FY + 7, 0, TWR, { sharp: true });
-  box(4.2, 14, 0.7, wm, -5.9, FY + 7, 8, TWR, { sharp: true }); box(4.2, 14, 0.7, wm, 5.9, FY + 7, 8, TWR, { sharp: true });
+  SWALLS = [box(4.2, 14, 0.7, wm, -5.9, FY + 7, 8, TWR, { sharp: true }), box(4.2, 14, 0.7, wm, 5.9, FY + 7, 8, TWR, { sharp: true })];
   for (const [x, z] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) { box(1.2, 14.8, 1.2, '#b79f6c', x, FY + 7.2, z, TWR, { sharp: true }); }
   box(16.9, 0.5, 0.9, '#b5651d', 0, FY + 14.4, -8, TWR, { sharp: true }); box(0.9, 0.5, 16.9, '#b5651d', -8, FY + 14.4, 0, TWR, { sharp: true }); box(0.9, 0.5, 16.9, '#b5651d', 8, FY + 14.4, 0, TWR, { sharp: true });
   box(16.9, 0.5, 0.9, '#b5651d', 0, FY + 14.4, 8, TWR, { sharp: true });
@@ -90,7 +90,7 @@ const CX = -2.0; const cap = new THREE.Group(); cap.position.set(CX, FY, CZ); TW
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; box(0.5, 0.6, 0.7, brass, Math.sin(a) * 2.7, 9.9, Math.cos(a) * 2.7, cap, { sharp: true }).rotation.y = a; }
   const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.5, 0.9, 20), mat(iron, { metalness: 0.5 })); cone.position.y = 10.6; cap.add(cone);
 }
-const bars = new THREE.Group(); bars.position.y = 1.25; cap.add(bars);
+const bars = new THREE.Group(); bars.position.y = 0.9; cap.add(bars);
 { box(8.4, 0.34, 0.34, '#7a5230', 0, 0, 0, bars, { sharp: true }); box(0.34, 0.34, 8.4, '#7a5230', 0, 0, 0, bars, { sharp: true });
   for (const [x, z] of [[4.2, 0], [-4.2, 0], [0, 4.2], [0, -4.2]]) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), mat('#5a3a1a')); k.position.set(x, 0, z); bars.add(k); } }
 /* worn circular path on the floor */
@@ -157,7 +157,8 @@ wallsAt(BR, 0, 0, 9, 8, 3.2, '#b9c3e6', '#a07850');
   const rug = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32), mat('#c0564a')); rug.rotation.x = -Math.PI / 2; rug.position.set(0.2, 0.025, 0.3); BR.add(rug);
   const mudM = mat('#4a3320', { roughness: 1 }); for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(new THREE.CircleGeometry(0.16, 10), mudM); p.rotation.x = -Math.PI / 2; p.scale.set(0.75, 1.4, 1); p.position.set(1.9 - i * 0.22 + (i % 2) * 0.12, 0.03, -3.3 + i * 0.45); BR.add(p); }
   /* pair of muddy boots on the floor */
-  for (const dx of [0, 0.5]) { const bo = new THREE.Group(); box(0.42, 0.55, 0.9, '#9a6a3a', 0, 0.3, 0, bo); box(0.46, 0.14, 0.95, '#4a3320', 0, 0.07, 0.02, bo); box(0.3, 0.2, 0.2, '#5a3a20', 0.05, 0.4, 0.4, bo); box(0.2, 0.14, 0.2, '#5a3a20', -0.08, 0.2, -0.25, bo); box(0.2, 0.1, 0.2, '#5a3a20', 0.12, 0.12, 0.1, bo); bo.position.set(0.55 + dx, 0.02, 1.7); bo.rotation.y = 0.5 - dx * 0.3; BR.add(bo); } }
+  for (const dx of [0, 0.5]) { const bo = new THREE.Group(); box(0.42, 0.55, 0.9, '#9a6a3a', 0, 0.3, 0, bo); box(0.46, 0.14, 0.95, '#4a3320', 0, 0.07, 0.02, bo); box(0.3, 0.2, 0.2, '#5a3a20', 0.05, 0.4, 0.4, bo); box(0.2, 0.14, 0.2, '#5a3a20', -0.08, 0.2, -0.25, bo); box(0.2, 0.1, 0.2, '#5a3a20', 0.12, 0.12, 0.1, bo); for (const [mx, my, mz] of [[0.0, 0.3, 0.45], [0.18, 0.5, 0.1], [-0.2, 0.22, -0.3], [0.2, 0.15, 0.48], [-0.22, 0.45, 0.2]]) { const mb = box(0.16, 0.12, 0.16, '#241508', mx, my, mz, bo); mb.rotation.y = mx * 9; }
+  bo.position.set(-0.75 + dx * 0.3, 0.02, -2.75 + dx * 1.1); bo.rotation.y = Math.PI / 2 + 0.2 - dx * 0.4; BR.add(bo); } }
 const pillow = new THREE.Group(); { const pl = new THREE.Mesh(new RoundedBoxGeometry(1.0, 0.22, 0.6, 3, 0.1), mat('#ffffff', { roughness: 0.9 })); pl.castShadow = true; pl.position.set(0, 0.11, 0); pillow.add(pl); BR.add(pillow); }
 const noteM = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.5), new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.9, side: THREE.DoubleSide })); BR.add(noteM);
 const bedDig = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.25), new THREE.MeshStandardMaterial({ map: digTex('2:59'), emissive: 0xffffff, emissiveMap: digTex('2:59'), emissiveIntensity: 0.9 })); bedDig.position.set(-0.95, 0.86, -3.3); bedDig.rotation.x = -0.3; BR.add(bedDig);
@@ -237,7 +238,7 @@ function roomT(oz, f, lamp = 1, cool = 1) { setTOD('interior', Vv(f[0], f[1], f[
   roomL.color.set(0xb5c5ff); roomL.position.set(f[0], 2.8, f[2] + oz); roomL.intensity = 18 * cool; lampL.color.set(0xffb060); lampL.position.set(-0.95, 1.5, -3.3 + oz); lampL.intensity = 16 * lamp; }
 function morningRoom(oz, f) { setTOD('interior', Vv(f[0], f[1], f[2] + oz)); hemi.intensity = 1.5; hemi.color.set(0xfff0d0); hemi.groundColor.set(0x8a7a60); sun.intensity = 1.2; sun.color.set(0xffd9a0); sun.position.set(2, 8, -2 + oz); sun.target.position.set(0, 0, oz);
   roomL.color.set(0xffe2b0); roomL.position.set(f[0], 2.8, f[2] + oz); roomL.intensity = 14; lampL.intensity = 0; }
-function frameReset(t) { REVV.visible = false; roomL.intensity = 0; lampL.intensity = 0; chainM.visible = false; SUNON = false; HANDHELD = 1; noteHeld.visible = false; MD.set(-0.35, 0.42, -0.85).normalize(); for (const a of alarms) a.visible = false; noteM.visible = false; setClock(2, 59, '2:59'); setBedDig('2:59'); bars.rotation.y = 0.4; crankDoor.rotation.y = -1.45; pillow.position.set(-2.4, 0.78, -3.4); pillow.rotation.set(0, 0, 0); FLASH = 0;
+function frameReset(t) { REVV.visible = false; FLOORB.scale.z = 1; FLOORB.position.z = 0; SWALLS.forEach(w => w.visible = true); roomL.intensity = 0; lampL.intensity = 0; chainM.visible = false; SUNON = false; HANDHELD = 1; noteHeld.visible = false; MD.set(-0.35, 0.42, -0.85).normalize(); for (const a of alarms) a.visible = false; noteM.visible = false; setClock(2, 59, '2:59'); setBedDig('2:59'); bars.rotation.y = 0.4; crankDoor.rotation.y = -1.45; pillow.position.set(-2.4, 0.78, -3.4); pillow.rotation.set(0, 0, 0); FLASH = 0;
   for (const b of BF.userData.bells) { b.rotation.set(0, 0, 0); } bfDoor.rotation.y = 0; doorGlow.visible = false; }
 function afterShot(t) {
   camera.updateMatrixWorld(); moon.position.copy(camera.position).addScaledVector(MD, 1100); moon.scale.setScalar(1.7);
@@ -273,8 +274,8 @@ const S1 = [
       CT([4.8, 1.3, 3.2], [5.0, 1.3, 2.8], [7.6, 1.1, -6], [7.6, 1.1, -4.0], u, 44); } },
   /* 7. "Be in bed before three." 12.20-13.87: bedroom, Theo dives into bed, the bedside clock reads 2:58 */
   { s: 12.2, e: 13.87, f(lt, u, t) { roomT(BZ, [-1.5, 0, -2]); setBedDig('2:58'); const k = ease(LT(t, 12.35, 13.0)); theo.g.rotation.order = 'YXZ';
-      pB(theo, lerp(-0.9, -2.4, k), lerp(0, 0.82, k), lerp(-1.0, -1.95, k), 0); theo.g.rotation.x = lerp(0, -Math.PI / 2, k); theo.setExpr(k > 0.9 ? 'sleep' : 'nervous');
-      CB([1.9, 1.9, 1.3], [1.3, 1.8, 1.0], [-1.8, 0.9, -2.0], [-2.2, 0.9, -2.3], u, 52); } },
+      pB(theo, lerp(-1.1, -2.4, k), lerp(0, 0.82, k), lerp(-1.2, -1.95, k), 0); theo.g.rotation.x = lerp(0, -Math.PI / 2, k); theo.setExpr(k > 0.9 ? 'sleep' : 'nervous');
+      CB([-0.3, 2.8, 1.6], [-0.4, 2.7, 1.5], [-1.9, 0.7, -1.7], [-2.1, 0.6, -1.9], u, 52); } },
 ];
 // ---------- shots 8 onward: Theo's room, the freeze ----------
 const noteHeld = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.5), new THREE.MeshStandardMaterial({ map: noteTex, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x332a18, emissiveMap: noteTex, emissiveIntensity: 0.5 })); noteHeld.visible = false; specials.push(noteHeld);
@@ -289,19 +290,19 @@ const S2 = [
   { s: 15.32, e: 17.38, f(lt, u, t) { roomT(BZ, [14, 0, 0], 0.2, 1.6); pB(theo, 14, 0.27, 0.45, Math.PI); sit(theo); theo.hips.position.y = 0.45; theo.setExpr('sleep'); theo.headG.rotation.x = 0.55 + 0.05 * Math.sin(t * 2.2); theo.armL.rotation.set(-1.3, 0, 0.3); theo.armR.rotation.set(-1.3, 0, -0.3);
       fx.pop(16.0, 'ZZZ', Vv(14.5, 1.9, 0.45 + BZ), { size: 0.7, side: 1 }); CB([15.0, 1.7, -3.0], [14.6, 1.6, -2.6], [14, 1.0, 0.4], [14, 1.0, 0.4], u, 42); } },
   /* 10. "Every morning, my boots are muddy" 17.38-20.16 */
-  { s: 17.38, e: 20.16, f(lt, u, t) { DOF = 0; morningRoom(BZ, [0.8, 0, 1]); pB(theo, 0.75, 0, 0.3, 0); theo.setExpr('deadpan'); theo.headG.rotation.x = 0.35; theo.armL.rotation.z = -0.15; theo.armR.rotation.z = 0.15; idle(theo, t, 0.8);
-      CB([1.7, 1.0, 3.5], [1.3, 0.75, 3.0], [0.8, 0.25, 1.5], [0.8, 0.3, 1.4], u, 46); } },
+  { s: 17.38, e: 20.16, f(lt, u, t) { DOF = 0; morningRoom(BZ, [-1.2, 0, -2.3]); pB(theo, -1.75, 0.2, -2.3, Math.PI / 2); sit(theo); theo.hips.position.y = 0.58; theo.setExpr('deadpan'); theo.headG.rotation.x = 0.3; theo.armL.rotation.set(-0.3, 0, 0.1); theo.armR.rotation.set(-0.3, 0, -0.1); idle(theo, t, 0.5);
+      CB([1.9, 1.8, 0.2], [1.5, 1.6, -0.3], [-1.2, 0.45, -2.4], [-1.2, 0.55, -2.4], u, 52); } },
   /* 11. "My hands smell like rust" 20.16-22.09 */
   { s: 20.16, e: 22.09, f(lt, u, t) { morningRoom(BZ, [0.8, 0, 1]); pB(theo, 0.8, 0, 0.8, 0.0); const k = ease(LT(t, 20.25, 20.75)); theo.setExpr(k > 0.5 ? 'nervous' : 'deadpan');
       theo.armL.rotation.set(-2.0 * k, 0, 0.5 * k); theo.armR.rotation.set(-2.0 * k, 0, -0.5 * k); theo.headG.rotation.x = 0.25 * k; idle(theo, t, 0.5);
       fx.smell(20.64, Vv(0.8, 1.6, 1.25 + BZ), { color: '#c0623a', dur: 1.5, size: 0.6 }); CB([0.8, 1.45, 3.2], [0.8, 1.5, 2.8], [0.8, 1.1, 0.8], [0.8, 1.1, 0.8], u, 38); } },
   /* 12. "And under my pillow" 22.09-23.76: he lifts the pillow */
   { s: 22.09, e: 23.76, f(lt, u, t) { roomT(BZ, [-2.8, 0, -3.0]); const k = ease(LT(t, 22.5, 23.2)); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('deadpan'); theo.hips.rotation.x = 0.5 * k; theo.armR.rotation.set(-1.45 * k, 0, 0); theo.armL.rotation.set(-1.45 * k, 0, 0); theo.headG.rotation.x = 0.1 * k;
-      pillow.position.set(-2.4, 0.78 + 0.2 * k, -3.4); pillow.rotation.z = -0.7 * k; noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
+      pillow.position.set(-2.4 - 1.5 * k, 0.78 + 0.25 * k, -3.4); pillow.rotation.z = -0.7 * k; noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
       CB([-0.4, 1.8, -0.9], [-0.6, 1.8, -1.0], [-3.0, 0.9, -3.4], [-3.0, 0.9, -3.4], u, 48); } },
   /* 13. "there's a note in my own handwriting" 23.76-25.62: the note, close */
   { s: 23.76, e: 25.62, f(lt, u, t) { roomT(BZ, [-2.4, 0, -3.2], 1.2); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('nervous'); theo.hips.rotation.x = 0.5; theo.armR.rotation.set(-1.45, 0, 0); theo.armL.rotation.set(-1.45, 0, 0); theo.headG.rotation.x = 0.2;
-      pillow.position.set(-3.1, 0.95, -3.4); pillow.rotation.set(0, 0, -0.6); noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
+      pillow.position.set(-3.9, 1.03, -3.4); pillow.rotation.set(0, 0, -0.7); noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
       CB([-2.4, 2.9, -0.9], [-2.4, 2.7, -1.2], [-2.4, 0.4, -3.4], [-2.4, 0.4, -3.4], u, 42); } },
   /* 14. "It always says, Don't be late." 25.62-28.16: he holds the note up in front of his face */
   { s: 25.62, e: 28.16, f(lt, u, t) { roomT(BZ, [-0.5, 0, -1.2], 0.6, 1.4); CB([-0.4, 1.6, 1.5], [-0.4, 1.6, 1.3], [-0.25, 1.42, -1.2], [-0.25, 1.42, -1.2], u, 46);
@@ -365,7 +366,7 @@ function crankScene(t, o = {}) { /* sets night light for the crank room and turn
   const th = theta(t); bars.rotation.y = th; return th; }
 function theoAtBar(t, th, strain = 0) { /* Theo behind the bar tip, hands on the bar, walking round (decreasing angle) */
   const ph = th + 0.55 / CR; const x = CX + CR * Math.cos(ph), z = CZ - CR * Math.sin(ph); pK(theo, x, FY, z, ph);
-  theo.armL.rotation.set(-1.4, 0, 0.05); theo.armR.rotation.set(-1.4, 0, -0.05); theo.hips.rotation.x = 0.18 + 0.22 * strain; theo.headG.rotation.x = -0.1; const moving = t >= 76.3 || (t >= 74.6 && t < 76.3); if (moving) walk(theo, t * 4.2, 0.45); theo.armL.rotation.x = -1.4; theo.armR.rotation.x = -1.4; return [x, z, ph]; }
+  theo.armL.rotation.set(-1.0, 0, 0.05); theo.armR.rotation.set(-1.0, 0, -0.05); theo.hips.rotation.x = 0.18 + 0.22 * strain; theo.headG.rotation.x = -0.1; const moving = t >= 76.3 || (t >= 74.6 && t < 76.3); if (moving) walk(theo, t * 4.2, 0.45); theo.armL.rotation.x = -1.0; theo.armR.rotation.x = -1.0; return [x, z, ph]; }
 const BELLS = () => BF.userData.bells;
 function frontCam(P, dist, lat, y, ly, fov) { /* camera ahead of Theo along his heading, hands and face in view */
   const [x, z, ph] = P, hx = Math.sin(ph), hz = Math.cos(ph), lx = Math.cos(ph), lz = -Math.sin(ph); const cx = x + hx * dist + lx * lat, cz = z + hz * dist + lz * lat;
@@ -375,9 +376,9 @@ const S4 = [
   { s: 48.41, e: 49.7, f(lt, u, t) { freezeSky(t); const k = LT(t, 48.6, 49.5); pT(theo, 0, 0, -26 + 2.2 * (1 - k), Math.PI); theo.setExpr('deadpan'); walk(theo, t * 5, 0.55); if (k >= 1) theo.g.visible = false;
       CT([-1.2, 1.0, -9.5], [-0.8, 3.0, -12], [0, 2.8, -25], [0, 19, -28], u, 52); } },
   /* 27. "past the bells," 49.70-50.92: climbing the ladder in the belfry */
-  { s: 49.7, e: 50.92, f(lt, u, t) { roomT(FZ, [0, 4, 0], 0.2, 1.8); lampL.position.set(1.5, 5, 1.5 + FZ); lampL.intensity = 40; const k = ease(LT(t, 49.7, 50.8)); const ty = 0.4 + 8.0 * k; pF(theo, 3.0, ty, -0.45, Math.PI / 2); const sw = Math.sin(t * 9) > 0; theo.armL.rotation.set(-2.6 * (sw ? 1 : 0.5), 0, 0); theo.armR.rotation.set(-2.6 * (sw ? 0.5 : 1), 0, 0); theo.legL.rotation.x = -0.7 * (sw ? 1 : 0.2); theo.legR.rotation.x = -0.7 * (sw ? 0.2 : 1);
+  { s: 49.7, e: 50.92, f(lt, u, t) { roomT(FZ, [0, 4, 0], 0.2, 1.8); lampL.position.set(1.5, 5, 1.5 + FZ); lampL.intensity = 40; const k = ease(LT(t, 49.7, 50.8)); const ty = 0.4 + 8.0 * k; pF(theo, 3.1, ty, -0.62, Math.PI); const sw = Math.sin(t * 9) > 0; theo.armL.rotation.set(-2.6 * (sw ? 1 : 0.5), 0, 0); theo.armR.rotation.set(-2.6 * (sw ? 0.5 : 1), 0, 0); theo.legL.rotation.x = -0.7 * (sw ? 1 : 0.2); theo.legR.rotation.x = -0.7 * (sw ? 0.2 : 1);
       BELLS().forEach((b, i) => { b.rotation.z = 0.4 * (i ? -1 : 1); });
-      CF([-2.9, ty + 1.3, 3.1], [-2.6, ty + 1.3, 3.1], [2.4, ty + 1.1, -0.6], [2.4, ty + 1.1, -0.6], u, 54); } },
+      CF([0.0, ty + 1.5, 3.4], [0.4, ty + 1.5, 3.4], [3.1, ty + 1.2, -0.6], [3.1, ty + 1.2, -0.6], u, 52); } },
   /* 28. "through a door I didn't remember." 50.92-52.91 */
   { s: 50.92, e: 52.91, f(lt, u, t) { roomT(FZ, [0, 9, -2], 0.2, 1.4); doorGlow.visible = true; lampL.position.set(0.6, 10.4, -0.4 + FZ); lampL.intensity = 40; const k = ease(LT(t, 51.2, 51.9)); bfDoor.rotation.y = 1.45 * k;
       pF(theo, -1.3, 8.6, -2.2, Math.PI + 0.2); theo.setExpr(t < 51.9 ? 'deadpan' : 'nervous'); theo.headG.rotation.y = -1.0 * ease(LT(t, 51.8, 52.2)); theo.armR.rotation.set(-1.3 * (1 - ease(LT(t, 51.8, 52.2))), 0, 0);
@@ -393,7 +394,7 @@ const S4 = [
   { s: 55.94, e: 58.2, f(lt, u, t) { crankScene(t); chainM.visible = true; CK([-1.0, FY + 1.0, 3.0], [-1.5, FY + 3, 1.0], [-2.0, FY + 10, -1.5], [-1.0, FY + 36, -8], u, 64); } },
   /* 32. "On the wall, there were names carved into the wood." 58.20-61.94: pan along the wall */
   { s: 58.2, e: 61.94, f(lt, u, t) { crankScene(t); pK(theo, -1.0, FY, -5.6, Math.PI); theo.setExpr('smile'); theo.headG.rotation.x = -0.15; theo.headG.rotation.y = 0.3 * Math.sin(t * 1.2); theo.armL.rotation.z = -0.2; theo.armR.rotation.z = 0.2; idle(theo, t, 0.4);
-      CK([-2.8, FY + 4.5, -2.2], [3.2, FY + 4.5, -2.2], [-3.5, FY + 4.5, -7.6], [3.8, FY + 4.5, -7.6], u, 56); } },
+      CK([-6.6, FY + 4.5, 0.2], [3.2, FY + 4.5, -2.2], [-4.5, FY + 4.5, -7.6], [3.8, FY + 4.5, -7.6], u, 56); } },
   /* 33. "Hundreds of them." 61.94-63.01: pull back to show the whole wall */
   { s: 61.94, e: 63.01, f(lt, u, t) { crankScene(t); pK(theo, 4.4, FY, -4.4, Math.PI); theo.setExpr('shock'); theo.armL.rotation.z = -0.15; theo.armR.rotation.z = 0.15; CK([1.5, FY + 4.6, 5.2], [1.5, FY + 4.0, 7.0], [0.2, FY + 6.0, -7.6], [0.2, FY + 6.0, -7.6], u, 64); } },
   /* 34. "At the bottom was my name." 63.01-64.80 */
@@ -410,22 +411,22 @@ const S4 = [
       CK([2.6, FY + 1.8, 0.2], [1.6, FY + 2.0, 0.6], [0.2, FY + 5.0, 14], [0.2, FY + 6.0, 20], u, 58); } },
   /* 38. "Someone has to pull it up." 70.72-72.37 */
   { s: 70.72, e: 72.37, f(lt, u, t) { const th = crankScene(t); const k = ease(LT(t, 70.9, 71.7)); const ph = THETA0 + 0.55 / CR; const w = 0.6 * (1 - k); const x = CX + CR * Math.cos(ph) + 1.5 * w, z = CZ - CR * Math.sin(ph) - 1.2 * w; pK(theo, x, FY, z, ph); theo.setExpr('deadpan');
-      theo.armL.rotation.set(-1.4 * k, 0, 0.05); theo.armR.rotation.set(-1.4 * k, 0, -0.05); theo.hips.rotation.x = 0.18 * k; walk(theo, t * 4, 0.4 * (1 - k)); frontCam([x, z, ph], 1.6, 2.4, FY + 3.0, FY + 0.9, 46); } },
+      theo.armL.rotation.set(-1.4 * k, 0, 0.05); theo.armR.rotation.set(-1.4 * k, 0, -0.05); theo.hips.rotation.x = 0.18 * k; walk(theo, t * 4, 0.4 * (1 - k)); frontCam([x, z, ph], 2.6, -1.6, FY + 2.6, FY + 1.0, 46); } },
   /* 39. "My hands already knew the crank." 72.37-74.60: close on the hands */
-  { s: 72.37, e: 74.6, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 0); theo.setExpr('deadpan'); frontCam(P, 1.6 - 0.3 * u, 2.4, FY + 3.0, FY + 0.9, 46); } },
+  { s: 72.37, e: 74.6, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 0); theo.setExpr('deadpan'); frontCam(P, 2.6 - 0.3 * u, -1.6, FY + 2.6, FY + 1.0, 46); } },
   /* 40. "I'd done this every night." 74.60-76.29: time-lapse of the routine */
   { s: 74.6, e: 76.29, f(lt, u, t) { const th = crankScene(t); theoAtBar(t, th, 0.3); theo.setExpr('deadpan'); const a = lerp(0.0, 0.75, u); CK([CX + 9 * Math.sin(a), FY + 9.5, CZ + 9 * Math.cos(a)], [CX + 9 * Math.sin(a), FY + 9.5, CZ + 9 * Math.cos(a)], [CX, FY + 1.0, CZ], [CX, FY + 1.0, CZ], 0, 54); } },
   /* 41. "I pulled with everything I had." 76.29-78.59 */
-  { s: 76.29, e: 78.59, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 1); theo.setExpr('strain'); fx.speedLines(76.4, null, { dur: 0.5, color: '#ffe9b0', n: 30 }); frontCam(P, 1.8, 2.5, FY + 3.0, FY + 0.9, 46); } },
+  { s: 76.29, e: 78.59, f(lt, u, t) { const th = crankScene(t); const P = theoAtBar(t, th, 1); theo.setExpr('strain'); fx.speedLines(76.4, null, { dur: 0.5, color: '#ffe9b0', n: 30 }); frontCam(P, 2.8, -1.7, FY + 2.6, FY + 1.0, 46); } },
 ];
 // ---------- the reveal, the morning, the loop ----------
 function pillowRest() { pillow.position.set(-2.4, 0.78, -3.58); pillow.rotation.set(0, 0, 0); noteM.visible = true; noteM.position.set(-2.4, 0.675, -3.05); noteM.rotation.set(-Math.PI / 2, 0, 0.04); }
 function noteScene(t) { morningRoom(BZ, [-2.2, 0, -2.6]); pillowRest(); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('happy'); theo.hips.rotation.x = 0.3; theo.armR.rotation.set(-1.0, 0, 0.1); theo.armL.rotation.z = -0.1; theo.headG.rotation.x = 0.2; idle(theo, t, 0.6); }
 const S5 = [
   /* 42. REVEAL "Far away, the sky turned gold." 78.59-81.45: wide, from behind Theo at the crank */
-  { s: 78.59, e: 81.45, f(lt, u, t) { DOF = 0; const k = ease(LT(t, 78.7, 81.0)); const th = crankScene(t, { gold: k, lamp: 130 * (1 - 0.6 * k) }); chainM.visible = true; REVV.visible = true; SUNON = true; SUNPOS.set(0, lerp(-35, 80, ease(LT(t, 78.8, 81.2))), 250); CHAINSUN.copy(SUNPOS);
+  { s: 78.59, e: 81.45, f(lt, u, t) { DOF = 0; const k = ease(LT(t, 78.7, 81.0)); const th = crankScene(t, { gold: k, lamp: 130 * (1 - 0.6 * k) }); chainM.visible = true; REVV.visible = true; FLOORB.scale.z = 0.5; FLOORB.position.z = -4.4; SWALLS.forEach(w => w.visible = false); SUNON = true; SUNPOS.set(0, lerp(-35, 80, ease(LT(t, 78.8, 81.2))), 250); CHAINSUN.copy(SUNPOS);
       theoAtBar(t, th, 1); theo.setExpr('strain'); theo.hips.rotation.x = 0.3;
-      CK([1.7, FY + 3.2, -7.2], [1.7, FY + 3.6, -6.8], [0.0, FY - 4, 40], [0.0, FY + 2, 40], u, 76); } },
+      CK([1.0, FY + 5.2 - 0.6 * u, -7.2 + 1.2 * u], [1.0, FY + 5.2 - 0.6 * u, -6.0 + 1.0 * u], [0.5, FY - 6, 40], [0.5, FY - 6, 40], u, 72); } },
   /* 43. "At four, the town woke up," 81.45-83.02: the tower at four o'clock, in gold light */
   { s: 81.45, e: 83.02, f(lt, u, t) { dayT([0, 0, -10]); setClock(4, 0, '4:00'); folk(t - 81.45, 6); const f = t - 81.45;
       BIRDS.slice(0, 3).forEach((b, i) => { birds[i].visible = true; birds[i].position.set(-14 + f * 9 + i * 3.2, 9 + 1.5 * i + Math.sin(f * 6 + i) * 0.4, -14 + i * 1.5); birds[i].rotation.set(0, 0.6, Math.sin(f * 7 + i) * 0.3); });

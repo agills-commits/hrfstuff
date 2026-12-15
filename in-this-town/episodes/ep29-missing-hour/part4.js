@@ -11,19 +11,19 @@ const S2 = [
   { s: 15.32, e: 17.38, f(lt, u, t) { roomT(BZ, [14, 0, 0], 0.2, 1.6); pB(theo, 14, 0.27, 0.45, Math.PI); sit(theo); theo.hips.position.y = 0.45; theo.setExpr('sleep'); theo.headG.rotation.x = 0.55 + 0.05 * Math.sin(t * 2.2); theo.armL.rotation.set(-1.3, 0, 0.3); theo.armR.rotation.set(-1.3, 0, -0.3);
       fx.pop(16.0, 'ZZZ', Vv(14.5, 1.9, 0.45 + BZ), { size: 0.7, side: 1 }); CB([15.0, 1.7, -3.0], [14.6, 1.6, -2.6], [14, 1.0, 0.4], [14, 1.0, 0.4], u, 42); } },
   /* 10. "Every morning, my boots are muddy" 17.38-20.16 */
-  { s: 17.38, e: 20.16, f(lt, u, t) { DOF = 0; morningRoom(BZ, [0.8, 0, 1]); pB(theo, 0.75, 0, 0.3, 0); theo.setExpr('deadpan'); theo.headG.rotation.x = 0.35; theo.armL.rotation.z = -0.15; theo.armR.rotation.z = 0.15; idle(theo, t, 0.8);
-      CB([1.7, 1.0, 3.5], [1.3, 0.75, 3.0], [0.8, 0.25, 1.5], [0.8, 0.3, 1.4], u, 46); } },
+  { s: 17.38, e: 20.16, f(lt, u, t) { DOF = 0; morningRoom(BZ, [-1.2, 0, -2.3]); pB(theo, -1.75, 0.2, -2.3, Math.PI / 2); sit(theo); theo.hips.position.y = 0.58; theo.setExpr('deadpan'); theo.headG.rotation.x = 0.3; theo.armL.rotation.set(-0.3, 0, 0.1); theo.armR.rotation.set(-0.3, 0, -0.1); idle(theo, t, 0.5);
+      CB([1.9, 1.8, 0.2], [1.5, 1.6, -0.3], [-1.2, 0.45, -2.4], [-1.2, 0.55, -2.4], u, 52); } },
   /* 11. "My hands smell like rust" 20.16-22.09 */
   { s: 20.16, e: 22.09, f(lt, u, t) { morningRoom(BZ, [0.8, 0, 1]); pB(theo, 0.8, 0, 0.8, 0.0); const k = ease(LT(t, 20.25, 20.75)); theo.setExpr(k > 0.5 ? 'nervous' : 'deadpan');
       theo.armL.rotation.set(-2.0 * k, 0, 0.5 * k); theo.armR.rotation.set(-2.0 * k, 0, -0.5 * k); theo.headG.rotation.x = 0.25 * k; idle(theo, t, 0.5);
       fx.smell(20.64, Vv(0.8, 1.6, 1.25 + BZ), { color: '#c0623a', dur: 1.5, size: 0.6 }); CB([0.8, 1.45, 3.2], [0.8, 1.5, 2.8], [0.8, 1.1, 0.8], [0.8, 1.1, 0.8], u, 38); } },
   /* 12. "And under my pillow" 22.09-23.76: he lifts the pillow */
   { s: 22.09, e: 23.76, f(lt, u, t) { roomT(BZ, [-2.8, 0, -3.0]); const k = ease(LT(t, 22.5, 23.2)); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('deadpan'); theo.hips.rotation.x = 0.5 * k; theo.armR.rotation.set(-1.45 * k, 0, 0); theo.armL.rotation.set(-1.45 * k, 0, 0); theo.headG.rotation.x = 0.1 * k;
-      pillow.position.set(-2.4, 0.78 + 0.2 * k, -3.4); pillow.rotation.z = -0.7 * k; noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
+      pillow.position.set(-2.4 - 1.5 * k, 0.78 + 0.25 * k, -3.4); pillow.rotation.z = -0.7 * k; noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
       CB([-0.4, 1.8, -0.9], [-0.6, 1.8, -1.0], [-3.0, 0.9, -3.4], [-3.0, 0.9, -3.4], u, 48); } },
   /* 13. "there's a note in my own handwriting" 23.76-25.62: the note, close */
   { s: 23.76, e: 25.62, f(lt, u, t) { roomT(BZ, [-2.4, 0, -3.2], 1.2); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('nervous'); theo.hips.rotation.x = 0.5; theo.armR.rotation.set(-1.45, 0, 0); theo.armL.rotation.set(-1.45, 0, 0); theo.headG.rotation.x = 0.2;
-      pillow.position.set(-3.1, 0.95, -3.4); pillow.rotation.set(0, 0, -0.6); noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
+      pillow.position.set(-3.9, 1.03, -3.4); pillow.rotation.set(0, 0, -0.7); noteM.visible = true; noteM.position.set(-2.4, 0.67, -3.35); noteM.rotation.set(-Math.PI / 2, 0, 0.1);
       CB([-2.4, 2.9, -0.9], [-2.4, 2.7, -1.2], [-2.4, 0.4, -3.4], [-2.4, 0.4, -3.4], u, 42); } },
   /* 14. "It always says, Don't be late." 25.62-28.16: he holds the note up in front of his face */
   { s: 25.62, e: 28.16, f(lt, u, t) { roomT(BZ, [-0.5, 0, -1.2], 0.6, 1.4); CB([-0.4, 1.6, 1.5], [-0.4, 1.6, 1.3], [-0.25, 1.42, -1.2], [-0.25, 1.42, -1.2], u, 46);

@@ -15,7 +15,7 @@ function roomT(oz, f, lamp = 1, cool = 1) { setTOD('interior', Vv(f[0], f[1], f[
   roomL.color.set(0xb5c5ff); roomL.position.set(f[0], 2.8, f[2] + oz); roomL.intensity = 18 * cool; lampL.color.set(0xffb060); lampL.position.set(-0.95, 1.5, -3.3 + oz); lampL.intensity = 16 * lamp; }
 function morningRoom(oz, f) { setTOD('interior', Vv(f[0], f[1], f[2] + oz)); hemi.intensity = 1.5; hemi.color.set(0xfff0d0); hemi.groundColor.set(0x8a7a60); sun.intensity = 1.2; sun.color.set(0xffd9a0); sun.position.set(2, 8, -2 + oz); sun.target.position.set(0, 0, oz);
   roomL.color.set(0xffe2b0); roomL.position.set(f[0], 2.8, f[2] + oz); roomL.intensity = 14; lampL.intensity = 0; }
-function frameReset(t) { REVV.visible = false; roomL.intensity = 0; lampL.intensity = 0; chainM.visible = false; SUNON = false; HANDHELD = 1; noteHeld.visible = false; MD.set(-0.35, 0.42, -0.85).normalize(); for (const a of alarms) a.visible = false; noteM.visible = false; setClock(2, 59, '2:59'); setBedDig('2:59'); bars.rotation.y = 0.4; crankDoor.rotation.y = -1.45; pillow.position.set(-2.4, 0.78, -3.4); pillow.rotation.set(0, 0, 0); FLASH = 0;
+function frameReset(t) { REVV.visible = false; FLOORB.scale.z = 1; FLOORB.position.z = 0; SWALLS.forEach(w => w.visible = true); roomL.intensity = 0; lampL.intensity = 0; chainM.visible = false; SUNON = false; HANDHELD = 1; noteHeld.visible = false; MD.set(-0.35, 0.42, -0.85).normalize(); for (const a of alarms) a.visible = false; noteM.visible = false; setClock(2, 59, '2:59'); setBedDig('2:59'); bars.rotation.y = 0.4; crankDoor.rotation.y = -1.45; pillow.position.set(-2.4, 0.78, -3.4); pillow.rotation.set(0, 0, 0); FLASH = 0;
   for (const b of BF.userData.bells) { b.rotation.set(0, 0, 0); } bfDoor.rotation.y = 0; doorGlow.visible = false; }
 function afterShot(t) {
   camera.updateMatrixWorld(); moon.position.copy(camera.position).addScaledVector(MD, 1100); moon.scale.setScalar(1.7);
@@ -51,6 +51,6 @@ const S1 = [
       CT([4.8, 1.3, 3.2], [5.0, 1.3, 2.8], [7.6, 1.1, -6], [7.6, 1.1, -4.0], u, 44); } },
   /* 7. "Be in bed before three." 12.20-13.87: bedroom, Theo dives into bed, the bedside clock reads 2:58 */
   { s: 12.2, e: 13.87, f(lt, u, t) { roomT(BZ, [-1.5, 0, -2]); setBedDig('2:58'); const k = ease(LT(t, 12.35, 13.0)); theo.g.rotation.order = 'YXZ';
-      pB(theo, lerp(-0.9, -2.4, k), lerp(0, 0.82, k), lerp(-1.0, -1.95, k), 0); theo.g.rotation.x = lerp(0, -Math.PI / 2, k); theo.setExpr(k > 0.9 ? 'sleep' : 'nervous');
-      CB([1.9, 1.9, 1.3], [1.3, 1.8, 1.0], [-1.8, 0.9, -2.0], [-2.2, 0.9, -2.3], u, 52); } },
+      pB(theo, lerp(-1.1, -2.4, k), lerp(0, 0.82, k), lerp(-1.2, -1.95, k), 0); theo.g.rotation.x = lerp(0, -Math.PI / 2, k); theo.setExpr(k > 0.9 ? 'sleep' : 'nervous');
+      CB([-0.3, 2.8, 1.6], [-0.4, 2.7, 1.5], [-1.9, 0.7, -1.7], [-2.1, 0.6, -1.9], u, 52); } },
 ];
