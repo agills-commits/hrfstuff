@@ -82,5 +82,11 @@ const RIV = new THREE.Group(); town.add(RIV);
 { const r = rng(55), cols = ['#c9b79c', '#b98a6a', '#8f9bb8', '#d6c27a', '#a86a5a', '#7a8fa0']; const g = new THREE.Group(); town.add(g);
   for (let i = 0; i < 90; i++) { const w = 5 + r() * 6, h = 4 + r() * 7, x = -150 + r() * 300, z = 135 + r() * 70; const m = box(w, h, w * 0.9, cols[i % 6], x, h / 2, z, g, { sharp: true }); const rf = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 3 + r() * 2, 4), mat(['#a5432f', '#6b4a3a', '#7a3a2a'][i % 3])); rf.rotation.y = Math.PI / 4; rf.position.set(x, h + 1.6, z); g.add(rf);
     const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); wn.position.set(x, h * 0.55, z - w * 0.45 - 0.02); wn.rotation.y = Math.PI; g.add(wn); wn.userData.vw = 1; } }
+
+/* nearer reveal village: only visible in the reveal shot, so the gold town fills the frame below the sun */
+const REVV = new THREE.Group(); town.add(REVV); REVV.visible = false;
+{ const r = rng(77), cols = ['#e8c98a', '#d9a066', '#c9b79c', '#e0b070', '#c98a6a', '#b8a080']; const wm = new THREE.MeshBasicMaterial({ color: '#ffe9a8' });
+  for (let i = 0; i < 70; i++) { const w = 5 + r() * 5, h = 4 + r() * 6, x = -110 + r() * 220, z = 62 + r() * 70; const m = box(w, h, w * 0.9, cols[i % 6], x, h / 2, z, REVV, { sharp: true }); const rf = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 3 + r() * 2, 4), mat(['#c8643a', '#9a5a3a', '#b0482f'][i % 3])); rf.rotation.y = Math.PI / 4; rf.position.set(x, h + 1.6, z); REVV.add(rf);
+    const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.4), wm); wn.position.set(x, h * 0.55, z - w * 0.45 - 0.02); wn.rotation.y = Math.PI; REVV.add(wn); } }
 /* moon placed relative to the camera, sun disk used for the reveal */
 let MD = Vv(-0.35, 0.42, -0.85).normalize(), SUNON = false, SUNPOS = Vv(0, -30, 250);

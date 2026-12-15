@@ -212,6 +212,12 @@ const RIV = new THREE.Group(); town.add(RIV);
 { const r = rng(55), cols = ['#c9b79c', '#b98a6a', '#8f9bb8', '#d6c27a', '#a86a5a', '#7a8fa0']; const g = new THREE.Group(); town.add(g);
   for (let i = 0; i < 90; i++) { const w = 5 + r() * 6, h = 4 + r() * 7, x = -150 + r() * 300, z = 135 + r() * 70; const m = box(w, h, w * 0.9, cols[i % 6], x, h / 2, z, g, { sharp: true }); const rf = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 3 + r() * 2, 4), mat(['#a5432f', '#6b4a3a', '#7a3a2a'][i % 3])); rf.rotation.y = Math.PI / 4; rf.position.set(x, h + 1.6, z); g.add(rf);
     const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), new THREE.MeshBasicMaterial({ color: '#ffd27a' })); wn.position.set(x, h * 0.55, z - w * 0.45 - 0.02); wn.rotation.y = Math.PI; g.add(wn); wn.userData.vw = 1; } }
+
+/* nearer reveal village: only visible in the reveal shot, so the gold town fills the frame below the sun */
+const REVV = new THREE.Group(); town.add(REVV); REVV.visible = false;
+{ const r = rng(77), cols = ['#e8c98a', '#d9a066', '#c9b79c', '#e0b070', '#c98a6a', '#b8a080']; const wm = new THREE.MeshBasicMaterial({ color: '#ffe9a8' });
+  for (let i = 0; i < 70; i++) { const w = 5 + r() * 5, h = 4 + r() * 6, x = -110 + r() * 220, z = 62 + r() * 70; const m = box(w, h, w * 0.9, cols[i % 6], x, h / 2, z, REVV, { sharp: true }); const rf = new THREE.Mesh(new THREE.ConeGeometry(w * 0.78, 3 + r() * 2, 4), mat(['#c8643a', '#9a5a3a', '#b0482f'][i % 3])); rf.rotation.y = Math.PI / 4; rf.position.set(x, h + 1.6, z); REVV.add(rf);
+    const wn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.4), wm); wn.position.set(x, h * 0.55, z - w * 0.45 - 0.02); wn.rotation.y = Math.PI; REVV.add(wn); } }
 /* moon placed relative to the camera, sun disk used for the reveal */
 let MD = Vv(-0.35, 0.42, -0.85).normalize(), SUNON = false, SUNPOS = Vv(0, -30, 250);
 // ---------- lighting states, frame hooks ----------
@@ -231,7 +237,7 @@ function roomT(oz, f, lamp = 1, cool = 1) { setTOD('interior', Vv(f[0], f[1], f[
   roomL.color.set(0xb5c5ff); roomL.position.set(f[0], 2.8, f[2] + oz); roomL.intensity = 18 * cool; lampL.color.set(0xffb060); lampL.position.set(-0.95, 1.5, -3.3 + oz); lampL.intensity = 16 * lamp; }
 function morningRoom(oz, f) { setTOD('interior', Vv(f[0], f[1], f[2] + oz)); hemi.intensity = 1.5; hemi.color.set(0xfff0d0); hemi.groundColor.set(0x8a7a60); sun.intensity = 1.2; sun.color.set(0xffd9a0); sun.position.set(2, 8, -2 + oz); sun.target.position.set(0, 0, oz);
   roomL.color.set(0xffe2b0); roomL.position.set(f[0], 2.8, f[2] + oz); roomL.intensity = 14; lampL.intensity = 0; }
-function frameReset(t) { roomL.intensity = 0; lampL.intensity = 0; chainM.visible = false; SUNON = false; HANDHELD = 1; noteHeld.visible = false; MD.set(-0.35, 0.42, -0.85).normalize(); for (const a of alarms) a.visible = false; noteM.visible = false; setClock(2, 59, '2:59'); setBedDig('2:59'); bars.rotation.y = 0.4; crankDoor.rotation.y = -1.45; pillow.position.set(-2.4, 0.78, -3.4); pillow.rotation.set(0, 0, 0); FLASH = 0;
+function frameReset(t) { REVV.visible = false; roomL.intensity = 0; lampL.intensity = 0; chainM.visible = false; SUNON = false; HANDHELD = 1; noteHeld.visible = false; MD.set(-0.35, 0.42, -0.85).normalize(); for (const a of alarms) a.visible = false; noteM.visible = false; setClock(2, 59, '2:59'); setBedDig('2:59'); bars.rotation.y = 0.4; crankDoor.rotation.y = -1.45; pillow.position.set(-2.4, 0.78, -3.4); pillow.rotation.set(0, 0, 0); FLASH = 0;
   for (const b of BF.userData.bells) { b.rotation.set(0, 0, 0); } bfDoor.rotation.y = 0; doorGlow.visible = false; }
 function afterShot(t) {
   camera.updateMatrixWorld(); moon.position.copy(camera.position).addScaledVector(MD, 1100); moon.scale.setScalar(1.7);
@@ -417,9 +423,9 @@ function pillowRest() { pillow.position.set(-2.4, 0.78, -3.58); pillow.rotation.
 function noteScene(t) { morningRoom(BZ, [-2.2, 0, -2.6]); pillowRest(); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('happy'); theo.hips.rotation.x = 0.3; theo.armR.rotation.set(-1.0, 0, 0.1); theo.armL.rotation.z = -0.1; theo.headG.rotation.x = 0.2; idle(theo, t, 0.6); }
 const S5 = [
   /* 42. REVEAL "Far away, the sky turned gold." 78.59-81.45: wide, from behind Theo at the crank */
-  { s: 78.59, e: 81.45, f(lt, u, t) { DOF = 0; const k = ease(LT(t, 78.7, 81.0)); const th = crankScene(t, { gold: k, lamp: 130 * (1 - 0.6 * k) }); chainM.visible = true; SUNON = true; SUNPOS.set(0, lerp(-35, 80, ease(LT(t, 78.8, 81.2))), 250); CHAINSUN.copy(SUNPOS);
+  { s: 78.59, e: 81.45, f(lt, u, t) { DOF = 0; const k = ease(LT(t, 78.7, 81.0)); const th = crankScene(t, { gold: k, lamp: 130 * (1 - 0.6 * k) }); chainM.visible = true; REVV.visible = true; SUNON = true; SUNPOS.set(0, lerp(-35, 80, ease(LT(t, 78.8, 81.2))), 250); CHAINSUN.copy(SUNPOS);
       theoAtBar(t, th, 1); theo.setExpr('strain'); theo.hips.rotation.x = 0.3;
-      CK([1.7, FY + 2.8, -7.2], [1.7, FY + 3.2, -6.8], [0.0, FY + 5.5, 40], [0.0, FY + 9, 40], u, 76); } },
+      CK([1.7, FY + 3.2, -7.2], [1.7, FY + 3.6, -6.8], [0.0, FY - 4, 40], [0.0, FY + 2, 40], u, 76); } },
   /* 43. "At four, the town woke up," 81.45-83.02: the tower at four o'clock, in gold light */
   { s: 81.45, e: 83.02, f(lt, u, t) { dayT([0, 0, -10]); setClock(4, 0, '4:00'); folk(t - 81.45, 6); const f = t - 81.45;
       BIRDS.slice(0, 3).forEach((b, i) => { birds[i].visible = true; birds[i].position.set(-14 + f * 9 + i * 3.2, 9 + 1.5 * i + Math.sin(f * 6 + i) * 0.4, -14 + i * 1.5); birds[i].rotation.set(0, 0.6, Math.sin(f * 7 + i) * 0.3); });

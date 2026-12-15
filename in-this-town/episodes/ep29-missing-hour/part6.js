@@ -3,9 +3,9 @@ function pillowRest() { pillow.position.set(-2.4, 0.78, -3.58); pillow.rotation.
 function noteScene(t) { morningRoom(BZ, [-2.2, 0, -2.6]); pillowRest(); pB(theo, -3.75, 0, -3.4, Math.PI / 2); theo.setExpr('happy'); theo.hips.rotation.x = 0.3; theo.armR.rotation.set(-1.0, 0, 0.1); theo.armL.rotation.z = -0.1; theo.headG.rotation.x = 0.2; idle(theo, t, 0.6); }
 const S5 = [
   /* 42. REVEAL "Far away, the sky turned gold." 78.59-81.45: wide, from behind Theo at the crank */
-  { s: 78.59, e: 81.45, f(lt, u, t) { DOF = 0; const k = ease(LT(t, 78.7, 81.0)); const th = crankScene(t, { gold: k, lamp: 130 * (1 - 0.6 * k) }); chainM.visible = true; SUNON = true; SUNPOS.set(0, lerp(-35, 80, ease(LT(t, 78.8, 81.2))), 250); CHAINSUN.copy(SUNPOS);
+  { s: 78.59, e: 81.45, f(lt, u, t) { DOF = 0; const k = ease(LT(t, 78.7, 81.0)); const th = crankScene(t, { gold: k, lamp: 130 * (1 - 0.6 * k) }); chainM.visible = true; REVV.visible = true; SUNON = true; SUNPOS.set(0, lerp(-35, 80, ease(LT(t, 78.8, 81.2))), 250); CHAINSUN.copy(SUNPOS);
       theoAtBar(t, th, 1); theo.setExpr('strain'); theo.hips.rotation.x = 0.3;
-      CK([1.7, FY + 2.8, -7.2], [1.7, FY + 3.2, -6.8], [0.0, FY + 5.5, 40], [0.0, FY + 9, 40], u, 76); } },
+      CK([1.7, FY + 3.2, -7.2], [1.7, FY + 3.6, -6.8], [0.0, FY - 4, 40], [0.0, FY + 2, 40], u, 76); } },
   /* 43. "At four, the town woke up," 81.45-83.02: the tower at four o'clock, in gold light */
   { s: 81.45, e: 83.02, f(lt, u, t) { dayT([0, 0, -10]); setClock(4, 0, '4:00'); folk(t - 81.45, 6); const f = t - 81.45;
       BIRDS.slice(0, 3).forEach((b, i) => { birds[i].visible = true; birds[i].position.set(-14 + f * 9 + i * 3.2, 9 + 1.5 * i + Math.sin(f * 6 + i) * 0.4, -14 + i * 1.5); birds[i].rotation.set(0, 0.6, Math.sin(f * 7 + i) * 0.3); });
