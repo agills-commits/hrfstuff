@@ -1,6 +1,6 @@
 // ===================== the shots (part 1: the lake, the rule, the signs) =====================
 const PUNCH = [];
-const glowAt = t => ease(LT(t, 21.7, 22.9)) * (0.93 + 0.07 * Math.sin(t * 3));
+const glowAt = t => ease(LT(t, 22.3, 24.0)) * (0.93 + 0.07 * Math.sin(t * 3));
 function elsieStand(t, x = 0, z = 13.4, y = 0.2) { P(elsie, x, y, z, x, 0); }
 const SHOTS = [
   /* 1. hook: In this town there's a door at the bottom of the lake 0-3.32 */
@@ -39,7 +39,7 @@ const SHOTS = [
   { s: 33.8, e: 35.72, f(lt, u, t) { dayA(); P(grandma, -12, 0.12, 26.6, -9, 10, 0.95); grandma.setExpr('smile'); grandma.headG.rotation.y = 0.25 + 0.15 * ease(LT(t, 34.4, 35.2)); idle(grandma, t, 0.7); CM([-13.6, 1.75, 21.8], [-13.0, 1.8, 22.6], [-12, 1.85, 26.6], [-12, 1.85, 26.6], u, 34); } },
   /* 16. my reflection waves a little late 35.72-40.52 */
   { s: 35.72, e: 40.52, f(lt, u, t) { dayA();
-      const pose = (c, tt) => { c.setExpr(tt > 38.3 ? 'happy' : 'smile'); c.headG.rotation.x = 0.35 * (1 - ease(LT(tt, 37.6, 38.2))); wave(c, tt, 38.4, 'R'); idle(c, tt, 0.8); };
+      const pose = (c, tt) => { c.setExpr(tt > 38.6 ? 'happy' : 'smile'); c.headG.rotation.x = 0.35 * (1 - ease(LT(tt, 37.6, 38.2))); wave(c, tt, 38.7, 'R'); idle(c, tt, 0.8); };
       P(elsie, 0, 0.2, 13.4, 0, 0); pose(elsie, t);
       P(refl, 0, 2 * WL - 0.2, 13.4, 0, 0); refl.g.scale.set(KID, -KID, KID); pose(refl, t - 0.5);
       reflLight.intensity = 24; CM([0, 1.4, 5.6], [0, 1.2, 6.8], [0, -0.1, 13.4], [0, -0.1, 13.4], u, 46); } },

@@ -2,7 +2,7 @@
 const vill = [['#3a7bd5', '#2c2f4a', '#3b2a20', 'short'], ['#e88a3a', '#4a4e69', '#1d1d1d', 'bun'], ['#6aa84f', '#2c3e63', '#5b3a1e', 'neat'], ['#d6403a', '#2c2f4a', '#8b4a2b', 'short']].map((a, i) => makeChar({ name: 'Neighbor' + i, shirt: a[0], sleeve: a[0], pants: a[1], hair: a[2], hairStyle: a[3], expr: 'smile', skin: ['#f1c27d', '#a8703c', '#f3c79f', '#e0ac69'][i], shoes: '#2a2a2a' }));
 const _hp = new THREE.Vector3(), _wp = new THREE.Vector3();
 function handPos(c, side = 'R') { c.g.updateMatrixWorld(true); (side === 'R' ? c.handR : c.handL).getWorldPosition(_hp); return _hp.clone(); }
-function showAt(obj, p, s = 1, rot = [0, 0, 0]) { obj.visible = true; obj.position.copy(p); obj.rotation.set(rot[0], rot[1], rot[2]); obj.scale.setScalar(s); }
+function showAt(obj, p, s = 1, rot = [0, 0, 0], order = 'XYZ') { obj.visible = true; obj.position.copy(p); obj.rotation.set(rot[0], rot[1], rot[2], order); obj.scale.setScalar(s); }
 const bookFlat = [new THREE.Group()]; /* unused spare */
 { const pl = box(1.75, 1.2, 0.06, '#6f5030', 0, 0, -0.11, deskBook); deskBook.userData.plank = pl; }
 scene.add(handBook); specials.push(handBook); scene.add(heldPencil); specials.push(heldPencil);

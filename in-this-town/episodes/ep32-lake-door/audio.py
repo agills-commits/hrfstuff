@@ -48,19 +48,19 @@ mystery.pulse(T, 0.0, END, reveal=79.4)
 # gentle water drips through the day lake scenes, wooden dock steps
 for tt in (1.2, 4.1, 9.0, 13.6, 18.4, 26.0, 36.5, 69.3, 70.4, 71.8): T.place(drip(), tt, 0.3)
 # the midnight glow rising, the door warm hum
-T.place(hum(3.6, 196), 21.2, 0.45); T.place(chime(1318, 2.0), 21.8, 0.35); T.place(chime(1760, 2.0), 23.1, 0.3)
+T.place(hum(3.4, 196), 22.4, 0.45); T.place(chime(1318, 2.0), 22.2, 0.4); T.place(chime(1760, 2.0), 24.1, 0.3)
 T.place(hum(2.6, 233), 44.0, 0.4)
 # swimming splashes past the rope
 for tt in (14.6, 15.2, 15.8, 41.0, 41.6, 42.2, 42.8, 43.3): T.place(splash(0.3, 0.5), tt, 0.35)
-# knocks on the door (fx pops at 47.95, 48.55, 49.1)
-for tt in (47.95, 48.55, 49.1): T.place(knock(), tt, 0.9)
+# knocks on the door (fx pops at 48.4, 48.9, 49.4)
+for tt in (48.4, 48.9, 49.4): T.place(knock(), tt, 0.9)
 # the door opens up
 T.place(groan(1.7), 54.0, 0.85); T.place(rumble(1.8), 54.0, 0.5); T.place(whoosh(0.5, 300, 4000), 55.0, 0.5)
 # falling through the sky, then the splash
 T.place(whoosh(2.6, 150, 3500), 55.6, 0.5); T.place(whoosh(1.0, 400, 5000), 57.2, 0.35)
 T.place(splash(0.9, 0.9), 58.38, 0.8); T.place(splash(0.7, 0.8), 58.42, 0.6)
 # the wave
-T.place(chime(1568, 1.2), 74.9, 0.25)
+T.place(chime(1568, 1.2), 74.25, 0.25)
 # loop tail: the reveal hit is the music; a whoosh into the hook
 T.place(whoosh(0.5, 300, 4000), 80.3, 0.45)
 T.write(D)

@@ -249,7 +249,7 @@ const lineScarves = [];
 const vill = [['#3a7bd5', '#2c2f4a', '#3b2a20', 'short'], ['#e88a3a', '#4a4e69', '#1d1d1d', 'bun'], ['#6aa84f', '#2c3e63', '#5b3a1e', 'neat'], ['#d6403a', '#2c2f4a', '#8b4a2b', 'short']].map((a, i) => makeChar({ name: 'Neighbor' + i, shirt: a[0], sleeve: a[0], pants: a[1], hair: a[2], hairStyle: a[3], expr: 'smile', skin: ['#f1c27d', '#a8703c', '#f3c79f', '#e0ac69'][i], shoes: '#2a2a2a' }));
 const _hp = new THREE.Vector3(), _wp = new THREE.Vector3();
 function handPos(c, side = 'R') { c.g.updateMatrixWorld(true); (side === 'R' ? c.handR : c.handL).getWorldPosition(_hp); return _hp.clone(); }
-function showAt(obj, p, s = 1, rot = [0, 0, 0]) { obj.visible = true; obj.position.copy(p); obj.rotation.set(rot[0], rot[1], rot[2]); obj.scale.setScalar(s); }
+function showAt(obj, p, s = 1, rot = [0, 0, 0], order = 'XYZ') { obj.visible = true; obj.position.copy(p); obj.rotation.set(rot[0], rot[1], rot[2], order); obj.scale.setScalar(s); }
 const bookFlat = [new THREE.Group()]; /* unused spare */
 { const pl = box(1.75, 1.2, 0.06, '#6f5030', 0, 0, -0.11, deskBook); deskBook.userData.plank = pl; }
 scene.add(handBook); specials.push(handBook); scene.add(heldPencil); specials.push(heldPencil);
@@ -415,7 +415,7 @@ const SHOTS_C = [
   /* 27. at eight o'clock: the clock 61.38-62.7 */
   { s: 61.38, e: 62.7, f(lt, u, t) { towerNight(t, [61.52], 90, 0.8); wind(1); if (t > 61.5) fx.ripples(61.52, [OX, 10.2, 2.9], { source: 'center', size: 2.2, color: '#ffe9a8', n: 3, life: 0.9 }); CM('S', [3.4, 1.8, 11.5], [2.4, 2.4, 10.0], [0, 9.3, 2.5], [0, 10.0, 2.5], u, 46); } },
   /* 28. the snowmen moved 62.7-63.9 */
-  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [2.0, 0.95, 7.5], [1.4, 1.0, 8.0], [0.0, 1.5, 17], [0.0, 1.5, 17], u, 50); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
+  { s: 62.7, e: 63.9, f(lt, u, t) { nightTown([0, 2, 16]); tLamp(95, 15, 3); haloAt(0, 15.6, -2.5, 18, 0.6); glowFloor(0, 9, 15, 0.6); wind(1); CM('S', [-2.6, 1.15, 5.0], [-2.9, 1.15, 5.4], [-4.3, 1.55, 8.7], [-3.3, 1.6, 7.6], u, 42); for (let i = 0; i < 8; i++) snowMove(i, t, { look: false }); } },
   /* 29. the reveal 63.9-69.53: the line under the glowing tower */
   { s: 63.9, e: 69.53, f(lt, u, t) { revealLight(1); HANDHELD = 0.6; const rings = RIN; const sw = bellSwing(t, rings, 0.55, 2.4, 8.5); const k = sm(67.3, 67.9, t) * 0.0; wind(0.7);
       DOF = 0.15; CM('S', [0.2, 0.9, 23.0], [0.2, 0.95, 21.4], [0.0, 2.6, 4.0], [0.0, 3.0, 4.0], u, 70); for (let i = 0; i < 8; i++) snowMove(i, t, { look: true });
@@ -431,7 +431,7 @@ const SHOTS_C = [
   /* 34. then I picked up my pencil 75.4-77.66 */
   { s: 75.4, e: 77.66, f(lt, u, t) { duskNight(); kidsCorner(t, { book: true, oe: 'smile', je: 'happy' }); owen.headG.rotation.x = 0.4; june.headG.rotation.y = 0.7;
       /* the pencil leaves the ear at 75.8 and goes to the right hand */
-      if (t < 75.8) { owen.armR.rotation.set(-0.3 - 1.6 * ease(LT(t, 75.45, 75.78)), 0, -0.15 - 0.5 * ease(LT(t, 75.45, 75.78))); } else { earPencil.visible = false; const hp = handPos(owen, 'R'); showAt(heldPencil, hp.clone().add(new THREE.Vector3(0, 0.0, 0.05)), 1.3, [1.1, owen.g.rotation.y, 0]); }
+      if (t < 75.8) { owen.armR.rotation.set(-0.3 - 1.6 * ease(LT(t, 75.45, 75.78)), 0, -0.15 - 0.5 * ease(LT(t, 75.45, 75.78))); } else { earPencil.visible = false; const hp = handPos(owen, 'R'); showAt(heldPencil, hp.clone().add(new THREE.Vector3(0, 0.08, 0.1)), 2.2, [-0.5, owen.g.rotation.y, 0], 'YXZ'); }
       CM('S', [-5.0, 1.5, 23.4], [-5.6, 1.45, 23.4], [-12.4, 0.95, 23.55], [-12.4, 0.95, 23.55], u, 34); } },
   /* 35. the new number, back at the desk 77.66-81.3 (page held at least 1.8 s) */
   { s: 77.66, e: 81.3, f(lt, u, t) { deskEnd(t); BOOKCAM(u); } },

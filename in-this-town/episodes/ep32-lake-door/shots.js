@@ -264,7 +264,7 @@ const fallY = t => 70 - 25 * (t - 55.55);
 function fallScene(t) {
   const y = fallY(t); P(elsie, 0.7, y, 10, 0.7, 0); P(ben, -0.7, y + 0.4, 10, -0.7, 0); floaty(elsie, t, 1.3); floaty(ben, t + 1, 1.3); elsie.setExpr(t < 56.8 ? 'yell' : 'shock'); ben.setExpr(t < 56.8 ? 'yell' : 'shock');
   elsie.hips.rotation.z = 0.2 * Math.sin(t * 3); ben.hips.rotation.z = -0.2 * Math.sin(t * 3.3);
-  CM([0.2, y + 1.6, 3.2], [0.2, y + 1.6, 3.2], [0, y + 1.0, 10], [0, y + 1.0, 10], 0, 46);
+  const lo = lerp(1.0, 2.2, ROLL / Math.PI); CM([0.2, y + 1.6, 3.2], [0.2, y + 1.6, 3.2], [0, y + lo, 10], [0, y + lo, 10], 0, 46);
 }
 const SHOTS3 = [
   /* 25. We landed in a lake 58.14-60.1 */
@@ -277,9 +277,9 @@ const SHOTS3 = [
       ripples(0.9, 10, 58.9, 60.1, 0.9); ripples(-0.9, 10, 59.0, 60.1, 0.9);
       CM([0, 0.9, 3.0], [0, 1.0, 3.7], [0, -0.1, 10], [0, 0.1, 10], u, 42); } },
   /* 26. a town just like ours 60.1-61.51 */
-  { s: 60.1, e: 61.51, f(lt, u, t) { dayB(); const k = ease(LT(t, 60.1, 60.7)); P(elsie, 0.9, -1.15, 8.5, lerp(0.9, 0.9, 1), lerp(0, 30, k) + 0.0); P(ben, -0.9, -1.15, 8.5, -0.9, lerp(0, 30, k)); tread(elsie, t, 0); tread(ben, t, 1.3); elsie.setExpr('smile'); ben.setExpr('smile');
-      ripples(0.9, 8.5, 60.1, 61.5, 0.9); ripples(-0.9, 8.5, 60.2, 61.5, 0.9);
-      CM([0, 1.3, 0.5], [0, 2.2, -2.5], [0, 1.6, 30], [0, 2.2, 30], u, 54); } },
+  { s: 60.1, e: 61.51, f(lt, u, t) { dayB(); const k = ease(LT(t, 60.1, 60.7)); P(elsie, 0.9, -1.15, 6.5, 0.9, lerp(0, 30, k)); P(ben, -0.9, -1.15, 6.5, -0.9, lerp(0, 30, k)); tread(elsie, t, 0); tread(ben, t, 1.3); elsie.setExpr('smile'); ben.setExpr('smile');
+      ripples(0.9, 6.5, 60.1, 61.5, 0.9); ripples(-0.9, 6.5, 60.2, 61.5, 0.9);
+      CM([0, 0.7, -1.0], [0, 0.95, -3.0], [0, 0.5, 30], [0, 0.5, 30], u, 54); } },
   /* 27. Same houses, same bakery 61.51-63.5 */
   { s: 61.51, e: 63.5, f(lt, u, t) { dayB(); signShot(0, u); } },
   /* 28. But every sign was the right way round: CAFE 63.5-64.9 */
@@ -299,10 +299,10 @@ const SHOTS3 = [
   /* 35. That's when I understood 75.83-77.9 */
   { s: 75.83, e: 77.9, f(lt, u, t) { dayB(); meetScene(t); P(elsie, 0, -0.14, 21.25, -2.2, 19.2); elsie.setExpr('shock'); elsie.headG.rotation.x = -0.05; wave(twin, t, 72.7, 'L'); CM([-2.9, 1.5, 18.4], [-2.5, 1.5, 19.0], [0, 1.3, 21.25], [0, 1.3, 21.25], u, 34); } },
   /* 36. REVEAL: She isn't my reflection. I'm hers. 77.9-80.3 */
-  { s: 77.9, e: 80.3, f(lt, u, t) { dayB(); revealScene(t); CM([-11.5, 1.5, 22], [-9.8, 1.4, 22], [0, 1.3, 22], [0, 1.3, 22], u, 42); } },
+  { s: 77.9, e: 80.3, f(lt, u, t) { dayB(); revealScene(t); CM([-9.6, 1.3, 22], [-8.2, 1.25, 22], [0, 1.25, 22], [0, 1.25, 22], u, 42); } },
   /* 37. loop tail: rise, white-out, land on the hook 80.3-END */
   { s: 80.3, e: END, f(lt, u, t) { const T0 = END - 1 / 24;
-      if (t < 80.75) { dayB(); revealScene(t); const k = ease(LT(t, 80.3, 80.75)); CM([-9.8, 1.4, 22], [-8.0, 6.5, 22], [0, 1.3, 22], [0, 2.5, 22], k, 42); FLASH = ease(LT(t, 80.5, 80.75)); }
+      if (t < 80.75) { dayB(); revealScene(t); const k = ease(LT(t, 80.3, 80.75)); CM([-8.2, 1.25, 22], [-6.5, 6.5, 22], [0, 1.25, 22], [0, 2.5, 22], k, 42); FLASH = ease(LT(t, 80.5, 80.75)); }
       else { hookScene(t - T0); hookCam(t - T0); FLASH = 1 - ease(LT(t, 80.75, 81.0)); } } },
 ];
 function twinPose(t) { twin.setExpr('smile'); twin.headG.rotation.z = 0.05 * Math.sin(t * 1.4); twin.hips.position.y += 0.01 * Math.sin(t * 2); }
@@ -310,7 +310,7 @@ function meetScene(t) { P(elsie, 0, -0.14, 21.25, 0, 22.75); P(twin, 0, 0.02, 22
 function revealScene(t) {
   P(elsie, 0, -0.14, 21.25, 0, 22.75); P(twin, 0, 0.02, 22.75, 0, 21.25); elsie.setExpr('shock'); twin.setExpr('shock');
   wave(elsie, t, 77.6, 'R'); wave(twin, t - 0.3, 77.6, 'L'); dripOn(twin, t);
-  if (t > 79.4) { fx.rings(79.4, Wv(0, 0.08, 22), { flat: true, size: 3.2, color: '#ffffff', n: 3 }); fx.sparkles(79.4, Wv(0, 1.2, 22), { size: 1.6 }); }
+  if (t > 79.4) { fx.rings(79.4, Wv(0, 0.08, 22), { flat: true, size: 2.0, color: '#bff3ff', n: 2 }); fx.sparkles(79.4, Wv(0, 1.2, 22), { size: 1.6 }); }
   fx.shake(79.4, 0.06, 0.4);
 }
 SHOTS.push(...SHOTS2, ...SHOTS3);
