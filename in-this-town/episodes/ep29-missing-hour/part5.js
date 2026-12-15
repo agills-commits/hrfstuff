@@ -47,7 +47,7 @@ const S4 = [
       CK([6.0, FY + 0.35, -3.5], [6.0, FY + 0.35, -3.9], [6.0, FY + 0.1, -7.6], [6.0, FY + 0.1, -7.6], u, 42); } },
   /* 35. "Right above it, my dad's." 64.80-66.85: tilt up to SAM */
   { s: 64.8, e: 66.85, f(lt, u, t) { crankScene(t, { lamp: 85 }); pK(theo, 4.0, FY, -6.3, Math.PI + 0.2); theo.setExpr('shock'); const k = ease(LT(t, 65.4, 66.0)); theo.armR.rotation.set(-1.0 - 0.5 * k, 0, -0.5 * k); theo.headG.rotation.x = -0.1 * k;
-      CK([6.0, FY + 0.35, -3.9], [6.0, FY + 0.35, -3.9], [6.0, FY + 0.1, -7.6], [6.0, FY + 0.75, -7.6], u, 42); } },
+      CK([6.0, FY + 0.35, -3.9], [6.0, FY + 0.35, -3.9], [6.0, FY + 0.1, -7.6], [6.0, FY + 0.3, -7.6], u, 42); } },
   /* 36. "Then I understood." 66.85-68.44 */
   { s: 66.85, e: 68.44, f(lt, u, t) { crankScene(t, { lamp: 85 }); pK(theo, 4.6, FY, -5.9, -0.32); theo.setExpr(t < 67.3 ? 'deadpan' : 'shock'); theo.headG.rotation.x = -0.12 * ease(LT(t, 67.2, 67.7)); theo.armL.rotation.z = -0.15; theo.armR.rotation.z = 0.15; idle(theo, t, 0.5);
       CK([3.5, FY + 1.75, -2.6], [3.9, FY + 1.75, -3.2], [4.6, FY + 1.3, -5.9], [4.6, FY + 1.3, -5.9], u, 36); } },
