@@ -39,9 +39,9 @@ Quick web research on what kids' Roblox/Lego animation and "In my town / In this
 
 ## 3. Build (Sonnet sub-agents, model "sonnet")
 - One Sonnet builder per episode (run up to 3 at a time). Each gets: the script, engine/BUILD.md, engine/LESSONS.md, a nearby finished episode to copy patterns from (episodes/ep07-squeaky-shoes-sonnet, ep04-shrinking-lies, ep06-sneeze-gravity), and these rules:
-  - Voice: run `engine/get_voice.sh` once per container (downloads the voice model), then `python3 engine/tts2.py episodes/<ep>` with defaults only (the channel voice the owner picked on Dec 14, 2026: am_fenrir + am_eric blend, steady pacing, stressed *words*), then `python3 engine/words.py episodes/<ep>`. END = voice length plus about 0.5 s. Never use the old engine/tts.py voice (am_puck) for new episodes.
+  - Voice (MYSTERY runs: skip this item; the main session already made the ElevenLabs Leo voice, line_timings.txt and words.json, and builders must not touch them). Older format only: run `engine/get_voice.sh` once per container (downloads the voice model), then `python3 engine/tts2.py episodes/<ep>` with defaults only (the channel voice the owner picked on Dec 14, 2026: am_fenrir + am_eric blend, steady pacing, stressed *words*), then `python3 engine/words.py episodes/<ep>`. END = voice length plus about 0.5 s. Never use the old engine/tts.py voice (am_puck) for new episodes.
   - Effects: use engine/fx.js for every pop-up word, teleport, impact and particle. Sounds get sound ripples plus a pop-up word, never a coloured cloud.
-  - Music: Track.theme (the channel's original theme), tense() for suspense. Sound effects from audiolib.
+  - Music: MYSTERY runs use engine/mystery.py (pulse and musicbox alternating, reveal= set to the reveal beat, see BUILD.md). Older format: Track.theme (the channel's original theme), tense() for suspense. Sound effects from audiolib.
   - Every sign spelled right and fully in frame; no named face in the caption band (58 to 72% down); nobody clips through furniture; no floating characters or props.
   - `node engine/render.js check END` must print PROPS OK and FACES OK. Look at stills of every shot. No full render, no commit.
 - Episode folder name: epNN-short-name, continuing the numbering.
