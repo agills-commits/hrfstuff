@@ -114,3 +114,4 @@ Every review finding that could happen again becomes a rule here. Builders read 
 - Crowds placed around a giant character: keep their heads clear of its paws and limbs at the key word; check stills at the start, middle and end of the shot (ep25).
 - faster_whisper can fail to decode files here (PyAV mismatch, "metadata_errors"): convert to a 16 kHz wav with ffmpeg, read it with the wave module, and pass the numpy array to transcribe().
 - Mystery reveals: chimes and music swells must start after the reveal line's words, or duck the music about 8 dB under them; a reveal line masked by its own sting was the top audio fix on Dec 15.
+- Never run two Chromium jobs at once (a render plus render.js check or stills): the render's browser can be closed mid-chunk and the whole render fails. Builders check and take stills only while no make.sh is running.
